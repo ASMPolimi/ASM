@@ -1415,6 +1415,8 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
             turnstile_token: turnstileToken,
             event_id: selectedEvent ? selectedEvent.id : null,
             event_title: selectedEvent ? selectedEvent.title : 'Event',
+            date: selectedEvent ? (selectedEvent.date || '') : '',
+            location: selectedEvent ? (selectedEvent.location || '') : '',
             full_name: name,
             email: email,
             phone: phone,

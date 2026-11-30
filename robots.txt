@@ -6,8 +6,9 @@ Allow: /
 
 # Disallow private admin dashboards and backend API endpoints
 Disallow: /admin
-Disallow: /admin.html
-Disallow: /admin_*.html
+Disallow: /admin/
+Disallow: /admin*
+Disallow: /beta_halal
 Disallow: /api/
 
 # Sitemap location
