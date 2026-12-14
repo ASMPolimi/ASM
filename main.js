@@ -2955,6 +2955,38 @@ window.addEventListener('appinstalled', () => {
 document.addEventListener('DOMContentLoaded', () => {
     updateInstallUI();
 
+    // Smoothly dismiss the PWA startup splash once the page is ready
+    if (document.documentElement.classList.contains('pwa-launching')) {
+        try { sessionStorage.setItem('asm_pwa_launched', '1'); } catch (e) {}
+        setTimeout(() => {
+            document.documentElement.classList.add('pwa-ready');
+            setTimeout(() => {
+                document.documentElement.classList.remove('pwa-launching', 'pwa-ready');
+            }, 380);
+        }, 220);
+    }
+
+    // Show a slim top progress bar when navigating between pages in standalone PWA mode
+    if (document.documentElement.classList.contains('pwa-standalone')) {
+        const navProgress = document.getElementById('pwa-nav-progress');
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('a[href]');
+            if (!link || !navProgress) return;
+            if (link.target === '_blank' || link.hasAttribute('download')) return;
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:')) return;
+            try {
+                const targetUrl = new URL(link.href, window.location.origin);
+                if (targetUrl.origin === window.location.origin && targetUrl.pathname !== window.location.pathname) {
+                    navProgress.classList.add('active');
+                }
+            } catch (err) {}
+        });
+        window.addEventListener('pageshow', () => {
+            if (navProgress) navProgress.classList.remove('active');
+        });
+    }
+
     document.getElementById('btn-install-app')?.addEventListener('click', triggerInstallFlow);
     document.getElementById('mobile-install-app-btn')?.addEventListener('click', () => {
         document.querySelector('.mobile-nav-overlay')?.classList.remove('active');
