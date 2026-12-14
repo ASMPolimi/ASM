@@ -1,4 +1,4 @@
-const CACHE_NAME = 'asm-pwa-v2';
+const CACHE_NAME = 'asm-pwa-v3';
 const MEDIA_CACHE_NAME = 'asm-media-v1';
 
 const STATIC_ASSETS = [
@@ -6,17 +6,27 @@ const STATIC_ASSETS = [
     '/index.html',
     '/events.html',
     '/event.html',
+    '/event-register.html',
     '/halal.html',
     '/jumuah.html',
     '/gallery.html',
     '/support.html',
+    '/register.html',
+    '/privacy.html',
+    '/terms.html',
+    '/cookies.html',
+    '/halal-terms.html',
     '/404.html',
     '/css/styles.css',
     '/js/main.js',
     '/js/featured-products.js',
+    '/data/content.json',
+    '/data/custom_barcodes.json',
+    '/data/featured_products.json',
     '/assets/asm_logo.png',
     '/assets/favicon-192x192.png',
     '/assets/icon-512x512.png',
+    '/assets/icon-512x512-maskable.png',
     '/assets/apple-touch-icon.png',
     '/manifest.json'
 ];
@@ -51,11 +61,41 @@ self.addEventListener('activate', (event) => {
     );
 });
 
+// Helper: resolve cached local document/resource including extensionless routes (e.g. /events -> /events.html)
+async function matchOfflineLocalResource(request, url) {
+    const exactMatch = await caches.match(request);
+    if (exactMatch) return exactMatch;
+
+    const cleanPath = url.pathname.replace(/\/+$/, '') || '/';
+    if (cleanPath !== url.pathname || url.search) {
+        const pathMatch = await caches.match(cleanPath);
+        if (pathMatch) return pathMatch;
+    }
+
+    if (cleanPath !== '/' && !cleanPath.includes('.')) {
+        const htmlMatch = await caches.match(`${cleanPath}.html`);
+        if (htmlMatch) return htmlMatch;
+
+        const indexMatch = await caches.match(`${cleanPath}/index.html`);
+        if (indexMatch) return indexMatch;
+    }
+
+    const isNavigation = request.mode === 'navigate' || (request.headers.get('accept') || '').includes('text/html');
+    if (isNavigation) {
+        if (cleanPath === '/event' || cleanPath.startsWith('/event/')) {
+            return (await caches.match('/event.html')) || caches.match('/index.html');
+        }
+        return caches.match('/index.html');
+    }
+
+    return undefined;
+}
+
 // Fetch:
 // 1. Bypass analytics, turnstile, and non-GET requests
 // 2. Dynamic APIs -> Network-first with cache fallback
-// 3. Local /assets/ media -> Stale-while-revalidate in MEDIA_CACHE_NAME
-// 4. Local origin pages/CSS/JS -> Network-first with cache fallback (updates appear immediately)
+// 3. Local /assets/ media -> Stale-while-revalidate checking both MEDIA_CACHE_NAME and precached CACHE_NAME
+// 4. Local origin pages/CSS/JS -> Network-first with accurate extensionless offline fallback
 // 5. External CDNs & fonts -> Stale-while-revalidate
 self.addEventListener('fetch', (event) => {
     const url = new URL(event.request.url);
@@ -91,27 +131,31 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Local /assets/ images & icons: Stale-while-revalidate in persistent media bucket
+    // Local /assets/ images & icons: Stale-while-revalidate across MEDIA_CACHE_NAME and precached CACHE_NAME
     if (url.origin === self.location.origin && url.pathname.startsWith('/assets/')) {
         event.respondWith(
-            caches.open(MEDIA_CACHE_NAME).then((cache) => {
-                return cache.match(event.request).then((cachedResponse) => {
-                    const fetchPromise = fetch(event.request)
-                        .then((networkResponse) => {
-                            if (networkResponse && networkResponse.status === 200) {
-                                cache.put(event.request, networkResponse.clone());
-                            }
-                            return networkResponse;
-                        })
-                        .catch(() => cachedResponse);
-                    return cachedResponse || fetchPromise;
-                });
+            caches.open(MEDIA_CACHE_NAME).then(async (mediaCache) => {
+                const cachedResponse = (await mediaCache.match(event.request)) || (await caches.match(event.request));
+                const fetchPromise = fetch(event.request)
+                    .then((networkResponse) => {
+                        if (networkResponse && networkResponse.status === 200) {
+                            mediaCache.put(event.request, networkResponse.clone());
+                        }
+                        return networkResponse;
+                    })
+                    .catch(() => cachedResponse);
+
+                if (cachedResponse) {
+                    event.waitUntil(fetchPromise);
+                    return cachedResponse;
+                }
+                return fetchPromise;
             })
         );
         return;
     }
 
-    // Local origin HTML, CSS, JS: Network-first so updates appear immediately
+    // Local origin HTML, CSS, JS, data/*.json: Network-first so updates appear immediately
     if (url.origin === self.location.origin) {
         event.respondWith(
             fetch(event.request)
@@ -122,17 +166,7 @@ self.addEventListener('fetch', (event) => {
                     }
                     return networkResponse;
                 })
-                .catch(() => {
-                    return caches.match(event.request).then((cachedResponse) => {
-                        if (cachedResponse) return cachedResponse;
-                        if (event.request.mode === 'navigate' || event.request.headers.get('accept')?.includes('text/html')) {
-                            if (url.pathname.includes('jumuah')) return caches.match('/jumuah.html');
-                            if (url.pathname.includes('halal')) return caches.match('/halal.html');
-                            if (url.pathname.includes('event')) return caches.match('/event.html');
-                            return caches.match('/index.html');
-                        }
-                    });
-                })
+                .catch(() => matchOfflineLocalResource(event.request, url))
         );
         return;
     }

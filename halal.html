@@ -12,6 +12,7 @@
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#124a61">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ASM Polimi">
@@ -659,21 +660,16 @@ student-friendly halal dining and food options around Politecnico di Milano camp
     }
 
     #featured-products-title {
-        font-size: 1.6rem;
         font-size: 1.55rem;
         font-weight: 700;
         color: var(--color-primary);
         margin-bottom: 0.35rem;
-        text-align: center;
         text-align: left;
     }
 
     #featured-products-description {
         font-size: 0.92rem;
         color: var(--color-text-light);
-        text-align: center;
-        max-width: 640px;
-        margin: 0 auto 1.5rem;
         text-align: left;
         max-width: 680px;
         margin: 0;
@@ -712,10 +708,6 @@ student-friendly halal dining and food options around Politecnico di Milano camp
     }
 
     #featured-products-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-        gap: 1.25rem;
-        margin-top: 1rem;
         display: flex;
         flex-direction: row;
         gap: 1.15rem;
@@ -747,8 +739,6 @@ student-friendly halal dining and food options around Politecnico di Milano camp
     }
 
     .featured-product-card {
-        min-width: 0;
-        padding: 1.25rem;
         flex: 0 0 250px;
         width: 250px;
         min-width: 250px;
@@ -772,13 +762,11 @@ student-friendly halal dining and food options around Politecnico di Milano camp
 
     .featured-product-card img {
         width: 100%;
-        height: 150px;
         height: 130px;
         object-fit: contain;
         background: #f8fafc;
         border-radius: 0.75rem;
         padding: 0.5rem;
-        margin-bottom: 0.85rem;
         margin-bottom: 0.75rem;
         border: 1px solid #f1f5f9;
         flex-shrink: 0;
@@ -786,7 +774,6 @@ student-friendly halal dining and food options around Politecnico di Milano camp
 
     .featured-product-card h4 {
         color: var(--color-primary);
-        font-size: 1.05rem;
         font-size: 1rem;
         font-weight: 700;
         margin-bottom: 0.25rem;
@@ -800,8 +787,6 @@ student-friendly halal dining and food options around Politecnico di Milano camp
     }
 
     .featured-product-card p {
-        margin-bottom: 0.5rem;
-        font-size: 0.88rem;
         margin-bottom: 0.35rem;
         font-size: 0.84rem;
         color: #64748b;
@@ -809,7 +794,6 @@ student-friendly halal dining and food options around Politecnico di Milano camp
 
     .featured-product-card .status-badge {
         align-self: flex-start;
-        margin: 0.35rem 0 0.65rem;
         margin: 0.25rem 0 0.5rem;
         font-size: 0.76rem;
     }
@@ -823,7 +807,6 @@ student-friendly halal dining and food options around Politecnico di Milano camp
     .featured-product-card summary {
         cursor: pointer;
         font-weight: 600;
-        font-size: 0.84rem;
         font-size: 0.8rem;
         color: var(--color-primary);
         outline: none;
@@ -834,17 +817,13 @@ student-friendly halal dining and food options around Politecnico di Milano camp
     .featured-product-card details {
         margin-top: auto;
         border-top: 1px solid #f1f5f9;
-        padding-top: 0.5rem;
         padding-top: 0.4rem;
     }
 
     .featured-product-card details p {
-        margin-top: 0.5rem;
-        font-size: 0.82rem;
         margin-top: 0.35rem;
         font-size: 0.78rem;
         color: var(--color-text-light);
-        line-height: 1.45;
         line-height: 1.4;
         white-space: pre-wrap;
         max-height: 100px;
@@ -854,7 +833,6 @@ student-friendly halal dining and food options around Politecnico di Milano camp
     /* Mobile Web Interface Optimization */
     @media (max-width: 640px) {
         #featured-products-section {
-            margin-top: 2.25rem;
             margin-top: 2.5rem;
             padding: 0;
         }
@@ -868,40 +846,32 @@ student-friendly halal dining and food options around Politecnico di Milano camp
 
         #featured-products-title {
             font-size: 1.3rem;
+            padding: 0 0.5rem;
             text-align: left;
         }
 
         #featured-products-description {
-            font-size: 0.84rem;
             padding: 0 0.5rem;
-            margin-bottom: 1rem;
+            margin-bottom: 0.75rem;
             font-size: 0.82rem;
             text-align: left;
         }
 
-        /* Clean modern 2-column or list view on mobile */
         #featured-products-grid {
-            grid-template-columns: 1fr;
-            gap: 0.85rem;
             gap: 0.75rem;
             padding: 0.35rem 0.5rem 1rem 0.5rem;
         }
 
         .featured-product-card {
-            display: grid;
-            grid-template-columns: 90px 1fr;
-            grid-template-rows: auto auto auto;
-            column-gap: 0.9rem;
-            row-gap: 0.2rem;
-            padding: 0.85rem;
-            flex: 0 0 215px;
-            width: 215px;
-            min-width: 215px;
-            max-width: 215px;
+            display: flex;
+            flex-direction: column;
+            flex: 0 0 220px;
+            width: 220px;
+            min-width: 220px;
+            max-width: 220px;
             padding: 0.95rem;
             border-radius: 0.9rem;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-            align-items: start;
         }
 
         .featured-product-card:hover {
@@ -909,26 +879,20 @@ student-friendly halal dining and food options around Politecnico di Milano camp
         }
 
         .featured-product-card img {
-            grid-row: 1 / 4;
-            grid-column: 1;
-            width: 90px;
-            height: 90px;
-            margin-bottom: 0;
-            padding: 0.25rem;
+            width: 100%;
+            height: 115px;
+            margin-bottom: 0.65rem;
+            padding: 0.35rem;
             border-radius: 0.65rem;
-            height: 110px;
         }
 
         .featured-product-card h4 {
-            grid-column: 2;
-            font-size: 0.98rem;
-            margin-bottom: 0.15rem;
-            font-size: 0.92rem;
-            min-height: 2.4rem;
+            font-size: 0.94rem;
+            margin-bottom: 0.2rem;
+            min-height: 2.45rem;
         }
 
         .featured-product-card p {
-            grid-column: 2;
             font-size: 0.82rem;
             margin-bottom: 0.25rem;
         }
@@ -940,21 +904,18 @@ student-friendly halal dining and food options around Politecnico di Milano camp
         }
 
         .featured-product-card .status-badge {
-            grid-column: 2;
-            margin: 0.1rem 0 0.35rem;
+            margin: 0.15rem 0 0.4rem;
             font-size: 0.72rem;
             padding: 0.25rem 0.6rem;
         }
 
         .featured-product-card .result-prod-barcode {
-            grid-column: 2;
             font-size: 0.74rem;
             margin-bottom: 0.25rem;
         }
 
         .featured-product-card details {
-            grid-column: 1 / 3;
-            margin-top: 0.4rem;
+            margin-top: auto;
             padding-top: 0.4rem;
         }
 
@@ -1244,7 +1205,7 @@ student-friendly halal dining and food options around Politecnico di Milano camp
                 <a href="/gallery" data-i18n="nav_gallery">Gallery</a>
                 <a href="/jumuah" data-i18n="nav_jumuah">Jumu'ah</a>
                 <a href="https://quran.asmpolimi.it" target="_blank" rel="noopener noreferrer" data-i18n="nav_quran">Quran Irtaqi</a>
-                <a href="/register" class="btn btn-primary" style="padding: 0.5rem 1rem; margin-left: 1rem;" data-i18n="nav_join">Join Us</a>
+                <a href="/register" class="btn btn-primary" style="padding: 0.5rem 1rem; margin-left: 0.65rem; white-space: nowrap;" data-i18n="nav_join">Join Us</a>
                 <div class="dropdown">
                     <button class="dropbtn" aria-label="Settings">
                         &#8942;
@@ -1896,7 +1857,7 @@ student-friendly halal dining and food options around Politecnico di Milano camp
         <div class="container">
             <div class="footer-content">
                 <div class="footer-brand">
-                    <img src="/assets/asm_logo.png" alt="ASM Logo" width="40" loading="lazy" decoding="async">
+                    <img src="/assets/asm_logo.png" alt="ASM Logo" width="40" height="40" loading="lazy" decoding="async">
                     <span>ASM POLIMI</span>
                 </div>
                 <div class="footer-legal-links">

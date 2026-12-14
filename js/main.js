@@ -2908,7 +2908,7 @@ function closeInstallModal() {
 function updateInstallUI() {
     const installed = isAppInstalled();
     const bannerDismissed = sessionStorage.getItem('asm_install_banner_dismissed') === '1';
-    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const canOfferInstall = !installed && (Boolean(deferredPwaPrompt) || isIos);
 
     const dropdownBtn = document.getElementById('btn-install-app');
@@ -2958,7 +2958,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Show a slim top progress bar when navigating between pages in standalone PWA mode
     if (document.documentElement.classList.contains('pwa-standalone')) {
         const navProgress = document.getElementById('pwa-nav-progress');
+        let progressResetTimer = null;
         document.addEventListener('click', (e) => {
+            if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
             const link = e.target.closest('a[href]');
             if (!link || !navProgress) return;
             if (link.target === '_blank' || link.hasAttribute('download')) return;
@@ -2967,11 +2969,19 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const targetUrl = new URL(link.href, window.location.origin);
                 if (targetUrl.origin === window.location.origin && targetUrl.pathname !== window.location.pathname) {
-                    navProgress.classList.add('active');
+                    setTimeout(() => {
+                        if (e.defaultPrevented) return;
+                        navProgress.classList.add('active');
+                        clearTimeout(progressResetTimer);
+                        progressResetTimer = setTimeout(() => {
+                            navProgress.classList.remove('active');
+                        }, 8000);
+                    }, 0);
                 }
             } catch (err) { }
         });
         window.addEventListener('pageshow', () => {
+            clearTimeout(progressResetTimer);
             if (navProgress) navProgress.classList.remove('active');
         });
     }
@@ -2993,6 +3003,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     document.getElementById('install-app-modal')?.addEventListener('click', (e) => {
         if (e.target.id === 'install-app-modal') closeInstallModal();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeInstallModal();
     });
 });
 
