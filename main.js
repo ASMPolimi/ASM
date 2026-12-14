@@ -26,6 +26,18 @@ const ASM_I18N = {
         cookie_banner_link: "Cookie Policy",
         cookie_btn_accept: "Accept All",
         cookie_btn_decline: "Decline Non-Essential",
+        pwa_install_btn: "Install App",
+        pwa_banner_title: "Install ASM Polimi App",
+        pwa_banner_desc: "Quick access to prayer times, Jumu'ah & Halal Scanner.",
+        pwa_banner_cta: "Install",
+        pwa_modal_title: "Install ASM Polimi App",
+        pwa_modal_intro: "Add ASM Polimi to your home screen for fast, app-like access even offline:",
+        pwa_modal_ios_step1: "Tap the <strong>Share</strong> button (<span style=\"font-weight:700;\">⎋</span>) in Safari's toolbar (or your browser menu <strong>⋮</strong>).",
+        pwa_modal_ios_step2: "Scroll down and select <strong>Add to Home Screen</strong>.",
+        pwa_modal_ios_step3: "Tap <strong>Add</strong> in the top-right corner to finish.",
+        pwa_modal_android_note: "On Android Chrome / Edge, you can also tap the browser menu (⋮) and choose <strong>Install app</strong>.",
+        pwa_modal_close: "Got it",
+        pwa_installed_toast: "ASM Polimi App installed!",
 
         qibla_title: "Milan Qibla Compass",
         qibla_city_sub: "Milan, Italy &bull; 45.46° N, 9.19° E &bull; ~3,820 km",
@@ -460,6 +472,18 @@ const ASM_I18N = {
         cookie_banner_link: "Informativa sui Cookie",
         cookie_btn_accept: "Accetta Tutti",
         cookie_btn_decline: "Rifiuta Non Essenziali",
+        pwa_install_btn: "Installa App",
+        pwa_banner_title: "Installa l'App ASM Polimi",
+        pwa_banner_desc: "Accesso rapido a orari di preghiera, Jumu'ah e Halal Scanner.",
+        pwa_banner_cta: "Installa",
+        pwa_modal_title: "Installa l'App ASM Polimi",
+        pwa_modal_intro: "Aggiungi ASM Polimi alla schermata Home per un accesso rapido anche offline:",
+        pwa_modal_ios_step1: "Tocca il pulsante <strong>Condividi</strong> (<span style=\"font-weight:700;\">⎋</span>) nella barra di Safari (o il menu del browser <strong>⋮</strong>).",
+        pwa_modal_ios_step2: "Scorri verso il basso e seleziona <strong>Aggiungi alla schermata Home</strong>.",
+        pwa_modal_ios_step3: "Tocca <strong>Aggiungi</strong> in alto a destra per completare.",
+        pwa_modal_android_note: "Su Android Chrome / Edge puoi anche aprire il menu del browser (⋮) e scegliere <strong>Installa app</strong>.",
+        pwa_modal_close: "Ho capito",
+        pwa_installed_toast: "App ASM Polimi installata!",
 
         qibla_title: "Bussola Direzione Qibla (Milano)",
         qibla_city_sub: "Milano, Italia &bull; 45.46° N, 9.19° E &bull; ~3.820 km",
@@ -2848,7 +2872,109 @@ function initCookieConsent() {
     }
 }
 
-// Progressive Web App (PWA) Service Worker Registration
+// Progressive Web App (PWA) Service Worker & Install UI
+let deferredPwaPrompt = null;
+
+function isAppInstalled() {
+    if (deferredPwaPrompt) return false;
+    return (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true ||
+        document.referrer.includes('android-app://')
+    );
+}
+
+function showPwaToast(message) {
+    const toast = document.getElementById('pwa-toast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.remove('hidden');
+    clearTimeout(toast._hideTimer);
+    toast._hideTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+    }, 3500);
+}
+
+function openInstallModal() {
+    const modal = document.getElementById('install-app-modal');
+    if (modal) modal.classList.add('active');
+}
+
+function closeInstallModal() {
+    const modal = document.getElementById('install-app-modal');
+    if (modal) modal.classList.remove('active');
+}
+
+function updateInstallUI() {
+    const installed = isAppInstalled();
+    const bannerDismissed = sessionStorage.getItem('asm_install_banner_dismissed') === '1';
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const canOfferInstall = !installed && (Boolean(deferredPwaPrompt) || isIos);
+
+    const dropdownBtn = document.getElementById('btn-install-app');
+    const mobileBtn = document.getElementById('mobile-install-app-btn');
+    const banner = document.getElementById('install-reminder-banner');
+
+    if (dropdownBtn) dropdownBtn.classList.toggle('hidden', installed);
+    if (mobileBtn) mobileBtn.classList.toggle('hidden', installed);
+    if (banner) banner.classList.toggle('hidden', !canOfferInstall || bannerDismissed);
+}
+
+async function triggerInstallFlow() {
+    if (deferredPwaPrompt) {
+        deferredPwaPrompt.prompt();
+        try {
+            const { outcome } = await deferredPwaPrompt.userChoice;
+            if (outcome === 'accepted') {
+                deferredPwaPrompt = null;
+            }
+        } catch (err) {
+            console.warn('[PWA] Install prompt error:', err);
+        }
+        updateInstallUI();
+        return;
+    }
+    openInstallModal();
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPwaPrompt = e;
+    updateInstallUI();
+});
+
+window.addEventListener('appinstalled', () => {
+    deferredPwaPrompt = null;
+    sessionStorage.setItem('asm_install_banner_dismissed', '1');
+    updateInstallUI();
+    closeInstallModal();
+    const t = (typeof ASM_I18N !== 'undefined' && ASM_I18N[currentLang]) ? ASM_I18N[currentLang] : null;
+    showPwaToast((t && t.pwa_installed_toast) || 'ASM Polimi App installed!');
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    updateInstallUI();
+
+    document.getElementById('btn-install-app')?.addEventListener('click', triggerInstallFlow);
+    document.getElementById('mobile-install-app-btn')?.addEventListener('click', () => {
+        document.querySelector('.mobile-nav-overlay')?.classList.remove('active');
+        document.querySelector('.mobile-menu-btn')?.classList.remove('active');
+        triggerInstallFlow();
+    });
+    document.getElementById('btn-banner-install')?.addEventListener('click', triggerInstallFlow);
+    document.getElementById('btn-banner-dismiss')?.addEventListener('click', () => {
+        sessionStorage.setItem('asm_install_banner_dismissed', '1');
+        updateInstallUI();
+    });
+
+    document.querySelectorAll('.close-install-modal-btn').forEach((btn) => {
+        btn.addEventListener('click', closeInstallModal);
+    });
+    document.getElementById('install-app-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'install-app-modal') closeInstallModal();
+    });
+});
+
 if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js').then((reg) => {

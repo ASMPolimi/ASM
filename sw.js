@@ -1,11 +1,16 @@
-const CACHE_NAME = 'asm-pwa-v1';
+const CACHE_NAME = 'asm-pwa-v2';
+const MEDIA_CACHE_NAME = 'asm-media-v1';
 
 const STATIC_ASSETS = [
     '/',
-    '/halal.html',
+    '/index.html',
+    '/events.html',
     '/event.html',
-    '/404.html',
+    '/halal.html',
     '/jumuah.html',
+    '/gallery.html',
+    '/support.html',
+    '/404.html',
     '/css/styles.css',
     '/js/main.js',
     '/js/featured-products.js',
@@ -16,22 +21,28 @@ const STATIC_ASSETS = [
     '/manifest.json'
 ];
 
-// Install: cache core application shell
+// Install: resiliently pre-cache core application shell so one failed URL never aborts install
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
-            return cache.addAll(STATIC_ASSETS);
+            return Promise.allSettled(
+                STATIC_ASSETS.map((url) =>
+                    cache.add(url).catch((err) => {
+                        console.warn('[SW] Failed to cache during install:', url, err);
+                    })
+                )
+            );
         }).then(() => self.skipWaiting())
     );
 });
 
-// Activate: clean up outdated caches
+// Activate: clean up outdated caches while preserving active shell & media caches
 self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys().then((keys) => {
             return Promise.all(
                 keys.map((key) => {
-                    if (key !== CACHE_NAME) {
+                    if (key !== CACHE_NAME && key !== MEDIA_CACHE_NAME) {
                         return caches.delete(key);
                     }
                 })
@@ -40,55 +51,116 @@ self.addEventListener('activate', (event) => {
     );
 });
 
-// Fetch: Network-first for dynamic APIs, Cache-first / Stale-while-revalidate for static assets
+// Fetch:
+// 1. Bypass analytics, turnstile, and non-GET requests
+// 2. Dynamic APIs -> Network-first with cache fallback
+// 3. Local /assets/ media -> Stale-while-revalidate in MEDIA_CACHE_NAME
+// 4. Local origin pages/CSS/JS -> Network-first with cache fallback (updates appear immediately)
+// 5. External CDNs & fonts -> Stale-while-revalidate
 self.addEventListener('fetch', (event) => {
     const url = new URL(event.request.url);
 
-    // Bypass caching for analytics, turnstile, or non-GET requests
-    if (event.request.method !== 'GET' ||
+    // Bypass non-GET requests, analytics, and Cloudflare Turnstile
+    if (
+        event.request.method !== 'GET' ||
         url.hostname.includes('google-analytics.com') ||
-        url.hostname.includes('challenges.cloudflare.com')) {
+        url.hostname.includes('googletagmanager.com') ||
+        url.hostname.includes('challenges.cloudflare.com')
+    ) {
         return;
     }
 
-    // Network-first strategy for live API endpoints (Open Food Facts, custom barcodes, Aladhan prayer API, settings)
-    if (url.pathname.startsWith('/api/') ||
+    // Dynamic APIs: Network-first with cache fallback
+    if (
+        url.pathname.startsWith('/api/') ||
+        url.hostname.includes('admin.asmpolimi.it') ||
         url.hostname.includes('openfoodfacts.org') ||
-        url.hostname.includes('aladhan.com')) {
+        url.hostname.includes('aladhan.com')
+    ) {
         event.respondWith(
-            fetch(event.request).catch(() => caches.match(event.request))
+            fetch(event.request)
+                .then((networkResponse) => {
+                    if (networkResponse && networkResponse.status === 200) {
+                        const clone = networkResponse.clone();
+                        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+                    }
+                    return networkResponse;
+                })
+                .catch(() => caches.match(event.request))
         );
         return;
     }
 
-    // Stale-while-revalidate for static pages, styles, scripts and images
-    event.respondWith(
-        caches.match(event.request).then((cachedResponse) => {
-            const fetchPromise = fetch(event.request).then((networkResponse) => {
-                if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
-                    const responseClone = networkResponse.clone();
-                    caches.open(CACHE_NAME).then((cache) => {
-                        cache.put(event.request, responseClone);
-                    });
-                }
-                return networkResponse;
-            }).catch(() => {
-                // If network fails and requested page is an HTML document, fallback to cached halal or jumuah
-                if (event.request.headers.get('accept')?.includes('text/html')) {
-                    if (url.pathname.startsWith('/event/')) {
-                        return caches.match('/404.html');
-                    }
-                    if (url.pathname === '/event.html') {
-                        return caches.match('/event.html');
-                    }
-                    if (url.pathname.includes('jumuah')) {
-                        return caches.match('/jumuah.html');
-                    }
-                    return caches.match('/halal.html');
-                }
-            });
+    // Local /assets/ images & icons: Stale-while-revalidate in persistent media bucket
+    if (url.origin === self.location.origin && url.pathname.startsWith('/assets/')) {
+        event.respondWith(
+            caches.open(MEDIA_CACHE_NAME).then((cache) => {
+                return cache.match(event.request).then((cachedResponse) => {
+                    const fetchPromise = fetch(event.request)
+                        .then((networkResponse) => {
+                            if (networkResponse && networkResponse.status === 200) {
+                                cache.put(event.request, networkResponse.clone());
+                            }
+                            return networkResponse;
+                        })
+                        .catch(() => cachedResponse);
+                    return cachedResponse || fetchPromise;
+                });
+            })
+        );
+        return;
+    }
 
-            return cachedResponse || fetchPromise;
-        })
-    );
+    // Local origin HTML, CSS, JS: Network-first so updates appear immediately
+    if (url.origin === self.location.origin) {
+        event.respondWith(
+            fetch(event.request)
+                .then((networkResponse) => {
+                    if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+                        const clone = networkResponse.clone();
+                        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+                    }
+                    return networkResponse;
+                })
+                .catch(() => {
+                    return caches.match(event.request).then((cachedResponse) => {
+                        if (cachedResponse) return cachedResponse;
+                        if (event.request.mode === 'navigate' || event.request.headers.get('accept')?.includes('text/html')) {
+                            if (url.pathname.includes('jumuah')) return caches.match('/jumuah.html');
+                            if (url.pathname.includes('halal')) return caches.match('/halal.html');
+                            if (url.pathname.includes('event')) return caches.match('/event.html');
+                            return caches.match('/index.html');
+                        }
+                    });
+                })
+        );
+        return;
+    }
+
+    // External CDNs & fonts: Stale-while-revalidate
+    if (
+        url.hostname.includes('fonts.googleapis.com') ||
+        url.hostname.includes('fonts.gstatic.com') ||
+        url.hostname.includes('cdn.jsdelivr.net')
+    ) {
+        event.respondWith(
+            caches.open(CACHE_NAME).then((cache) => {
+                return cache.match(event.request).then((cachedResponse) => {
+                    const fetchPromise = fetch(event.request)
+                        .then((networkResponse) => {
+                            if (networkResponse && networkResponse.status === 200) {
+                                cache.put(event.request, networkResponse.clone());
+                            }
+                            return networkResponse;
+                        })
+                        .catch(() => cachedResponse);
+                    if (cachedResponse) {
+                        event.waitUntil(fetchPromise);
+                        return cachedResponse;
+                    }
+                    return fetchPromise;
+                });
+            })
+        );
+    }
 });
