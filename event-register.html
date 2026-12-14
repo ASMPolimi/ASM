@@ -19,10 +19,15 @@
       (function () {
         try {
           var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-          if (isStandalone && !sessionStorage.getItem('asm_pwa_launched')) {
+          var isInternalNav = !!(document.referrer && document.referrer.indexOf(window.location.origin) === 0);
+          if (isStandalone && !isInternalNav && !sessionStorage.getItem('asm_pwa_launched')) {
+            sessionStorage.setItem('asm_pwa_launched', '1');
             document.documentElement.classList.add('pwa-launching');
             setTimeout(function () {
               document.documentElement.classList.add('pwa-ready');
+              setTimeout(function () {
+                document.documentElement.classList.remove('pwa-launching', 'pwa-ready');
+              }, 380);
             }, 2500);
           }
           if (isStandalone) {
