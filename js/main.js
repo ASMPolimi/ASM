@@ -1369,19 +1369,24 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         try {
-            // Fetch cached prayer times from backend API or fallback to direct Aladhan API for static hosting
+            // Fetch cached prayer times from backend API when running on a backend server, or go directly to Aladhan on static hosting
             let timings = null;
             let hijriData = null;
-            try {
-                const response = await fetch('/api/prayer_times');
-                if (response.ok) {
-                    const result = await response.json();
-                    if (result && result.success && result.data) {
-                        timings = result.data;
-                        if (result.hijri) hijriData = result.hijri;
+            const hasLocalPrayerApi = ['localhost', '127.0.0.1'].includes(window.location.hostname) ||
+                window.location.hostname.includes('admin.asmpolimi.it') ||
+                window.location.hostname.includes('onrender.com');
+            if (hasLocalPrayerApi) {
+                try {
+                    const response = await fetch('/api/prayer_times');
+                    if (response.ok) {
+                        const result = await response.json();
+                        if (result && result.success && result.data) {
+                            timings = result.data;
+                            if (result.hijri) hijriData = result.hijri;
+                        }
                     }
-                }
-            } catch (e) { }
+                } catch (e) { }
+            }
 
             if (!timings) {
                 // Direct call for GitHub Pages / static hosting

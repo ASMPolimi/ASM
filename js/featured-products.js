@@ -23,7 +23,7 @@
             const card = document.createElement('article');
             card.className = 'featured-product-card';
             const imageUrl = product.image_url || '';
-            if (/^https?:\/\//i.test(imageUrl)) {
+            if (/^https?:\/\//i.test(imageUrl) && !imageUrl.includes('images.openfoodfacts.org/images/placeholder/')) {
                 const image = document.createElement('img');
                 image.src = imageUrl;
                 image.alt = product.product_name || '';

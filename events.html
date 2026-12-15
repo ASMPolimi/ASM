@@ -750,17 +750,12 @@
         }
 
         renderEventsGrid();
-        populateEventDropdown();
 
-        // Check if event ID or reg_link was passed in URL query
+        // Forward legacy /events?event=<id> deep links to the dedicated registration wizard
         const urlParams = new URLSearchParams(window.location.search);
         const queryEventId = urlParams.get('event') || urlParams.get('event_id');
         if (queryEventId) {
-            selectEventByIdOrTitle(queryEventId);
-        } else if (siteEvents.length > 0) {
-            // Default select first open event
-            const firstOpen = siteEvents.find(e => e.registration_open === 1 || e.registration_open === true || e.registration_open === '1') || siteEvents[0];
-            selectEvent(firstOpen);
+            window.location.replace(`/event-register?event=${encodeURIComponent(queryEventId)}`);
         }
     }
 

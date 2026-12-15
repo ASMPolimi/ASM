@@ -1217,19 +1217,21 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
         });
     }
 
-    function setupStepNavigation() {
+    function showError(msg) {
         const errorAlert = document.getElementById('step-error-alert');
+        if (!errorAlert) return;
+        errorAlert.textContent = msg;
+        errorAlert.style.display = 'block';
+        errorAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
 
-        function showError(msg) {
-            errorAlert.textContent = msg;
-            errorAlert.style.display = 'block';
-            errorAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
+    function hideError() {
+        const errorAlert = document.getElementById('step-error-alert');
+        if (!errorAlert) return;
+        errorAlert.style.display = 'none';
+    }
 
-        function hideError() {
-            errorAlert.style.display = 'none';
-        }
-
+    function setupStepNavigation() {
         window.goToStep = function (step, pushHistory = true) {
             hideError();
             for (let i = 1; i <= 5; i++) {
