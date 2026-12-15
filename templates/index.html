@@ -8,11 +8,27 @@
 {% endblock %}
 
 {% block content %}
-<section id="home" class="hero">
+<section id="home" class="hero" data-sky-phase="day">
     <div class="hero-pattern-overlay" aria-hidden="true"></div>
     <div class="hero-overlay"></div>
     <div class="hero-ambient-glow" aria-hidden="true"></div>
+    <div class="hero-sky-stars" aria-hidden="true"></div>
     <div class="container hero-content">
+        <div class="hero-live-pill-wrap animate-up">
+            <a href="#prayer-times" class="hero-live-pill" id="hero-live-prayer-pill">
+                <span class="hero-pulse-dot" aria-hidden="true"></span>
+                <span class="hero-sky-phase-icon" id="hero-sky-icon" aria-hidden="true">🕌</span>
+                <span class="hero-live-pill-main">
+                    <span class="hero-live-prefix" data-i18n="hero_prayer_prefix">Next in Milan:</span>
+                    <strong class="hero-live-prayer-name" id="hero-next-prayer-name">--</strong>
+                    <span class="hero-live-countdown" id="hero-next-prayer-countdown">--:--</span>
+                    <span class="hero-live-time" id="hero-next-prayer-time"></span>
+                </span>
+                <span class="hero-live-sep" id="hero-hijri-sep" aria-hidden="true">&bull;</span>
+                <span class="hero-live-hijri" id="hero-hijri-short"></span>
+                <span class="hero-live-arrow" aria-hidden="true">&darr;</span>
+            </a>
+        </div>
         <h1 class="animate-up" data-i18n="hero_title">Welcome to your community.</h1>
         <p class="animate-up delay-1" data-i18n="hero_subtitle">Fostering faith, brotherhood, sisterhood, and excellence
             at Politecnico di Milano.

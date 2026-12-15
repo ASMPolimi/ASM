@@ -46,6 +46,7 @@ const ASM_I18N = {
         qibla_recalibrate: "Reset / Calibrate",
         qibla_calib_hint: "💡 Hold phone flat or move in a <strong>figure-8</strong> motion if direction drifts.",
 
+        hero_prayer_prefix: "Next in Milan:",
         hero_title: "Welcome to your community.",
         hero_subtitle: "Fostering faith, brotherhood, sisterhood, and excellence at Politecnico di Milano.",
         dock_about: "About Us",
@@ -492,6 +493,7 @@ const ASM_I18N = {
         qibla_recalibrate: "Reimposta / Calibra",
         qibla_calib_hint: "💡 Tieni il telefono piatto o muovilo a forma di <strong>8</strong> se la direzione devia.",
 
+        hero_prayer_prefix: "Prossima a Milano:",
         hero_title: "Benvenuto nella tua comunità.",
         hero_subtitle: "Promuoviamo la fede, la fratellanza e l'eccellenza al Politecnico di Milano.",
         dock_about: "Chi Siamo",
@@ -1246,7 +1248,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const updatePrayerUI = (timings) => {
             // Helper to convert 24h API time to 12h format
             const formatTime = (time24, asHtml = false) => {
-                const [hours, minutes] = time24.split(':');
+                const clean = String(time24 || '00:00').trim().split(' ')[0];
+                const [hours, minutes] = clean.split(':');
                 const h = parseInt(hours, 10);
                 const ampm = h >= 12 ? 'PM' : 'AM';
                 const h12 = h % 12 || 12;
@@ -1278,13 +1281,52 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const getMinutes = (time24) => {
                 if (!time24) return 0;
-                const [hours, minutes] = time24.split(':');
+                const clean = String(time24).trim().split(' ')[0];
+                const [hours, minutes] = clean.split(':');
                 return parseInt(hours, 10) * 60 + parseInt(minutes, 10);
             };
 
+            const getMilanCurrentMinutes = () => {
+                try {
+                    const parts = new Intl.DateTimeFormat('en-GB', {
+                        timeZone: 'Europe/Rome',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        hour12: false
+                    }).formatToParts(new Date());
+                    const h = parseInt(parts.find(p => p.type === 'hour')?.value || '0', 10) % 24;
+                    const m = parseInt(parts.find(p => p.type === 'minute')?.value || '0', 10);
+                    return h * 60 + m;
+                } catch (e) {
+                    const now = new Date();
+                    return now.getHours() * 60 + now.getMinutes();
+                }
+            };
+
+            const computeSkyPhase = (currentMinutes) => {
+                const fajrMin = getMinutes(timings.Fajr);
+                const sunriseMin = timings.Sunrise ? getMinutes(timings.Sunrise) : (fajrMin + 85);
+                const asrMin = getMinutes(timings.Asr);
+                const maghribMin = getMinutes(timings.Maghrib);
+                const ishaMin = getMinutes(timings.Isha);
+
+                if (currentMinutes >= fajrMin && currentMinutes < sunriseMin) {
+                    return { phase: 'dawn', icon: '🌅' };
+                }
+                if (currentMinutes >= sunriseMin && currentMinutes < asrMin) {
+                    return { phase: 'day', icon: '☀️' };
+                }
+                if (currentMinutes >= asrMin && currentMinutes < Math.max(asrMin + 15, maghribMin - 15)) {
+                    return { phase: 'asr', icon: '🌤️' };
+                }
+                if (currentMinutes >= Math.max(asrMin + 15, maghribMin - 15) && currentMinutes < ishaMin) {
+                    return { phase: 'dusk', icon: '🌇' };
+                }
+                return { phase: 'night', icon: '🌙' };
+            };
+
             const updatePrayerCountdownAndHighlights = () => {
-                const now = new Date();
-                const currentMinutes = now.getHours() * 60 + now.getMinutes();
+                const currentMinutes = getMilanCurrentMinutes();
 
                 let nextPrayer = null;
                 let isTomorrow = false;
@@ -1350,7 +1392,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (cardCountdownEl) cardCountdownEl.textContent = countdownStr;
                 if (cardTimeEl) cardTimeEl.textContent = `(${formatTime(nextPrayer.time)})`;
 
-                // Also update any hero elements if present
+                // Also update Hero Live Prayer Pill & Time-of-Day Ambient Sky if present
+                const heroSection = document.getElementById('home');
+                const sky = computeSkyPhase(currentMinutes);
+                if (heroSection && heroSection.classList.contains('hero')) {
+                    heroSection.setAttribute('data-sky-phase', sky.phase);
+                }
+                const heroSkyIconEl = document.getElementById('hero-sky-icon');
+                if (heroSkyIconEl) heroSkyIconEl.textContent = sky.icon;
+
                 const heroNameEl = document.getElementById('hero-next-prayer-name');
                 const heroCountdownEl = document.getElementById('hero-next-prayer-countdown');
                 const heroTimeEl = document.getElementById('hero-next-prayer-time');
@@ -1490,6 +1540,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateIslamicCalendarUI(hijriData) {
+        window.updateIslamicCalendarUI = updateIslamicCalendarUI;
         if (hijriData) window._lastHijriData = hijriData;
         const apiData = hijriData || window._lastHijriData;
 
@@ -1546,6 +1597,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (prayerMoonBadge) prayerMoonBadge.textContent = moonPhase.emoji;
         const prayerMoonArt = document.getElementById('prayer-moon-phase-art');
         if (prayerMoonArt) prayerMoonArt.textContent = moonPhase.emoji;
+
+        // Sync concise Hijri badge in Homepage Live Hero Pill
+        const heroHijriShortEl = document.getElementById('hero-hijri-short');
+        const heroHijriSepEl = document.getElementById('hero-hijri-sep');
+        if (heroHijriShortEl) {
+            heroHijriShortEl.textContent = `${moonPhase.emoji} ${day} ${monthName} ${year}`;
+            if (heroHijriSepEl) heroHijriSepEl.classList.remove('hidden');
+        }
 
         // 4. Calculate Upcoming Islamic Events
         const eventsData = [
