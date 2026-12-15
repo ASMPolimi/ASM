@@ -787,15 +787,18 @@
     // Fetch dynamic content with static fallback for GitHub Pages / local offline preview
     async function loadContent() {
         try {
-            let data = null;
-            for (const url of ['https://admin.asmpolimi.it/api/content', '/api/content', 'data/content.json', 'api/content.json']) {
-                try {
-                    const response = await fetch(url);
-                    if (response.ok) {
-                        data = await response.json();
-                        break;
-                    }
-                } catch (e) { }
+            const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+            let data = typeof window.fetchSiteContent === 'function' ? await window.fetchSiteContent() : null;
+            if (!data) {
+                for (const url of ['https://admin.asmpolimi.it/api/content', '/api/content', '/data/content.json', '/api/content.json']) {
+                    try {
+                        const response = await fetch(url);
+                        if (response.ok) {
+                            data = await response.json();
+                            break;
+                        }
+                    } catch (e) { }
+                }
             }
             if (!data) return;
 
@@ -893,30 +896,30 @@
                                 <div>
                                     <div class="islamic-event-badge-strip" style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; margin-bottom: 0.75rem;">
                                         <span style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.65rem; border-radius: 999px; text-transform: uppercase; background: ${catBg}; color: ${catColor}; border: 1px solid ${catBorder};">
-                                            ${catIcon} ${cat}
+                                            ${catIcon} ${esc(cat)}
                                         </span>
                                         ${statusBadgeHtml}
                                     </div>
 
                                     <div class="islamic-event-icon" style="font-size: 2.2rem; margin: 0.35rem 0 0.5rem 0;">${catIcon}</div>
 
-                                    <h3 class="islamic-event-title" style="color: var(--color-primary); margin-bottom: 0.45rem; font-size: 1.25rem; font-weight: 700; line-height: 1.35;">${ev.title}</h3>
+                                    <h3 class="islamic-event-title" style="color: var(--color-primary); margin-bottom: 0.45rem; font-size: 1.25rem; font-weight: 700; line-height: 1.35;">${esc(ev.title)}</h3>
                                     
                                     <div class="islamic-event-hijri" style="font-size: 0.9rem; font-weight: 700; margin-bottom: 0.35rem; color: #334155;">
-                                        📅 ${ev.date || 'TBA'} ${ev.time ? `• ${ev.time}` : ''}
+                                        📅 ${esc(ev.date || 'TBA')} ${ev.time ? `• ${esc(ev.time)}` : ''}
                                     </div>
-                                    ${ev.location ? `<div class="islamic-event-gregorian" style="font-size: 0.85rem; color: #64748b; margin-bottom: 0.85rem;">📍 ${ev.location}</div>` : ''}
+                                    ${ev.location ? `<div class="islamic-event-gregorian" style="font-size: 0.85rem; color: #64748b; margin-bottom: 0.85rem;">📍 ${esc(ev.location)}</div>` : ''}
 
-                                    <p class="islamic-event-desc" style="color: var(--color-text-light); font-size: 0.88rem; line-height: 1.5; margin: 0 0 1rem 0;">${ev.desc || ''}</p>
+                                    <p class="islamic-event-desc" style="color: var(--color-text-light); font-size: 0.88rem; line-height: 1.5; margin: 0 0 1rem 0;">${esc(ev.desc || '')}</p>
                                 </div>
 
                                 <div style="margin-top: auto; padding-top: 0.85rem; border-top: 1px solid #f1f5f9; display: flex; flex-direction: column; gap: 0.75rem;">
                                     <div style="display: flex; gap: 0.35rem; flex-wrap: wrap; justify-content: space-between; align-items: center;">
                                         <span style="font-size: 0.75rem; font-weight: 700; color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 0.2rem 0.55rem; border-radius: 999px;">
-                                            🏅 Members: ${ev.price_member || ev.cost || 'Free'}
+                                            🏅 Members: ${esc(ev.price_member || ev.cost || 'Free')}
                                         </span>
                                         <span style="font-size: 0.75rem; font-weight: 700; color: #1e40af; background: #eff6ff; border: 1px solid #bfdbfe; padding: 0.2rem 0.55rem; border-radius: 999px;">
-                                            👥 Guests: ${ev.price_non_member || ev.cost || 'Free'}
+                                            👥 Guests: ${esc(ev.price_non_member || ev.cost || 'Free')}
                                         </span>
                                     </div>
 
@@ -952,13 +955,14 @@
                     data.board_members.forEach(member => {
                         const card = document.createElement('div');
                         card.className = 'team-card';
+                        const safeRole = String(member.role || '').replace(/[^a-z0-9_-]/gi, '');
                         card.innerHTML = `
                             <div class="team-avatar">
-                                <img src="assets/board_${member.role}.png" alt="${member.name}" loading="lazy" decoding="async" onerror="this.style.display='none'">
-                                <span>${member.avatar}</span>
+                                <img src="/assets/board_${safeRole}.png" alt="${esc(member.name)}" loading="lazy" decoding="async" onerror="this.style.display='none'">
+                                <span>${esc(member.avatar)}</span>
                             </div>
-                            <h3 class="team-name">${member.name}</h3>
-                            <p class="team-role" data-board-role="${member.role}">${member.title}</p>
+                            <h3 class="team-name">${esc(member.name)}</h3>
+                            <p class="team-role" data-board-role="${esc(member.role)}">${esc(member.title)}</p>
                         `;
                         boardContainer.appendChild(card);
                     });

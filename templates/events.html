@@ -396,15 +396,17 @@
     }
 
     async function loadEventsContent() {
-        let data = null;
-        for (const url of ['https://admin.asmpolimi.it/api/content', '/api/content', 'data/content.json', 'api/content.json']) {
-            try {
-                const response = await fetch(url);
-                if (response.ok) {
-                    data = await response.json();
-                    break;
-                }
-            } catch (e) { }
+        let data = typeof window.fetchSiteContent === 'function' ? await window.fetchSiteContent() : null;
+        if (!data) {
+            for (const url of ['https://admin.asmpolimi.it/api/content', '/api/content', '/data/content.json', '/api/content.json']) {
+                try {
+                    const response = await fetch(url);
+                    if (response.ok) {
+                        data = await response.json();
+                        break;
+                    }
+                } catch (e) { }
+            }
         }
         if (!data) return;
 

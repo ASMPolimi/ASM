@@ -1,4 +1,4 @@
-/* Custom Properties / Variables */
+﻿/* Custom Properties / Variables */
 :root {
     --color-primary: #124a61;
     --color-primary-light: #59869c;
@@ -23,6 +23,17 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Remove default focus outline on tap/click while preserving keyboard accessibility */
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible),
+input:focus:not(:focus-visible),
+select:focus:not(:focus-visible),
+textarea:focus:not(:focus-visible),
+.btn:focus:not(:focus-visible) {
+    outline: none;
 }
 
 html {
@@ -157,17 +168,25 @@ a {
     display: none !important;
 }
 
-/* Page content spacing when announcement banner is active */
-#announcement-banner:not(.hidden) ~ .hero {
+/* Ensure PWA install banner sits below fixed 80px navbar when announcement banner is hidden */
+#announcement-banner.hidden + #install-reminder-banner:not(.hidden) {
+    margin-top: 80px;
+}
+
+/* Page content spacing when announcement or install banner is active */
+#announcement-banner:not(.hidden) ~ .hero,
+#install-reminder-banner:not(.hidden) ~ .hero {
     min-height: calc(100vh - 80px - 50px);
     padding-top: 1.5rem !important;
 }
 
-#announcement-banner:not(.hidden) ~ .first-section {
+#announcement-banner:not(.hidden) ~ .first-section,
+#install-reminder-banner:not(.hidden) ~ .first-section {
     padding-top: 3rem !important;
 }
 
-#announcement-banner:not(.hidden) ~ .admin-container {
+#announcement-banner:not(.hidden) ~ .admin-container,
+#install-reminder-banner:not(.hidden) ~ .admin-container {
     margin-top: 2.5rem !important;
 }
 
@@ -444,6 +463,8 @@ body.dark-mode .daily-ayah-translation-text {
     font-weight: 700;
     font-size: 1.25rem;
     color: var(--color-primary);
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .logo img {
@@ -493,6 +514,11 @@ body.dark-mode .daily-ayah-translation-text {
 .nav-links>a:not(.btn).active {
     color: var(--color-primary);
     background-color: rgba(18, 74, 97, 0.06);
+}
+
+.nav-links .btn {
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .mobile-menu-btn {
@@ -624,7 +650,7 @@ body.dark-mode .daily-ayah-translation-text {
     padding-bottom: 3.5rem;
     box-sizing: border-box;
     transition: padding-top 0.4s ease;
-    background-image: url('../assets/hero_bg.png');
+    background-image: url('/assets/hero_bg.png');
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
@@ -1646,10 +1672,26 @@ body.dark-mode .email-send-link:hover {
 
 
 /* Responsive Design */
-@media (max-width: 1240px) {
+@media (min-width: 769px) and (max-width: 1380px) {
+    .footer .container {
+        padding-right: 5.5rem;
+    }
+}
+
+@media (max-width: 1320px) {
+    .nav-links {
+        gap: 0.15rem;
+    }
+
     .nav-links>a:not(.btn) {
-        padding: 0.75rem 0.85rem;
-        font-size: 0.95rem;
+        padding: 0.65rem 0.65rem;
+        font-size: 0.93rem;
+    }
+
+    .nav-links .btn {
+        margin-left: 0.5rem !important;
+        padding: 0.5rem 0.9rem !important;
+        font-size: 0.92rem;
     }
 }
 
@@ -4277,24 +4319,6 @@ body.dark-mode .qibla-modal-footer {
     border-top-color: #334155;
 }
 
-#btn-recalibrate-compass:hover {
-    background: #e2e8f0;
-}
-
-body.dark-mode #btn-recalibrate-compass {
-    background: #1e293b;
-    border-color: #334155;
-    color: #e2e8f0;
-}
-
-body.dark-mode #btn-recalibrate-compass:hover {
-    background: #334155;
-}
-
-body.dark-mode .qibla-calib-hint {
-    color: #94a3b8 !important;
-}
-
 /* ==========================================================================
    Language Switcher Styles (EN / IT)
    ========================================================================== */
@@ -4742,6 +4766,7 @@ body.dark-mode .islamic-events-grid::-webkit-scrollbar-track {
 }
 
 .islamic-event-card {
+    cursor: default;
     flex: 1 1 calc(25% - 0.9rem);
     min-width: 235px;
     scroll-snap-align: start;
@@ -5249,4 +5274,207 @@ body.dark-mode .month-brief-notes {
 
 .legal-card a:not(.btn):hover {
     color: var(--color-secondary-hover, #f59e0b);
+}
+
+/* PWA Install UI */
+.dropdown-install-btn {
+    width: 100%;
+    background: none;
+    border: none;
+    border-bottom: 1px solid #f1f5f9;
+    color: var(--color-primary);
+    padding: 12px 16px;
+    text-align: left;
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: background-color 0.2s ease;
+}
+
+.dropdown-install-btn:hover {
+    background-color: rgba(18, 74, 97, 0.08);
+}
+
+.dropdown-install-btn.hidden,
+.mobile-install-btn.hidden,
+.install-reminder-banner.hidden,
+.pwa-toast.hidden {
+    display: none !important;
+}
+
+.mobile-install-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.85rem;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    border-radius: 0.85rem;
+    color: #ffffff;
+    padding: 0.55rem 0.85rem;
+    margin-top: 0.25rem;
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: all var(--transition-fast);
+}
+
+.mobile-install-btn:hover,
+.mobile-install-btn:active {
+    color: var(--color-secondary);
+    background: rgba(255, 255, 255, 0.16);
+    border-color: var(--color-secondary);
+    transform: translateX(4px);
+}
+
+.install-reminder-banner {
+    background: linear-gradient(90deg, #eef6f9 0%, #f8fbfc 100%);
+    border-bottom: 1px solid #d5e5ec;
+    padding: 0.6rem 0;
+    color: var(--color-text);
+}
+
+.install-banner-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.install-banner-info {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+}
+
+.install-banner-text {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.84rem;
+    line-height: 1.3;
+    min-width: 0;
+}
+
+.install-banner-text strong {
+    color: var(--color-primary);
+    font-size: 0.9rem;
+}
+
+.install-banner-text span {
+    color: var(--color-text-light);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.install-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+}
+
+.install-banner-cta {
+    padding: 0.4rem 0.95rem !important;
+    font-size: 0.82rem !important;
+    border-radius: 999px !important;
+}
+
+.install-banner-dismiss {
+    background: none;
+    border: none;
+    color: var(--color-text-light);
+    font-size: 1.35rem;
+    line-height: 1;
+    padding: 0.25rem 0.4rem;
+    cursor: pointer;
+    opacity: 0.75;
+    transition: opacity 0.15s ease;
+}
+
+.install-banner-dismiss:hover {
+    opacity: 1;
+}
+
+.install-modal-body {
+    text-align: left;
+}
+
+.install-modal-intro {
+    margin: 0 0 0.85rem;
+    font-size: 0.94rem;
+    color: var(--color-text);
+}
+
+.install-steps-list {
+    margin: 0 0 0.9rem;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--color-text);
+}
+
+.install-modal-note {
+    margin: 0;
+    padding: 0.65rem 0.8rem;
+    background: #f1f5f9;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    color: #475569;
+}
+
+.pwa-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    background: #064e3b;
+    color: #ffffff;
+    padding: 0.65rem 1.25rem;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    z-index: 2500;
+    white-space: nowrap;
+}
+
+body.dark-mode .install-reminder-banner {
+    background: linear-gradient(90deg, #162a33 0%, #1d323b 100%);
+    border-bottom-color: #2c4652;
+}
+
+body.dark-mode .install-banner-text strong {
+    color: #e2f1f5;
+}
+
+body.dark-mode .install-banner-text span {
+    color: #9cb3bc;
+}
+
+body.dark-mode .install-modal-note {
+    background: #1e3139;
+    color: #b7ccd3;
+}
+
+body.dark-mode .dropdown-install-btn {
+    border-bottom-color: #2c4652;
+    color: #e2f1f5;
+}
+
+@media (max-width: 600px) {
+    .install-banner-text span {
+        display: none;
+    }
 }

@@ -239,10 +239,10 @@ const ASM_I18N = {
         halal_ing_ph: "Paste ingredients list here...",
         halal_ing_btn: "Analyze Ingredients",
         halal_querying: "Querying Database...",
-        halal_auto_agree_prefix: "By using the Halal Scanner, you automatically agree to our",
+        halal_auto_agree_prefix: "By using the Halal Food Scanner, you automatically agree to our",
         halal_auto_agree_link: "Halal Scanner Legal Terms & Disclaimer",
         halal_legal_title: "Legal Disclaimer & Privacy Notice",
-        halal_legal_agree: "<strong>Automatic Agreement:</strong> By using the Halal Scanner, Live Camera Scan, or Ingredients Analyzer, you automatically agree to these legal terms, our <a href='/terms' style='color: #1e40af; text-decoration: underline; font-weight: 700;'>Terms & Conditions</a>, and our <a href='/privacy' style='color: #1e40af; text-decoration: underline; font-weight: 700;'>Privacy Policy</a>.",
+        halal_legal_agree: "<strong>Automatic Agreement:</strong> By using the Halal Food Scanner, Live Camera Scan, or Ingredients Analyzer, you automatically agree to these legal terms, our <a href='/terms' style='color: #1e40af; text-decoration: underline; font-weight: 700;'>Terms & Conditions</a>, and our <a href='/privacy' style='color: #1e40af; text-decoration: underline; font-weight: 700;'>Privacy Policy</a>.",
         halal_legal_p1_title: "Informational Support Only:",
         halal_legal_p1_desc: "This tool is a volunteer-run student aid and does not constitute formal religious rulings (fatwas), laboratory testing, or official Halal certification.",
         halal_legal_p2_title: "Packaging Label Takes Precedence:",
@@ -259,8 +259,8 @@ const ASM_I18N = {
         halal_faq_title: "❓ Halal Scanner — Frequently Asked Questions (FAQ)",
         halal_faq_sub: "Everything you need to know about our food screening process, AI optical reading, and Halal classification standards.",
         halal_faq_cat1: "1. General & Purpose",
-        halal_faq_q1: "What is the ASM Halal Scanner?",
-        halal_faq_a1: "The ASM Halal Scanner is an automated screening tool developed for students and the community in Italy to quickly inspect food ingredients, detect prohibited (Haram) or doubtful (Mashbuh) additives, and verify Halal compliance against Italian and EU food labeling standards.",
+        halal_faq_q1: "What is the ASM Halal Food Scanner?",
+        halal_faq_a1: "The ASM Halal Food Scanner is an automated screening tool developed for students and the community in Italy to quickly inspect food ingredients, detect prohibited (Haram) or doubtful (Mashbuh) additives, and verify Halal compliance against Italian and EU food labeling standards.",
         halal_faq_q2: "Is this scanner an official religious ruling (Fatwa)?",
         halal_faq_a2: "<strong>No.</strong> The scanner is an automated decision-support tool. It analyzes ingredient texts and known additives against established Islamic dietary guidelines. Manufacturers frequently change ingredient formulations, sourcing, and production lines. When in doubt, consult product packaging directly or ask a qualified scholar.",
         halal_faq_cat2: "2. How to Use the Scanner",
@@ -321,8 +321,8 @@ const ASM_I18N = {
         gallery_sub: "Memories from our past events, halaqas, and community gatherings.",
         gallery_loading: "Loading gallery...",
         gallery_recordings_heading: "Halaqa Recordings",
-        gallery_recordings_sub: "Would like to see more pictures? Visit our OneDrive archive.",
-        gallery_onedrive_btn: "Visit our OneDrive",
+        gallery_recordings_sub: "Would like to see more pictures? Visit our Google Drive archive.",
+        gallery_onedrive_btn: "Visit our Google Drive",
 
         // Jumu'ah Page
         jumuah_heading: "Jumu'ah Prayers",
@@ -705,8 +705,8 @@ const ASM_I18N = {
         halal_faq_title: "❓ Scanner Prodotti Halal — Domande Frequenti (FAQ)",
         halal_faq_sub: "Tutto ciò che devi sapere sul processo di verifica, la lettura ottica tramite IA e i criteri di classificazione Halal.",
         halal_faq_cat1: "1. Generale e Scopo",
-        halal_faq_q1: "Che cos'è l'ASM Halal Scanner?",
-        halal_faq_a1: "L'ASM Halal Scanner è uno strumento di screening automatico sviluppato per studenti e membri della comunità in Italia per ispezionare rapidamente gli ingredienti, individuare additivi proibiti (Haram) o dubbi (Mashbuh) e verificare la conformità Halal secondo gli standard di etichettatura italiani ed europei.",
+        halal_faq_q1: "Che cos'è l'ASM Halal Food Scanner?",
+        halal_faq_a1: "L'ASM Halal Food Scanner è uno strumento di screening automatico sviluppato per studenti e membri della comunità in Italia per ispezionare rapidamente gli ingredienti, individuare additivi proibiti (Haram) o dubbi (Mashbuh) e verificare la conformità Halal secondo gli standard di etichettatura italiani ed europei.",
         halal_faq_q2: "Questo scanner costituisce un parere religioso ufficiale (Fatwa)?",
         halal_faq_a2: "<strong>No.</strong> Lo scanner è un supporto informativo automatizzato. Analizza i testi degli ingredienti e gli additivi noti in base a criteri alimentari islamici consolidati. I produttori modificano frequentemente ricette, fornitori e linee di produzione. In caso di dubbio, consulta direttamente la confezione o un sapiente qualificato.",
         halal_faq_cat2: "2. Come Usare lo Scanner",
@@ -726,7 +726,7 @@ const ASM_I18N = {
         halal_faq_a7: "L'E120 (Carminio, Cocciniglia, Acido Carminico) è un colorante rosso ricavato da insetti essiccati (<em>Dactylopius coccus</em>). Secondo la maggioranza dei giuristi islamici, il consumo di coloranti derivati da insetti non è consentito.",
         halal_faq_q8: "Come vengono gestiti alcol e aceto?",
         halal_faq_a8: "<ul><li><strong>Segnalati (Haram):</strong> Alcol etilico aggiunto (<em>alcol etilico</em>), vino, rum, liquori e aromi alcolici usati come conservanti nei prodotti da forno (es. <em>tramezzini</em>, pane in cassetta, merendine).</li><li><strong>Consentiti (Halal):</strong> Aceto di fermentazione naturale (<em>aceto di vino</em>, <em>aceto balsamico</em>, aceto di mele), salsa di soia senza alcol aggiunto e polioli/alcoli dello zucchero non intossicanti (sorbitolo, xilitolo).</li></ul>",
-        halal_faq_q9: "Cosa dire riguardo a E471 (Mono- e Digliceridi degli Acidi Grassi)?",
+        halal_faq_q9: "Cosa dire riguardo a E471 (Mono- e Diglycerides degli Acidi Grassi)?",
         halal_faq_a9: "L'E471 e i relativi emulsionanti (E472a&ndash;f) possono derivare da grassi vegetali o animali. A meno che la confezione non specifichi <strong>&ldquo;100% vegetale&rdquo;</strong>, viene classificato come <strong>Mashbuh</strong> (dubbio).",
         halal_faq_cat5: "5. Risoluzione Problemi e Limitazioni",
         halal_faq_q10: "Perché compare &ldquo;Prodotto Non in Lista / Da Verificare&rdquo;?",
@@ -767,8 +767,8 @@ const ASM_I18N = {
         gallery_sub: "I ricordi dei nostri eventi passati, halaqat e incontri comunitari.",
         gallery_loading: "Caricamento galleria in corso...",
         gallery_recordings_heading: "Registrazioni delle Halaqa",
-        gallery_recordings_sub: "Vuoi vedere altre foto e registrazioni? Visita il nostro archivio OneDrive.",
-        gallery_onedrive_btn: "Visita il nostro OneDrive",
+        gallery_recordings_sub: "Vuoi vedere altre foto e registrazioni? Visita il nostro archivio Google Drive.",
+        gallery_onedrive_btn: "Visita il nostro Google Drive",
 
         // Jumu'ah Page
         jumuah_heading: "Preghiera del Venerdì (Jumu'ah)",
@@ -2658,27 +2658,17 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Universal Announcement Banner Loader
+    // Universal Announcement Banner Loader (reuses shared fetchSiteContent promise to avoid duplicate requests)
     async function initAnnouncementBanner() {
         const banner = document.getElementById('announcement-banner');
         const text = document.getElementById('announcement-text');
         if (!banner || !text) return;
 
-        // Give page-specific scripts 120ms to populate if present
         setTimeout(async () => {
             if (text.innerHTML.trim() !== '') return;
 
             try {
-                let data = null;
-                for (const url of ['https://admin.asmpolimi.it/api/content', '/api/content', '/data/content.json', 'data/content.json', 'api/content.json']) {
-                    try {
-                        const res = await fetch(url);
-                        if (res.ok) {
-                            data = await res.json();
-                            break;
-                        }
-                    } catch (e) { }
-                }
+                const data = await window.fetchSiteContent();
                 if (data && data.announcement && data.announcement.trim() !== '') {
                     if (text.innerHTML.trim() === '') {
                         text.innerHTML = formatAnnouncementHtml(data.announcement);
@@ -2735,28 +2725,71 @@ window.hideAnnouncementBanner = function () {
     }, 500);
 };
 
-// Universal Announcement Link Formatter (supports Markdown links [Text](url), raw URLs, or <a> tags)
-function formatAnnouncementHtml(rawText) {
-    if (!rawText) return '';
-    let text = rawText.trim();
-
-    // Check if it already contains HTML <a> tags
-    const hasHtmlLink = /<a\s+[^>]*href=["'][^"']+["'][^>]*>.*?<\/a>/i.test(text);
-
-    if (hasHtmlLink) {
-        return text.replace(/<a\s+([^>]*?)href=(["'])(.*?)\2([^>]*)>(.*?)<\/a>/gi, (match, before, quote, href, after, innerText) => {
-            const isExternal = href.startsWith('http://') || href.startsWith('https://');
-            const targetAttr = isExternal && !/target=/i.test(match) ? ' target="_blank" rel="noopener noreferrer"' : '';
-            const classAttr = /class=/i.test(match) ? '' : ' class="announcement-link"';
-            return `<a ${before}href="${href}"${classAttr}${targetAttr}${after}>${innerText}</a>`;
-        });
-    }
-
-    // Escape basic HTML entities to avoid broken tags, but preserve emojis & unicode
-    let escaped = text
+window.escapeHtml = function (val) {
+    return String(val ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+};
+
+window.fetchSiteContent = function (forceRefresh = false) {
+    if (!forceRefresh && window._siteContentPromise) {
+        return window._siteContentPromise;
+    }
+    const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    const urls = isLocalHost
+        ? ['/api/content', 'https://admin.asmpolimi.it/api/content', '/data/content.json', '/api/content.json']
+        : ['https://admin.asmpolimi.it/api/content', '/data/content.json', '/api/content.json'];
+    window._siteContentPromise = (async () => {
+        for (const url of urls) {
+            try {
+                const res = await fetch(url);
+                if (res.ok) return await res.json();
+            } catch (e) { }
+        }
+        return null;
+    })();
+    return window._siteContentPromise;
+};
+
+function isSafeAnnouncementUrl(rawUrl) {
+    const u = String(rawUrl || '').trim();
+    return /^(https?:\/\/|mailto:|tel:|\/|#)/i.test(u);
+}
+
+// Universal Announcement Link Formatter (supports Markdown links [Text](url), raw URLs, or <a> tags safely)
+function formatAnnouncementHtml(rawText) {
+    if (!rawText) return '';
+    const text = String(rawText).trim();
+
+    // Check if it already contains HTML <a> tags; tokenize so surrounding text & attributes cannot inject XSS
+    const htmlLinkRegex = /<a\s+[^>]*?href=(["'])(.*?)\1[^>]*>([\s\S]*?)<\/a>/gi;
+    if (htmlLinkRegex.test(text)) {
+        htmlLinkRegex.lastIndex = 0;
+        let out = '';
+        let lastIdx = 0;
+        let match;
+        while ((match = htmlLinkRegex.exec(text)) !== null) {
+            out += window.escapeHtml(text.slice(lastIdx, match.index));
+            const rawHref = match[2].trim();
+            const plainInner = match[3].replace(/<[^>]*>/g, '');
+            if (isSafeAnnouncementUrl(rawHref)) {
+                const isExternal = /^https?:\/\//i.test(rawHref);
+                const targetAttr = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
+                out += `<a href="${window.escapeHtml(rawHref)}" class="announcement-link"${targetAttr}>${window.escapeHtml(plainInner)}</a>`;
+            } else {
+                out += window.escapeHtml(plainInner);
+            }
+            lastIdx = htmlLinkRegex.lastIndex;
+        }
+        out += window.escapeHtml(text.slice(lastIdx));
+        return out;
+    }
+
+    // Escape basic HTML entities to avoid broken tags, while preserving emojis & unicode
+    let escaped = window.escapeHtml(text);
 
     // Convert Markdown links: [Label](URL)
     const mdLinkRegex = /\[([^\]]+)\]\(([^)\s]+)\)/g;
@@ -2765,10 +2798,11 @@ function formatAnnouncementHtml(rawText) {
 
     if (hasMarkdownLink) {
         escaped = escaped.replace(mdLinkRegex, (match, label, url) => {
-            const cleanUrl = url.trim();
-            const isExternal = cleanUrl.startsWith('http://') || cleanUrl.startsWith('https://');
+            const decodedUrl = url.trim().replace(/&amp;/g, '&');
+            if (!isSafeAnnouncementUrl(decodedUrl)) return label;
+            const isExternal = /^https?:\/\//i.test(decodedUrl);
             const targetAttr = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
-            return `<a href="${cleanUrl}" class="announcement-link"${targetAttr}>${label}</a>`;
+            return `<a href="${window.escapeHtml(decodedUrl)}" class="announcement-link"${targetAttr}>${label}</a>`;
         });
     } else {
         // Smart fallback: If admin didn't use brackets, automatically link "JOIN US" or "Join Us" to /register
@@ -2779,9 +2813,10 @@ function formatAnnouncementHtml(rawText) {
     }
 
     // Auto-link standalone URLs not preceded by href="
-    const standaloneUrlRegex = /(^|[\s])(https?:\/\/[^\s<]+)/g;
+    const standaloneUrlRegex = /(^|[\s])(https?:\/\/[^\s<"]+)/g;
     escaped = escaped.replace(standaloneUrlRegex, (match, space, url) => {
-        return `${space}<a href="${url}" class="announcement-link" target="_blank" rel="noopener noreferrer">${url}</a>`;
+        const decodedUrl = url.replace(/&amp;/g, '&');
+        return `${space}<a href="${window.escapeHtml(decodedUrl)}" class="announcement-link" target="_blank" rel="noopener noreferrer">${url}</a>`;
     });
 
     return escaped;

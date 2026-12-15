@@ -14,6 +14,7 @@ and cultural sessions with the Muslim Student Association at Politecnico di Mila
 hikes, and cultural sessions with the Muslim Student Association at Politecnico di Milano.{% endblock %}
 
 {% block extra_head %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <style>
     /* Event Registration Stepper & Form Styles (Matches register.html design system) */
     .reg-wrapper {
@@ -999,15 +1000,17 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
     }
 
     async function loadEventsData() {
-        let data = null;
-        for (const url of ['https://admin.asmpolimi.it/api/content', '/api/content', 'data/content.json', 'api/content.json']) {
-            try {
-                const response = await fetch(url);
-                if (response.ok) {
-                    data = await response.json();
-                    break;
-                }
-            } catch (e) { }
+        let data = typeof window.fetchSiteContent === 'function' ? await window.fetchSiteContent() : null;
+        if (!data) {
+            for (const url of ['https://admin.asmpolimi.it/api/content', '/api/content', '/data/content.json', '/api/content.json']) {
+                try {
+                    const response = await fetch(url);
+                    if (response.ok) {
+                        data = await response.json();
+                        break;
+                    }
+                } catch (e) { }
+            }
         }
 
         if (data && data.events) {
