@@ -131,7 +131,7 @@
     .ie-hero {
         position: relative;
         overflow: hidden;
-        padding: 4.5rem 0 3.75rem;
+        padding: 7.25rem 0 3.75rem;
         color: #ffffff;
         background: linear-gradient(135deg, #124a61 0%, #0f3b4d 55%, #92400e 100%);
     }
@@ -156,11 +156,17 @@
 
     .ie-breadcrumb {
         display: inline-flex;
+        flex-wrap: wrap;
+        justify-content: center;
         align-items: center;
-        gap: 0.45rem;
-        margin-bottom: 1.4rem;
-        font-size: 0.88rem;
-        color: rgba(255, 255, 255, 0.82);
+        gap: 0.4rem;
+        margin-bottom: 1.25rem;
+        padding: 0.35rem 0.85rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        font-size: 0.84rem;
+        color: rgba(255, 255, 255, 0.85);
     }
 
     .ie-breadcrumb a {
@@ -257,12 +263,17 @@
         gap: 2rem;
     }
 
+    .ie-content-wrap > * {
+        min-width: 0;
+    }
+
     .ie-card {
         background: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 20px;
         padding: 2rem;
         box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+        overflow-wrap: break-word;
     }
 
     .ie-section-title {
@@ -316,17 +327,26 @@
         box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
     }
 
+    .ie-practice-head {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        margin-bottom: 0.45rem;
+    }
+
     .ie-practice-icon {
         font-size: 1.65rem;
-        margin-bottom: 0.55rem;
-        display: block;
+        line-height: 1;
+        display: inline-block;
+        flex-shrink: 0;
     }
 
     .ie-practice-item h3 {
         font-size: 1.05rem;
         font-weight: 700;
         color: #0f3b4d;
-        margin: 0 0 0.45rem;
+        margin: 0;
+        line-height: 1.3;
     }
 
     .ie-practice-item p {
@@ -416,15 +436,41 @@
 
     .ie-other-card {
         display: flex;
-        flex-direction: column;
-        gap: 0.35rem;
-        padding: 1.2rem;
+        align-items: center;
+        gap: 0.85rem;
+        padding: 1.15rem 1.2rem;
         border-radius: 16px;
         background: #f8fafc;
         border: 1px solid #e2e8f0;
         text-decoration: none;
         color: inherit;
         transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ie-other-icon {
+        font-size: 1.65rem;
+        line-height: 1;
+        flex-shrink: 0;
+    }
+
+    .ie-other-body {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .ie-other-arrow {
+        color: #124a61;
+        font-weight: 800;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+        transition: transform 0.2s ease;
+    }
+
+    .ie-other-card:hover .ie-other-arrow {
+        transform: translateX(3px);
     }
 
     .ie-other-card:hover {
@@ -443,19 +489,195 @@
         font-size: 0.86rem;
     }
 
+    /* Dark Mode Support */
+    body.dark-mode .ie-main {
+        background: #0f172a;
+    }
+
+    body.dark-mode .ie-card {
+        background: #1e293b;
+        border-color: rgba(148, 163, 184, 0.18);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    body.dark-mode .ie-section-title,
+    body.dark-mode .ie-practice-item h3,
+    body.dark-mode .ie-other-card strong {
+        color: #f1f5f9;
+    }
+
+    body.dark-mode .ie-prose p,
+    body.dark-mode .ie-practice-item p,
+    body.dark-mode .ie-tips-list li,
+    body.dark-mode .ie-meta-note {
+        color: #cbd5e1;
+    }
+
+    body.dark-mode .ie-practice-item,
+    body.dark-mode .ie-tips-list li,
+    body.dark-mode .ie-other-card,
+    body.dark-mode .ie-meta-note {
+        background: rgba(15, 23, 42, 0.55);
+        border-color: rgba(148, 163, 184, 0.18);
+    }
+
+    body.dark-mode .ie-other-card span.ie-other-sub {
+        color: #94a3b8;
+    }
+
+    body.dark-mode .ie-other-arrow {
+        color: #fbbf24;
+    }
+
     @media (max-width: 640px) {
         .ie-hero {
-            padding: 3.5rem 0 2.75rem;
+            padding: calc(5.75rem + env(safe-area-inset-top, 0px)) 0 2.35rem;
+        }
+        .ie-breadcrumb {
+            font-size: 0.78rem;
+            padding: 0.3rem 0.7rem;
+            margin-bottom: 1rem;
+        }
+        .ie-badge {
+            font-size: 0.72rem;
+            padding: 0.34rem 0.78rem;
+            margin-bottom: 0.75rem;
+        }
+        .ie-arabic-title {
+            font-size: 1.7rem;
+            margin-bottom: 0.25rem;
+        }
+        .ie-hero h1 {
+            font-size: 1.95rem;
+            margin-bottom: 0.7rem;
+        }
+        .ie-lead {
+            font-size: 0.96rem;
+            line-height: 1.62;
+            margin-bottom: 1.35rem;
+        }
+        .ie-date-strip {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.55rem;
+            width: 100%;
+        }
+        .ie-date-chip {
+            justify-content: center;
+            text-align: center;
+            padding: 0.58rem 0.65rem;
+            font-size: 0.8rem;
+            border-radius: 12px;
+            min-height: 40px;
+        }
+        .ie-date-chip.countdown-chip {
+            grid-column: 1 / -1;
+            font-size: 0.88rem;
+            padding: 0.65rem 0.85rem;
+        }
+        .ie-main {
+            padding: 1.65rem 0 3rem;
+        }
+        .ie-content-wrap {
+            gap: 1.15rem;
         }
         .ie-card,
         .ie-quote-card {
-            padding: 1.45rem 1.2rem;
+            padding: 1.3rem 1.05rem;
+            border-radius: 16px;
         }
-        .ie-arabic-title {
-            font-size: 1.75rem;
+        .ie-section-title {
+            font-size: 1.18rem;
+            gap: 0.45rem;
+            margin-bottom: 0.8rem;
+            line-height: 1.3;
+        }
+        .ie-prose p {
+            font-size: 0.95rem;
+            line-height: 1.72;
+        }
+        .ie-meta-note {
+            padding: 0.8rem 0.95rem;
+            font-size: 0.86rem;
+            line-height: 1.55;
+        }
+        .ie-practices-grid {
+            grid-template-columns: 1fr;
+            gap: 0.8rem;
+            margin-top: 0.85rem;
+        }
+        .ie-practice-item {
+            padding: 1.05rem 1rem;
+            border-radius: 14px;
+        }
+        .ie-practice-head {
+            flex-direction: row;
+            align-items: center;
+            gap: 0.65rem;
+            margin-bottom: 0.4rem;
+        }
+        .ie-practice-icon {
+            font-size: 1.4rem;
+        }
+        .ie-practice-item h3 {
+            font-size: 0.98rem;
+        }
+        .ie-practice-item p {
+            font-size: 0.9rem;
+            line-height: 1.58;
         }
         .ie-quote-arabic {
-            font-size: 1.3rem;
+            font-size: 1.25rem;
+            line-height: 1.75;
+            margin-bottom: 0.75rem;
+        }
+        .ie-quote-text {
+            font-size: 0.96rem;
+            line-height: 1.65;
+        }
+        .ie-quote-ref {
+            font-size: 0.8rem;
+        }
+        .ie-tips-list {
+            gap: 0.65rem;
+            margin: 0.8rem 0 1.2rem;
+        }
+        .ie-tips-list li {
+            padding: 0.8rem 0.9rem;
+            font-size: 0.91rem;
+            line-height: 1.55;
+            gap: 0.6rem;
+        }
+        .ie-cta-row {
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+        .ie-cta-row .btn {
+            width: 100%;
+            min-height: 46px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 0.94rem;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+        }
+        .ie-other-grid {
+            grid-template-columns: 1fr;
+            gap: 0.7rem;
+            margin-top: 0.85rem;
+        }
+        .ie-other-card {
+            padding: 0.95rem 1rem;
+            border-radius: 14px;
+            min-height: 60px;
+        }
+        .ie-other-card strong {
+            font-size: 0.96rem;
+        }
+        .ie-other-card span.ie-other-sub {
+            font-size: 0.82rem;
         }
     }
 </style>
@@ -636,41 +858,49 @@
                 <div class="ie-practices-grid">
                     
                     <div class="ie-practice-item">
-                        <span class="ie-practice-icon">🕌</span>
-                        <h3>
-                            <span class="ie-lang-en">Morning Eid Prayer & Takbirat</span>
-                            <span class="ie-lang-it">Preghiera dell’Eid e Takbirat</span>
-                        </h3>
+                        <div class="ie-practice-head">
+                            <span class="ie-practice-icon">🕌</span>
+                            <h3>
+                                <span class="ie-lang-en">Morning Eid Prayer & Takbirat</span>
+                                <span class="ie-lang-it">Preghiera dell’Eid e Takbirat</span>
+                            </h3>
+                        </div>
                         <p class="ie-lang-en">Muslims gather early in the morning for the congregational Eid prayer, reciting Takbirat aloud. Unlike Eid al-Fitr, it is Sunnah to delay eating until after returning from the Eid prayer.</p>
                         <p class="ie-lang-it">I musulmani si riuniscono al mattino presto per la preghiera comunitaria recitando i Takbirat. A differenza dell’Eid al-Fitr, è Sunnah fare colazione dopo il rientro dalla preghiera.</p>
                     </div>
                     
                     <div class="ie-practice-item">
-                        <span class="ie-practice-icon">❤️</span>
-                        <h3>
-                            <span class="ie-lang-en">Qurbani / Udhiyah (Charitable Sharing)</span>
-                            <span class="ie-lang-it">Qurbani / Udhiyah (Condivisione Caritatevole)</span>
-                        </h3>
+                        <div class="ie-practice-head">
+                            <span class="ie-practice-icon">❤️</span>
+                            <h3>
+                                <span class="ie-lang-en">Qurbani / Udhiyah (Charitable Sharing)</span>
+                                <span class="ie-lang-it">Qurbani / Udhiyah (Condivisione Caritatevole)</span>
+                            </h3>
+                        </div>
                         <p class="ie-lang-en">Those who are financially able perform Qurbani (or arrange it through trusted humanitarian charities). Traditionally, the meat is shared in three parts: one for the needy, one for relatives/friends, and one for the household.</p>
                         <p class="ie-lang-it">Chi ne ha la possibilità economica compie il Qurbani (o lo affida a enti umanitari affidabili). Tradizionalmente la carne viene divisa in tre parti: una per i bisognosi, una per parenti e amici e una per la famiglia.</p>
                     </div>
                     
                     <div class="ie-practice-item">
-                        <span class="ie-practice-icon">🍲</span>
-                        <h3>
-                            <span class="ie-lang-en">Community Feasts & Hospitality</span>
-                            <span class="ie-lang-it">Pranzi Comunitari e Ospitalità</span>
-                        </h3>
+                        <div class="ie-practice-head">
+                            <span class="ie-practice-icon">🍲</span>
+                            <h3>
+                                <span class="ie-lang-en">Community Feasts & Hospitality</span>
+                                <span class="ie-lang-it">Pranzi Comunitari e Ospitalità</span>
+                            </h3>
+                        </div>
                         <p class="ie-lang-en">Families, students, and neighbors gather over warm meals, exchange gifts, and celebrate together across the festive days of Tashreeq (11th–13th of Dhu al-Hijjah).</p>
                         <p class="ie-lang-it">Famiglie, studenti e vicini si riuniscono per pasti condivisi, si scambiano doni e festeggiano insieme durante i giorni festivi di Tashreeq (11–13 Dhu al-Hijjah).</p>
                     </div>
                     
                     <div class="ie-practice-item">
-                        <span class="ie-practice-icon">🤲</span>
-                        <h3>
-                            <span class="ie-lang-en">Sincerity & Piety (Taqwa)</span>
-                            <span class="ie-lang-it">Sincerità e Devozione (Taqwa)</span>
-                        </h3>
+                        <div class="ie-practice-head">
+                            <span class="ie-practice-icon">🤲</span>
+                            <h3>
+                                <span class="ie-lang-en">Sincerity & Piety (Taqwa)</span>
+                                <span class="ie-lang-it">Sincerità e Devozione (Taqwa)</span>
+                            </h3>
+                        </div>
                         <p class="ie-lang-en">The Quran reminds us that the essence of sacrifice is not the ritual alone, but the sincerity, humility, and God-consciousness (Taqwa) in our hearts.</p>
                         <p class="ie-lang-it">Il Corano ci ricorda che l’essenza del sacrificio non è solo l’atto esteriore, ma la sincerità, l’umiltà e la consapevolezza di Allah (Taqwa) nei nostri cuori.</p>
                     </div>
@@ -738,37 +968,46 @@
                     
                     
                     <a href="/islamic-events/ramadan/" class="ie-other-card">
-                        <span style="font-size: 1.55rem;">🌙</span>
-                        <strong>
-                            <span class="ie-lang-en">Ramadan</span>
-                            <span class="ie-lang-it">Ramadan</span>
-                        </strong>
-                        <span class="ie-other-sub ie-lang-en">Holy Month of Fasting</span>
-                        <span class="ie-other-sub ie-lang-it">Mese Sacro del Digiuno</span>
+                        <span class="ie-other-icon">🌙</span>
+                        <span class="ie-other-body">
+                            <strong>
+                                <span class="ie-lang-en">Ramadan</span>
+                                <span class="ie-lang-it">Ramadan</span>
+                            </strong>
+                            <span class="ie-other-sub ie-lang-en">Holy Month of Fasting</span>
+                            <span class="ie-other-sub ie-lang-it">Mese Sacro del Digiuno</span>
+                        </span>
+                        <span class="ie-other-arrow" aria-hidden="true">&rarr;</span>
                     </a>
                     
                     
                     
                     <a href="/islamic-events/eid-fitr/" class="ie-other-card">
-                        <span style="font-size: 1.55rem;">✨</span>
-                        <strong>
-                            <span class="ie-lang-en">Eid al-Fitr</span>
-                            <span class="ie-lang-it">Eid al-Fitr</span>
-                        </strong>
-                        <span class="ie-other-sub ie-lang-en">Festival of Breaking the Fast</span>
-                        <span class="ie-other-sub ie-lang-it">Festa della Fine del Digiuno</span>
+                        <span class="ie-other-icon">✨</span>
+                        <span class="ie-other-body">
+                            <strong>
+                                <span class="ie-lang-en">Eid al-Fitr</span>
+                                <span class="ie-lang-it">Eid al-Fitr</span>
+                            </strong>
+                            <span class="ie-other-sub ie-lang-en">Festival of Breaking the Fast</span>
+                            <span class="ie-other-sub ie-lang-it">Festa della Fine del Digiuno</span>
+                        </span>
+                        <span class="ie-other-arrow" aria-hidden="true">&rarr;</span>
                     </a>
                     
                     
                     
                     <a href="/islamic-events/arafah/" class="ie-other-card">
-                        <span style="font-size: 1.55rem;">⛰️</span>
-                        <strong>
-                            <span class="ie-lang-en">Day of Arafah</span>
-                            <span class="ie-lang-it">Giorno di Arafah</span>
-                        </strong>
-                        <span class="ie-other-sub ie-lang-en">Pinnacle of Hajj</span>
-                        <span class="ie-other-sub ie-lang-it">Culmine del Pellegrinaggio Hajj</span>
+                        <span class="ie-other-icon">⛰️</span>
+                        <span class="ie-other-body">
+                            <strong>
+                                <span class="ie-lang-en">Day of Arafah</span>
+                                <span class="ie-lang-it">Giorno di Arafah</span>
+                            </strong>
+                            <span class="ie-other-sub ie-lang-en">Pinnacle of Hajj</span>
+                            <span class="ie-other-sub ie-lang-it">Culmine del Pellegrinaggio Hajj</span>
+                        </span>
+                        <span class="ie-other-arrow" aria-hidden="true">&rarr;</span>
                     </a>
                     
                     
