@@ -2159,6 +2159,175 @@ student-friendly halal dining and food options around Politecnico di Milano camp
         }
     }
 
+    // Extract normalized English taxonomy tags from Open Food Facts (e.g., en:pork-gelatin -> pork gelatin, en:e471 -> e471)
+    function extractOffEnglishTagsText(product) {
+        if (!product || typeof product !== 'object') return '';
+        const tags = [];
+        const addTags = (arr) => {
+            if (!Array.isArray(arr)) return;
+            for (const raw of arr) {
+                if (typeof raw !== 'string') continue;
+                const trimmed = raw.trim().toLowerCase();
+                if (!trimmed.startsWith('en:')) continue;
+                const clean = trimmed.slice(3).replace(/-/g, ' ').trim();
+                if (clean) tags.push(clean);
+            }
+        };
+        addTags(product.ingredients_tags);
+        addTags(product.additives_tags);
+        return tags.join(', ');
+    }
+
+    // Pick the best available ingredients text, preferring English or Italian from Open Food Facts
+    function resolveBestIngredientsText(product) {
+        if (!product || typeof product !== 'object') return { text: '', fromEnItField: false };
+        const enText = typeof product.ingredients_text_en === 'string' ? product.ingredients_text_en.trim() : '';
+        if (enText) return { text: enText, fromEnItField: true };
+        const itText = typeof product.ingredients_text_it === 'string' ? product.ingredients_text_it.trim() : '';
+        if (itText) return { text: itText, fromEnItField: true };
+        const baseText = typeof product.ingredients_text === 'string' ? product.ingredients_text.trim() : '';
+        if (baseText) return { text: baseText, fromEnItField: false };
+        for (const [key, val] of Object.entries(product)) {
+            if (key.startsWith('ingredients_text_') && !key.includes('with_allergens') && typeof val === 'string' && val.trim()) {
+                return { text: val.trim(), fromEnItField: false };
+            }
+        }
+        return { text: '', fromEnItField: false };
+    }
+
+    // Detect whether an ingredients list is likely already in English or Italian
+    function isLikelyEnglishOrItalian(text, product = null) {
+        if (!text || typeof text !== 'string') return true;
+        const clean = text.trim();
+        if (!clean || clean.length < 3) return true;
+
+        // Non-Latin scripts (Arabic, Cyrillic, Greek, CJK, Japanese, Korean, Hebrew, Thai, Devanagari)
+        if (/[\u0400-\u04FF\u0590-\u05FF\u0600-\u06FF\u0370-\u03FF\u0900-\u097F\u0E00-\u0E7F\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/.test(clean)) {
+            return false;
+        }
+
+        const lower = clean.toLowerCase();
+
+        // Strong non-EN/IT Latin diacritics (German, French, Spanish, Turkish, Polish, Portuguese, Nordic)
+        if (/[ßäöüçœñğşıİłłęąśźżćńøåæãõ]/.test(clean)) {
+            return false;
+        }
+
+        // Common French, German, Spanish, Dutch, Turkish, Polish food-label stopwords
+        const foreignWordRegex = /\b(zutaten|zucker|wasser|weizenmehl|milch|pflanzliche|pflanzliches|schwein|schweinefleisch|schmalz|speisegelatine|speisesalz|molkenpulver|säuerungsmittel|emulgator|farbstoff|konservierungsstoff|sucre|farine|ble|blé|lait|beurre|huile|oeufs|œufs|porc|saindoux|gelatine|gélatine|lactoserum|lactosérum|emulsifiant|émulsifiant|arome|arôme|sel|eau|azucar|azúcar|agua|harina|trigo|leche|aceite|manteca|cerdo|huevo|huevos|emulgente|ingredientes|ingrediënten|suiker|tarwebloem|melk|varkens|zout|içindekiler|seker|şeker|bugday|buğday|sut|süt|domuz|yagi|yağı|tuz|składniki|cukier|woda|mleko|wieprzowina)\b/i;
+        const foreignHits = (lower.match(new RegExp(foreignWordRegex.source, 'gi')) || []).length;
+
+        const enItWordRegex = /\b(water|sugar|salt|flour|wheat|milk|oil|butter|eggs?|yeast|starch|cream|cocoa|flavouring|flavoring|emulsifier|preservative|stabilizer|acidity|regulator|contains|ingredients|acqua|zucchero|sale|farina|frumento|grano|latte|olio|burro|uova|lievito|amido|panna|cacao|aromi|emulsionante|conservante|stabilizzante|correttore|ingredienti|può contenere)\b/i;
+        const enItHits = (lower.match(new RegExp(enItWordRegex.source, 'gi')) || []).length;
+
+        if (foreignHits >= 2 && foreignHits >= enItHits) {
+            return false;
+        }
+
+        // Respect Open Food Facts language metadata when neither EN nor IT text was available
+        if (product && product.lang && !['en', 'it'].includes(String(product.lang).toLowerCase())) {
+            if (enItHits < 2) {
+                return false;
+            }
+        }
+
+        if (foreignHits >= 1 && enItHits === 0) {
+            return false;
+        }
+
+        return true;
+    }
+
+    // Translate non-English / non-Italian ingredients into English before Halal classification
+    async function translateIngredientsToEnglish(text) {
+        const clean = String(text || '').trim();
+        if (!clean) return { translatedText: '', detectedLanguage: '', wasTranslated: false };
+
+        // 1. Try ASM backend Gemini-powered food-grade ingredient translator
+        const endpoints = [
+            window.location.origin.includes('localhost') ? '/api/halal/translate-ingredients' : 'https://admin.asmpolimi.it/api/halal/translate-ingredients',
+            '/api/halal/translate-ingredients'
+        ];
+
+        for (const ep of endpoints) {
+            try {
+                const resp = await fetch(ep, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: clean.slice(0, 3000) })
+                });
+                if (resp.ok) {
+                    const data = await resp.json();
+                    if (data && data.success && data.translated_text) {
+                        return {
+                            translatedText: data.translated_text.trim(),
+                            detectedLanguage: data.detected_language || '',
+                            wasTranslated: Boolean(data.was_translated)
+                        };
+                    }
+                }
+            } catch (e) { }
+        }
+
+        // 2. Client-side fallback via public Google Translate endpoint
+        try {
+            const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q=${encodeURIComponent(clean.slice(0, 2500))}`;
+            const resp = await fetch(url);
+            if (resp.ok) {
+                const data = await resp.json();
+                if (Array.isArray(data) && Array.isArray(data[0])) {
+                    const translated = data[0].map(part => (Array.isArray(part) ? part[0] : '')).join('').trim();
+                    const detectedLang = typeof data[2] === 'string' ? data[2].toLowerCase() : '';
+                    if (translated) {
+                        return {
+                            translatedText: translated,
+                            detectedLanguage: detectedLang,
+                            wasTranslated: detectedLang !== 'en' && detectedLang !== 'it'
+                        };
+                    }
+                }
+            }
+        } catch (e) {
+            console.warn('Fallback ingredient translation failed:', e);
+        }
+
+        return { translatedText: '', detectedLanguage: '', wasTranslated: false };
+    }
+
+    // Prepare product ingredients: pick EN/IT if present, capture OFF English tags, and auto-translate foreign lists
+    async function prepareProductForAnalysis(product) {
+        if (!product || typeof product !== 'object') return product;
+
+        const { text: bestText, fromEnItField } = resolveBestIngredientsText(product);
+        if (bestText) {
+            product.ingredients_text = bestText;
+        }
+        const offTagsText = extractOffEnglishTagsText(product);
+        if (offTagsText) {
+            product._off_en_tags_text = offTagsText;
+        }
+
+        const raw = (product.ingredients_text || '').trim();
+        if (!raw || raw.includes('No ingredients list available')) {
+            return product;
+        }
+
+        if (!fromEnItField && !isLikelyEnglishOrItalian(raw, product)) {
+            const tr = await translateIngredientsToEnglish(raw);
+            if (tr.translatedText && tr.wasTranslated) {
+                product.original_ingredients_text = raw;
+                product.ingredients_text = tr.translatedText;
+                product.was_translated = true;
+                product.detected_language = tr.detectedLanguage || '';
+                product.translation_failed = false;
+            } else if (!tr.translatedText) {
+                product.translation_failed = true;
+            }
+        }
+
+        return product;
+    }
+
     // Display results block
     function displayResults(product, customAnalysis = null, skipReport = false) {
         const resultsDiv = document.getElementById('scanner-results');
@@ -2191,9 +2360,27 @@ student-friendly halal dining and food options around Politecnico di Milano camp
         const img = extractProductImageUrl(product);
         const isAiPhotoScan = product.source === 'gemini_vision';
 
-        // Run analysis
+        // Run analysis (include Open Food Facts normalized English tags if available)
         const labels = product.labels || '';
-        const analysis = customAnalysis || analyzeProductIngredients(hasIngredients ? ingredients : '', (name + ' ' + labels).trim(), hasIngredients);
+        const analysisIngredientsText = [
+            hasIngredients ? ingredients : '',
+            product._off_en_tags_text || ''
+        ].filter(Boolean).join(', ');
+        let analysis = customAnalysis || analyzeProductIngredients(analysisIngredientsText, (name + ' ' + labels).trim(), hasIngredients);
+
+        // Safety guard: never silently classify untranslated non-EN/IT ingredients as Halal
+        if (!customAnalysis && product.translation_failed && analysis.status === 'halal' && !analysis.certified) {
+            analysis = {
+                status: 'mashbuh',
+                reasons: [{
+                    word: isIt ? 'Lingua non tradotta' : 'Untranslated Language',
+                    reason: isIt
+                        ? 'Gli ingredienti non sono in italiano o inglese e la traduzione automatica non è riuscita. Verifica manualmente o segnala per revisione.'
+                        : 'Ingredients are not in English or Italian and automatic translation failed. Please verify manually or flag for admin review.'
+                }],
+                certified: false
+            };
+        }
 
         window._lastHalalResult = { product, customAnalysis };
 
@@ -2354,6 +2541,15 @@ student-friendly halal dining and food options around Politecnico di Milano camp
 
                     <hr style="margin: 1.15rem 0; border: 0; border-top: 1px solid #e5e7eb;">
                     <h4 style="margin-bottom: 0.45rem; color: var(--color-primary); font-size: 1.05rem;">${isIt ? 'Elenco Ingredienti:' : 'Ingredients List:'}</h4>
+                    ${product.was_translated ? `
+                    <div style="margin-bottom: 0.65rem; padding: 0.55rem 0.8rem; border-radius: 8px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; font-size: 0.83rem; line-height: 1.45;">
+                        <span>🌐 ${isIt ? 'Ingredienti tradotti automaticamente in inglese per l\'analisi Halal' : 'Ingredients automatically translated to English for Halal analysis'}${product.detected_language ? ` (${escapeHtml(product.detected_language.toUpperCase())} &rarr; EN)` : ''}.</span>
+                        ${product.original_ingredients_text ? `
+                        <details style="margin-top: 0.35rem;">
+                            <summary style="cursor: pointer; font-weight: 600;">${isIt ? 'Mostra testo originale' : 'Show original text'}</summary>
+                            <p style="margin: 0.35rem 0 0; color: #475569; font-size: 0.82rem; word-break: break-word;">${escapeHtml(product.original_ingredients_text)}</p>
+                        </details>` : ''}
+                    </div>` : ''}
                     <p style="font-size: 0.92rem; color: var(--color-text-light); line-height: 1.55; word-break: break-word;">
                         ${highlightedIngredients}
                     </p>
@@ -2668,14 +2864,16 @@ student-friendly halal dining and food options around Politecnico di Milano camp
             if (!response.ok) throw new Error("Server error fetching product.");
 
             const data = await response.json();
-            loader.classList.add('hidden');
 
             if (data.status === 1 && data.product) {
                 const prod = data.product;
                 prod.code = barcode;
                 prod.source = 'openfoodfacts';
+                await prepareProductForAnalysis(prod);
+                loader.classList.add('hidden');
                 displayResults(prod);
             } else {
+                loader.classList.add('hidden');
                 // Product not found in Open Food Facts or Custom DB -> Display Not Listed Card & Report to Admin
                 const currentLang = window.currentLang || localStorage.getItem('site_lang') || 'en';
                 const isIt = currentLang === 'it';
@@ -2723,7 +2921,7 @@ student-friendly halal dining and food options around Politecnico di Milano camp
     }
 
     // Ingredients Text Form Submit
-    function handleIngredientsSubmit(e) {
+    async function handleIngredientsSubmit(e) {
         e.preventDefault();
         const text = document.getElementById('ingredients-input').value.trim();
         if (!text) return;
@@ -2736,17 +2934,17 @@ student-friendly halal dining and food options around Politecnico di Milano camp
         errorDiv.classList.add('hidden');
         resultsDiv.classList.add('hidden');
 
-        setTimeout(() => {
-            loader.classList.add('hidden');
-            const parsedProduct = {
-                product_name: "Manual Text Analysis",
-                brands: "User Entered",
-                ingredients_text: text,
-                image_url: "",
-                source: 'manual'
-            };
-            displayResults(parsedProduct);
-        }, 500);
+        const parsedProduct = {
+            product_name: "Manual Text Analysis",
+            brands: "User Entered",
+            ingredients_text: text,
+            image_url: "",
+            source: 'manual'
+        };
+
+        await prepareProductForAnalysis(parsedProduct);
+        loader.classList.add('hidden');
+        displayResults(parsedProduct);
     }
 
     // Camera Scanner Variables
@@ -3228,6 +3426,8 @@ student-friendly halal dining and food options around Politecnico di Milano camp
             product_name: data.product_name || (isIt ? "Scansione Etichetta (IA)" : "Label AI Scan"),
             brands: data.brand || (isIt ? "Acquisizione Visiva" : "Visual Capture"),
             ingredients_text: rawIngredients,
+            was_translated: Boolean(data.translated),
+            detected_language: data.original_language || '',
             image_url: visualPreviewDataUrl,
             source: 'gemini_vision'
         };
