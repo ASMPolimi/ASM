@@ -209,7 +209,9 @@
                     <div class="ticket-actions">
                         <button type="button" id="ticket-save-btn" class="btn btn-primary" style="font-weight: 700;"
                             data-i18n="ticket_save_gallery_btn">Save to Gallery</button>
+                        <a id="ticket-feedback-btn" href="#" class="btn hidden" style="font-weight: 700; text-decoration: none; background: #fffbeb; color: #b45309; border: 1.5px solid #fcd34d; border-radius: 10px;">⭐ Rate This Event (30 sec)</a>
                     </div>
+                    <p id="ticket-feedback-done" class="ticket-note hidden" style="color: #047857; font-weight: 700;"></p>
                     <p id="ticket-save-status" class="ticket-note hidden" style="color: #047857; font-weight: 600;"></p>
                     <p class="ticket-note" data-i18n="ticket_personal_note">This ticket is personal. Please do not share it.</p>
                 </div>
@@ -274,6 +276,24 @@
             } else if (ticket.checked_in) {
                 banner.className = 'ticket-status-banner ok';
                 banner.textContent = t('ticket_checked_in') || 'Checked in. Enjoy the event!';
+            }
+
+            // Automatic post-event feedback CTA on ticket page
+            const fbBtn = el('ticket-feedback-btn');
+            const fbDone = el('ticket-feedback-done');
+            if (fbBtn && fbDone) {
+                fbBtn.classList.add('hidden');
+                fbDone.classList.add('hidden');
+                if (!ticket.cancelled && ticket.event_id) {
+                    if (ticket.has_feedback) {
+                        fbDone.textContent = lang === 'it' ? '✅ Grazie per aver inviato il tuo feedback!' : '✅ Thank you for submitting your feedback!';
+                        fbDone.classList.remove('hidden');
+                    } else if (ticket.feedback_open) {
+                        fbBtn.href = `/event-feedback?event=${encodeURIComponent(ticket.event_id)}&ticket=${encodeURIComponent(token)}`;
+                        fbBtn.textContent = lang === 'it' ? '⭐ Valuta questo evento (30 sec)' : '⭐ Rate This Event (30 sec)';
+                        fbBtn.classList.remove('hidden');
+                    }
+                }
             }
         }
 

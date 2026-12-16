@@ -1217,6 +1217,12 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
         const padX = isMobile ? 48 : 36;
         const padY = isMobile ? 42 : 36;
 
+        // Keep default framing focused on central Milan (excluding outer towns like Saronno/Lodi from initial fitBounds)
+        const isCoreMilan = (coords) => (
+            coords[0] >= 45.43 && coords[0] <= 45.52 &&
+            coords[1] >= 9.12 && coords[1] <= 9.27
+        );
+
         if (activeCategory === 'campus') {
             const campusCoords = PRAYER_LOCATIONS.filter(l => l.category === 'campus').map(l => l.coords);
             prayerMap.fitBounds(campusCoords, {
@@ -1225,14 +1231,18 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                 animate: true
             });
         } else if (activeCategory === 'mosque') {
-            const mosqueCoords = PRAYER_LOCATIONS.filter(l => l.category === 'mosque').map(l => l.coords);
+            const mosqueCoords = PRAYER_LOCATIONS
+                .filter(l => l.category === 'mosque' && isCoreMilan(l.coords))
+                .map(l => l.coords);
             prayerMap.fitBounds(mosqueCoords, {
                 padding: [padY, padX],
                 maxZoom: isMobile ? 12 : 13,
                 animate: true
             });
         } else {
-            const allCoords = PRAYER_LOCATIONS.map(l => l.coords);
+            const allCoords = PRAYER_LOCATIONS
+                .filter(l => isCoreMilan(l.coords))
+                .map(l => l.coords);
             prayerMap.fitBounds(allCoords, {
                 padding: [padY, padX],
                 maxZoom: isMobile ? 11.8 : 12.5,

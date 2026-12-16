@@ -1,0 +1,527 @@
+{% extends 'base.html' %}
+
+{% block announcement_banner %}{% endblock %}
+{% block title %}Event Feedback (30 Seconds) | ASM Polimi{% endblock %}
+{% block meta_description %}Share quick, anonymous 30-second feedback about an ASM Polimi event to help us improve future student activities at Politecnico di Milano.{% endblock %}
+{% block canonical_url %}https://asmpolimi.it/event-feedback{% endblock %}
+
+{% block extra_head %}
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<style>
+    html[lang="it"] .fb-en { display: none !important; }
+    html:not([lang="it"]) .fb-it { display: none !important; }
+
+    .fb-section {
+        min-height: 82vh;
+        padding: 6.5rem 0 4rem;
+        background: #f8fafc;
+    }
+
+    .fb-card {
+        max-width: 560px;
+        margin: 0 auto;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 18px 44px rgba(18, 74, 97, 0.1);
+    }
+
+    .fb-header {
+        background: linear-gradient(135deg, #0f3b4d 0%, #124a61 100%);
+        color: #ffffff;
+        padding: 1.75rem 1.5rem 1.5rem;
+        text-align: center;
+    }
+
+    .fb-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.3rem 0.8rem;
+        border-radius: 999px;
+        background: rgba(251, 191, 36, 0.2);
+        border: 1px solid rgba(253, 230, 138, 0.45);
+        color: #fde68a;
+        font-size: 0.78rem;
+        font-weight: 700;
+        margin-bottom: 0.7rem;
+    }
+
+    .fb-header h1 {
+        margin: 0 0 0.35rem;
+        font-size: 1.5rem;
+        color: #ffffff;
+        line-height: 1.25;
+    }
+
+    .fb-meta {
+        font-size: 0.88rem;
+        color: rgba(255, 255, 255, 0.85);
+        margin: 0;
+    }
+
+    .fb-verified-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        margin-top: 0.75rem;
+        padding: 0.28rem 0.75rem;
+        border-radius: 999px;
+        background: rgba(16, 185, 129, 0.22);
+        border: 1px solid rgba(110, 231, 183, 0.45);
+        color: #a7f3d0;
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+
+    .fb-body {
+        padding: 1.65rem 1.5rem 1.85rem;
+    }
+
+    .fb-group {
+        margin-bottom: 1.35rem;
+    }
+
+    .fb-label {
+        display: block;
+        font-weight: 700;
+        font-size: 0.96rem;
+        color: #0f3b4d;
+        margin-bottom: 0.55rem;
+    }
+
+    .fb-stars {
+        display: flex;
+        gap: 0.45rem;
+        justify-content: flex-start;
+    }
+
+    .fb-star-btn {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        border: 1.5px solid #e2e8f0;
+        background: #f8fafc;
+        font-size: 1.55rem;
+        line-height: 1;
+        color: #cbd5e1;
+        cursor: pointer;
+        transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .fb-star-btn:hover {
+        transform: scale(1.06);
+        border-color: #fbbf24;
+    }
+
+    .fb-star-btn.active {
+        color: #f59e0b;
+        background: #fffbeb;
+        border-color: #f59e0b;
+    }
+
+    .fb-toggle-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.65rem;
+    }
+
+    .fb-toggle-btn {
+        padding: 0.72rem 0.9rem;
+        border-radius: 12px;
+        border: 1.5px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        font-weight: 700;
+        font-size: 0.92rem;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        min-height: 46px;
+    }
+
+    .fb-toggle-btn.selected {
+        background: #124a61;
+        border-color: #124a61;
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(18, 74, 97, 0.22);
+    }
+
+    .fb-textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0.8rem 0.95rem;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 12px;
+        font: inherit;
+        font-size: 0.94rem;
+        resize: vertical;
+        min-height: 92px;
+    }
+
+    .fb-textarea:focus {
+        outline: none;
+        border-color: #124a61;
+        box-shadow: 0 0 0 3px rgba(18, 74, 97, 0.14);
+    }
+
+    .fb-submit-btn {
+        width: 100%;
+        min-height: 50px;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 800;
+    }
+
+    .fb-privacy-note {
+        margin: 0.85rem 0 0;
+        font-size: 0.8rem;
+        color: #64748b;
+        text-align: center;
+        line-height: 1.45;
+    }
+
+    .fb-state-box {
+        padding: 2.25rem 1.5rem;
+        text-align: center;
+    }
+
+    .fb-state-icon {
+        font-size: 2.8rem;
+        margin-bottom: 0.65rem;
+    }
+
+    .fb-error-banner {
+        margin-bottom: 1rem;
+        padding: 0.7rem 0.95rem;
+        border-radius: 10px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #b91c1c;
+        font-size: 0.88rem;
+        font-weight: 600;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 640px) {
+        .fb-section {
+            padding: calc(5.5rem + env(safe-area-inset-top, 0px)) 0 2.5rem;
+        }
+        .fb-body {
+            padding: 1.35rem 1.1rem 1.5rem;
+        }
+        .fb-star-btn {
+            flex: 1;
+            width: auto;
+            height: 48px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="fb-section">
+    <div class="container">
+        <div class="fb-card">
+            <div class="fb-header">
+                <div class="fb-pill">
+                    <span>⭐</span>
+                    <span class="fb-en">30-Second Anonymous Feedback</span>
+                    <span class="fb-it">Feedback Anonimo (30 Secondi)</span>
+                </div>
+                <h1 id="fb-event-title">ASM Polimi Event</h1>
+                <p id="fb-event-meta" class="fb-meta"></p>
+                <div id="fb-verified-badge" class="fb-verified-tag hidden">
+                    <span>✅</span>
+                    <span class="fb-en">Verified Attendee</span>
+                    <span class="fb-it">Partecipante Verificato</span>
+                </div>
+            </div>
+
+            <div id="fb-loading" class="fb-state-box">
+                <span class="fb-en">Loading feedback form...</span>
+                <span class="fb-it">Caricamento del modulo feedback...</span>
+            </div>
+
+            <div id="fb-not-found" class="fb-state-box hidden">
+                <div class="fb-state-icon">🔍</div>
+                <h2 style="margin: 0 0 0.5rem; color: #0f3b4d;">
+                    <span class="fb-en">Event Not Found</span>
+                    <span class="fb-it">Evento Non Trovato</span>
+                </h2>
+                <p style="color: #64748b; margin: 0 0 1.25rem;">
+                    <span class="fb-en">Please open this page using the feedback link or QR code provided for your event.</span>
+                    <span class="fb-it">Apri questa pagina usando il link o il QR code di feedback fornito per il tuo evento.</span>
+                </p>
+                <a href="/events" class="btn btn-primary" style="text-decoration: none;">
+                    <span class="fb-en">Browse Events</span>
+                    <span class="fb-it">Vai agli Eventi</span>
+                </a>
+            </div>
+
+            <div id="fb-already-box" class="fb-state-box hidden">
+                <div class="fb-state-icon">💚</div>
+                <h2 style="margin: 0 0 0.5rem; color: #0f3b4d;">
+                    <span class="fb-en">Feedback Already Received!</span>
+                    <span class="fb-it">Feedback Già Inviato!</span>
+                </h2>
+                <p style="color: #475569; margin: 0 0 1.25rem;">
+                    <span class="fb-en">JazakAllahu Khayran — your rating for this event has already been recorded.</span>
+                    <span class="fb-it">JazakAllahu Khayran — la tua valutazione per questo evento è già stata registrata.</span>
+                </p>
+                <a href="/events" class="btn btn-primary" style="text-decoration: none;">
+                    <span class="fb-en">Explore Upcoming Events</span>
+                    <span class="fb-it">Scopri i Prossimi Eventi</span>
+                </a>
+            </div>
+
+            <div id="fb-success-box" class="fb-state-box hidden">
+                <div class="fb-state-icon">🎉</div>
+                <h2 style="margin: 0 0 0.5rem; color: #15803d;">
+                    <span class="fb-en">Thank You for Your Feedback!</span>
+                    <span class="fb-it">Grazie per il Tuo Feedback!</span>
+                </h2>
+                <p style="color: #475569; margin: 0 0 1.35rem;">
+                    <span class="fb-en">Your anonymous input helps ASM Polimi organize even better events at Politecnico di Milano.</span>
+                    <span class="fb-it">Il tuo contributo anonimo aiuta ASM Polimi a organizzare eventi ancora migliori al Politecnico di Milano.</span>
+                </p>
+                <a href="/" class="btn btn-primary" style="text-decoration: none;">
+                    <span class="fb-en">Back to ASM Polimi</span>
+                    <span class="fb-it">Torna a ASM Polimi</span>
+                </a>
+            </div>
+
+            <form id="fb-form" class="fb-body hidden" novalidate>
+                <div id="fb-error" class="fb-error-banner hidden" role="alert"></div>
+
+                <div class="fb-group">
+                    <span class="fb-label">
+                        <span class="fb-en">1. Overall experience *</span>
+                        <span class="fb-it">1. Esperienza complessiva *</span>
+                    </span>
+                    <div class="fb-stars" id="stars-overall" role="radiogroup" aria-label="Overall rating">
+                        <button type="button" class="fb-star-btn" data-val="1" aria-label="1 star">★</button>
+                        <button type="button" class="fb-star-btn" data-val="2" aria-label="2 stars">★</button>
+                        <button type="button" class="fb-star-btn" data-val="3" aria-label="3 stars">★</button>
+                        <button type="button" class="fb-star-btn" data-val="4" aria-label="4 stars">★</button>
+                        <button type="button" class="fb-star-btn" data-val="5" aria-label="5 stars">★</button>
+                    </div>
+                </div>
+
+                <div class="fb-group">
+                    <span class="fb-label">
+                        <span class="fb-en">2. Organization &amp; logistics *</span>
+                        <span class="fb-it">2. Organizzazione e logistica *</span>
+                    </span>
+                    <div class="fb-stars" id="stars-org" role="radiogroup" aria-label="Organization rating">
+                        <button type="button" class="fb-star-btn" data-val="1" aria-label="1 star">★</button>
+                        <button type="button" class="fb-star-btn" data-val="2" aria-label="2 stars">★</button>
+                        <button type="button" class="fb-star-btn" data-val="3" aria-label="3 stars">★</button>
+                        <button type="button" class="fb-star-btn" data-val="4" aria-label="4 stars">★</button>
+                        <button type="button" class="fb-star-btn" data-val="5" aria-label="5 stars">★</button>
+                    </div>
+                </div>
+
+                <div class="fb-group">
+                    <span class="fb-label">
+                        <span class="fb-en">3. Would you recommend ASM events to a friend?</span>
+                        <span class="fb-it">3. Consiglieresti gli eventi ASM a un amico?</span>
+                    </span>
+                    <div class="fb-toggle-row" id="toggle-recommend">
+                        <button type="button" class="fb-toggle-btn selected" data-val="1">👍 <span class="fb-en">Yes</span><span class="fb-it">Sì</span></button>
+                        <button type="button" class="fb-toggle-btn" data-val="0">👎 <span class="fb-en">No</span><span class="fb-it">No</span></button>
+                    </div>
+                </div>
+
+                <div class="fb-group">
+                    <span class="fb-label">
+                        <span class="fb-en">4. Are you a Politecnico di Milano student?</span>
+                        <span class="fb-it">4. Sei uno studente del Politecnico di Milano?</span>
+                    </span>
+                    <div class="fb-toggle-row" id="toggle-polimi">
+                        <button type="button" class="fb-toggle-btn selected" data-val="1">🎓 <span class="fb-en">Yes</span><span class="fb-it">Sì</span></button>
+                        <button type="button" class="fb-toggle-btn" data-val="0">🌍 <span class="fb-en">External / Guest</span><span class="fb-it">Esterno / Ospite</span></button>
+                    </div>
+                </div>
+
+                <div class="fb-group">
+                    <label for="fb-comment" class="fb-label">
+                        <span class="fb-en">5. What went well or what can we improve? (optional)</span>
+                        <span class="fb-it">5. Cosa ti è piaciuto o cosa possiamo migliorare? (facoltativo)</span>
+                    </label>
+                    <textarea id="fb-comment" class="fb-textarea" maxlength="1000" placeholder="Share a quick thought... / Scrivi un breve commento..."></textarea>
+                </div>
+
+                <button type="submit" id="fb-submit-btn" class="btn btn-primary fb-submit-btn">
+                    <span class="fb-en">Submit Anonymous Feedback</span>
+                    <span class="fb-it">Invia Feedback Anonimo</span>
+                </button>
+                <p class="fb-privacy-note">
+                    <span class="fb-en">🔒 100% anonymous — your name and email are never stored with your rating.</span>
+                    <span class="fb-it">🔒 100% anonimo — nome ed email non vengono mai salvati con la tua valutazione.</span>
+                </p>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    const params = new URLSearchParams(window.location.search);
+    const eventParam = (params.get('event') || '').trim();
+    const ticketParam = (params.get('ticket') || '').trim();
+    const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    const apiBases = isLocal
+        ? ['', 'https://admin.asmpolimi.it']
+        : ['https://admin.asmpolimi.it', 'https://asmpolimi.onrender.com'];
+
+    let activeBase = apiBases[0];
+    let resolvedEventId = null;
+    let overallRating = 0;
+    let orgRating = 0;
+    let wouldRecommend = 1;
+    let isPolimiStudent = 1;
+
+    function getDeviceId() {
+        let id = localStorage.getItem('asm_fb_device_id');
+        if (!id) {
+            id = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+            try { localStorage.setItem('asm_fb_device_id', id); } catch (e) { }
+        }
+        return id;
+    }
+
+    function wireStars(containerId, onChange) {
+        const box = document.getElementById(containerId);
+        const btns = Array.from(box.querySelectorAll('.fb-star-btn'));
+        btns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const val = parseInt(btn.getAttribute('data-val'), 10);
+                onChange(val);
+                btns.forEach(b => {
+                    const bv = parseInt(b.getAttribute('data-val'), 10);
+                    b.classList.toggle('active', bv <= val);
+                });
+            });
+        });
+    }
+
+    function wireToggle(containerId, onChange) {
+        const box = document.getElementById(containerId);
+        const btns = Array.from(box.querySelectorAll('.fb-toggle-btn'));
+        btns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const val = parseInt(btn.getAttribute('data-val'), 10);
+                onChange(val);
+                btns.forEach(b => b.classList.toggle('selected', b === btn));
+            });
+        });
+    }
+
+    wireStars('stars-overall', v => { overallRating = v; });
+    wireStars('stars-org', v => { orgRating = v; });
+    wireToggle('toggle-recommend', v => { wouldRecommend = v; });
+    wireToggle('toggle-polimi', v => { isPolimiStudent = v; });
+
+    function showSection(id) {
+        ['fb-loading', 'fb-not-found', 'fb-already-box', 'fb-success-box', 'fb-form'].forEach(s => {
+            document.getElementById(s).classList.toggle('hidden', s !== id);
+        });
+    }
+
+    function showError(msg) {
+        const err = document.getElementById('fb-error');
+        err.textContent = msg;
+        err.classList.remove('hidden');
+    }
+
+    async function init() {
+        if (!eventParam && !ticketParam) {
+            showSection('fb-not-found');
+            return;
+        }
+        const qs = new URLSearchParams();
+        if (eventParam) qs.set('event', eventParam);
+        if (ticketParam) qs.set('ticket', ticketParam);
+        qs.set('device_id', getDeviceId());
+
+        for (const base of apiBases) {
+            try {
+                const res = await fetch(`${base}/api/event-feedback/info?${qs.toString()}`);
+                if (res.status === 404) {
+                    showSection('fb-not-found');
+                    return;
+                }
+                if (!res.ok) continue;
+                const data = await res.json();
+                if (!data.success || !data.event) continue;
+
+                activeBase = base;
+                resolvedEventId = data.event.id;
+                document.getElementById('fb-event-title').textContent = data.event.title || 'ASM Event';
+                document.getElementById('fb-event-meta').textContent = [data.event.date, data.event.location].filter(Boolean).join(' • ');
+                if (data.verified_attendee) {
+                    document.getElementById('fb-verified-badge').classList.remove('hidden');
+                }
+                if (data.already_submitted) {
+                    showSection('fb-already-box');
+                    return;
+                }
+                showSection('fb-form');
+                return;
+            } catch (e) { }
+        }
+        showSection('fb-not-found');
+    }
+
+    document.getElementById('fb-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
+        document.getElementById('fb-error').classList.add('hidden');
+
+        if (!overallRating || !orgRating) {
+            showError(isIt ? 'Seleziona entrambe le valutazioni in stelle (da 1 a 5).' : 'Please select both star ratings (1 to 5).');
+            return;
+        }
+
+        const btn = document.getElementById('fb-submit-btn');
+        btn.disabled = true;
+
+        try {
+            const res = await fetch(`${activeBase}/api/event-feedback/submit`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    event_id: resolvedEventId,
+                    ticket: ticketParam,
+                    device_id: getDeviceId(),
+                    overall_rating: overallRating,
+                    org_rating: orgRating,
+                    would_recommend: wouldRecommend,
+                    is_polimi_student: isPolimiStudent,
+                    comment: document.getElementById('fb-comment').value.trim()
+                })
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                showSection('fb-success-box');
+            } else if (res.status === 409 || data.already_submitted) {
+                showSection('fb-already-box');
+            } else {
+                showError(data.message || (isIt ? 'Errore durante l\'invio.' : 'Submission failed. Please try again.'));
+                btn.disabled = false;
+            }
+        } catch (err) {
+            showError(isIt ? 'Errore di connessione. Riprova tra poco.' : 'Connection error. Please try again.');
+            btn.disabled = false;
+        }
+    });
+
+    init();
+})();
+</script>
+{% endblock %}
