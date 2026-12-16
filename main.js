@@ -47,6 +47,7 @@ const ASM_I18N = {
         qibla_calib_hint: "💡 Hold phone flat or move in a <strong>figure-8</strong> motion if direction drifts.",
 
         hero_prayer_prefix: "Next in Milan:",
+        hero_islamic_event_prefix: "Upcoming:",
         hero_title: "Welcome to your community.",
         hero_subtitle: "Fostering faith, brotherhood, sisterhood, and excellence at Politecnico di Milano.",
         dock_about: "About Us",
@@ -514,6 +515,7 @@ const ASM_I18N = {
         qibla_calib_hint: "💡 Tieni il telefono piatto o muovilo a forma di <strong>8</strong> se la direzione devia.",
 
         hero_prayer_prefix: "Prossima a Milano:",
+        hero_islamic_event_prefix: "In arrivo:",
         hero_title: "Benvenuto nella tua comunità.",
         hero_subtitle: "Promuoviamo la fede, la fratellanza e l'eccellenza al Politecnico di Milano.",
         dock_about: "Chi Siamo",
@@ -1650,6 +1652,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const eventsData = [
             {
                 id: 'ramadan',
+                icon: '🌙',
+                nameEn: 'Ramadan',
+                nameIt: 'Ramadan',
                 targetMonth: 9,
                 targetDay: 1,
                 titleEn: '1 Ramadan',
@@ -1657,6 +1662,9 @@ document.addEventListener('DOMContentLoaded', () => {
             },
             {
                 id: 'eid-fitr',
+                icon: '✨',
+                nameEn: 'Eid al-Fitr',
+                nameIt: 'Eid al-Fitr',
                 targetMonth: 10,
                 targetDay: 1,
                 titleEn: '1 Shawwal',
@@ -1664,6 +1672,9 @@ document.addEventListener('DOMContentLoaded', () => {
             },
             {
                 id: 'arafah',
+                icon: '⛰️',
+                nameEn: 'Day of Arafah',
+                nameIt: 'Giorno di Arafah',
                 targetMonth: 12,
                 targetDay: 9,
                 titleEn: '9 Dhu al-Hijjah',
@@ -1671,6 +1682,9 @@ document.addEventListener('DOMContentLoaded', () => {
             },
             {
                 id: 'eid-adha',
+                icon: '🕋',
+                nameEn: 'Eid al-Adha',
+                nameIt: 'Eid al-Adha',
                 targetMonth: 12,
                 targetDay: 10,
                 titleEn: '10 Dhu al-Hijjah',
@@ -1678,9 +1692,15 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         ];
 
+        let nearestIslamicEv = null;
+
         eventsData.forEach(ev => {
             const target = findNextHijriTarget(ev.targetMonth, ev.targetDay);
             if (!target) return;
+
+            if (!nearestIslamicEv || target.daysLeft < nearestIslamicEv.target.daysLeft) {
+                nearestIslamicEv = { ev, target };
+            }
 
             const dateOptions = { day: 'numeric', month: 'long', year: 'numeric' };
             const gregDateStr = '~ ' + target.date.toLocaleDateString(isIt ? 'it-IT' : 'en-US', dateOptions);
@@ -1719,6 +1739,28 @@ document.addEventListener('DOMContentLoaded', () => {
             const evGregEl = document.getElementById(`events-date-greg-${ev.id}`);
             if (evGregEl) evGregEl.textContent = gregDateStr;
         });
+
+        // Update Homepage Hero Next Islamic Event Pill
+        if (nearestIslamicEv) {
+            const { ev, target } = nearestIslamicEv;
+            const heroEvPill = document.getElementById('hero-next-islamic-event-pill');
+            const heroEvIcon = document.getElementById('hero-islamic-event-icon');
+            const heroEvName = document.getElementById('hero-islamic-event-name');
+            const heroEvCountdown = document.getElementById('hero-islamic-event-countdown');
+
+            if (heroEvPill) heroEvPill.href = `/islamic-events/${ev.id}/`;
+            if (heroEvIcon) heroEvIcon.textContent = ev.icon;
+            if (heroEvName) heroEvName.textContent = isIt ? ev.nameIt : ev.nameEn;
+            if (heroEvCountdown) {
+                if (target.daysLeft === 0) {
+                    heroEvCountdown.textContent = isIt ? 'Oggi!' : 'Today!';
+                } else if (target.daysLeft === 1) {
+                    heroEvCountdown.textContent = isIt ? 'Domani!' : 'Tomorrow!';
+                } else {
+                    heroEvCountdown.textContent = isIt ? `tra ${target.daysLeft} giorni` : `in ${target.daysLeft} days`;
+                }
+            }
+        }
 
         // 4. Populate 12-Month Explorer Grid
         const monthsContainer = document.getElementById('hijri-months-container');

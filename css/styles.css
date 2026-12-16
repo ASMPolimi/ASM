@@ -780,6 +780,8 @@ body.dark-mode .daily-ayah-translation-text {
 .hero-live-pill-wrap {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
     margin-bottom: 1.1rem;
 }
 
@@ -878,6 +880,10 @@ body.dark-mode .daily-ayah-translation-text {
 
 .hero-live-pill:hover .hero-live-arrow {
     transform: translateY(2px);
+}
+
+.hero-event-pill:hover .hero-live-arrow {
+    transform: translateX(3px);
 }
 
 @media (max-width: 640px) {
