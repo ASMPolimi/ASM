@@ -958,6 +958,24 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
                 </div>
             </div>
 
+            <!-- Entry Ticket (QR code for event check-in) -->
+            <div id="success-ticket" class="hidden"
+                style="max-width: 540px; margin: 0 auto 2.5rem auto; padding: 1.5rem; border: 2px dashed var(--color-primary); border-radius: 14px; background: #ffffff; text-align: center;">
+                <h3 style="margin: 0 0 0.35rem 0; color: var(--color-primary); font-size: 1.2rem;">🎟️ <span
+                        data-i18n="ticket_title">Your Entry Ticket</span></h3>
+                <p style="margin: 0 0 1rem 0; color: #475569; font-size: 0.92rem;" data-i18n="ticket_hint">Show this QR code
+                    at the entrance to check in. We have also emailed it to you.</p>
+                <img id="success-ticket-qr" alt="Event ticket QR code" width="220" height="220"
+                    style="width: 220px; height: 220px; max-width: 100%; background: #ffffff; padding: 8px; border: 1px solid #e2e8f0; border-radius: 12px;">
+                <div style="margin-top: 1rem;">
+                    <a id="success-ticket-link" href="#" class="btn btn-primary" style="font-weight: 700;"
+                        data-i18n="ticket_open_btn">Open ticket page</a>
+                </div>
+            </div>
+            <div id="success-ticket-note" class="hidden"
+                style="max-width: 540px; margin: 0 auto 2.5rem auto; padding: 1rem 1.25rem; border: 1.5px solid #bfdbfe; border-radius: 12px; background: #eff6ff; color: #1e40af; font-size: 0.95rem; font-weight: 600;">
+            </div>
+
             <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
                 <button type="button" id="btn-register-another" class="btn btn-secondary" style="font-weight: 600;"
                     data-i18n="event_register_another">
@@ -1326,6 +1344,8 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
                 consentCb.closest('.choice-card-label')?.classList.remove('selected');
             }
             document.getElementById('panel-success').classList.add('hidden');
+            document.getElementById('success-ticket')?.classList.add('hidden');
+            document.getElementById('success-ticket-note')?.classList.add('hidden');
             document.getElementById('event-stepper').classList.remove('hidden');
             goToStep(1);
         });
@@ -1445,6 +1465,8 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
         ];
 
         let success = false;
+        let successData = null;
+        let successEndpoint = '';
         let errMsg = "Unable to reach server. Please check your connection.";
 
         for (const ep of endpoints) {
@@ -1458,6 +1480,8 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
                     const data = await res.json();
                     if (data.success) {
                         success = true;
+                        successData = data;
+                        successEndpoint = ep;
                         break;
                     } else {
                         errMsg = data.message || errMsg;
@@ -1478,6 +1502,22 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
             document.getElementById('success-event-name').textContent = selectedEvent.title;
             document.getElementById('success-event-details').textContent = `${selectedEvent.date || 'TBD'} ${selectedEvent.time ? '• ' + selectedEvent.time : ''} • 📍 ${selectedEvent.location || 'Campus Leonardo'}`;
             document.getElementById('success-person-name').textContent = `${name} (${isMemberSelected ? '🏅 ASM Member' : '👥 Guest'}) • ${priceApplied}`;
+
+            // Entry ticket: show the QR for new registrations; for repeat registrations the ticket is only re-emailed
+            const ticketBox = document.getElementById('success-ticket');
+            const ticketNote = document.getElementById('success-ticket-note');
+            ticketBox.classList.add('hidden');
+            ticketNote.classList.add('hidden');
+            if (successData && successData.ticket_token) {
+                const apiBase = successEndpoint.replace(/\/api\/event-applications$/, '');
+                const qrImg = document.getElementById('success-ticket-qr');
+                qrImg.src = `${apiBase}/api/tickets/${encodeURIComponent(successData.ticket_token)}/qr.png`;
+                document.getElementById('success-ticket-link').href = `/ticket?t=${encodeURIComponent(successData.ticket_token)}`;
+                ticketBox.classList.remove('hidden');
+            } else if (successData && successData.already_registered) {
+                ticketNote.textContent = successData.message || 'You are already registered for this event. We have re-sent your ticket to your email.';
+                ticketNote.classList.remove('hidden');
+            }
 
             document.getElementById('panel-success').classList.remove('hidden');
             window.scrollTo({ top: 120, behavior: 'smooth' });

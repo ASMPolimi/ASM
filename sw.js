@@ -7,6 +7,7 @@ const STATIC_ASSETS = [
     '/events.html',
     '/event.html',
     '/event-register.html',
+    '/ticket.html',
     '/halal.html',
     '/jumuah.html',
     '/gallery.html',
