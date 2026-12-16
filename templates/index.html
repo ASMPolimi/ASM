@@ -840,21 +840,24 @@
                 }
             }
 
-            // Render Featured Events (Islamic Events Horizontal Scroll Style)
+            // Render Featured Events (sorted chronologically: upcoming soonest-first, then TBA, then past)
             if (data.events) {
+                const sortedEvents = typeof window.sortEventsChronologically === 'function'
+                    ? window.sortEventsChronologically(data.events)
+                    : data.events;
                 const eventTitleSlug = title => String(title || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'event';
                 const eventDetailSlug = ev => {
                     const baseSlug = eventTitleSlug(ev.title);
-                    const duplicates = data.events.filter(item => eventTitleSlug(item.title) === baseSlug);
+                    const duplicates = sortedEvents.filter(item => eventTitleSlug(item.title) === baseSlug);
                     return duplicates.length > 1 ? `${baseSlug}-${ev.id}` : baseSlug;
                 };
                 const eventsContainer = document.getElementById('dynamic-events-container');
                 if (eventsContainer) {
-                    if (data.events.length === 0) {
+                    if (sortedEvents.length === 0) {
                         eventsContainer.innerHTML = '<p class="text-center w-100" style="padding: 2.5rem; color: var(--color-text-light);" data-i18n="events_empty">No upcoming events scheduled at the moment.</p>';
                     } else {
                         eventsContainer.innerHTML = '';
-                        data.events.forEach(ev => {
+                        sortedEvents.forEach(ev => {
                             const card = document.createElement('div');
                             card.className = 'islamic-event-card';
                             const detailUrl = `/event/${encodeURIComponent(eventDetailSlug(ev))}`;

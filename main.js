@@ -2831,6 +2831,63 @@ window.escapeHtml = function (val) {
         .replace(/'/g, '&#39;');
 };
 
+window.sortEventsChronologically = function (events) {
+    if (!Array.isArray(events)) return [];
+    const now = Date.now();
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    const todayMs = todayStart.getTime();
+
+    const parseEventMs = (ev, field) => {
+        const raw = String((ev && ev[field]) || '').trim();
+        if (!raw) return null;
+        const parsed = Date.parse(raw);
+        return Number.isNaN(parsed) ? null : parsed;
+    };
+
+    const parseDateLabelMs = (rawDate) => {
+        const text = String(rawDate || '').trim();
+        if (!text) return null;
+        // Support dd/mm/yyyy or dd-mm-yyyy
+        const dmy = text.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+        if (dmy) {
+            const d = new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]), 23, 59, 0);
+            return Number.isNaN(d.getTime()) ? null : d.getTime();
+        }
+        const cleaned = text.replace(/^[A-Za-z]+,\s*/, '');
+        const parsed = Date.parse(cleaned);
+        return Number.isNaN(parsed) ? null : parsed;
+    };
+
+    const meta = (ev) => {
+        const startMs = parseEventMs(ev, 'start_datetime');
+        const endMs = parseEventMs(ev, 'end_datetime');
+        const dateMs = startMs !== null ? startMs : parseDateLabelMs(ev && ev.date);
+        const id = Number(ev && ev.id) || 0;
+        const status = String((ev && ev.registration_status) || '').trim().toLowerCase();
+
+        if (dateMs !== null) {
+            const cutoff = endMs !== null ? endMs : (startMs !== null ? startMs : dateMs + 86340000);
+            if (cutoff >= now || dateMs >= todayMs) {
+                return { group: 0, primary: dateMs, secondary: id };
+            }
+            return { group: 2, primary: -dateMs, secondary: -id };
+        }
+        if (status === 'closed') {
+            return { group: 2, primary: 0, secondary: -id };
+        }
+        return { group: 1, primary: id, secondary: 0 };
+    };
+
+    return events.slice().sort((a, b) => {
+        const ma = meta(a);
+        const mb = meta(b);
+        if (ma.group !== mb.group) return ma.group - mb.group;
+        if (ma.primary !== mb.primary) return ma.primary - mb.primary;
+        return ma.secondary - mb.secondary;
+    });
+};
+
 window.fetchSiteContent = function (forceRefresh = false) {
     if (!forceRefresh && window._siteContentPromise) {
         return window._siteContentPromise;

@@ -1037,7 +1037,9 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
         }
 
         if (data && data.events) {
-            siteEvents = data.events;
+            siteEvents = typeof window.sortEventsChronologically === 'function'
+                ? window.sortEventsChronologically(data.events)
+                : data.events;
         }
 
         populateEventDropdown();

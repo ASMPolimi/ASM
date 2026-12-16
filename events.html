@@ -733,7 +733,9 @@
         }
         if (!data) return;
 
-        siteEvents = data.events || [];
+        siteEvents = typeof window.sortEventsChronologically === 'function'
+            ? window.sortEventsChronologically(data.events || [])
+            : (data.events || []);
 
         // Announcement Banner
         if (data.announcement && data.announcement.trim() !== '') {
