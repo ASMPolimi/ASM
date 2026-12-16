@@ -48,6 +48,9 @@ const ASM_I18N = {
 
         hero_prayer_prefix: "Next in Milan:",
         hero_islamic_event_prefix: "Upcoming:",
+        ramadan_bar_guide: "Ramadan Guide →",
+        ramadan_suhoor_label: "Suhoor (Fajr):",
+        ramadan_iftar_label: "Iftar (Maghrib):",
         hero_title: "Welcome to your community.",
         hero_subtitle: "Fostering faith, brotherhood, sisterhood, and excellence at Politecnico di Milano.",
         dock_about: "About Us",
@@ -523,6 +526,9 @@ const ASM_I18N = {
 
         hero_prayer_prefix: "Prossima a Milano:",
         hero_islamic_event_prefix: "In arrivo:",
+        ramadan_bar_guide: "Guida al Ramadan →",
+        ramadan_suhoor_label: "Suhoor (Fajr):",
+        ramadan_iftar_label: "Iftar (Maghrib):",
         hero_title: "Benvenuto nella tua comunità.",
         hero_subtitle: "Promuoviamo la fede, la fratellanza e l'eccellenza al Politecnico di Milano.",
         dock_about: "Chi Siamo",
@@ -1464,6 +1470,59 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (heroNameEl) heroNameEl.textContent = nextPrayer.name;
                 if (heroCountdownEl) heroCountdownEl.textContent = countdownStr;
                 if (heroTimeEl) heroTimeEl.textContent = `(${formatTime(nextPrayer.time)})`;
+
+                // Update Automatic Ramadan Mode Suhoor / Iftar Live Bar
+                const ramadanBar = document.getElementById('ramadan-mode-bar');
+                if (ramadanBar && window._ramadanModeState && window._ramadanModeState.active) {
+                    const fajrMin = getMinutes(timings.Fajr);
+                    const maghribMin = getMinutes(timings.Maghrib);
+                    const suhoorEl = document.getElementById('ramadan-suhoor-time');
+                    const iftarEl = document.getElementById('ramadan-iftar-time');
+                    const ramadanCdEl = document.getElementById('ramadan-live-countdown');
+                    const progressWrap = document.getElementById('ramadan-progress-wrap');
+                    const progressFill = document.getElementById('ramadan-progress-fill');
+                    const isItLang = (currentLang === 'it');
+
+                    if (suhoorEl) suhoorEl.textContent = formatTime(timings.Fajr);
+                    if (iftarEl) iftarEl.textContent = formatTime(timings.Maghrib);
+
+                    const fmtDur = (mins) => {
+                        const safe = Math.max(0, Math.round(mins));
+                        const h = Math.floor(safe / 60);
+                        const m = safe % 60;
+                        return h > 0 ? `${h}h ${m}m` : `${m}m`;
+                    };
+
+                    if (currentMinutes < fajrMin) {
+                        const rem = fajrMin - currentMinutes;
+                        if (ramadanCdEl) {
+                            ramadanCdEl.textContent = isItLang
+                                ? `Fine Suhoor tra ${fmtDur(rem)}`
+                                : `Suhoor ends in ${fmtDur(rem)}`;
+                        }
+                        if (progressWrap) progressWrap.classList.add('hidden');
+                    } else if (currentMinutes < maghribMin) {
+                        const rem = maghribMin - currentMinutes;
+                        const totalFast = Math.max(1, maghribMin - fajrMin);
+                        const pct = Math.min(100, Math.max(0, ((currentMinutes - fajrMin) / totalFast) * 100));
+                        if (ramadanCdEl) {
+                            ramadanCdEl.textContent = isItLang
+                                ? `Iftar tra ${fmtDur(rem)}`
+                                : `Iftar in ${fmtDur(rem)}`;
+                        }
+                        if (progressWrap) progressWrap.classList.remove('hidden');
+                        if (progressFill) progressFill.style.width = `${pct.toFixed(1)}%`;
+                    } else {
+                        const remNextSuhoor = (1440 - currentMinutes) + fajrMin;
+                        if (ramadanCdEl) {
+                            ramadanCdEl.textContent = isItLang
+                                ? `Buon Iftar! Prossimo Suhoor tra ${fmtDur(remNextSuhoor)}`
+                                : `Iftar Mubarak! Next Suhoor in ${fmtDur(remNextSuhoor)}`;
+                        }
+                        if (progressWrap) progressWrap.classList.remove('hidden');
+                        if (progressFill) progressFill.style.width = '100%';
+                    }
+                }
             };
 
             window.updatePrayerCountdownAndHighlights = updatePrayerCountdownAndHighlights;
@@ -1660,6 +1719,40 @@ document.addEventListener('DOMContentLoaded', () => {
         if (heroHijriShortEl) {
             heroHijriShortEl.textContent = `${moonPhase.emoji} ${day} ${monthName} ${year}`;
             if (heroHijriSepEl) heroHijriSepEl.classList.remove('hidden');
+        }
+
+        // 3b. Automatic Ramadan Mode (activates automatically in Hijri Month 9, or via ?ramadan=1 preview)
+        let isRamadanPreview = false;
+        try {
+            isRamadanPreview = new URLSearchParams(window.location.search).get('ramadan') === '1';
+        } catch (e) { }
+        const isRamadanActive = (monthNum === 9) || isRamadanPreview;
+        window._ramadanModeState = {
+            active: isRamadanActive,
+            day: monthNum === 9 ? day : 0,
+            year,
+            isPreview: isRamadanPreview
+        };
+        document.body.classList.toggle('ramadan-mode', isRamadanActive);
+
+        const ramadanBarEl = document.getElementById('ramadan-mode-bar');
+        const ramadanBadgeEl = document.getElementById('ramadan-day-badge');
+        if (ramadanBarEl) {
+            ramadanBarEl.classList.toggle('hidden', !isRamadanActive);
+            if (isRamadanActive && ramadanBadgeEl) {
+                if (monthNum === 9) {
+                    ramadanBadgeEl.textContent = isIt
+                        ? `🌙 ${day}° giorno di Ramadan`
+                        : `🌙 Ramadan Day ${day}`;
+                } else {
+                    ramadanBadgeEl.textContent = isIt
+                        ? '🌙 Ramadan Mubarak (Anteprima)'
+                        : '🌙 Ramadan Mubarak (Preview)';
+                }
+            }
+        }
+        if (isRamadanActive && typeof window.updatePrayerCountdownAndHighlights === 'function') {
+            window.updatePrayerCountdownAndHighlights();
         }
 
         // 4. Calculate Upcoming Islamic Events

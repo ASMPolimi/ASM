@@ -242,6 +242,31 @@
                 <span class="hero-live-arrow" aria-hidden="true">&rarr;</span>
             </a>
         </div>
+        <!-- Automatic Ramadan Mode: Suhoor & Iftar Live Bar (auto-activates in Hijri Month 9 or ?ramadan=1) -->
+        <div id="ramadan-mode-bar" class="ramadan-mode-bar hidden animate-up" role="region" aria-label="Ramadan Suhoor and Iftar Countdown">
+            <div class="ramadan-bar-top">
+                <div class="ramadan-bar-title-group">
+                    <span class="ramadan-bar-badge" id="ramadan-day-badge">🌙 Ramadan Mubarak</span>
+                    <span class="ramadan-bar-countdown" id="ramadan-live-countdown">Calculating Milan Suhoor &amp; Iftar...</span>
+                </div>
+                <a href="/islamic-events/ramadan/" class="ramadan-bar-link" data-i18n="ramadan_bar_guide">Ramadan Guide &rarr;</a>
+            </div>
+            <div class="ramadan-bar-times">
+                <span class="ramadan-time-chip">
+                    <span aria-hidden="true">🌅</span>
+                    <span data-i18n="ramadan_suhoor_label">Suhoor (Fajr):</span>
+                    <strong id="ramadan-suhoor-time">--:--</strong>
+                </span>
+                <span class="ramadan-time-chip ramadan-time-iftar">
+                    <span aria-hidden="true">🌇</span>
+                    <span data-i18n="ramadan_iftar_label">Iftar (Maghrib):</span>
+                    <strong id="ramadan-iftar-time">--:--</strong>
+                </span>
+            </div>
+            <div class="ramadan-progress-wrap hidden" id="ramadan-progress-wrap" aria-hidden="true">
+                <div class="ramadan-progress-fill" id="ramadan-progress-fill" style="width: 0%;"></div>
+            </div>
+        </div>
         <h1 class="animate-up" data-i18n="hero_title">Welcome to your community.</h1>
         <p class="animate-up delay-1" data-i18n="hero_subtitle">Fostering faith, brotherhood, sisterhood, and excellence
             at Politecnico di Milano.
