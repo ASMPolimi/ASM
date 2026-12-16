@@ -50,4 +50,4 @@
         <priority>0.70</priority>
     </url>
     
-    <url><loc>https://asmpolimi.it/event/networking</loc><changefreq>monthly</changefreq><priority>0.70</priority></url><url><loc>https://asmpolimi.it/event/ramadiamo</loc><changefreq>monthly</changefreq><priority>0.70</priority></url></urlset>
+    <url><loc>https://asmpolimi.it/event/networking</loc><changefreq>monthly</changefreq><priority>0.70</priority></url><url><loc>https://asmpolimi.it/event/ramadiamo</loc><changefreq>monthly</changefreq><priority>0.70</priority></url><url><loc>https://asmpolimi.it/islamic-events/ramadan/</loc><changefreq>monthly</changefreq><priority>0.75</priority></url><url><loc>https://asmpolimi.it/islamic-events/eid-fitr/</loc><changefreq>monthly</changefreq><priority>0.75</priority></url><url><loc>https://asmpolimi.it/islamic-events/arafah/</loc><changefreq>monthly</changefreq><priority>0.75</priority></url><url><loc>https://asmpolimi.it/islamic-events/eid-adha/</loc><changefreq>monthly</changefreq><priority>0.75</priority></url></urlset>

@@ -1,0 +1,518 @@
+{% extends "base.html" %}
+
+{% block title %}{{ islamic_event.title_en }} — Major Islamic Events | ASM Polimi{% endblock %}
+{% block meta_description %}{{ islamic_event.meta_desc_en }}{% endblock %}
+{% block canonical_url %}https://asmpolimi.it/islamic-events/{{ islamic_event.slug }}/{% endblock %}
+{% block og_url %}https://asmpolimi.it/islamic-events/{{ islamic_event.slug }}/{% endblock %}
+{% block og_title %}{{ islamic_event.title_en }} — Major Islamic Events | ASM Polimi{% endblock %}
+{% block og_description %}{{ islamic_event.meta_desc_en }}{% endblock %}
+{% block twitter_url %}https://asmpolimi.it/islamic-events/{{ islamic_event.slug }}/{% endblock %}
+{% block twitter_title %}{{ islamic_event.title_en }} — Major Islamic Events | ASM Polimi{% endblock %}
+{% block twitter_description %}{{ islamic_event.meta_desc_en }}{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* Zero-flicker bilingual visibility synced with document.documentElement.lang */
+    html[lang="it"] .ie-lang-en { display: none !important; }
+    html:not([lang="it"]) .ie-lang-it { display: none !important; }
+
+    .ie-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 4.5rem 0 3.75rem;
+        color: #ffffff;
+        background: {{ islamic_event.theme_gradient }};
+    }
+
+    .ie-hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+            radial-gradient(circle at 18% 20%, rgba(255, 255, 255, 0.14), transparent 45%),
+            radial-gradient(circle at 85% 75%, rgba(245, 158, 11, 0.18), transparent 45%);
+        pointer-events: none;
+    }
+
+    .ie-hero-inner {
+        position: relative;
+        z-index: 1;
+        max-width: 860px;
+        margin: 0 auto;
+        text-align: center;
+    }
+
+    .ie-breadcrumb {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        margin-bottom: 1.4rem;
+        font-size: 0.88rem;
+        color: rgba(255, 255, 255, 0.82);
+    }
+
+    .ie-breadcrumb a {
+        color: #ffffff;
+        text-decoration: none;
+        font-weight: 600;
+        opacity: 0.9;
+        transition: opacity 0.2s ease;
+    }
+
+    .ie-breadcrumb a:hover {
+        opacity: 1;
+        text-decoration: underline;
+    }
+
+    .ie-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.4rem 0.95rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #fef3c7;
+        margin-bottom: 1rem;
+    }
+
+    .ie-arabic-title {
+        font-size: 2.1rem;
+        line-height: 1.3;
+        font-weight: 700;
+        color: #fde68a;
+        margin-bottom: 0.35rem;
+        direction: rtl;
+    }
+
+    .ie-hero h1 {
+        font-size: clamp(2.1rem, 4.8vw, 3.25rem);
+        font-weight: 800;
+        margin: 0 0 1rem;
+        color: #ffffff;
+        line-height: 1.15;
+    }
+
+    .ie-lead {
+        font-size: 1.1rem;
+        line-height: 1.7;
+        color: rgba(255, 255, 255, 0.9);
+        max-width: 700px;
+        margin: 0 auto 2rem;
+    }
+
+    .ie-date-strip {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.85rem;
+    }
+
+    .ie-date-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.6rem 1.05rem;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        backdrop-filter: blur(8px);
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: #ffffff;
+    }
+
+    .ie-date-chip.countdown-chip {
+        background: rgba(245, 158, 11, 0.22);
+        border-color: rgba(253, 230, 138, 0.48);
+        color: #fef3c7;
+        font-weight: 700;
+    }
+
+    .ie-main {
+        padding: 3.75rem 0 4.5rem;
+        background: #f8fafc;
+    }
+
+    .ie-content-wrap {
+        max-width: 960px;
+        margin: 0 auto;
+        display: grid;
+        gap: 2rem;
+    }
+
+    .ie-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+    }
+
+    .ie-section-title {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 1.45rem;
+        font-weight: 800;
+        color: #0f3b4d;
+        margin: 0 0 1rem;
+    }
+
+    .ie-prose p {
+        font-size: 1.03rem;
+        line-height: 1.8;
+        color: #334155;
+        margin: 0 0 1rem;
+    }
+
+    .ie-prose p:last-child {
+        margin-bottom: 0;
+    }
+
+    .ie-meta-note {
+        margin-top: 1.25rem;
+        padding: 0.9rem 1.15rem;
+        border-radius: 12px;
+        background: #f1f5f9;
+        border-left: 4px solid {{ islamic_event.accent }};
+        font-size: 0.93rem;
+        color: #334155;
+    }
+
+    .ie-practices-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.15rem;
+        margin-top: 1.25rem;
+    }
+
+    .ie-practice-item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 1.35rem;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ie-practice-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .ie-practice-icon {
+        font-size: 1.65rem;
+        margin-bottom: 0.55rem;
+        display: block;
+    }
+
+    .ie-practice-item h3 {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #0f3b4d;
+        margin: 0 0 0.45rem;
+    }
+
+    .ie-practice-item p {
+        font-size: 0.94rem;
+        line-height: 1.65;
+        color: #475569;
+        margin: 0;
+    }
+
+    .ie-quote-card {
+        background: linear-gradient(135deg, #0f3b4d 0%, #124a61 100%);
+        color: #ffffff;
+        border-radius: 20px;
+        padding: 2.25rem 2rem;
+        text-align: center;
+        box-shadow: 0 14px 34px rgba(18, 74, 97, 0.18);
+    }
+
+    .ie-quote-arabic {
+        font-size: 1.55rem;
+        line-height: 1.85;
+        color: #fde68a;
+        margin-bottom: 1rem;
+        direction: rtl;
+        font-weight: 600;
+    }
+
+    .ie-quote-text {
+        font-size: 1.1rem;
+        line-height: 1.75;
+        font-style: italic;
+        color: rgba(255, 255, 255, 0.94);
+        max-width: 720px;
+        margin: 0 auto 0.85rem;
+    }
+
+    .ie-quote-ref {
+        display: inline-block;
+        padding: 0.3rem 0.85rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        color: #fef3c7;
+        font-size: 0.85rem;
+        font-weight: 700;
+    }
+
+    .ie-tips-list {
+        list-style: none;
+        padding: 0;
+        margin: 1rem 0 1.5rem;
+        display: grid;
+        gap: 0.85rem;
+    }
+
+    .ie-tips-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.95rem 1.1rem;
+        border-radius: 12px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        color: #334155;
+        font-size: 0.97rem;
+        line-height: 1.6;
+    }
+
+    .ie-tips-check {
+        color: #15803d;
+        font-weight: 800;
+        flex-shrink: 0;
+        margin-top: 0.05rem;
+    }
+
+    .ie-cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.85rem;
+    }
+
+    .ie-other-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 1rem;
+        margin-top: 1.15rem;
+    }
+
+    .ie-other-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        padding: 1.2rem;
+        border-radius: 16px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        text-decoration: none;
+        color: inherit;
+        transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ie-other-card:hover {
+        transform: translateY(-3px);
+        border-color: #124a61;
+        box-shadow: 0 10px 24px rgba(18, 74, 97, 0.1);
+    }
+
+    .ie-other-card strong {
+        color: #0f3b4d;
+        font-size: 1.02rem;
+    }
+
+    .ie-other-card span.ie-other-sub {
+        color: #64748b;
+        font-size: 0.86rem;
+    }
+
+    @media (max-width: 640px) {
+        .ie-hero {
+            padding: 3.5rem 0 2.75rem;
+        }
+        .ie-card,
+        .ie-quote-card {
+            padding: 1.45rem 1.2rem;
+        }
+        .ie-arabic-title {
+            font-size: 1.75rem;
+        }
+        .ie-quote-arabic {
+            font-size: 1.3rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="ie-hero">
+    <div class="container">
+        <div class="ie-hero-inner">
+            <nav class="ie-breadcrumb" aria-label="Breadcrumb">
+                <a href="/"><span class="ie-lang-en">Home</span><span class="ie-lang-it">Home</span></a>
+                <span>/</span>
+                <a href="/events"><span class="ie-lang-en">Events</span><span class="ie-lang-it">Eventi</span></a>
+                <span>/</span>
+                <span class="ie-lang-en">{{ islamic_event.title_en }}</span>
+                <span class="ie-lang-it">{{ islamic_event.title_it }}</span>
+            </nav>
+
+            <div>
+                <span class="ie-badge">
+                    <span>{{ islamic_event.icon }}</span>
+                    <span class="ie-lang-en">{{ islamic_event.badge_en }}</span>
+                    <span class="ie-lang-it">{{ islamic_event.badge_it }}</span>
+                </span>
+            </div>
+
+            <div class="ie-arabic-title" lang="ar">{{ islamic_event.arabic }}</div>
+            <h1>
+                <span class="ie-lang-en">{{ islamic_event.title_en }}</span>
+                <span class="ie-lang-it">{{ islamic_event.title_it }}</span>
+            </h1>
+
+            <p class="ie-lead">
+                <span class="ie-lang-en">{{ islamic_event.lead_en }}</span>
+                <span class="ie-lang-it">{{ islamic_event.lead_it }}</span>
+            </p>
+
+            <div class="ie-date-strip">
+                <span class="ie-date-chip">
+                    <span>🗓️</span>
+                    <span id="date-hijri-{{ islamic_event.id }}">{{ islamic_event.hijri_default }}</span>
+                </span>
+                <span class="ie-date-chip">
+                    <span>📅</span>
+                    <span id="date-greg-{{ islamic_event.id }}">{{ islamic_event.greg_default }}</span>
+                </span>
+                <span class="ie-date-chip countdown-chip">
+                    <span id="countdown-{{ islamic_event.id }}">⏳ Calculating...</span>
+                </span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="ie-main">
+    <div class="container">
+        <div class="ie-content-wrap">
+            <!-- Overview & Significance -->
+            <article class="ie-card">
+                <h2 class="ie-section-title">
+                    <span>📖</span>
+                    <span class="ie-lang-en">Overview &amp; Spiritual Significance</span>
+                    <span class="ie-lang-it">Panoramica e Significato Spirituale</span>
+                </h2>
+                <div class="ie-prose ie-lang-en">
+                    {% for para in islamic_event.overview_en %}
+                    <p>{{ para }}</p>
+                    {% endfor %}
+                </div>
+                <div class="ie-prose ie-lang-it">
+                    {% for para in islamic_event.overview_it %}
+                    <p>{{ para }}</p>
+                    {% endfor %}
+                </div>
+                <div class="ie-meta-note">
+                    <strong class="ie-lang-en">When in the Islamic Calendar:</strong>
+                    <strong class="ie-lang-it">Quando nel Calendario Islamico:</strong>
+                    <span class="ie-lang-en">{{ islamic_event.duration_en }}. Dates follow the lunar Hijri calendar and shift approximately 10–11 days earlier each Gregorian year.</span>
+                    <span class="ie-lang-it">{{ islamic_event.duration_it }}. Le date seguono il calendario lunare Hijri e anticipano di circa 10–11 giorni ogni anno gregoriano.</span>
+                </div>
+            </article>
+
+            <!-- Key Practices & Traditions -->
+            <article class="ie-card">
+                <h2 class="ie-section-title">
+                    <span>✨</span>
+                    <span class="ie-lang-en">Key Practices &amp; Traditions</span>
+                    <span class="ie-lang-it">Pratiche Principali e Tradizioni</span>
+                </h2>
+                <div class="ie-practices-grid">
+                    {% for item in islamic_event.practices %}
+                    <div class="ie-practice-item">
+                        <span class="ie-practice-icon">{{ item.icon }}</span>
+                        <h3>
+                            <span class="ie-lang-en">{{ item.title_en }}</span>
+                            <span class="ie-lang-it">{{ item.title_it }}</span>
+                        </h3>
+                        <p class="ie-lang-en">{{ item.text_en }}</p>
+                        <p class="ie-lang-it">{{ item.text_it }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </article>
+
+            <!-- Quran / Hadith Reflection -->
+            <aside class="ie-quote-card">
+                <div class="ie-quote-arabic" lang="ar">{{ islamic_event.quote_arabic }}</div>
+                <p class="ie-quote-text ie-lang-en">{{ islamic_event.quote_en }}</p>
+                <p class="ie-quote-text ie-lang-it">{{ islamic_event.quote_it }}</p>
+                <span class="ie-quote-ref">{{ islamic_event.quote_ref }}</span>
+            </aside>
+
+            <!-- Observing at Politecnico di Milano & in Milan -->
+            <article class="ie-card">
+                <h2 class="ie-section-title">
+                    <span>🎓</span>
+                    <span class="ie-lang-en">Observing {{ islamic_event.title_en }} at Polimi &amp; in Milan</span>
+                    <span class="ie-lang-it">Vivere {{ islamic_event.title_it }} al Polimi e a Milano</span>
+                </h2>
+                <ul class="ie-tips-list ie-lang-en">
+                    {% for tip in islamic_event.polimi_tips_en %}
+                    <li><span class="ie-tips-check">✓</span><span>{{ tip }}</span></li>
+                    {% endfor %}
+                </ul>
+                <ul class="ie-tips-list ie-lang-it">
+                    {% for tip in islamic_event.polimi_tips_it %}
+                    <li><span class="ie-tips-check">✓</span><span>{{ tip }}</span></li>
+                    {% endfor %}
+                </ul>
+                <div class="ie-cta-row">
+                    <a href="/events" class="btn btn-primary" style="text-decoration: none;">
+                        <span class="ie-lang-en">🎟️ Upcoming ASM Events</span>
+                        <span class="ie-lang-it">🎟️ Prossimi Eventi ASM</span>
+                    </a>
+                    <a href="/jumuah#prayer-map" class="btn btn-secondary" style="text-decoration: none; color: #124a61; border-color: #124a61;">
+                        <span class="ie-lang-en">🕌 Milan Mosques &amp; Prayer Rooms</span>
+                        <span class="ie-lang-it">🕌 Moschee e Sale di Preghiera</span>
+                    </a>
+                    <a href="/#prayer-times" class="btn btn-secondary" style="text-decoration: none; color: #124a61; border-color: #124a61;">
+                        <span class="ie-lang-en">🕒 Daily Prayer Times</span>
+                        <span class="ie-lang-it">🕒 Orari di Preghiera</span>
+                    </a>
+                </div>
+            </article>
+
+            <!-- Explore Other Major Islamic Events -->
+            <article class="ie-card">
+                <h2 class="ie-section-title">
+                    <span>🌙</span>
+                    <span class="ie-lang-en">Explore Other Major Islamic Events</span>
+                    <span class="ie-lang-it">Scopri gli Altri Grandi Eventi Islamici</span>
+                </h2>
+                <div class="ie-other-grid">
+                    {% for other in all_islamic_events %}
+                    {% if other.id != islamic_event.id %}
+                    <a href="/islamic-events/{{ other.slug }}/" class="ie-other-card">
+                        <span style="font-size: 1.55rem;">{{ other.icon }}</span>
+                        <strong>
+                            <span class="ie-lang-en">{{ other.title_en }}</span>
+                            <span class="ie-lang-it">{{ other.title_it }}</span>
+                        </strong>
+                        <span class="ie-other-sub ie-lang-en">{{ other.badge_en }}</span>
+                        <span class="ie-other-sub ie-lang-it">{{ other.badge_it }}</span>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+{% endblock %}

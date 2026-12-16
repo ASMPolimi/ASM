@@ -79,6 +79,7 @@ const ASM_I18N = {
         event_eid_adha_badge: "Feast of the Sacrifice",
         event_eid_adha_title: "Eid al-Adha",
         event_eid_adha_desc: "Commemorates Prophet Ibrahim’s (AS) devotion and sacrifice. Celebrated with morning Eid prayer, Qurbani charity, and community feasts.",
+        event_learn_more: "Learn More →",
 
         ayah_shuffle_btn: "Shuffle Ayah",
         ayah_copy_btn: "Copy Ayah",
@@ -545,6 +546,7 @@ const ASM_I18N = {
         event_eid_adha_badge: "Festa del Sacrificio",
         event_eid_adha_title: "Eid al-Adha",
         event_eid_adha_desc: "Celebra la devozione e il sacrificio del Profeta Abramo (Ibrahim AS). Si festeggia con la preghiera dell'Eid, carità e banchetti comunitari.",
+        event_learn_more: "Scopri di più →",
 
         ayah_shuffle_btn: "Altra Ayah",
         ayah_copy_btn: "Copia Ayah",
