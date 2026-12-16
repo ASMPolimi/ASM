@@ -302,7 +302,7 @@
             <p style="color: var(--color-text-light); max-width: 680px; margin: 0 auto;">
                 Informativa estesa sull'uso dei cookie e delle tecnologie di memorizzazione locale (D.Lgs. 196/2003 e Provvedimenti del Garante Privacy).
             </p>
-            <p style="font-size: 0.85rem; color: #94a3b8; margin-top: 0.5rem;">Last Updated: October 2026</p>
+            <p style="font-size: 0.85rem; color: #94a3b8; margin-top: 0.5rem;">Last Updated: December 2026</p>
         </div>
 
         <div class="legal-card">
@@ -350,7 +350,7 @@
                 <strong>Cookies</strong> are small text files placed on your device by websites you visit. They are widely used to make websites work efficiently, remember your preferences, and provide aggregated analytics to site owners.
             </p>
             <p>
-                <strong>Local Storage:</strong> In addition to standard cookies, modern web applications utilize HTML5 LocalStorage to save settings (such as your chosen site language) directly on your device without transmitting unnecessary data with every network request.
+                <strong>Local Storage, Session Storage &amp; Service Worker Cache:</strong> In addition to standard cookies, modern web applications utilize HTML5 LocalStorage, SessionStorage, and the Progressive Web App (PWA) Cache API to save your site preferences (language, dark mode, cookie choice) and cache core pages/assets directly on your device for fast and offline access without tracking you across other websites.
             </p>
 
             <h2>2. Types of Cookies &amp; Storage Technologies We Use</h2>
@@ -370,21 +370,45 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td><code>asm_lang</code></td>
+                        <td><code>site_lang</code></td>
                         <td>LocalStorage</td>
                         <td>Remembers your preferred site language (English or Italian).</td>
                         <td>Persistent</td>
                     </tr>
                     <tr>
-                        <td><code>adminToken</code> / <code>adminRole</code></td>
+                        <td><code>theme</code></td>
                         <td>LocalStorage</td>
-                        <td>Stores encrypted session authentication for authorized administrators accessing the admin portal.</td>
+                        <td>Remembers your chosen Light or Dark display theme.</td>
+                        <td>Persistent</td>
+                    </tr>
+                    <tr>
+                        <td><code>asm_cookie_consent</code></td>
+                        <td>LocalStorage</td>
+                        <td>Stores your GDPR cookie consent choice (<code>accepted</code> or <code>declined</code>).</td>
+                        <td>Persistent</td>
+                    </tr>
+                    <tr>
+                        <td><code>asm_install_banner_dismissed</code></td>
+                        <td>SessionStorage</td>
+                        <td>Remembers if you dismissed the Progressive Web App (PWA) install banner during the current browsing session.</td>
                         <td>Session</td>
+                    </tr>
+                    <tr>
+                        <td><code>asm-pwa-v3</code> / <code>asm-media-v1</code></td>
+                        <td>Service Worker Cache</td>
+                        <td>Caches core pages, stylesheets, icons, and offline data snapshots so the ASM Polimi web app loads quickly and works offline.</td>
+                        <td>Until updated or cleared</td>
+                    </tr>
+                    <tr>
+                        <td><code>adminToken</code> / <code>adminRole</code> / <code>adminUsername</code></td>
+                        <td>LocalStorage</td>
+                        <td>Stores session authentication for authorized administrators accessing the admin and door check-in portal.</td>
+                        <td>Until logout</td>
                     </tr>
                     <tr>
                         <td><code>cf_clearance</code> / Turnstile</td>
                         <td>Cookie / Script</td>
-                        <td>Privacy-friendly Cloudflare Turnstile anti-bot verification to prevent spam and brute-force submissions on forms.</td>
+                        <td>Privacy-friendly Cloudflare Turnstile anti-bot verification loaded strictly on submission forms (<code>/register</code>, <code>/event-register</code>, <code>/support</code>) to prevent spam and abuse.</td>
                         <td>Session / Up to 1 year</td>
                     </tr>
                 </tbody>
@@ -438,7 +462,8 @@
             <ul>
                 <li><strong>Google Drive:</strong> Used for voluntary access to community photo gallery archives.</li>
                 <li><strong>Politecnico di Milano Official Portals:</strong> Links to official university maps, campus directories, and classroom locators.</li>
-                <li><strong>Open Food Facts:</strong> Public barcode database queries for halal product ingredients verification.</li>
+                <li><strong>Open Food Facts &amp; Aladhan API:</strong> Public food barcode database queries for Halal ingredient verification and Milan daily prayer timings.</li>
+                <li><strong>Brevo (Transactional Email):</strong> Delivers event registration confirmations, waiting list notices, and personal QR entry tickets without marketing tracking pixels.</li>
             </ul>
 
             <h2>4. How to Control, Block, or Delete Cookies</h2>
