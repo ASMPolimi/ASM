@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Daily Adhkar &amp; Exam Duas (Hisn al-Muslim) | ASM Polimi</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192x192.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#124a61">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ASM Polimi">
+    <script>
+      (function () {
+        try {
+          var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+          if (isStandalone) {
+            document.documentElement.classList.add('pwa-standalone');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      #pwa-nav-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 0%;
+        height: 3px;
+        background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        z-index: 99998;
+        opacity: 0;
+        pointer-events: none;
+        transition: width 0.35s ease, opacity 0.2s ease;
+      }
+      #pwa-nav-progress.active {
+        opacity: 1;
+        width: 82%;
+      }
+    </style>
+    <meta name="description"
+        content="Authentic Morning &amp; Evening Adhkar, Before-Exams &amp; Study Duas, and After-Prayer remembrances from Hisn al-Muslim with Arabic, transliteration, English &amp; Italian translations, and tap-to-count Tasbih counters.">
+    <link rel="canonical" href="https://asmpolimi.it/adhkar">
+
+    <!-- Open Graph / Facebook / WhatsApp / Telegram / LinkedIn -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://asmpolimi.it/adhkar">
+    <meta property="og:title" content="Daily Adhkar &amp; Exam Duas | ASM Polimi">
+    <meta property="og:description" content="Morning &amp; Evening Adhkar and authentic Duas for studying and exams with Arabic, transliteration, and EN/IT translations.">
+    
+    <meta property="og:image" content="https://asmpolimi.it/assets/og-banner.png">
+    <meta property="og:image:secure_url" content="https://asmpolimi.it/assets/og-banner.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="ASM Polimi - Muslim Student Association Politecnico di Milano">
+    
+    <meta property="og:site_name" content="ASM Polimi">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="it_IT">
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://asmpolimi.it/">
+    <meta name="twitter:title" content="Muslim Student Association Politecnico di Milano | ASM Polimi">
+    <meta name="twitter:description" content="Official Muslim Student Association at Politecnico di Milano. Daily prayer times in Milan, Friday Jumu'ah at Bovisa and Leonardo campuses, halal scanner, and community events. Join us!">
+    <meta name="twitter:image" content="https://asmpolimi.it/assets/og-banner.png">
+    <meta name="twitter:image:alt" content="ASM Polimi - Muslim Student Association Politecnico di Milano">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <script src="/js/main.js" defer></script>
+
+    <!-- Google tag (gtag.js) with GDPR Consent Mode v2 -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+
+      var savedConsent = localStorage.getItem('asm_cookie_consent');
+      if (savedConsent === 'accepted') {
+          gtag('consent', 'default', {
+              'analytics_storage': 'granted',
+              'ad_storage': 'denied',
+              'ad_user_data': 'denied',
+              'ad_personalization': 'denied'
+          });
+      } else if (savedConsent === 'declined') {
+          gtag('consent', 'default', {
+              'analytics_storage': 'denied',
+              'ad_storage': 'denied',
+              'ad_user_data': 'denied',
+              'ad_personalization': 'denied'
+          });
+      } else {
+          // Strict GDPR opt-in default for European Economic Area + Switzerland + UK
+          gtag('consent', 'default', {
+              'analytics_storage': 'denied',
+              'ad_storage': 'denied',
+              'ad_user_data': 'denied',
+              'ad_personalization': 'denied',
+              'region': ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH']
+          });
+          // Default granted for traffic outside the EEA (resolves Google 0% non-EEA alert)
+          gtag('consent', 'default', {
+              'analytics_storage': 'granted',
+              'ad_storage': 'denied',
+              'ad_user_data': 'denied',
+              'ad_personalization': 'denied'
+          });
+      }
+
+      gtag('js', new Date());
+      gtag('config', 'G-8N5B01YCZ4');
+    </script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-8N5B01YCZ4"></script>
+    
+<style>
+    html[lang="it"] .ak-en { display: none !important; }
+    html:not([lang="it"]) .ak-it { display: none !important; }
+
+    .ak-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 7.25rem 0 3.25rem;
+        background: linear-gradient(135deg, #0b2c3b 0%, #124a61 55%, #165e75 100%);
+        color: #ffffff;
+        text-align: center;
+    }
+
+    .ak-hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+            radial-gradient(circle at 20% 25%, rgba(251, 191, 36, 0.18), transparent 45%),
+            radial-gradient(circle at 82% 75%, rgba(255, 255, 255, 0.1), transparent 45%);
+        pointer-events: none;
+    }
+
+    .ak-hero-inner {
+        position: relative;
+        z-index: 1;
+        max-width: 780px;
+        margin: 0 auto;
+    }
+
+    .ak-arabic-head {
+        font-size: 2rem;
+        color: #fde68a;
+        font-weight: 700;
+        margin-bottom: 0.35rem;
+        direction: rtl;
+    }
+
+    .ak-hero h1 {
+        font-size: clamp(2rem, 4.5vw, 3rem);
+        font-weight: 800;
+        margin: 0 0 0.75rem;
+        color: #ffffff;
+        line-height: 1.15;
+    }
+
+    .ak-lead {
+        font-size: 1.02rem;
+        line-height: 1.65;
+        color: rgba(255, 255, 255, 0.88);
+        max-width: 640px;
+        margin: 0 auto 1.4rem;
+    }
+
+    .ak-hero-stats {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.65rem;
+    }
+
+    .ak-stat-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.45rem 0.95rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: #ffffff;
+    }
+
+    .ak-stat-pill.gold {
+        background: rgba(245, 158, 11, 0.22);
+        border-color: rgba(253, 230, 138, 0.48);
+        color: #fef3c7;
+    }
+
+    .ak-main {
+        padding: 2.5rem 0 4.5rem;
+        background: #f8fafc;
+        min-height: 60vh;
+    }
+
+    .ak-shell {
+        max-width: 960px;
+        margin: 0 auto;
+    }
+
+    .ak-controls-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 1rem 1.15rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+    }
+
+    .ak-tabs {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.5rem;
+    }
+
+    .ak-tab-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        padding: 0.65rem 0.75rem;
+        border-radius: 12px;
+        border: 1.5px solid #cbd5e1;
+        background: #f8fafc;
+        color: #334155;
+        font-weight: 700;
+        font-size: 0.88rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .ak-tab-btn:hover {
+        border-color: #124a61;
+        color: #124a61;
+    }
+
+    .ak-tab-btn.active {
+        background: #124a61;
+        border-color: #124a61;
+        color: #ffffff;
+        box-shadow: 0 6px 16px rgba(18, 74, 97, 0.2);
+    }
+
+    .ak-tools-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .ak-tools-group {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+    }
+
+    .ak-tool-btn {
+        padding: 0.38rem 0.75rem;
+        border-radius: 999px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #475569;
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .ak-tool-btn:hover,
+    .ak-tool-btn.active {
+        border-color: #124a61;
+        color: #124a61;
+        background: #f0f9ff;
+    }
+
+    .ak-list {
+        display: grid;
+        gap: 1.15rem;
+    }
+
+    .ak-card {
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 1.5rem 1.45rem;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+        transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .ak-card.completed {
+        border-color: #86efac;
+        background: #f0fdf4;
+    }
+
+    .ak-card-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.6rem;
+        margin-bottom: 0.85rem;
+        flex-wrap: wrap;
+    }
+
+    .ak-card-title {
+        font-size: 0.9rem;
+        font-weight: 800;
+        color: #124a61;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+
+    .ak-card-virtue {
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 0.22rem 0.65rem;
+        border-radius: 999px;
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fde68a;
+    }
+
+    .ak-arabic {
+        font-size: var(--ak-arabic-size, 1.65rem);
+        line-height: 2.05;
+        color: #0f3b4d;
+        text-align: right;
+        direction: rtl;
+        font-weight: 600;
+        margin: 0 0 0.85rem;
+    }
+
+    .ak-translit {
+        font-size: 0.92rem;
+        font-style: italic;
+        color: #0369a1;
+        line-height: 1.6;
+        margin: 0 0 0.65rem;
+    }
+
+    .ak-translit.hidden-translit {
+        display: none;
+    }
+
+    .ak-translation {
+        font-size: 0.97rem;
+        color: #334155;
+        line-height: 1.7;
+        margin: 0 0 1rem;
+    }
+
+    .ak-footer {
+        padding-top: 0.85rem;
+        border-top: 1px dashed #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .ak-ref-link {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #475569;
+        text-decoration: underline;
+    }
+
+    .ak-ref-link:hover {
+        color: #124a61;
+    }
+
+    .ak-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .ak-count-btn {
+        min-width: 96px;
+        min-height: 40px;
+        padding: 0.45rem 0.95rem;
+        border-radius: 999px;
+        border: 2px solid #124a61;
+        background: #ffffff;
+        color: #124a61;
+        font-size: 0.88rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .ak-count-btn:active {
+        transform: scale(0.96);
+    }
+
+    .ak-count-btn.done {
+        background: #15803d;
+        border-color: #15803d;
+        color: #ffffff;
+    }
+
+    .ak-copy-btn {
+        min-height: 40px;
+        padding: 0.45rem 0.85rem;
+        border-radius: 999px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #475569;
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .ak-copy-btn:hover {
+        border-color: #124a61;
+        color: #124a61;
+    }
+
+    /* Dark Mode */
+    body.dark-mode .ak-main { background: #0f172a; }
+    body.dark-mode .ak-controls-card,
+    body.dark-mode .ak-card {
+        background: #1e293b;
+        border-color: rgba(148, 163, 184, 0.2);
+    }
+    body.dark-mode .ak-card.completed {
+        background: rgba(21, 128, 61, 0.18);
+        border-color: rgba(74, 222, 128, 0.45);
+    }
+    body.dark-mode .ak-tab-btn,
+    body.dark-mode .ak-tool-btn,
+    body.dark-mode .ak-copy-btn {
+        background: rgba(15, 23, 42, 0.6);
+        border-color: rgba(148, 163, 184, 0.25);
+        color: #cbd5e1;
+    }
+    body.dark-mode .ak-tab-btn.active {
+        background: #fbbf24;
+        border-color: #fbbf24;
+        color: #0f172a;
+    }
+    body.dark-mode .ak-arabic { color: #fde68a; }
+    body.dark-mode .ak-card-title { color: #7dd3fc; }
+    body.dark-mode .ak-translit { color: #93c5fd; }
+    body.dark-mode .ak-translation { color: #e2e8f0; }
+    body.dark-mode .ak-ref-link { color: #94a3b8; }
+
+    @media (max-width: 640px) {
+        .ak-hero {
+            padding: calc(5.75rem + env(safe-area-inset-top, 0px)) 0 2.35rem;
+        }
+        .ak-arabic-head { font-size: 1.65rem; }
+        .ak-lead { font-size: 0.93rem; }
+        .ak-main { padding: 1.5rem 0 3.25rem; }
+        .ak-tabs {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.45rem;
+        }
+        .ak-tab-btn {
+            font-size: 0.82rem;
+            padding: 0.6rem 0.5rem;
+        }
+        .ak-card {
+            padding: 1.2rem 1.05rem;
+            border-radius: 15px;
+        }
+        .ak-arabic {
+            font-size: var(--ak-arabic-size, 1.38rem);
+            line-height: 1.95;
+        }
+        .ak-footer {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .ak-actions {
+            width: 100%;
+            justify-content: space-between;
+        }
+        .ak-count-btn {
+            flex: 1;
+        }
+    }
+</style>
+
+</head>
+
+<body >
+    <div id="pwa-nav-progress" aria-hidden="true"></div>
+
+    <!-- Header & Navigation -->
+    <header class="navbar" >
+        <div class="container nav-container">
+            <a href="/" class="logo">
+                <img src="/assets/asm_logo.png" alt="ASM Logo">
+                <span>ASM POLIMI</span>
+            </a>
+
+            <nav class="nav-links">
+                <a href="/#home" data-i18n="nav_home">Home</a>
+                <a href="/events" data-i18n="nav_events">Events</a>
+                <a href="/halal" data-i18n="nav_halal">Halal Scanner</a>
+                <a href="/support" data-i18n="nav_support">Ask an Imam</a>
+                <a href="/gallery" data-i18n="nav_gallery">Gallery</a>
+                <a href="/jumuah" data-i18n="nav_jumuah">Jumu'ah</a>
+                <a href="https://quran.asmpolimi.it" target="_blank" rel="noopener noreferrer" data-i18n="nav_quran">Quran Irtaqi</a>
+                <a href="/register" class="btn btn-primary" style="padding: 0.5rem 1rem; margin-left: 0.65rem; white-space: nowrap;" data-i18n="nav_join">Join Us</a>
+                <div class="dropdown">
+                    <button class="dropbtn" aria-label="Settings">
+                        &#8942;
+                    </button>
+                    <div class="dropdown-content">
+                        <button type="button" id="btn-install-app" class="dropdown-install-btn hidden" aria-label="Install App">
+                            <span>📲</span> <span data-i18n="pwa_install_btn">Install App</span>
+                        </button>
+                        <a href="https://admin.asmpolimi.it/admin" data-i18n="nav_admin">Admin</a>
+                    </div>
+                </div>
+            </nav>
+
+            <button class="mobile-menu-btn" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Announcement Banner -->
+    
+
+    <!-- PWA Install Reminder Banner -->
+    <div id="install-reminder-banner" class="install-reminder-banner hidden" role="region" aria-label="Install ASM Polimi App">
+        <div class="container install-banner-inner">
+            <div class="install-banner-info">
+                <img src="/assets/favicon-192x192.png" alt="ASM App" width="28" height="28" style="border-radius: 6px; flex-shrink: 0;">
+                <div class="install-banner-text">
+                    <strong data-i18n="pwa_banner_title">Install ASM Polimi App</strong>
+                    <span data-i18n="pwa_banner_desc">Quick access to prayer times, Jumu'ah &amp; Halal Scanner.</span>
+                </div>
+            </div>
+            <div class="install-banner-actions">
+                <button type="button" id="btn-banner-install" class="btn btn-primary install-banner-cta" data-i18n="pwa_banner_cta">Install</button>
+                <button type="button" id="btn-banner-dismiss" class="install-banner-dismiss" aria-label="Dismiss install banner">&times;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Navigation Overlay -->
+    <div class="mobile-nav-overlay">
+        <nav class="mobile-nav-links">
+            <a href="/#home"><span class="mobile-nav-icon">🏠</span><span data-i18n="nav_home">Home</span></a>
+            <a href="/events"><span class="mobile-nav-icon">📅</span><span data-i18n="nav_events">Events</span></a>
+            <a href="/halal"><span class="mobile-nav-icon">🥗</span><span data-i18n="nav_halal">Halal Scanner</span></a>
+            <a href="/support"><span class="mobile-nav-icon">💬</span><span data-i18n="nav_support">Ask an Imam</span></a>
+            <a href="/gallery"><span class="mobile-nav-icon">📸</span><span data-i18n="nav_gallery">Gallery</span></a>
+            <a href="/jumuah"><span class="mobile-nav-icon">🕌</span><span data-i18n="nav_jumuah">Jumu'ah</span></a>
+            <a href="https://quran.asmpolimi.it" target="_blank" rel="noopener noreferrer"><span class="mobile-nav-icon">📖</span><span data-i18n="nav_quran">Quran Irtaqi</span></a>
+            <a href="/register"><span class="mobile-nav-icon">🤝</span><span data-i18n="nav_join">Join Us</span></a>
+            <button type="button" id="mobile-install-app-btn" class="mobile-install-btn hidden">
+                <span class="mobile-nav-icon">📲</span><span data-i18n="pwa_install_btn">Install App</span>
+            </button>
+        </nav>
+    </div>
+
+    
+<section class="ak-hero">
+    <div class="container">
+        <div class="ak-hero-inner">
+            <div class="ak-arabic-head" lang="ar">أذكار اليوم والليلة</div>
+            <h1>
+                <span class="ak-en">Daily Adhkar &amp; Student Duas</span>
+                <span class="ak-it">Adhkar Quotidiani e Dua dello Studente</span>
+            </h1>
+            <p class="ak-lead">
+                <span class="ak-en">Authentic Morning &amp; Evening Adhkar, Before-Exams Duas, and daily remembrances verified against <em>Hisn al-Muslim</em> — with Arabic, transliteration, translations, and tap-to-count Tasbih counters.</span>
+                <span class="ak-it">Adhkar autentici del Mattino e della Sera, Dua prima degli esami e ricordi quotidiani verificati su <em>Hisn al-Muslim</em> — con testo arabo, traslitterazione, traduzioni e contatore Tasbih.</span>
+            </p>
+            <div class="ak-hero-stats">
+                <span class="ak-stat-pill gold" id="ak-progress-pill">✨ 0 / 0</span>
+                <a href="https://sunnah.com/hisn" target="_blank" rel="noopener noreferrer" class="ak-stat-pill" style="text-decoration: none;">
+                    <span>📖</span>
+                    <span class="ak-en">Source: Hisn al-Muslim (Sunnah.com) ↗</span>
+                    <span class="ak-it">Fonte: Hisn al-Muslim (Sunnah.com) ↗</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="ak-main">
+    <div class="container">
+        <div class="ak-shell">
+            <div class="ak-controls-card">
+                <div class="ak-tabs" role="tablist" aria-label="Adhkar categories">
+                    <button type="button" class="ak-tab-btn active" role="tab" data-cat="morning">
+                        <span>🌅</span>
+                        <span class="ak-en">Morning</span><span class="ak-it">Mattina</span>
+                    </button>
+                    <button type="button" class="ak-tab-btn" role="tab" data-cat="evening">
+                        <span>🌙</span>
+                        <span class="ak-en">Evening</span><span class="ak-it">Sera</span>
+                    </button>
+                    <button type="button" class="ak-tab-btn" role="tab" data-cat="exams">
+                        <span>🎓</span>
+                        <span class="ak-en">Before Exams</span><span class="ak-it">Prima degli Esami</span>
+                    </button>
+                    <button type="button" class="ak-tab-btn" role="tab" data-cat="daily">
+                        <span>🕌</span>
+                        <span class="ak-en">Prayer &amp; Sleep</span><span class="ak-it">Preghiera e Sonno</span>
+                    </button>
+                </div>
+
+                <div class="ak-tools-row">
+                    <div class="ak-tools-group">
+                        <button type="button" id="ak-font-dec" class="ak-tool-btn" aria-label="Decrease Arabic font size">A-</button>
+                        <button type="button" id="ak-font-inc" class="ak-tool-btn" aria-label="Increase Arabic font size">A+</button>
+                        <button type="button" id="ak-toggle-translit" class="ak-tool-btn active">
+                            <span class="ak-en">Transliteration: ON</span>
+                            <span class="ak-it">Traslitterazione: ON</span>
+                        </button>
+                    </div>
+                    <button type="button" id="ak-reset-cat" class="ak-tool-btn">
+                        <span class="ak-en">↺ Reset Category</span>
+                        <span class="ak-it">↺ Azzera Categoria</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="ak-cards-container" class="ak-list"></div>
+        </div>
+    </div>
+</section>
+
+
+    <!-- Qibla Compass Modal -->
+    <div id="qibla-modal" class="qibla-modal-overlay" role="dialog" aria-modal="true"
+        aria-labelledby="qibla-modal-title">
+        <div class="qibla-modal-dialog">
+            <div class="qibla-modal-header">
+                <h3 id="qibla-modal-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round"
+                        style="color: var(--color-secondary); vertical-align: middle;">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"
+                            fill="var(--color-secondary)"></polygon>
+                    </svg>
+                    <span data-i18n="qibla_title">Milan Qibla Compass</span>
+                </h3>
+                <button type="button" class="qibla-modal-close close-qibla-modal-btn"
+                    aria-label="Close dialog">&times;</button>
+            </div>
+            <div class="qibla-modal-body">
+                <div class="qibla-compass-visual">
+                    <div class="compass-dial" id="compass-dial-ring">
+                        <span class="compass-cardinal compass-n">N</span>
+                        <span class="compass-cardinal compass-e">E</span>
+                        <span class="compass-cardinal compass-s">S</span>
+                        <span class="compass-cardinal compass-w">W</span>
+                        <div class="compass-needle-kaaba" id="compass-needle-arm" style="transform: rotate(124deg);">
+                            <div class="kaaba-marker" title="Kaaba (Makkah)">
+                                <span class="kaaba-icon">🕋</span>
+                            </div>
+                            <div class="needle-arrow-line"></div>
+                        </div>
+                        <div class="compass-center-dot"></div>
+                    </div>
+                </div>
+
+                <div class="qibla-readout-card">
+                    <div class="qibla-angle-big">124° <span class="qibla-dir-text">SE (South-East)</span></div>
+                    <div class="qibla-city-sub" data-i18n="qibla_city_sub">Milan, Italy &bull; 45.46° N, 9.19° E &bull; ~3,820 km</div>
+                </div>
+
+                <div id="sensor-status-msg" class="qibla-sensor-note">
+                    <span id="qibla-sensor-indicator">📱</span> <span id="qibla-sensor-text" data-i18n="qibla_sensor_text">Align phone until the 🕋
+                        Kaaba points to the top.</span>
+                </div>
+                <div class="qibla-calib-hint" style="font-size: 0.74rem; color: #64748b; margin-top: 0.25rem;" data-i18n="qibla_calib_hint">
+                    💡 Hold phone flat or move in a <strong>figure-8</strong> motion if direction drifts.
+                </div>
+            </div>
+            <div class="qibla-modal-footer" style="display: flex; gap: 0.5rem; justify-content: space-between; align-items: center;">
+                <button type="button" id="btn-recalibrate-compass" class="btn" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; padding: 0.45rem 0.85rem; font-size: 0.82rem; border-radius: 6px; display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; font-weight: 600;">
+                    <span>🔄</span> <span data-i18n="qibla_recalibrate">Reset / Calibrate</span>
+                </button>
+                <button type="button" class="btn btn-primary close-qibla-modal-btn"
+                    style="padding: 0.45rem 1.15rem; font-size: 0.85rem; border-radius: 6px;" data-i18n="qibla_close_btn">
+                    Close Compass
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <img src="/assets/asm_logo.png" alt="ASM Logo" width="40" height="40" loading="lazy" decoding="async">
+                    <span>ASM POLIMI</span>
+                </div>
+                <div class="footer-legal-links">
+                    <a href="/privacy" data-i18n="footer_privacy">Privacy Policy</a>
+                    <span class="footer-separator">&bull;</span>
+                    <a href="/terms" data-i18n="footer_terms">Terms &amp; Conditions</a>
+                    <span class="footer-separator">&bull;</span>
+                    <a href="/cookies" data-i18n="footer_cookies">Cookie Policy</a>
+                </div>
+                <div class="footer-copyright" data-i18n="footer_copyright">
+                    &copy; 2026 Politecnico di Milano, Associazione Studenti Musulmani.
+                    <br> All rights reserved.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- GDPR Cookie Consent Confirmation Banner -->
+    <div id="cookie-consent-banner" class="cookie-banner-wrap" role="dialog" aria-live="polite" aria-label="Cookie consent">
+        <div class="cookie-banner-title">
+            <span>🍪</span> <span data-i18n="cookie_banner_title">Salam! Halal Cookies Only</span>
+        </div>
+        <p class="cookie-banner-text">
+            <span data-i18n="cookie_banner_desc">We only serve halal cookies: essential storage to run the site and optional analytics to improve student services. Accept all or decline non-essential anytime in our</span>
+            <a href="/cookies" data-i18n="cookie_banner_link">Cookie Policy</a>.
+        </p>
+        <div class="cookie-banner-actions">
+            <button type="button" id="btn-cookie-accept" class="cookie-btn-accept" data-i18n="cookie_btn_accept">
+                Accept All
+            </button>
+            <button type="button" id="btn-cookie-decline" class="cookie-btn-decline" data-i18n="cookie_btn_decline">
+                Decline Non-Essential
+            </button>
+        </div>
+    </div>
+
+    <!-- PWA Manual Install Modal (iOS Safari / fallback) -->
+    <div id="install-app-modal" class="qibla-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+        <div class="qibla-modal-dialog install-modal-dialog">
+            <div class="qibla-modal-header">
+                <h3 id="install-modal-title">
+                    <span>📲</span> <span data-i18n="pwa_modal_title">Install ASM Polimi App</span>
+                </h3>
+                <button type="button" class="qibla-modal-close close-install-modal-btn" aria-label="Close dialog">&times;</button>
+            </div>
+            <div class="qibla-modal-body install-modal-body">
+                <p class="install-modal-intro" data-i18n="pwa_modal_intro">Add ASM Polimi to your home screen for fast, app-like access even offline:</p>
+                <ol class="install-steps-list">
+                    <li data-i18n="pwa_modal_ios_step1">Tap the <strong>Share</strong> button (<span style="font-weight:700;">⎋</span>) in Safari's toolbar (or your browser menu <strong>⋮</strong>).</li>
+                    <li data-i18n="pwa_modal_ios_step2">Scroll down and select <strong>Add to Home Screen</strong>.</li>
+                    <li data-i18n="pwa_modal_ios_step3">Tap <strong>Add</strong> in the top-right corner to finish.</li>
+                </ol>
+                <p class="install-modal-note" data-i18n="pwa_modal_android_note">On Android Chrome / Edge, you can also tap the browser menu (⋮) and choose <strong>Install app</strong>.</p>
+            </div>
+            <div class="qibla-modal-footer" style="display: flex; justify-content: flex-end;">
+                <button type="button" class="btn btn-primary close-install-modal-btn" style="padding: 0.45rem 1.25rem; font-size: 0.88rem; border-radius: 6px;" data-i18n="pwa_modal_close">Got it</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PWA Toast -->
+    <div id="pwa-toast" class="pwa-toast hidden" role="status" aria-live="polite"></div>
+
+    
+<script>
+(function () {
+    const ADHKAR_LIBRARY = {
+        morning: [
+            {
+                id: 'm-kursi',
+                titleEn: 'Ayat al-Kursi',
+                titleIt: 'Ayat al-Kursi',
+                virtueEn: 'Protection until evening',
+                virtueIt: 'Protezione fino a sera',
+                arabic: 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',
+                translit: 'Allahu la ilaha illa Huwal-Hayyul-Qayyum, la ta’khudhuhu sinatun wa la nawm, lahu ma fis-samawati wa ma fil-ard, man dhal-ladhi yashfa‘u ‘indahu illa bi-idhnih, ya‘lamu ma bayna aydihim wa ma khalfahum, wa la yuhituna bi-shay’in min ‘ilmihi illa bima sha’, wasi‘a kursiyyuhus-samawati wal-ard, wa la ya’uduhu hifdhuhuma, wa Huwal-‘Aliyyul-‘Azim.',
+                en: 'Allah — there is no deity except Him, the Ever-Living, the Sustainer of all existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great.',
+                it: 'Allah — non c’è divinità all’infuori di Lui, il Vivente, l’Assoluto. Non Lo prende né sopore né sonno. A Lui appartiene tutto ciò che è nei cieli e sulla terra. Chi può intercedere presso di Lui senza il Suo permesso? Egli conosce ciò che è davanti a loro e ciò che è dietro di loro, ed essi non abbracciano nulla della Sua scienza se non ciò che Egli vuole. Il Suo Trono abbraccia i cieli e la terra e custodirli non Gli pesa. Egli è l’Altissimo, l’Immenso.',
+                ref: 'Quran 2:255 · Hisn al-Muslim #75',
+                url: 'https://sunnah.com/hisn:75',
+                target: 1
+            },
+            {
+                id: 'm-quls',
+                titleEn: 'Surah Al-Ikhlas, Al-Falaq & An-Nas',
+                titleIt: 'Sure Al-Ikhlas, Al-Falaq e An-Nas',
+                virtueEn: 'Sufficiency against all harm (3×)',
+                virtueIt: 'Protezione completa (3×)',
+                arabic: 'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ',
+                translit: 'Recite Surah Al-Ikhlas (112), Surah Al-Falaq (113), and Surah An-Nas (114) three times each.',
+                en: 'Say, “He is Allah, [who is] One. Allah, the Eternal Refuge. He neither begets nor is born, nor is there to Him any equivalent.” — Recite Al-Ikhlas, Al-Falaq, and An-Nas 3 times in the morning.',
+                it: 'Di’: «Egli è Allah, l’Unico, Allah, l’Assoluto. Non ha generato, non è stato generato e nessuno è uguale a Lui.» — Recita Al-Ikhlas, Al-Falaq e An-Nas 3 volte al mattino.',
+                ref: 'Hisn al-Muslim #76 · Abu Dawud 5082',
+                url: 'https://sunnah.com/hisn:76',
+                target: 3
+            },
+            {
+                id: 'm-asbahna',
+                titleEn: 'Entering the Morning',
+                titleIt: 'All’Inizio del Mattino',
+                virtueEn: 'Morning remembrance',
+                virtueIt: 'Ricordo mattutino',
+                arabic: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ',
+                translit: 'Asbahna wa asbahal-mulku lillah, wal-hamdu lillah, la ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa Huwa ‘ala kulli shay’in qadir.',
+                en: 'We have reached the morning and at this very time all sovereignty belongs to Allah, and all praise is for Allah. None has the right to be worshipped except Allah alone, without partner; to Him belongs all sovereignty and praise, and He is over all things omnipotent.',
+                it: 'Siamo giunti al mattino e tutto il regno appartiene ad Allah; ogni lode spetta ad Allah. Non c’è divinità degna di adorazione tranne Allah Unico, senza associati; a Lui appartiene il regno e la lode ed Egli è Onnipotente su ogni cosa.',
+                ref: 'Hisn al-Muslim #77 · Sahih Muslim 2723',
+                url: 'https://sunnah.com/hisn:77',
+                target: 1
+            },
+            {
+                id: 'm-sayyid',
+                titleEn: 'Sayyid al-Istighfar (Master of Forgiveness)',
+                titleIt: 'Sayyid al-Istighfar (Supplica del Perdono)',
+                virtueEn: 'Greatest supplication for forgiveness',
+                virtueIt: 'La più grande richiesta di perdono',
+                arabic: 'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',
+                translit: 'Allahumma Anta Rabbi la ilaha illa Anta, khalaqtani wa ana ‘abduka, wa ana ‘ala ‘ahdika wa wa‘dika mastata‘tu, a‘udhu bika min sharri ma sana‘tu, abu’u laka bi-ni‘matika ‘alayya, wa abu’u bi-dhanbi faghfir li fa-innahu la yaghfirudh-dhunuba illa Anta.',
+                en: 'O Allah, You are my Lord, none has the right to be worshipped except You. You created me and I am Your servant, and I abide by Your covenant and promise as best I can. I seek refuge in You from the evil of what I have done. I acknowledge Your favor upon me and I acknowledge my sin, so forgive me, for verily none can forgive sins except You.',
+                it: 'O Allah, Tu sei il mio Signore, non c’è divinità degna di adorazione tranne Te. Mi hai creato e io sono Tuo servo, e mantengo il Tuo patto e la Tua promessa per quanto posso. Cerco rifugio in Te dal male di ciò che ho compiuto; riconosco i Tuoi favori su di me e riconosco il mio peccato, quindi perdonami, poiché nessuno perdona i peccati tranne Te.',
+                ref: 'Hisn al-Muslim #82 · Sahih al-Bukhari 6306',
+                url: 'https://sunnah.com/hisn:82',
+                target: 1
+            },
+            {
+                id: 'm-bismillah',
+                titleEn: 'Protection From All Harm',
+                titleIt: 'Protezione da Ogni Male',
+                virtueEn: 'Nothing can harm you (3×)',
+                virtueIt: 'Nulla potrà nuocerti (3×)',
+                arabic: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',
+                translit: 'Bismillahil-ladhi la yadurru ma‘as-mihi shay’un fil-ardi wa la fis-sama’i wa Huwas-Sami‘ul-‘Alim.',
+                en: 'In the Name of Allah, with Whose Name nothing on earth or in heaven can cause harm, and He is the All-Hearing, the All-Knowing.',
+                it: 'Nel Nome di Allah, col cui Nome nulla sulla terra né nei cieli può arrecare danno; Egli è Colui che tutto ascolta, il Sapiente.',
+                ref: 'Hisn al-Muslim #88 · Abu Dawud 5088',
+                url: 'https://sunnah.com/hisn:88',
+                target: 3
+            },
+            {
+                id: 'm-raditu',
+                titleEn: 'Contentment & Gratitude',
+                titleIt: 'Gratitudine e Compiacimento',
+                virtueEn: 'Allah’s pleasure (3×)',
+                virtueIt: 'Compiacimento di Allah (3×)',
+                arabic: 'رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا',
+                translit: 'Raditu billahi Rabban, wa bil-Islami dinan, wa bi-Muhammadin (sallallahu ‘alayhi wa sallam) nabiyya.',
+                en: 'I am pleased with Allah as my Lord, with Islam as my religion, and with Muhammad (peace and blessings of Allah be upon him) as my Prophet.',
+                it: 'Sono soddisfatto di Allah come mio Signore, dell’Islam come mia religione e di Muhammad (pace e benedizioni di Allah su di lui) come mio Profeta.',
+                ref: 'Hisn al-Muslim #90 · Abu Dawud 5072',
+                url: 'https://sunnah.com/hisn:90',
+                target: 3
+            },
+            {
+                id: 'm-hayyu',
+                titleEn: 'Seeking Mercy & Guidance in All Affairs',
+                titleIt: 'Misericordia e Guida in Ogni Affare',
+                virtueEn: 'Complete reliance on Allah',
+                virtueIt: 'Pieno affidamento ad Allah',
+                arabic: 'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلَا تَكِلْنِي إِلَىٰ نَفْسِي طَرْفَةَ عَيْنٍ',
+                translit: 'Ya Hayyu ya Qayyum, bi-rahmatika astaghith, aslih li sha’ni kullahu wa la takilni ila nafsi tarfata ‘ayn.',
+                en: 'O Ever-Living, O Self-Subsisting and Supporter of all, by Your mercy I seek assistance; rectify for me all of my affairs and do not leave me to myself, even for the blink of an eye.',
+                it: 'O Vivente, O Assoluto Sostenitore, nella Tua misericordia cerco aiuto; sistema tutti i miei affari e non lasciarmi a me stesso nemmeno per un battito di ciglia.',
+                ref: 'Hisn al-Muslim #91 · Al-Hakim',
+                url: 'https://sunnah.com/hisn:91',
+                target: 1
+            }
+        ],
+        evening: [
+            {
+                id: 'e-kursi',
+                titleEn: 'Ayat al-Kursi',
+                titleIt: 'Ayat al-Kursi',
+                virtueEn: 'Protection until morning',
+                virtueIt: 'Protezione fino al mattino',
+                arabic: 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',
+                translit: 'Allahu la ilaha illa Huwal-Hayyul-Qayyum, la ta’khudhuhu sinatun wa la nawm, lahu ma fis-samawati wa ma fil-ard...',
+                en: 'Allah — there is no deity except Him, the Ever-Living, the Sustainer of all existence. Neither drowsiness overtakes Him nor sleep. Recite once in the evening for protection until morning.',
+                it: 'Allah — non c’è divinità all’infuori di Lui, il Vivente, l’Assoluto. Recita una volta la sera per protezione fino al mattino.',
+                ref: 'Quran 2:255 · Hisn al-Muslim #75',
+                url: 'https://sunnah.com/hisn:75',
+                target: 1
+            },
+            {
+                id: 'e-amsayna',
+                titleEn: 'Entering the Evening',
+                titleIt: 'All’Inizio della Sera',
+                virtueEn: 'Evening remembrance',
+                virtueIt: 'Ricordo serale',
+                arabic: 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ',
+                translit: 'Amsayna wa amsal-mulku lillah, wal-hamdu lillah, la ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa Huwa ‘ala kulli shay’in qadir.',
+                en: 'We have reached the evening and at this very time all sovereignty belongs to Allah, and all praise is for Allah. None has the right to be worshipped except Allah alone, without partner; to Him belongs all sovereignty and praise, and He is over all things omnipotent.',
+                it: 'Siamo giunti alla sera e tutto il regno appartiene ad Allah; ogni lode spetta ad Allah. Non c’è divinità degna di adorazione tranne Allah Unico, senza associati; a Lui appartiene il regno e la lode ed Egli è Onnipotente su ogni cosa.',
+                ref: 'Hisn al-Muslim #77 · Sahih Muslim 2723',
+                url: 'https://sunnah.com/hisn:77',
+                target: 1
+            },
+            {
+                id: 'e-sayyid',
+                titleEn: 'Sayyid al-Istighfar (Master of Forgiveness)',
+                titleIt: 'Sayyid al-Istighfar (Supplica del Perdono)',
+                virtueEn: 'Greatest supplication for forgiveness',
+                virtueIt: 'La più grande richiesta di perdono',
+                arabic: 'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',
+                translit: 'Allahumma Anta Rabbi la ilaha illa Anta, khalaqtani wa ana ‘abduka, wa ana ‘ala ‘ahdika wa wa‘dika mastata‘tu, a‘udhu bika min sharri ma sana‘tu, abu’u laka bi-ni‘matika ‘alayya, wa abu’u bi-dhanbi faghfir li fa-innahu la yaghfirudh-dhunuba illa Anta.',
+                en: 'O Allah, You are my Lord, none has the right to be worshipped except You. You created me and I am Your servant, and I abide by Your covenant and promise as best I can. I seek refuge in You from the evil of what I have done. I acknowledge Your favor upon me and I acknowledge my sin, so forgive me, for verily none can forgive sins except You.',
+                it: 'O Allah, Tu sei il mio Signore, non c’è divinità degna di adorazione tranne Te. Mi hai creato e io sono Tuo servo, e mantengo il Tuo patto e la Tua promessa per quanto posso. Cerco rifugio in Te dal male di ciò che ho compiuto; riconosco i Tuoi favori su di me e riconosco il mio peccato, quindi perdonami, poiché nessuno perdona i peccati tranne Te.',
+                ref: 'Hisn al-Muslim #82 · Sahih al-Bukhari 6306',
+                url: 'https://sunnah.com/hisn:82',
+                target: 1
+            },
+            {
+                id: 'e-bismillah',
+                titleEn: 'Evening Protection',
+                titleIt: 'Protezione Serale',
+                virtueEn: 'Nothing can harm you (3×)',
+                virtueIt: 'Nulla potrà nuocerti (3×)',
+                arabic: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',
+                translit: 'Bismillahil-ladhi la yadurru ma‘as-mihi shay’un fil-ardi wa la fis-sama’i wa Huwas-Sami‘ul-‘Alim.',
+                en: 'In the Name of Allah, with Whose Name nothing on earth or in heaven can cause harm, and He is the All-Hearing, the All-Knowing.',
+                it: 'Nel Nome di Allah, col cui Nome nulla sulla terra né nei cieli può arrecare danno; Egli è Colui che tutto ascolta, il Sapiente.',
+                ref: 'Hisn al-Muslim #88 · Abu Dawud 5088',
+                url: 'https://sunnah.com/hisn:88',
+                target: 3
+            },
+            {
+                id: 'e-raditu',
+                titleEn: 'Contentment & Gratitude',
+                titleIt: 'Gratitudine e Compiacimento',
+                virtueEn: 'Allah’s pleasure (3×)',
+                virtueIt: 'Compiacimento di Allah (3×)',
+                arabic: 'رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا',
+                translit: 'Raditu billahi Rabban, wa bil-Islami dinan, wa bi-Muhammadin (sallallahu ‘alayhi wa sallam) nabiyya.',
+                en: 'I am pleased with Allah as my Lord, with Islam as my religion, and with Muhammad (peace and blessings of Allah be upon him) as my Prophet.',
+                it: 'Sono soddisfatto di Allah come mio Signore, dell’Islam come mia religione e di Muhammad (pace e benedizioni di Allah su di lui) come mio Profeta.',
+                ref: 'Hisn al-Muslim #90 · Abu Dawud 5072',
+                url: 'https://sunnah.com/hisn:90',
+                target: 3
+            },
+            {
+                id: 'e-kalimat',
+                titleEn: 'Seeking Refuge in Allah’s Words',
+                titleIt: 'Rifugio nelle Parole Perfette di Allah',
+                virtueEn: 'Evening protection (3×)',
+                virtueIt: 'Protezione notturna (3×)',
+                arabic: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',
+                translit: 'A‘udhu bi-kalimatillahit-tammati min sharri ma khalaq.',
+                en: 'I seek refuge in the perfect words of Allah from the evil of what He has created.',
+                it: 'Cerco rifugio nelle parole perfette di Allah dal male di ciò che Egli ha creato.',
+                ref: 'Hisn al-Muslim #97 · Sahih Muslim 2709',
+                url: 'https://sunnah.com/hisn:97',
+                target: 3
+            }
+        ],
+        exams: [
+            {
+                id: 'ex-knowledge',
+                titleEn: 'Increase in Knowledge',
+                titleIt: 'Accrescere la Conoscenza',
+                virtueEn: 'Before studying',
+                virtueIt: 'Prima di studiare',
+                arabic: 'رَّبِّ زِدْنِي عِلْمًا',
+                translit: 'Rabbi zidni ‘ilma.',
+                en: 'My Lord, increase me in knowledge.',
+                it: 'Mio Signore, accresci la mia conoscenza.',
+                ref: 'Surah Ta-Ha (20:114)',
+                url: 'https://quran.com/20/114',
+                target: 1
+            },
+            {
+                id: 'ex-clarity',
+                titleEn: 'Clarity, Confidence & Oral Exams',
+                titleIt: 'Chiarezza, Fiducia ed Esami Orali',
+                virtueEn: 'Before written or oral exams',
+                virtueIt: 'Prima di esami scritti o orali',
+                arabic: 'رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي ۝ وَاحْلُلْ عُقْدَةً مِّن لِّسَانِي ۝ يَفْقَهُوا قَوْلِي',
+                translit: 'Rabbish-rah li sadri, wa yassir li amri, wahlul ‘uqdatan min lisani, yafqahu qawli.',
+                en: 'My Lord, expand for me my chest, ease for me my task, and untie the knot from my tongue so that they may understand my speech.',
+                it: 'Mio Signore, dilata il mio petto, facilita il mio compito e sciogli il nodo dalla mia lingua affinché comprendano le mie parole.',
+                ref: 'Surah Ta-Ha (20:25–28)',
+                url: 'https://quran.com/20/25-28',
+                target: 1
+            },
+            {
+                id: 'ex-ease',
+                titleEn: 'When an Exam or Problem Feels Difficult',
+                titleIt: 'Quando un Esame o Problema Sembra Difficile',
+                virtueEn: 'Ease in difficulty',
+                virtueIt: 'Facilità nelle difficoltà',
+                arabic: 'اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا، وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلًا',
+                translit: 'Allahumma la sahla illa ma ja‘altahu sahla, wa Anta taj‘alul-hazna idha shi’ta sahla.',
+                en: 'O Allah, there is no ease other than what You make easy. If You please, You ease difficulty.',
+                it: 'O Allah, nulla è facile se non ciò che Tu rendi facile, e Tu rendi facile anche ciò che è difficile quando lo vuoi.',
+                ref: 'Hisn al-Muslim #139 · Ibn Hibban 2427',
+                url: 'https://sunnah.com/hisn:139',
+                target: 1
+            },
+            {
+                id: 'ex-beneficial',
+                titleEn: 'Beneficial Knowledge & Accepted Effort',
+                titleIt: 'Conoscenza Utile e Impegno Accettato',
+                virtueEn: 'After Fajr / Morning study',
+                virtueIt: 'Dopo Fajr / Studio mattutino',
+                arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا',
+                translit: 'Allahumma inni as’aluka ‘ilman nafi‘an, wa rizqan tayyiban, wa ‘amalan mutaqabbalan.',
+                en: 'O Allah, I ask You for knowledge which is beneficial, sustenance which is good, and deeds which are acceptable.',
+                it: 'O Allah, Ti chiedo conoscenza utile, provvidenza pura e azioni accettate.',
+                ref: 'Hisn al-Muslim #73 · Ibn Majah 925',
+                url: 'https://sunnah.com/hisn:73',
+                target: 1
+            },
+            {
+                id: 'ex-calm',
+                titleEn: 'Relief From Exam Stress, Anxiety & Laziness',
+                titleIt: 'Sollievo da Ansia, Stress e Pigrizia',
+                virtueEn: 'Calmness & focus',
+                virtueIt: 'Calma e concentrazione',
+                arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ',
+                translit: 'Allahumma inni a‘udhu bika minal-hammi wal-hazan, wal-‘ajzi wal-kasal, wal-bukhli wal-jubn, wa dala‘id-dayni wa ghalabatir-rijal.',
+                en: 'O Allah, I seek refuge in You from worry and grief, from incapacity and laziness, from miserliness and cowardice, and from being heavily burdened by debt and overpowered by others.',
+                it: 'O Allah, cerco rifugio in Te dall’ansia e dalla tristezza, dall’incapacità e dalla pigrizia, dall’avarizia e dalla codardia, dal peso dei debiti e dalla sopraffazione degli altri.',
+                ref: 'Hisn al-Muslim #121 · Sahih al-Bukhari 6369',
+                url: 'https://sunnah.com/hisn:121',
+                target: 1
+            }
+        ],
+        daily: [
+            {
+                id: 'd-after-salah',
+                titleEn: 'Right After Obligatory Prayer',
+                titleIt: 'Subito Dopo la Preghiera Obbligatoria',
+                virtueEn: 'After Salam (3× + 1×)',
+                virtueIt: 'Dopo il Salam',
+                arabic: 'أَسْتَغْفِرُ اللَّهَ (٣ مرات) — اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ',
+                translit: 'Astaghfirullah (3×). Allahumma Antas-Salam wa minkas-salam, tabarakta ya Dhal-Jalali wal-Ikram.',
+                en: 'I seek the forgiveness of Allah (three times). O Allah, You are Peace and from You comes peace. Blessed are You, O Possessor of majesty and honor.',
+                it: 'Chiedo perdono ad Allah (3 volte). O Allah, Tu sei la Pace e da Te proviene la pace; Benedetto sei Tu, o Possessore di maestà e onore.',
+                ref: 'Hisn al-Muslim #66 · Sahih Muslim 591',
+                url: 'https://sunnah.com/hisn:66',
+                target: 1
+            },
+            {
+                id: 'd-tasbih-33',
+                titleEn: 'Tasbih After Prayer (SubhanAllah)',
+                titleIt: 'Tasbih Dopo la Preghiera (SubhanAllah)',
+                virtueEn: '33× each after Salah',
+                virtueIt: '33× ciascuno dopo la preghiera',
+                arabic: 'سُبْحَانَ اللَّهِ (٣٣) — الْحَمْدُ لِلَّهِ (٣٣) — اللَّهُ أَكْبَرُ (٣٣)',
+                translit: 'SubhanAllah (33×), Alhamdulillah (33×), Allahu Akbar (33×) — followed by La ilaha illallahu wahdahu la sharika lah...',
+                en: 'Glory be to Allah (33×), all praise is for Allah (33×), Allah is the Greatest (33×).',
+                it: 'Gloria ad Allah (33×), ogni lode appartiene ad Allah (33×), Allah è il più Grande (33×).',
+                ref: 'Hisn al-Muslim #69 · Sahih Muslim 597',
+                url: 'https://sunnah.com/hisn:69',
+                target: 33
+            },
+            {
+                id: 'd-leaving-home',
+                titleEn: 'Leaving Home (Heading to Campus)',
+                titleIt: 'Uscendo di Casa (Verso il Campus)',
+                virtueEn: 'Guided, protected & sufficed',
+                virtueIt: 'Guidato e protetto',
+                arabic: 'بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
+                translit: 'Bismillahi, tawakkaltu ‘alallah, wa la hawla wa la quwwata illa billah.',
+                en: 'In the name of Allah, I place my trust in Allah, and there is no might nor power except with Allah.',
+                it: 'Nel nome di Allah, ripongo la mia fiducia in Allah, e non c’è forza né potenza se non in Allah.',
+                ref: 'Hisn al-Muslim #16 · Abu Dawud 5095',
+                url: 'https://sunnah.com/hisn:16',
+                target: 1
+            },
+            {
+                id: 'd-sleep',
+                titleEn: 'Before Going to Sleep',
+                titleIt: 'Prima di Dormire',
+                virtueEn: 'Peaceful rest',
+                virtueIt: 'Riposo sereno',
+                arabic: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا',
+                translit: 'Bismika Allahumma amutu wa ahya.',
+                en: 'In Your Name, O Allah, I die and I live.',
+                it: 'Nel Tuo Nome, o Allah, muoio e vivo.',
+                ref: 'Hisn al-Muslim #107 · Sahih al-Bukhari 6324',
+                url: 'https://sunnah.com/hisn:107',
+                target: 1
+            }
+        ]
+    };
+
+    const todayKey = 'asm_adhkar_page_' + new Date().toISOString().slice(0, 10);
+    let counts = {};
+    try { counts = JSON.parse(localStorage.getItem(todayKey) || '{}') || {}; } catch (e) { counts = {}; }
+
+    const params = new URLSearchParams(window.location.search);
+    const paramCat = params.get('tab');
+    let activeCat = ['morning', 'evening', 'exams', 'daily'].includes(paramCat)
+        ? paramCat
+        : (new Date().getHours() >= 15 ? 'evening' : 'morning');
+
+    let showTranslit = true;
+    let fontScale = 1.0;
+
+    function saveCounts() {
+        try { localStorage.setItem(todayKey, JSON.stringify(counts)); } catch (e) { }
+    }
+
+    function esc(s) {
+        return typeof window.escapeHtml === 'function'
+            ? window.escapeHtml(s)
+            : String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function render() {
+        const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
+        const items = ADHKAR_LIBRARY[activeCat] || ADHKAR_LIBRARY.morning;
+
+        document.querySelectorAll('.ak-tab-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-cat') === activeCat);
+        });
+
+        let completedCount = 0;
+        items.forEach(item => {
+            if ((counts[item.id] || 0) >= item.target) completedCount += 1;
+        });
+
+        const pill = document.getElementById('ak-progress-pill');
+        if (pill) {
+            pill.textContent = isIt
+                ? `✨ ${completedCount} / ${items.length} completati oggi`
+                : `✨ ${completedCount} / ${items.length} completed today`;
+        }
+
+        const container = document.getElementById('ak-cards-container');
+        container.innerHTML = items.map(item => {
+            const cur = Math.min(item.target, counts[item.id] || 0);
+            const done = cur >= item.target;
+            return `
+                <article class="ak-card${done ? ' completed' : ''}">
+                    <div class="ak-card-head">
+                        <span class="ak-card-title">${esc(isIt ? item.titleIt : item.titleEn)}</span>
+                        <span class="ak-card-virtue">${esc(isIt ? item.virtueIt : item.virtueEn)}</span>
+                    </div>
+                    <p class="ak-arabic" lang="ar" dir="rtl">${esc(item.arabic)}</p>
+                    <p class="ak-translit${showTranslit ? '' : ' hidden-translit'}">${esc(item.translit)}</p>
+                    <p class="ak-translation">${esc(isIt ? item.it : item.en)}</p>
+                    <div class="ak-footer">
+                        <a class="ak-ref-link" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.ref)} ↗</a>
+                        <div class="ak-actions">
+                            <button type="button" class="ak-copy-btn" data-copy-id="${item.id}">${isIt ? '📋 Copia' : '📋 Copy'}</button>
+                            <button type="button" class="ak-count-btn${done ? ' done' : ''}" data-count-id="${item.id}" data-count-target="${item.target}">
+                                ${done ? (isIt ? '✓ Completato' : '✓ Done') : `${cur} / ${item.target}`}
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }).join('');
+    }
+
+    document.querySelectorAll('.ak-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            activeCat = btn.getAttribute('data-cat') || 'morning';
+            render();
+        });
+    });
+
+    document.getElementById('ak-cards-container').addEventListener('click', async (e) => {
+        const countBtn = e.target.closest('.ak-count-btn');
+        if (countBtn) {
+            const id = countBtn.getAttribute('data-count-id');
+            const target = parseInt(countBtn.getAttribute('data-count-target'), 10) || 1;
+            const cur = counts[id] || 0;
+            counts[id] = cur >= target ? 0 : cur + 1;
+            saveCounts();
+            render();
+            return;
+        }
+        const copyBtn = e.target.closest('.ak-copy-btn');
+        if (copyBtn) {
+            const id = copyBtn.getAttribute('data-copy-id');
+            const item = (ADHKAR_LIBRARY[activeCat] || []).find(x => x.id === id);
+            if (!item) return;
+            const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
+            const text = `${item.arabic}\n${item.translit}\n"${isIt ? item.it : item.en}" — ${item.ref} (${item.url})`;
+            try {
+                await navigator.clipboard.writeText(text);
+                const orig = copyBtn.textContent;
+                copyBtn.textContent = isIt ? '✓ Copiato!' : '✓ Copied!';
+                setTimeout(() => { copyBtn.textContent = orig; }, 1600);
+            } catch (err) { }
+        }
+    });
+
+    document.getElementById('ak-reset-cat').addEventListener('click', () => {
+        (ADHKAR_LIBRARY[activeCat] || []).forEach(item => { delete counts[item.id]; });
+        saveCounts();
+        render();
+    });
+
+    const updateFont = () => {
+        const isMobile = window.innerWidth <= 640;
+        const base = isMobile ? 1.38 : 1.65;
+        document.documentElement.style.setProperty('--ak-arabic-size', `${(base * fontScale).toFixed(2)}rem`);
+    };
+
+    document.getElementById('ak-font-inc').addEventListener('click', () => {
+        fontScale = Math.min(1.45, fontScale + 0.12);
+        updateFont();
+    });
+
+    document.getElementById('ak-font-dec').addEventListener('click', () => {
+        fontScale = Math.max(0.8, fontScale - 0.12);
+        updateFont();
+    });
+
+    document.getElementById('ak-toggle-translit').addEventListener('click', (e) => {
+        showTranslit = !showTranslit;
+        const btn = e.currentTarget;
+        btn.classList.toggle('active', showTranslit);
+        btn.innerHTML = showTranslit
+            ? '<span class="ak-en">Transliteration: ON</span><span class="ak-it">Traslitterazione: ON</span>'
+            : '<span class="ak-en">Transliteration: OFF</span><span class="ak-it">Traslitterazione: OFF</span>';
+        render();
+    });
+
+    window.addEventListener('asmLanguageChanged', render);
+    render();
+})();
+</script>
+
+</body>
+
+</html>

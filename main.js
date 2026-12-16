@@ -97,6 +97,7 @@ const ASM_I18N = {
         adhkar_morning: "Morning",
         adhkar_evening: "Evening",
         adhkar_reset: "Reset Counters",
+        adhkar_open_full: "Open Full Adhkar & Duas Page →",
         dua_exams_intro: "Authentic Duas from the Quran and Sunnah for beneficial knowledge, clarity, ease, and calm before studying or taking exams.",
 
         about_heading: "About Us",
@@ -582,6 +583,7 @@ const ASM_I18N = {
         adhkar_morning: "Mattina",
         adhkar_evening: "Sera",
         adhkar_reset: "Azzera Contatori",
+        adhkar_open_full: "Apri la Pagina Completa degli Adhkar →",
         dua_exams_intro: "Dua autentiche dal Corano e dalla Sunnah per conoscenza utile, chiarezza, facilità e serenità prima di studiare o sostenere un esame.",
 
         about_heading: "Chi Siamo",
