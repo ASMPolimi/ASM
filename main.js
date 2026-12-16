@@ -2888,6 +2888,109 @@ window.sortEventsChronologically = function (events) {
     });
 };
 
+// Shared Event Ticket PNG Renderer & Gallery Saver (iOS Share Sheet -> Save Image; Android/Desktop -> 1-tap download)
+window.saveEventTicketImage = async function (info) {
+    if (!info || !info.qrUrl) return 'error';
+    const res = await fetch(info.qrUrl, { mode: 'cors' });
+    if (!res.ok) throw new Error('QR fetch failed');
+    const qrBlob = await res.blob();
+
+    let finalBlob = qrBlob;
+    try {
+        const imgUrl = URL.createObjectURL(qrBlob);
+        const qrImg = await new Promise((resolve, reject) => {
+            const im = new Image();
+            im.onload = () => resolve(im);
+            im.onerror = reject;
+            im.src = imgUrl;
+        });
+        URL.revokeObjectURL(imgUrl);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 760;
+        canvas.height = 980;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#124a61';
+        ctx.fillRect(0, 0, canvas.width, 165);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(0, 157, canvas.width, 8);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.font = '700 32px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText('ASM POLITECNICO DI MILANO', canvas.width / 2, 74);
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText('OFFICIAL EVENT ENTRY TICKET', canvas.width / 2, 118);
+
+        ctx.fillStyle = '#124a61';
+        ctx.font = '700 34px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText(String(info.eventTitle || 'ASM Event').slice(0, 42), canvas.width / 2, 232);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '500 21px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        const detailText = String(info.eventDetails || '').replace(/📍/g, '').trim().slice(0, 62);
+        if (detailText) ctx.fillText(detailText, canvas.width / 2, 274);
+
+        const qrSize = 440;
+        const qrX = (canvas.width - qrSize) / 2;
+        const qrY = 315;
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(qrX - 18, qrY - 18, qrSize + 36, qrSize + 36);
+        ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+
+        ctx.fillStyle = '#047857';
+        ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        const personText = String(info.personLabel || '').replace(/[🏅👥]/g, '').trim().slice(0, 52);
+        if (personText) ctx.fillText(personText, canvas.width / 2, 825);
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '500 19px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText('Show this QR code at the entrance to check in', canvas.width / 2, 875);
+
+        if (info.token) {
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '600 17px monospace';
+            ctx.fillText(`Code: ${info.token}`, canvas.width / 2, 925);
+        }
+
+        const cardBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        if (cardBlob) finalBlob = cardBlob;
+    } catch (err) { }
+
+    const safeSlug = String(info.eventTitle || 'event').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'event';
+    const filename = `asm-ticket-${safeSlug}.png`;
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    // iOS requires the native Share Sheet ("Save Image") to save into Apple Photos; Android & Desktop download in 1 tap directly to Gallery/Downloads
+    if (isIos && navigator.share && navigator.canShare) {
+        try {
+            const file = new File([finalBlob], filename, { type: 'image/png' });
+            if (navigator.canShare({ files: [file] })) {
+                await navigator.share({ files: [file], title: `${info.eventTitle || 'ASM Event'} — Ticket` });
+                return 'shared';
+            }
+        } catch (shareErr) {
+            if (shareErr && shareErr.name === 'AbortError') return 'cancelled';
+        }
+    }
+
+    const url = URL.createObjectURL(finalBlob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2500);
+    return 'downloaded';
+};
+
 window.fetchSiteContent = function (forceRefresh = false) {
     if (!forceRefresh && window._siteContentPromise) {
         return window._siteContentPromise;

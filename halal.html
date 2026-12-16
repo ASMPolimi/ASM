@@ -2408,13 +2408,15 @@ student-friendly halal dining and food options around Politecnico di Milano camp
         ];
 
         for (const url of candidates) {
+            if (!url || typeof url !== 'string') continue;
+            const trimmed = url.trim();
             if (
-                url &&
-                typeof url === 'string' &&
-                url.trim().startsWith('http') &&
-                !url.includes('images.openfoodfacts.org/images/placeholder/')
+                trimmed &&
+                trimmed !== DEFAULT_PRODUCT_PLACEHOLDER &&
+                !trimmed.includes('images.openfoodfacts.org/images/placeholder/') &&
+                (trimmed.startsWith('http') || trimmed.startsWith('data:image/'))
             ) {
-                return url.trim();
+                return trimmed;
             }
         }
         return DEFAULT_PRODUCT_PLACEHOLDER;
@@ -2453,7 +2455,7 @@ student-friendly halal dining and food options around Politecnico di Milano camp
                 brand: product.brands || (product.source === 'gemini_vision' ? 'Visual Capture' : 'User Entered'),
                 ingredients_text: hasIngredients ? rawIngredients : '',
                 status: (analysis && analysis.status) ? analysis.status : 'not_listed',
-                image_url: (resolvedImg && !resolvedImg.startsWith('data:')) ? resolvedImg : '',
+                image_url: (resolvedImg && resolvedImg !== DEFAULT_PRODUCT_PLACEHOLDER) ? resolvedImg : '',
                 source: product.source || (hasIngredients ? 'ingredients_scan' : 'scanner')
             };
 
