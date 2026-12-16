@@ -309,45 +309,88 @@
     </div>
 </section>
 
-<!-- Daily Ayah Section -->
+<!-- Daily Ayah, Adhkar & Exam Dua Corner -->
 <section id="daily-ayah-section" class="section bg-light fade-in" style="padding: 3.5rem 0; position: relative;">
     <div class="ayah-pattern-accent" aria-hidden="true"></div>
     <div class="container">
         <div class="daily-ayah-card">
-            <div class="daily-ayah-header">
-                <div class="ayah-actions">
-                    <button type="button" id="shuffle-ayah-btn" class="ayah-action-btn"
-                        title="Get another inspirational Ayah">
-                        <svg class="ayah-action-icon sync-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="23 4 23 10 17 10"></polyline>
-                            <polyline points="1 20 1 14 7 14"></polyline>
-                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-                        </svg>
-                        <span data-i18n="ayah_shuffle_btn">Shuffle Ayah</span>
-                    </button>
-                    <button type="button" id="copy-ayah-btn" class="ayah-action-btn" title="Copy Ayah and translation">
-                        <svg class="ayah-action-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                        </svg>
-                        <span id="copy-ayah-btn-text" data-i18n="ayah_copy_btn">Copy Ayah</span>
-                    </button>
+            <!-- Spiritual Corner Tab Switcher -->
+            <div class="dua-corner-tabs" role="tablist" aria-label="Daily Spiritual Corner">
+                <button type="button" class="dua-tab-btn active" role="tab" aria-selected="true" data-dua-tab="ayah">
+                    <span>📖</span>
+                    <span data-i18n="dua_tab_ayah">Daily Ayah</span>
+                </button>
+                <button type="button" class="dua-tab-btn" role="tab" aria-selected="false" data-dua-tab="adhkar">
+                    <span>🤲</span>
+                    <span data-i18n="dua_tab_adhkar">Daily Adhkar</span>
+                </button>
+                <button type="button" class="dua-tab-btn" role="tab" aria-selected="false" data-dua-tab="exams">
+                    <span>🎓</span>
+                    <span data-i18n="dua_tab_exams">Before Exams</span>
+                </button>
+            </div>
+
+            <!-- Panel 1: Daily Ayah (default) -->
+            <div id="dua-panel-ayah" class="dua-tab-panel">
+                <div class="daily-ayah-header">
+                    <div class="ayah-actions">
+                        <button type="button" id="shuffle-ayah-btn" class="ayah-action-btn"
+                            title="Get another inspirational Ayah">
+                            <svg class="ayah-action-icon sync-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="23 4 23 10 17 10"></polyline>
+                                <polyline points="1 20 1 14 7 14"></polyline>
+                                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                            </svg>
+                            <span data-i18n="ayah_shuffle_btn">Shuffle Ayah</span>
+                        </button>
+                        <button type="button" id="copy-ayah-btn" class="ayah-action-btn" title="Copy Ayah and translation">
+                            <svg class="ayah-action-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            <span id="copy-ayah-btn-text" data-i18n="ayah_copy_btn">Copy Ayah</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="daily-ayah-content-wrap">
+                    <p id="daily-ayah-arabic" class="daily-ayah-arabic-text" dir="rtl" lang="ar">
+                        جاري تحميل الآية الكريمة...
+                    </p>
+                    <div class="ayah-divider-ornament">
+                        <span>✦</span>
+                    </div>
+                    <p id="daily-ayah-text" class="daily-ayah-translation-text" data-i18n="ayah_loading">
+                        Loading Ayah of the day...
+                    </p>
+                    <p id="daily-ayah-ref" class="daily-ayah-reference-text"></p>
                 </div>
             </div>
 
-            <div id="daily-ayah-content-wrap">
-                <p id="daily-ayah-arabic" class="daily-ayah-arabic-text" dir="rtl" lang="ar">
-                    جاري تحميل الآية الكريمة...
-                </p>
-                <div class="ayah-divider-ornament">
-                    <span>✦</span>
+            <!-- Panel 2: Morning & Evening Adhkar -->
+            <div id="dua-panel-adhkar" class="dua-tab-panel hidden">
+                <div class="adhkar-subbar">
+                    <div class="adhkar-period-toggle" role="group" aria-label="Morning or Evening Adhkar">
+                        <button type="button" class="adhkar-period-btn active" data-adhkar-period="morning">
+                            <span>🌅</span> <span data-i18n="adhkar_morning">Morning</span>
+                        </button>
+                        <button type="button" class="adhkar-period-btn" data-adhkar-period="evening">
+                            <span>🌙</span> <span data-i18n="adhkar_evening">Evening</span>
+                        </button>
+                    </div>
+                    <button type="button" id="adhkar-reset-btn" class="adhkar-reset-btn" data-i18n="adhkar_reset">Reset Counters</button>
                 </div>
-                <p id="daily-ayah-text" class="daily-ayah-translation-text" data-i18n="ayah_loading">
-                    Loading Ayah of the day...
+                <div id="adhkar-cards-list" class="dua-cards-grid"></div>
+            </div>
+
+            <!-- Panel 3: Before Exams & Study Duas -->
+            <div id="dua-panel-exams" class="dua-tab-panel hidden">
+                <p class="dua-exams-intro" data-i18n="dua_exams_intro">
+                    Authentic Duas from the Quran and Sunnah for beneficial knowledge, clarity, ease, and calm before studying or taking exams.
                 </p>
-                <p id="daily-ayah-ref" class="daily-ayah-reference-text"></p>
+                <div id="exam-duas-list" class="dua-cards-grid"></div>
             </div>
         </div>
     </div>

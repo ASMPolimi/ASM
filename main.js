@@ -91,6 +91,13 @@ const ASM_I18N = {
         ayah_surah_prefix: "Surah",
         ayah_copied_toast: "Ayah & translation copied to clipboard! 📋",
         ayah_copied_btn: "Copied!",
+        dua_tab_ayah: "Daily Ayah",
+        dua_tab_adhkar: "Daily Adhkar",
+        dua_tab_exams: "Before Exams",
+        adhkar_morning: "Morning",
+        adhkar_evening: "Evening",
+        adhkar_reset: "Reset Counters",
+        dua_exams_intro: "Authentic Duas from the Quran and Sunnah for beneficial knowledge, clarity, ease, and calm before studying or taking exams.",
 
         about_heading: "About Us",
         mission_heading: "Our Mission",
@@ -569,6 +576,13 @@ const ASM_I18N = {
         ayah_surah_prefix: "Sura",
         ayah_copied_toast: "Versetto e traduzione copiati negli appunti! 📋",
         ayah_copied_btn: "Copiato!",
+        dua_tab_ayah: "Ayah del Giorno",
+        dua_tab_adhkar: "Adhkar Quotidiani",
+        dua_tab_exams: "Prima degli Esami",
+        adhkar_morning: "Mattina",
+        adhkar_evening: "Sera",
+        adhkar_reset: "Azzera Contatori",
+        dua_exams_intro: "Dua autentiche dal Corano e dalla Sunnah per conoscenza utile, chiarezza, facilità e serenità prima di studiare o sostenere un esame.",
 
         about_heading: "Chi Siamo",
         mission_heading: "La Nostra Missione",
@@ -3455,6 +3469,297 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeInstallModal();
     });
+
+    // ============================================================
+    // Daily Adhkar & "Before Exams" Dua Corner
+    // ============================================================
+    (function initDuaCorner() {
+        const adhkarListEl = document.getElementById('adhkar-cards-list');
+        const examListEl = document.getElementById('exam-duas-list');
+        const tabBtns = document.querySelectorAll('.dua-tab-btn');
+        if (!adhkarListEl || !examListEl || !tabBtns.length) return;
+
+        const ADHKAR_DATA = {
+            morning: [
+                {
+                    id: 'm-ayat-kursi',
+                    titleEn: 'Ayat al-Kursi (Protection)',
+                    titleIt: 'Ayat al-Kursi (Protezione)',
+                    arabic: 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ',
+                    translit: 'Allahu la ilaha illa Huwal-Hayyul-Qayyum, la ta’khudhuhu sinatun wa la nawm...',
+                    en: 'Allah — there is no deity except Him, the Ever-Living, the Sustainer of all existence. Neither drowsiness overtakes Him nor sleep. (Recite the full verse once in the morning for protection until evening.)',
+                    it: 'Allah — non c’è divinità all’infuori di Lui, il Vivente, l’Assoluto. Non Lo prende né sopore né sonno. (Recita il versetto completo al mattino per protezione fino a sera.)',
+                    ref: 'Surah Al-Baqarah (2:255)',
+                    target: 1
+                },
+                {
+                    id: 'm-asbahna',
+                    titleEn: 'Entering the Morning',
+                    titleIt: 'All’Inizio del Mattino',
+                    arabic: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ',
+                    translit: 'Asbahna wa asbahal-mulku lillah, wal-hamdu lillah, la ilaha illallahu wahdahu la sharika lah.',
+                    en: 'We have reached the morning and at this very time all sovereignty belongs to Allah, and all praise is for Allah. None has the right to be worshipped except Allah alone, without partner.',
+                    it: 'Siamo giunti al mattino e tutto il regno appartiene ad Allah; ogni lode spetta ad Allah. Non c’è divinità degna di adorazione tranne Allah Unico, senza associati.',
+                    ref: 'Sahih Muslim (2723)',
+                    target: 1
+                },
+                {
+                    id: 'm-bismillah',
+                    titleEn: 'Protection From All Harm',
+                    titleIt: 'Protezione da Ogni Male',
+                    arabic: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',
+                    translit: 'Bismillahil-ladhi la yadurru ma‘as-mihi shay’un fil-ardi wa la fis-sama’i wa Huwas-Sami‘ul-‘Alim.',
+                    en: 'In the Name of Allah, with Whose Name nothing on earth or in heaven can cause harm, and He is the All-Hearing, the All-Knowing.',
+                    it: 'Nel Nome di Allah, col cui Nome nulla sulla terra né nei cieli può arrecare danno; Egli è Colui che tutto ascolta, il Sapiente.',
+                    ref: 'Sunan Abi Dawud (5088)',
+                    target: 3
+                },
+                {
+                    id: 'm-raditu',
+                    titleEn: 'Contentment & Gratitude',
+                    titleIt: 'Gratitudine e Compiacimento',
+                    arabic: 'رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا',
+                    translit: 'Raditu billahi Rabban, wa bil-Islami dinan, wa bi-Muhammadin (pbuh) nabiyya.',
+                    en: 'I am pleased with Allah as my Lord, with Islam as my religion, and with Muhammad (peace be upon him) as my Prophet.',
+                    it: 'Sono soddisfatto di Allah come mio Signore, dell’Islam come mia religione e di Muhammad (pace su di lui) come mio Profeta.',
+                    ref: 'Sunan Abi Dawud (5072)',
+                    target: 3
+                }
+            ],
+            evening: [
+                {
+                    id: 'e-amsayna',
+                    titleEn: 'Entering the Evening',
+                    titleIt: 'All’Inizio della Sera',
+                    arabic: 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ',
+                    translit: 'Amsayna wa amsal-mulku lillah, wal-hamdu lillah, la ilaha illallahu wahdahu la sharika lah.',
+                    en: 'We have reached the evening and at this very time all sovereignty belongs to Allah, and all praise is for Allah. None has the right to be worshipped except Allah alone, without partner.',
+                    it: 'Siamo giunti alla sera e tutto il regno appartiene ad Allah; ogni lode spetta ad Allah. Non c’è divinità degna di adorazione tranne Allah Unico, senza associati.',
+                    ref: 'Sahih Muslim (2723)',
+                    target: 1
+                },
+                {
+                    id: 'e-bismillah',
+                    titleEn: 'Evening Protection',
+                    titleIt: 'Protezione Serale',
+                    arabic: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',
+                    translit: 'Bismillahil-ladhi la yadurru ma‘as-mihi shay’un fil-ardi wa la fis-sama’i wa Huwas-Sami‘ul-‘Alim.',
+                    en: 'In the Name of Allah, with Whose Name nothing on earth or in heaven can cause harm, and He is the All-Hearing, the All-Knowing.',
+                    it: 'Nel Nome di Allah, col cui Nome nulla sulla terra né nei cieli può arrecare danno; Egli è Colui che tutto ascolta, il Sapiente.',
+                    ref: 'Sunan Abi Dawud (5088)',
+                    target: 3
+                },
+                {
+                    id: 'e-kalimat',
+                    titleEn: 'Seeking Refuge in Allah’s Words',
+                    titleIt: 'Rifugio nelle Parole Perfette di Allah',
+                    arabic: 'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',
+                    translit: 'A‘udhu bi-kalimatillahit-tammati min sharri ma khalaq.',
+                    en: 'I seek refuge in the perfect words of Allah from the evil of what He has created.',
+                    it: 'Cerco rifugio nelle parole perfette di Allah dal male di ciò che Egli ha creato.',
+                    ref: 'Sahih Muslim (2709)',
+                    target: 3
+                },
+                {
+                    id: 'e-sayyid',
+                    titleEn: 'Seeking Forgiveness',
+                    titleIt: 'Richiesta di Perdono',
+                    arabic: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ',
+                    translit: 'Astaghfirullaha al-‘Azim alladhi la ilaha illa Huwal-Hayyul-Qayyum wa atubu ilayh.',
+                    en: 'I seek the forgiveness of Allah the Almighty, beside Whom there is no deity, the Ever-Living, the Sustainer, and I turn to Him in repentance.',
+                    it: 'Chiedo perdono ad Allah l’Immenso, oltre al quale non c’è divinità, il Vivente, l’Assoluto, e a Lui mi rivolgo pentito.',
+                    ref: 'Sunan Abi Dawud (1517)',
+                    target: 3
+                }
+            ]
+        };
+
+        const EXAM_DUAS = [
+            {
+                id: 'ex-knowledge',
+                titleEn: 'Increase in Knowledge',
+                titleIt: 'Accrescere la Conoscenza',
+                arabic: 'رَّبِّ زِدْنِي عِلْمًا',
+                translit: 'Rabbi zidni ‘ilma.',
+                en: 'My Lord, increase me in knowledge.',
+                it: 'Mio Signore, accresci la mia conoscenza.',
+                ref: 'Surah Ta-Ha (20:114)'
+            },
+            {
+                id: 'ex-clarity',
+                titleEn: 'Clarity, Confidence & Ease of Speech',
+                titleIt: 'Chiarezza, Serenità e Facilità nel Parlare',
+                arabic: 'رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي ۝ وَاحْلُلْ عُقْدَةً مِّن لِّسَانِي ۝ يَفْقَهُوا قَوْلِي',
+                translit: 'Rabbish-rah li sadri, wa yassir li amri, wahlul ‘uqdatan min lisani, yafqahu qawli.',
+                en: 'My Lord, expand for me my chest, ease for me my task, and untie the knot from my tongue so that they may understand my speech. (Especially helpful before oral exams!)',
+                it: 'Mio Signore, dilata il mio petto, facilita il mio compito e sciogli il nodo dalla mia lingua affinché comprendano le mie parole. (Ottima prima degli esami orali!)',
+                ref: 'Surah Ta-Ha (20:25–28)'
+            },
+            {
+                id: 'ex-ease',
+                titleEn: 'When an Exam Feels Difficult',
+                titleIt: 'Quando un Esame Sembra Difficile',
+                arabic: 'اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا، وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلًا',
+                translit: 'Allahumma la sahla illa ma ja‘altahu sahla, wa Anta taj‘alul-hazna idha shi’ta sahla.',
+                en: 'O Allah, there is no ease except in that which You have made easy, and You make the difficulty easy if You wish.',
+                it: 'O Allah, nulla è facile se non ciò che Tu rendi facile, e Tu rendi facile anche ciò che è difficile quando lo vuoi.',
+                ref: 'Sahih Ibn Hibban (974)'
+            },
+            {
+                id: 'ex-beneficial',
+                titleEn: 'Beneficial Knowledge (Morning Study)',
+                titleIt: 'Conoscenza Utile (Studio Mattutino)',
+                arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا',
+                translit: 'Allahumma inni as’aluka ‘ilman nafi‘an, wa rizqan tayyiban, wa ‘amalan mutaqabbalan.',
+                en: 'O Allah, I ask You for beneficial knowledge, pure provision, and deeds that are accepted.',
+                it: 'O Allah, Ti chiedo conoscenza utile, provvidenza pura e azioni accettate.',
+                ref: 'Sunan Ibn Majah (925)'
+            },
+            {
+                id: 'ex-calm',
+                titleEn: 'Relief From Exam Stress & Anxiety',
+                titleIt: 'Sollievo da Ansia e Stress da Esame',
+                arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ',
+                translit: 'Allahumma inni a‘udhu bika minal-hammi wal-hazan, wal-‘ajzi wal-kasal.',
+                en: 'O Allah, I seek refuge in You from anxiety and grief, and from helplessness and laziness.',
+                it: 'O Allah, cerco rifugio in Te dall’ansia e dalla tristezza, dall’incapacità e dalla pigrizia.',
+                ref: 'Sahih al-Bukhari (6369)'
+            }
+        ];
+
+        const todayKey = 'asm_adhkar_counts_' + new Date().toISOString().slice(0, 10);
+        let counts = {};
+        try {
+            counts = JSON.parse(localStorage.getItem(todayKey) || '{}') || {};
+        } catch (e) { counts = {}; }
+
+        const saveCounts = () => {
+            try { localStorage.setItem(todayKey, JSON.stringify(counts)); } catch (e) { }
+        };
+
+        // Default to Morning before 15:00 Milan time, Evening after 15:00
+        let activePeriod = (new Date().getHours() >= 15) ? 'evening' : 'morning';
+
+        const renderAdhkar = () => {
+            const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
+            const list = ADHKAR_DATA[activePeriod] || ADHKAR_DATA.morning;
+            document.querySelectorAll('.adhkar-period-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-adhkar-period') === activePeriod);
+            });
+
+            adhkarListEl.innerHTML = list.map(item => {
+                const cur = Math.min(item.target, counts[item.id] || 0);
+                const done = cur >= item.target;
+                return `
+                    <article class="dua-item-card${done ? ' completed' : ''}">
+                        <div class="dua-item-top">
+                            <span class="dua-item-title">${escapeHtml(isIt ? item.titleIt : item.titleEn)}</span>
+                        </div>
+                        <p class="dua-item-arabic" lang="ar" dir="rtl">${escapeHtml(item.arabic)}</p>
+                        <p class="dua-item-translit">${escapeHtml(item.translit)}</p>
+                        <p class="dua-item-translation">${escapeHtml(isIt ? item.it : item.en)}</p>
+                        <div class="dua-item-footer">
+                            <span class="dua-item-ref">${escapeHtml(item.ref)}</span>
+                            <div class="dua-item-actions">
+                                <button type="button" class="dua-copy-btn" data-copy-id="${item.id}" data-copy-group="${activePeriod}">${isIt ? 'Copia' : 'Copy'}</button>
+                                <button type="button" class="dua-count-btn${done ? ' done' : ''}" data-count-id="${item.id}" data-count-target="${item.target}">
+                                    ${done ? (isIt ? '✓ Fatto' : '✓ Done') : `${cur} / ${item.target}`}
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        };
+
+        const renderExamDuas = () => {
+            const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
+            examListEl.innerHTML = EXAM_DUAS.map(item => `
+                <article class="dua-item-card">
+                    <div class="dua-item-top">
+                        <span class="dua-item-title">${escapeHtml(isIt ? item.titleIt : item.titleEn)}</span>
+                    </div>
+                    <p class="dua-item-arabic" lang="ar" dir="rtl">${escapeHtml(item.arabic)}</p>
+                    <p class="dua-item-translit">${escapeHtml(item.translit)}</p>
+                    <p class="dua-item-translation">${escapeHtml(isIt ? item.it : item.en)}</p>
+                    <div class="dua-item-footer">
+                        <span class="dua-item-ref">${escapeHtml(item.ref)}</span>
+                        <div class="dua-item-actions">
+                            <button type="button" class="dua-copy-btn" data-copy-id="${item.id}" data-copy-group="exams">${isIt ? 'Copia' : 'Copy'}</button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        };
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.getAttribute('data-dua-tab');
+                tabBtns.forEach(b => {
+                    const active = b === btn;
+                    b.classList.toggle('active', active);
+                    b.setAttribute('aria-selected', active ? 'true' : 'false');
+                });
+                ['ayah', 'adhkar', 'exams'].forEach(panel => {
+                    const el = document.getElementById(`dua-panel-${panel}`);
+                    if (el) el.classList.toggle('hidden', panel !== target);
+                });
+            });
+        });
+
+        document.querySelectorAll('.adhkar-period-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activePeriod = btn.getAttribute('data-adhkar-period') || 'morning';
+                renderAdhkar();
+            });
+        });
+
+        document.getElementById('adhkar-reset-btn')?.addEventListener('click', () => {
+            (ADHKAR_DATA[activePeriod] || []).forEach(item => { delete counts[item.id]; });
+            saveCounts();
+            renderAdhkar();
+        });
+
+        const handleCardClick = async (e) => {
+            const countBtn = e.target.closest('.dua-count-btn');
+            if (countBtn) {
+                const id = countBtn.getAttribute('data-count-id');
+                const target = parseInt(countBtn.getAttribute('data-count-target'), 10) || 1;
+                const cur = counts[id] || 0;
+                counts[id] = cur >= target ? 0 : cur + 1;
+                saveCounts();
+                renderAdhkar();
+                return;
+            }
+            const copyBtn = e.target.closest('.dua-copy-btn');
+            if (copyBtn) {
+                const id = copyBtn.getAttribute('data-copy-id');
+                const group = copyBtn.getAttribute('data-copy-group');
+                const pool = group === 'exams' ? EXAM_DUAS : (ADHKAR_DATA[group] || []);
+                const item = pool.find(x => x.id === id);
+                if (!item) return;
+                const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
+                const text = `${item.arabic}\n${item.translit}\n"${isIt ? item.it : item.en}" — ${item.ref}`;
+                try {
+                    await navigator.clipboard.writeText(text);
+                    const orig = copyBtn.textContent;
+                    copyBtn.textContent = isIt ? 'Copiato!' : 'Copied!';
+                    setTimeout(() => { copyBtn.textContent = orig; }, 1600);
+                } catch (err) { }
+            }
+        };
+
+        adhkarListEl.addEventListener('click', handleCardClick);
+        examListEl.addEventListener('click', handleCardClick);
+
+        window.addEventListener('asmLanguageChanged', () => {
+            renderAdhkar();
+            renderExamDuas();
+        });
+
+        renderAdhkar();
+        renderExamDuas();
+    })();
 });
 
 if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
