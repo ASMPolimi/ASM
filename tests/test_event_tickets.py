@@ -227,6 +227,54 @@ class EventTicketTests(unittest.TestCase):
             self.assertEqual(sheet[2][len(headers) - 2].value, 'Yes')
             self.assertTrue(sheet[2][len(headers) - 1].value)
 
+    def test_full_capacity_puts_next_registrant_on_waitlist_and_promotion_sends_qr(self):
+        self.server.db.execute("UPDATE events SET max_capacity = 1 WHERE id = ?", [self.event_id])
+
+        first = self.register(full_name='First Spot', email='first@example.com')
+        self.assertFalse(first.json['waitlisted'])
+        self.assertIn('ticket_token', first.json)
+        self.emails.clear()
+
+        # Second registrant hits max_capacity -> placed on waitlist, no QR yet
+        second = self.register(full_name='Second Waitlist', email='wait@example.com')
+        self.assertEqual(second.status_code, 200)
+        self.assertTrue(second.json['waitlisted'])
+        self.assertEqual(second.json['status'], 'waitlist')
+        self.assertNotIn('ticket_token', second.json)
+        wait_emails = self.confirmation_emails()
+        self.assertEqual(len(wait_emails), 1)
+        self.assertIn('waiting list', wait_emails[0][0][1].lower())
+        self.assertFalse(wait_emails[0][1].get('attachments'))
+
+        # Duplicate waitlist submission does not create another row or issue a QR
+        dup_wait = self.register(full_name='Second Waitlist', email='wait@example.com')
+        self.assertTrue(dup_wait.json['already_registered'])
+        self.assertTrue(dup_wait.json['waitlisted'])
+        self.assertNotIn('ticket_token', dup_wait.json)
+
+        # Availability shows 0 remaining and 1 waitlisted; door stats exclude waitlist
+        avail = self.client.get(f'/api/events/{self.event_id}/availability').json
+        self.assertEqual((avail['confirmed'], avail['spots_remaining'], avail['waitlisted']), (1, 0, 1))
+        wait_row = self.server.db.query_one("SELECT id, status, ticket_token FROM event_applications WHERE email = 'wait@example.com'")
+        self.assertEqual(wait_row['status'], 'waitlist')
+        self.assertIsNone(wait_row['ticket_token'])
+
+        with self.as_door_staff():
+            stats = self.client.get(f'/api/checkin/stats?event_id={self.event_id}').json
+            self.assertEqual(stats['total'], 1)
+            blocked = self.client.post('/api/checkin/scan', json={'application_id': wait_row['id']}).json
+            self.assertEqual(blocked['result'], 'waitlisted')
+
+        # Admin promotes waitlisted attendee -> generates token & emails QR attachment
+        self.emails.clear()
+        with patch.object(self.server, 'get_user_role', return_value='admin'):
+            promoted = self.client.post('/api/event-applications/toggle-status', json={'id': wait_row['id'], 'status': 'confirmed'}).json
+            self.assertTrue(promoted['success'])
+            self.assertTrue(promoted['ticket_sent'])
+        promo_emails = self.confirmation_emails()
+        self.assertEqual(len(promo_emails), 1)
+        self.assertEqual(promo_emails[0][1]['attachments'][0]['filename'], 'asm-ticket-qr.png')
+
 
 if __name__ == '__main__':
     unittest.main()

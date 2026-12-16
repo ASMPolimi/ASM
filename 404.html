@@ -1216,9 +1216,18 @@ Association Politecnico di Milano">
                 const remaining = Number(availability.spots_remaining);
                 capacityBadge.hidden = false;
                 capacityBadge.classList.toggle('full', remaining === 0);
-                capacityBadge.textContent = isItalian
-                    ? (remaining === 0 ? '🎟️ Posti esauriti' : `🎟️ ${remaining} posti disponibili`)
-                    : (remaining === 0 ? '🎟️ Fully booked' : `🎟️ ${remaining} spots remaining`);
+                if (remaining === 0 && status === 'open') {
+                    capacityBadge.textContent = isItalian
+                        ? '⏳ Posti esauriti — Lista d’attesa aperta'
+                        : '⏳ Full — Waiting list open';
+                    document.querySelectorAll('a[href*="/event-register"]').forEach(link => {
+                        link.textContent = isItalian ? '⏳ Iscriviti alla Lista d’Attesa' : '⏳ Join Waiting List';
+                    });
+                } else {
+                    capacityBadge.textContent = isItalian
+                        ? (remaining === 0 ? '🎟️ Posti esauriti' : `🎟️ ${remaining} posti disponibili`)
+                        : (remaining === 0 ? '🎟️ Fully booked' : `🎟️ ${remaining} spots remaining`);
+                }
             }
         }
     }

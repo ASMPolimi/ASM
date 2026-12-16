@@ -591,6 +591,10 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
                             style="font-size: 0.78rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 999px;">●
                             Registration Open</span>
                     </div>
+                    <div id="preview-waitlist-notice" class="hidden"
+                        style="margin: 0.45rem 0 0.65rem 0; padding: 0.6rem 0.85rem; border-radius: 8px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; font-size: 0.86rem; font-weight: 600;">
+                        ⏳ This event has reached maximum capacity. Submitting will add you to the waiting list — if a spot opens up, we will email you your QR ticket.
+                    </div>
                     <h3 id="preview-event-title"
                         style="margin: 0.25rem 0 0.5rem 0; color: var(--color-primary); font-size: 1.35rem;">Event Title
                     </h3>
@@ -1131,6 +1135,32 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
             statusBadge.style.color = '#b91c1c';
         }
 
+        // Check live capacity to notify attendee if registration will go to the waiting list
+        const waitlistNotice = document.getElementById('preview-waitlist-notice');
+        if (waitlistNotice) waitlistNotice.classList.add('hidden');
+        if (status === 'open' && ev.id && Number(ev.max_capacity) > 0) {
+            (async () => {
+                const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+                const availUrls = isLocal
+                    ? [`/api/events/${ev.id}/availability`, `https://admin.asmpolimi.it/api/events/${ev.id}/availability`]
+                    : [`https://admin.asmpolimi.it/api/events/${ev.id}/availability`, `/api/events/${ev.id}/availability`];
+                for (const u of availUrls) {
+                    try {
+                        const r = await fetch(u, { cache: 'no-store' });
+                        if (!r.ok) continue;
+                        const av = await r.json();
+                        if (av && av.success && av.spots_remaining === 0 && selectedEvent && String(selectedEvent.id) === String(ev.id)) {
+                            statusBadge.textContent = '⏳ Full — Waiting List';
+                            statusBadge.style.background = '#fef3c7';
+                            statusBadge.style.color = '#b45309';
+                            if (waitlistNotice) waitlistNotice.classList.remove('hidden');
+                        }
+                        break;
+                    } catch (e) { }
+                }
+            })();
+        }
+
         // Update Member vs Non-Member Pricing Display
         const pMember = ev.price_member || ev.cost || 'Free';
         const pNon = ev.price_non_member || ev.cost || 'Free';
@@ -1510,29 +1540,66 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
             document.getElementById('success-event-details').textContent = `${selectedEvent.date || 'TBD'} ${selectedEvent.time ? '• ' + selectedEvent.time : ''} • 📍 ${selectedEvent.location || 'Campus Leonardo'}`;
             document.getElementById('success-person-name').textContent = `${name} (${isMemberSelected ? '🏅 ASM Member' : '👥 Guest'}) • ${priceApplied}`;
 
-            // Entry ticket: show the QR for new registrations; for repeat registrations the ticket is only re-emailed
+            // Entry ticket: show QR for confirmed registrations, or waiting list / duplicate email notice
             const ticketBox = document.getElementById('success-ticket');
             const ticketNote = document.getElementById('success-ticket-note');
+            const iconBadge = document.querySelector('#panel-success .success-icon-badge');
+            const titleEl = document.querySelector('#panel-success h2');
+            const subEl = document.querySelector('#panel-success > p');
             ticketBox.classList.add('hidden');
             ticketNote.classList.add('hidden');
-            if (successData && successData.ticket_token) {
-                const apiBase = successEndpoint.replace(/\/api\/event-applications$/, '');
-                const qrUrl = `${apiBase}/api/tickets/${encodeURIComponent(successData.ticket_token)}/qr.png`;
-                const qrImg = document.getElementById('success-ticket-qr');
-                qrImg.src = qrUrl;
-                document.getElementById('success-ticket-link').href = `/ticket?t=${encodeURIComponent(successData.ticket_token)}`;
-                window._currentTicketCard = {
-                    qrUrl,
-                    token: successData.ticket_token,
-                    eventTitle: selectedEvent ? (selectedEvent.title || 'ASM Event') : 'ASM Event',
-                    eventDetails: document.getElementById('success-event-details').textContent || '',
-                    personLabel: document.getElementById('success-person-name').textContent || name
-                };
-                document.getElementById('save-ticket-status')?.classList.add('hidden');
-                ticketBox.classList.remove('hidden');
-            } else if (successData && successData.already_registered) {
-                ticketNote.textContent = successData.message || 'You are already registered for this event. We have re-sent your ticket to your email.';
+
+            const isItLang = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
+            if (successData && successData.waitlisted) {
+                if (iconBadge) {
+                    iconBadge.textContent = '⏳';
+                    iconBadge.style.background = '#fef3c7';
+                    iconBadge.style.color = '#b45309';
+                }
+                if (titleEl) titleEl.textContent = isItLang ? 'Aggiunto alla Lista d’Attesa' : 'Added to the Waiting List';
+                if (subEl) subEl.textContent = isItLang
+                    ? 'Questo evento ha raggiunto la capienza massima. Ti avviseremo via email con il tuo codice QR se si libera un posto.'
+                    : 'This event has reached full capacity. We will email you your QR ticket if a spot opens up.';
+                ticketNote.style.background = '#fffbeb';
+                ticketNote.style.borderColor = '#fde68a';
+                ticketNote.style.color = '#92400e';
+                ticketNote.textContent = successData.message || (isItLang
+                    ? 'Sei in lista d’attesa. Nessun codice QR viene emesso finché il tuo posto non è confermato.'
+                    : 'You are on the waiting list. A QR entry ticket will be emailed to you if a spot opens up.');
                 ticketNote.classList.remove('hidden');
+            } else {
+                if (iconBadge) {
+                    iconBadge.textContent = '✓';
+                    iconBadge.style.background = '#dcfce7';
+                    iconBadge.style.color = '#16a34a';
+                }
+                if (titleEl) titleEl.textContent = isItLang ? 'Iscrizione Confermata!' : 'Registration Confirmed!';
+                if (subEl) subEl.textContent = isItLang
+                    ? "Alhamdulillah! Il tuo posto è stato riservato. Non vediamo l'ora di accoglierti."
+                    : 'Alhamdulillah! Your spot has been secured. We look forward to seeing you.';
+                ticketNote.style.background = '#eff6ff';
+                ticketNote.style.borderColor = '#bfdbfe';
+                ticketNote.style.color = '#1e40af';
+
+                if (successData && successData.ticket_token) {
+                    const apiBase = successEndpoint.replace(/\/api\/event-applications$/, '');
+                    const qrUrl = `${apiBase}/api/tickets/${encodeURIComponent(successData.ticket_token)}/qr.png`;
+                    const qrImg = document.getElementById('success-ticket-qr');
+                    qrImg.src = qrUrl;
+                    document.getElementById('success-ticket-link').href = `/ticket?t=${encodeURIComponent(successData.ticket_token)}`;
+                    window._currentTicketCard = {
+                        qrUrl,
+                        token: successData.ticket_token,
+                        eventTitle: selectedEvent ? (selectedEvent.title || 'ASM Event') : 'ASM Event',
+                        eventDetails: document.getElementById('success-event-details').textContent || '',
+                        personLabel: document.getElementById('success-person-name').textContent || name
+                    };
+                    document.getElementById('save-ticket-status')?.classList.add('hidden');
+                    ticketBox.classList.remove('hidden');
+                } else if (successData && successData.already_registered) {
+                    ticketNote.textContent = successData.message || 'You are already registered for this event. We have re-sent your ticket to your email.';
+                    ticketNote.classList.remove('hidden');
+                }
             }
 
             document.getElementById('panel-success').classList.remove('hidden');
