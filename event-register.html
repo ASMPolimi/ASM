@@ -1163,10 +1163,15 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
                     at the entrance to check in. We have also emailed it to you.</p>
                 <img id="success-ticket-qr" alt="Event ticket QR code" width="220" height="220"
                     style="width: 220px; height: 220px; max-width: 100%; background: #ffffff; padding: 8px; border: 1px solid #e2e8f0; border-radius: 12px;">
-                <div style="margin-top: 1rem;">
+                <div style="margin-top: 1rem; display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap;">
                     <a id="success-ticket-link" href="#" class="btn btn-primary" style="font-weight: 700;"
                         data-i18n="ticket_open_btn">Open ticket page</a>
+                    <button type="button" id="btn-save-ticket-gallery" class="btn btn-secondary"
+                        style="font-weight: 700; color: var(--color-primary); border-color: var(--color-primary); display: inline-flex; align-items: center; gap: 0.4rem;">
+                        <span>📸</span> <span data-i18n="ticket_save_gallery_btn">Save to Gallery</span>
+                    </button>
                 </div>
+                <p id="save-ticket-status" class="hidden" style="margin: 0.65rem 0 0 0; font-size: 0.84rem; font-weight: 600; color: #047857;"></p>
             </div>
             <div id="success-ticket-note" class="hidden"
                 style="max-width: 540px; margin: 0 auto 2.5rem auto; padding: 1rem 1.25rem; border: 1.5px solid #bfdbfe; border-radius: 12px; background: #eff6ff; color: #1e40af; font-size: 0.95rem; font-weight: 600;">
@@ -1835,9 +1840,18 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
             ticketNote.classList.add('hidden');
             if (successData && successData.ticket_token) {
                 const apiBase = successEndpoint.replace(/\/api\/event-applications$/, '');
+                const qrUrl = `${apiBase}/api/tickets/${encodeURIComponent(successData.ticket_token)}/qr.png`;
                 const qrImg = document.getElementById('success-ticket-qr');
-                qrImg.src = `${apiBase}/api/tickets/${encodeURIComponent(successData.ticket_token)}/qr.png`;
+                qrImg.src = qrUrl;
                 document.getElementById('success-ticket-link').href = `/ticket?t=${encodeURIComponent(successData.ticket_token)}`;
+                window._currentTicketCard = {
+                    qrUrl,
+                    token: successData.ticket_token,
+                    eventTitle: selectedEvent ? (selectedEvent.title || 'ASM Event') : 'ASM Event',
+                    eventDetails: document.getElementById('success-event-details').textContent || '',
+                    personLabel: document.getElementById('success-person-name').textContent || name
+                };
+                document.getElementById('save-ticket-status')?.classList.add('hidden');
                 ticketBox.classList.remove('hidden');
             } else if (successData && successData.already_registered) {
                 ticketNote.textContent = successData.message || 'You are already registered for this event. We have re-sent your ticket to your email.';
@@ -1853,6 +1867,128 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
             errorAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
     }
+
+    async function renderTicketCardBlob(info) {
+        const res = await fetch(info.qrUrl, { mode: 'cors' });
+        if (!res.ok) throw new Error('QR fetch failed');
+        const qrBlob = await res.blob();
+        try {
+            const imgUrl = URL.createObjectURL(qrBlob);
+            const qrImg = await new Promise((resolve, reject) => {
+                const im = new Image();
+                im.onload = () => resolve(im);
+                im.onerror = reject;
+                im.src = imgUrl;
+            });
+            URL.revokeObjectURL(imgUrl);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 760;
+            canvas.height = 980;
+            const ctx = canvas.getContext('2d');
+
+            // Card background
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // ASM Polimi header band
+            ctx.fillStyle = '#124a61';
+            ctx.fillRect(0, 0, canvas.width, 165);
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillRect(0, 157, canvas.width, 8);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.font = '700 32px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillText('ASM POLITECNICO DI MILANO', canvas.width / 2, 74);
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillText('OFFICIAL EVENT ENTRY TICKET', canvas.width / 2, 118);
+
+            // Event title & details
+            ctx.fillStyle = '#124a61';
+            ctx.font = '700 34px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            const titleText = String(info.eventTitle || 'ASM Event').slice(0, 42);
+            ctx.fillText(titleText, canvas.width / 2, 232);
+
+            ctx.fillStyle = '#475569';
+            ctx.font = '500 21px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            const detailText = String(info.eventDetails || '').replace(/📍/g, '').trim().slice(0, 62);
+            if (detailText) ctx.fillText(detailText, canvas.width / 2, 274);
+
+            // QR code box
+            const qrSize = 440;
+            const qrX = (canvas.width - qrSize) / 2;
+            const qrY = 315;
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(qrX - 18, qrY - 18, qrSize + 36, qrSize + 36);
+            ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+
+            // Attendee & footer note
+            ctx.fillStyle = '#047857';
+            ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillText(String(info.personLabel || '').replace(/[🏅👥]/g, '').trim().slice(0, 52), canvas.width / 2, 825);
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = '500 19px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            ctx.fillText('Show this QR code at the entrance to check in', canvas.width / 2, 875);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '600 17px monospace';
+            ctx.fillText(`Code: ${info.token}`, canvas.width / 2, 925);
+
+            const cardBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+            return cardBlob || qrBlob;
+        } catch (err) {
+            return qrBlob;
+        }
+    }
+
+    document.getElementById('btn-save-ticket-gallery')?.addEventListener('click', async () => {
+        const info = window._currentTicketCard;
+        const btn = document.getElementById('btn-save-ticket-gallery');
+        const statusEl = document.getElementById('save-ticket-status');
+        if (!info || !info.qrUrl) return;
+        if (btn) btn.disabled = true;
+        try {
+            const blob = await renderTicketCardBlob(info);
+            const safeSlug = String(info.eventTitle || 'event').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'event';
+            const filename = `asm-ticket-${safeSlug}.png`;
+            const file = new File([blob], filename, { type: 'image/png' });
+
+            // On iOS/Android mobile browsers, Web Share opens the native sheet with "Save Image" to Photos/Gallery
+            if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({ files: [file], title: `${info.eventTitle} — ASM Ticket` });
+                    return;
+                } catch (shareErr) {
+                    if (shareErr && shareErr.name === 'AbortError') return;
+                }
+            }
+
+            // Desktop & fallback: direct PNG download
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 2500);
+
+            if (statusEl) {
+                const lang = window.currentLang || localStorage.getItem('site_lang') || 'en';
+                const dict = (window.ASM_I18N && window.ASM_I18N[lang]) || {};
+                statusEl.textContent = dict.ticket_saved_toast || 'Ticket picture saved!';
+                statusEl.classList.remove('hidden');
+            }
+        } catch (err) {
+            window.open(info.qrUrl, '_blank', 'noopener');
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    });
 </script>
 
 </body>

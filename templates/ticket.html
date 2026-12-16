@@ -299,8 +299,17 @@
 
         el('ticket-save-btn').addEventListener('click', async () => {
             try {
-                const response = await fetch(el('ticket-qr').src);
+                const response = await fetch(el('ticket-qr').src, { mode: 'cors' });
                 const blob = await response.blob();
+                const file = new File([blob], 'asm-ticket-qr.png', { type: 'image/png' });
+                if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({ files: [file], title: (activeTicket && activeTicket.event_title) || 'ASM Ticket' });
+                        return;
+                    } catch (shareErr) {
+                        if (shareErr && shareErr.name === 'AbortError') return;
+                    }
+                }
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
                 link.href = url;

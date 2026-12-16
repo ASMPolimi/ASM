@@ -56,6 +56,30 @@
       "time": "",
       "title": "Ramadiamo",
       "what_to_bring": ""
+    },
+    {
+      "accessibility_info": "",
+      "agenda": "AGENDA",
+      "ask_origin_country": 1,
+      "category": "Academic Workshop",
+      "cost": "Members: 5 / Non-Members: 10",
+      "date": "Friday, Dec 18, 2026",
+      "desc": "TESTDONTREGISTER",
+      "directions_url": "",
+      "end_datetime": "2026-12-18T11:05",
+      "event_image": "",
+      "id": 62,
+      "location": "Campus Leonardo",
+      "max_capacity": 50,
+      "price_member": "5",
+      "price_non_member": "10",
+      "reg_link": "/event-register",
+      "registration_open": 0,
+      "registration_status": "closed",
+      "start_datetime": "2026-12-18T09:05",
+      "time": "9:05 AM - 11:05 AM",
+      "title": "TESTDONTREGIST",
+      "what_to_bring": "NAN"
     }
   ],
   "board_members": [
