@@ -3487,22 +3487,24 @@ document.addEventListener('DOMContentLoaded', () => {
                     id: 'm-ayat-kursi',
                     titleEn: 'Ayat al-Kursi (Protection)',
                     titleIt: 'Ayat al-Kursi (Protezione)',
-                    arabic: 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ',
-                    translit: 'Allahu la ilaha illa Huwal-Hayyul-Qayyum, la ta’khudhuhu sinatun wa la nawm...',
-                    en: 'Allah — there is no deity except Him, the Ever-Living, the Sustainer of all existence. Neither drowsiness overtakes Him nor sleep. (Recite the full verse once in the morning for protection until evening.)',
-                    it: 'Allah — non c’è divinità all’infuori di Lui, il Vivente, l’Assoluto. Non Lo prende né sopore né sonno. (Recita il versetto completo al mattino per protezione fino a sera.)',
-                    ref: 'Surah Al-Baqarah (2:255)',
+                    arabic: 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',
+                    translit: 'Allahu la ilaha illa Huwal-Hayyul-Qayyum, la ta’khudhuhu sinatun wa la nawm, lahu ma fis-samawati wa ma fil-ard, man dhal-ladhi yashfa‘u ‘indahu illa bi-idhnih, ya‘lamu ma bayna aydihim wa ma khalfahum, wa la yuhituna bi-shay’in min ‘ilmihi illa bima sha’, wasi‘a kursiyyuhus-samawati wal-ard, wa la ya’uduhu hifdhuhuma, wa Huwal-‘Aliyyul-‘Azim.',
+                    en: 'Allah — there is no deity except Him, the Ever-Living, the Sustainer of all existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great.',
+                    it: 'Allah — non c’è divinità all’infuori di Lui, il Vivente, l’Assoluto. Non Lo prende né sopore né sonno. A Lui appartiene tutto ciò che è nei cieli e sulla terra. Chi può intercedere presso di Lui senza il Suo permesso? Egli conosce ciò che è davanti a loro e ciò che è dietro di loro, ed essi non abbracciano nulla della Sua scienza se non ciò che Egli vuole. Il Suo Trono abbraccia i cieli e la terra e custodirli non Gli pesa. Egli è l’Altissimo, l’Immenso.',
+                    ref: 'Quran 2:255 · Hisn al-Muslim #75',
+                    url: 'https://sunnah.com/hisn:75',
                     target: 1
                 },
                 {
                     id: 'm-asbahna',
                     titleEn: 'Entering the Morning',
                     titleIt: 'All’Inizio del Mattino',
-                    arabic: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ',
-                    translit: 'Asbahna wa asbahal-mulku lillah, wal-hamdu lillah, la ilaha illallahu wahdahu la sharika lah.',
-                    en: 'We have reached the morning and at this very time all sovereignty belongs to Allah, and all praise is for Allah. None has the right to be worshipped except Allah alone, without partner.',
-                    it: 'Siamo giunti al mattino e tutto il regno appartiene ad Allah; ogni lode spetta ad Allah. Non c’è divinità degna di adorazione tranne Allah Unico, senza associati.',
-                    ref: 'Sahih Muslim (2723)',
+                    arabic: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ',
+                    translit: 'Asbahna wa asbahal-mulku lillah, wal-hamdu lillah, la ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa Huwa ‘ala kulli shay’in qadir.',
+                    en: 'We have reached the morning and at this very time all sovereignty belongs to Allah, and all praise is for Allah. None has the right to be worshipped except Allah alone, without partner; to Him belongs all sovereignty and praise, and He is over all things omnipotent.',
+                    it: 'Siamo giunti al mattino e tutto il regno appartiene ad Allah; ogni lode spetta ad Allah. Non c’è divinità degna di adorazione tranne Allah Unico, senza associati; a Lui appartiene il regno e la lode ed Egli è Onnipotente su ogni cosa.',
+                    ref: 'Hisn al-Muslim #77 · Sahih Muslim 2723',
+                    url: 'https://sunnah.com/hisn:77',
                     target: 1
                 },
                 {
@@ -3513,18 +3515,20 @@ document.addEventListener('DOMContentLoaded', () => {
                     translit: 'Bismillahil-ladhi la yadurru ma‘as-mihi shay’un fil-ardi wa la fis-sama’i wa Huwas-Sami‘ul-‘Alim.',
                     en: 'In the Name of Allah, with Whose Name nothing on earth or in heaven can cause harm, and He is the All-Hearing, the All-Knowing.',
                     it: 'Nel Nome di Allah, col cui Nome nulla sulla terra né nei cieli può arrecare danno; Egli è Colui che tutto ascolta, il Sapiente.',
-                    ref: 'Sunan Abi Dawud (5088)',
+                    ref: 'Hisn al-Muslim #88 · Abu Dawud 5088',
+                    url: 'https://sunnah.com/hisn:88',
                     target: 3
                 },
                 {
                     id: 'm-raditu',
                     titleEn: 'Contentment & Gratitude',
                     titleIt: 'Gratitudine e Compiacimento',
-                    arabic: 'رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا',
-                    translit: 'Raditu billahi Rabban, wa bil-Islami dinan, wa bi-Muhammadin (pbuh) nabiyya.',
-                    en: 'I am pleased with Allah as my Lord, with Islam as my religion, and with Muhammad (peace be upon him) as my Prophet.',
-                    it: 'Sono soddisfatto di Allah come mio Signore, dell’Islam come mia religione e di Muhammad (pace su di lui) come mio Profeta.',
-                    ref: 'Sunan Abi Dawud (5072)',
+                    arabic: 'رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا',
+                    translit: 'Raditu billahi Rabban, wa bil-Islami dinan, wa bi-Muhammadin (sallallahu ‘alayhi wa sallam) nabiyya.',
+                    en: 'I am pleased with Allah as my Lord, with Islam as my religion, and with Muhammad (peace and blessings of Allah be upon him) as my Prophet.',
+                    it: 'Sono soddisfatto di Allah come mio Signore, dell’Islam come mia religione e di Muhammad (pace e benedizioni di Allah su di lui) come mio Profeta.',
+                    ref: 'Hisn al-Muslim #90 · Abu Dawud 5072',
+                    url: 'https://sunnah.com/hisn:90',
                     target: 3
                 }
             ],
@@ -3533,11 +3537,24 @@ document.addEventListener('DOMContentLoaded', () => {
                     id: 'e-amsayna',
                     titleEn: 'Entering the Evening',
                     titleIt: 'All’Inizio della Sera',
-                    arabic: 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ',
-                    translit: 'Amsayna wa amsal-mulku lillah, wal-hamdu lillah, la ilaha illallahu wahdahu la sharika lah.',
-                    en: 'We have reached the evening and at this very time all sovereignty belongs to Allah, and all praise is for Allah. None has the right to be worshipped except Allah alone, without partner.',
-                    it: 'Siamo giunti alla sera e tutto il regno appartiene ad Allah; ogni lode spetta ad Allah. Non c’è divinità degna di adorazione tranne Allah Unico, senza associati.',
-                    ref: 'Sahih Muslim (2723)',
+                    arabic: 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ',
+                    translit: 'Amsayna wa amsal-mulku lillah, wal-hamdu lillah, la ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa Huwa ‘ala kulli shay’in qadir.',
+                    en: 'We have reached the evening and at this very time all sovereignty belongs to Allah, and all praise is for Allah. None has the right to be worshipped except Allah alone, without partner; to Him belongs all sovereignty and praise, and He is over all things omnipotent.',
+                    it: 'Siamo giunti alla sera e tutto il regno appartiene ad Allah; ogni lode spetta ad Allah. Non c’è divinità degna di adorazione tranne Allah Unico, senza associati; a Lui appartiene il regno e la lode ed Egli è Onnipotente su ogni cosa.',
+                    ref: 'Hisn al-Muslim #77 · Sahih Muslim 2723',
+                    url: 'https://sunnah.com/hisn:77',
+                    target: 1
+                },
+                {
+                    id: 'e-sayyid',
+                    titleEn: 'Sayyid al-Istighfar (Master of Forgiveness)',
+                    titleIt: 'Sayyid al-Istighfar (Supplica del Perdono)',
+                    arabic: 'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',
+                    translit: 'Allahumma Anta Rabbi la ilaha illa Anta, khalaqtani wa ana ‘abduka, wa ana ‘ala ‘ahdika wa wa‘dika mastata‘tu, a‘udhu bika min sharri ma sana‘tu, abu’u laka bi-ni‘matika ‘alayya, wa abu’u bi-dhanbi faghfir li fa-innahu la yaghfirudh-dhunuba illa Anta.',
+                    en: 'O Allah, You are my Lord, none has the right to be worshipped except You. You created me and I am Your servant, and I abide by Your covenant and promise as best I can. I seek refuge in You from the evil of what I have done. I acknowledge Your favor upon me and I acknowledge my sin, so forgive me, for verily none can forgive sins except You.',
+                    it: 'O Allah, Tu sei il mio Signore, non c’è divinità degna di adorazione tranne Te. Mi hai creato e io sono Tuo servo, e mantengo il Tuo patto e la Tua promessa per quanto posso. Cerco rifugio in Te dal male di ciò che ho compiuto; riconosco i Tuoi favori su di me e riconosco il mio peccato, quindi perdonami, poiché nessuno perdona i peccati tranne Te.',
+                    ref: 'Hisn al-Muslim #82 · Sahih al-Bukhari 6306',
+                    url: 'https://sunnah.com/hisn:82',
                     target: 1
                 },
                 {
@@ -3548,7 +3565,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     translit: 'Bismillahil-ladhi la yadurru ma‘as-mihi shay’un fil-ardi wa la fis-sama’i wa Huwas-Sami‘ul-‘Alim.',
                     en: 'In the Name of Allah, with Whose Name nothing on earth or in heaven can cause harm, and He is the All-Hearing, the All-Knowing.',
                     it: 'Nel Nome di Allah, col cui Nome nulla sulla terra né nei cieli può arrecare danno; Egli è Colui che tutto ascolta, il Sapiente.',
-                    ref: 'Sunan Abi Dawud (5088)',
+                    ref: 'Hisn al-Muslim #88 · Abu Dawud 5088',
+                    url: 'https://sunnah.com/hisn:88',
                     target: 3
                 },
                 {
@@ -3559,18 +3577,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     translit: 'A‘udhu bi-kalimatillahit-tammati min sharri ma khalaq.',
                     en: 'I seek refuge in the perfect words of Allah from the evil of what He has created.',
                     it: 'Cerco rifugio nelle parole perfette di Allah dal male di ciò che Egli ha creato.',
-                    ref: 'Sahih Muslim (2709)',
-                    target: 3
-                },
-                {
-                    id: 'e-sayyid',
-                    titleEn: 'Seeking Forgiveness',
-                    titleIt: 'Richiesta di Perdono',
-                    arabic: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ',
-                    translit: 'Astaghfirullaha al-‘Azim alladhi la ilaha illa Huwal-Hayyul-Qayyum wa atubu ilayh.',
-                    en: 'I seek the forgiveness of Allah the Almighty, beside Whom there is no deity, the Ever-Living, the Sustainer, and I turn to Him in repentance.',
-                    it: 'Chiedo perdono ad Allah l’Immenso, oltre al quale non c’è divinità, il Vivente, l’Assoluto, e a Lui mi rivolgo pentito.',
-                    ref: 'Sunan Abi Dawud (1517)',
+                    ref: 'Hisn al-Muslim #97 · Sahih Muslim 2709',
+                    url: 'https://sunnah.com/hisn:97',
                     target: 3
                 }
             ]
@@ -3585,7 +3593,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 translit: 'Rabbi zidni ‘ilma.',
                 en: 'My Lord, increase me in knowledge.',
                 it: 'Mio Signore, accresci la mia conoscenza.',
-                ref: 'Surah Ta-Ha (20:114)'
+                ref: 'Surah Ta-Ha (20:114)',
+                url: 'https://quran.com/20/114'
             },
             {
                 id: 'ex-clarity',
@@ -3595,7 +3604,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 translit: 'Rabbish-rah li sadri, wa yassir li amri, wahlul ‘uqdatan min lisani, yafqahu qawli.',
                 en: 'My Lord, expand for me my chest, ease for me my task, and untie the knot from my tongue so that they may understand my speech. (Especially helpful before oral exams!)',
                 it: 'Mio Signore, dilata il mio petto, facilita il mio compito e sciogli il nodo dalla mia lingua affinché comprendano le mie parole. (Ottima prima degli esami orali!)',
-                ref: 'Surah Ta-Ha (20:25–28)'
+                ref: 'Surah Ta-Ha (20:25–28)',
+                url: 'https://quran.com/20/25-28'
             },
             {
                 id: 'ex-ease',
@@ -3603,9 +3613,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 titleIt: 'Quando un Esame Sembra Difficile',
                 arabic: 'اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا، وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلًا',
                 translit: 'Allahumma la sahla illa ma ja‘altahu sahla, wa Anta taj‘alul-hazna idha shi’ta sahla.',
-                en: 'O Allah, there is no ease except in that which You have made easy, and You make the difficulty easy if You wish.',
+                en: 'O Allah, there is no ease other than what You make easy. If You please, You ease difficulty.',
                 it: 'O Allah, nulla è facile se non ciò che Tu rendi facile, e Tu rendi facile anche ciò che è difficile quando lo vuoi.',
-                ref: 'Sahih Ibn Hibban (974)'
+                ref: 'Hisn al-Muslim #139 · Ibn Hibban 2427',
+                url: 'https://sunnah.com/hisn:139'
             },
             {
                 id: 'ex-beneficial',
@@ -3613,19 +3624,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 titleIt: 'Conoscenza Utile (Studio Mattutino)',
                 arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا',
                 translit: 'Allahumma inni as’aluka ‘ilman nafi‘an, wa rizqan tayyiban, wa ‘amalan mutaqabbalan.',
-                en: 'O Allah, I ask You for beneficial knowledge, pure provision, and deeds that are accepted.',
+                en: 'O Allah, I ask You for knowledge which is beneficial, sustenance which is good, and deeds which are acceptable.',
                 it: 'O Allah, Ti chiedo conoscenza utile, provvidenza pura e azioni accettate.',
-                ref: 'Sunan Ibn Majah (925)'
+                ref: 'Hisn al-Muslim #73 · Ibn Majah 925',
+                url: 'https://sunnah.com/hisn:73'
             },
             {
                 id: 'ex-calm',
                 titleEn: 'Relief From Exam Stress & Anxiety',
                 titleIt: 'Sollievo da Ansia e Stress da Esame',
-                arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ',
-                translit: 'Allahumma inni a‘udhu bika minal-hammi wal-hazan, wal-‘ajzi wal-kasal.',
-                en: 'O Allah, I seek refuge in You from anxiety and grief, and from helplessness and laziness.',
-                it: 'O Allah, cerco rifugio in Te dall’ansia e dalla tristezza, dall’incapacità e dalla pigrizia.',
-                ref: 'Sahih al-Bukhari (6369)'
+                arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ',
+                translit: 'Allahumma inni a‘udhu bika minal-hammi wal-hazan, wal-‘ajzi wal-kasal, wal-bukhli wal-jubn, wa dala‘id-dayni wa ghalabatir-rijal.',
+                en: 'O Allah, I seek refuge in You from worry and grief, from incapacity and laziness, from miserliness and cowardice, and from being heavily burdened by debt and overpowered by others.',
+                it: 'O Allah, cerco rifugio in Te dall’ansia e dalla tristezza, dall’incapacità e dalla pigrizia, dall’avarizia e dalla codardia, dal peso dei debiti e dalla sopraffazione degli altri.',
+                ref: 'Hisn al-Muslim #121 · Sahih al-Bukhari 6369',
+                url: 'https://sunnah.com/hisn:121'
             }
         ];
 
@@ -3649,34 +3662,44 @@ document.addEventListener('DOMContentLoaded', () => {
                 btn.classList.toggle('active', btn.getAttribute('data-adhkar-period') === activePeriod);
             });
 
-            adhkarListEl.innerHTML = list.map(item => {
-                const cur = Math.min(item.target, counts[item.id] || 0);
-                const done = cur >= item.target;
-                return `
-                    <article class="dua-item-card${done ? ' completed' : ''}">
-                        <div class="dua-item-top">
-                            <span class="dua-item-title">${escapeHtml(isIt ? item.titleIt : item.titleEn)}</span>
+            // Show only 1 featured Dhikr on the homepage; full collection lives on /adhkar
+            const dayIdx = new Date().getDate() % list.length;
+            const item = list[dayIdx] || list[0];
+            const cur = Math.min(item.target, counts[item.id] || 0);
+            const done = cur >= item.target;
+            adhkarListEl.style.gridTemplateColumns = '1fr';
+            adhkarListEl.style.maxWidth = '680px';
+            adhkarListEl.style.margin = '0 auto';
+            adhkarListEl.innerHTML = `
+                <article class="dua-item-card${done ? ' completed' : ''}">
+                    <div class="dua-item-top">
+                        <span class="dua-item-title">${escapeHtml(isIt ? item.titleIt : item.titleEn)}</span>
+                    </div>
+                    <p class="dua-item-arabic" lang="ar" dir="rtl">${escapeHtml(item.arabic)}</p>
+                    <p class="dua-item-translit">${escapeHtml(item.translit)}</p>
+                    <p class="dua-item-translation">${escapeHtml(isIt ? item.it : item.en)}</p>
+                    <div class="dua-item-footer">
+                        <a class="dua-item-ref" href="${escapeHtml(item.url || 'https://sunnah.com/hisn')}" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">${escapeHtml(item.ref)} ↗</a>
+                        <div class="dua-item-actions">
+                            <button type="button" class="dua-copy-btn" data-copy-id="${item.id}" data-copy-group="${activePeriod}">${isIt ? 'Copia' : 'Copy'}</button>
+                            <button type="button" class="dua-count-btn${done ? ' done' : ''}" data-count-id="${item.id}" data-count-target="${item.target}">
+                                ${done ? (isIt ? '✓ Fatto' : '✓ Done') : `${cur} / ${item.target}`}
+                            </button>
                         </div>
-                        <p class="dua-item-arabic" lang="ar" dir="rtl">${escapeHtml(item.arabic)}</p>
-                        <p class="dua-item-translit">${escapeHtml(item.translit)}</p>
-                        <p class="dua-item-translation">${escapeHtml(isIt ? item.it : item.en)}</p>
-                        <div class="dua-item-footer">
-                            <span class="dua-item-ref">${escapeHtml(item.ref)}</span>
-                            <div class="dua-item-actions">
-                                <button type="button" class="dua-copy-btn" data-copy-id="${item.id}" data-copy-group="${activePeriod}">${isIt ? 'Copia' : 'Copy'}</button>
-                                <button type="button" class="dua-count-btn${done ? ' done' : ''}" data-count-id="${item.id}" data-count-target="${item.target}">
-                                    ${done ? (isIt ? '✓ Fatto' : '✓ Done') : `${cur} / ${item.target}`}
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-                `;
-            }).join('');
+                    </div>
+                </article>
+            `;
         };
 
         const renderExamDuas = () => {
             const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
-            examListEl.innerHTML = EXAM_DUAS.map(item => `
+            // Show only 1 featured Exam Dua on the homepage; full collection lives on /adhkar?tab=exams
+            const dayIdx = new Date().getDate() % EXAM_DUAS.length;
+            const item = EXAM_DUAS[dayIdx] || EXAM_DUAS[0];
+            examListEl.style.gridTemplateColumns = '1fr';
+            examListEl.style.maxWidth = '680px';
+            examListEl.style.margin = '0 auto';
+            examListEl.innerHTML = `
                 <article class="dua-item-card">
                     <div class="dua-item-top">
                         <span class="dua-item-title">${escapeHtml(isIt ? item.titleIt : item.titleEn)}</span>
@@ -3685,13 +3708,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     <p class="dua-item-translit">${escapeHtml(item.translit)}</p>
                     <p class="dua-item-translation">${escapeHtml(isIt ? item.it : item.en)}</p>
                     <div class="dua-item-footer">
-                        <span class="dua-item-ref">${escapeHtml(item.ref)}</span>
+                        <a class="dua-item-ref" href="${escapeHtml(item.url || 'https://sunnah.com/hisn')}" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">${escapeHtml(item.ref)} ↗</a>
                         <div class="dua-item-actions">
                             <button type="button" class="dua-copy-btn" data-copy-id="${item.id}" data-copy-group="exams">${isIt ? 'Copia' : 'Copy'}</button>
                         </div>
                     </div>
                 </article>
-            `).join('');
+            `;
         };
 
         tabBtns.forEach(btn => {

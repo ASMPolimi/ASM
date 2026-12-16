@@ -3662,34 +3662,44 @@ document.addEventListener('DOMContentLoaded', () => {
                 btn.classList.toggle('active', btn.getAttribute('data-adhkar-period') === activePeriod);
             });
 
-            adhkarListEl.innerHTML = list.map(item => {
-                const cur = Math.min(item.target, counts[item.id] || 0);
-                const done = cur >= item.target;
-                return `
-                    <article class="dua-item-card${done ? ' completed' : ''}">
-                        <div class="dua-item-top">
-                            <span class="dua-item-title">${escapeHtml(isIt ? item.titleIt : item.titleEn)}</span>
+            // Show only 1 featured Dhikr on the homepage; full collection lives on /adhkar
+            const dayIdx = new Date().getDate() % list.length;
+            const item = list[dayIdx] || list[0];
+            const cur = Math.min(item.target, counts[item.id] || 0);
+            const done = cur >= item.target;
+            adhkarListEl.style.gridTemplateColumns = '1fr';
+            adhkarListEl.style.maxWidth = '680px';
+            adhkarListEl.style.margin = '0 auto';
+            adhkarListEl.innerHTML = `
+                <article class="dua-item-card${done ? ' completed' : ''}">
+                    <div class="dua-item-top">
+                        <span class="dua-item-title">${escapeHtml(isIt ? item.titleIt : item.titleEn)}</span>
+                    </div>
+                    <p class="dua-item-arabic" lang="ar" dir="rtl">${escapeHtml(item.arabic)}</p>
+                    <p class="dua-item-translit">${escapeHtml(item.translit)}</p>
+                    <p class="dua-item-translation">${escapeHtml(isIt ? item.it : item.en)}</p>
+                    <div class="dua-item-footer">
+                        <a class="dua-item-ref" href="${escapeHtml(item.url || 'https://sunnah.com/hisn')}" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">${escapeHtml(item.ref)} ↗</a>
+                        <div class="dua-item-actions">
+                            <button type="button" class="dua-copy-btn" data-copy-id="${item.id}" data-copy-group="${activePeriod}">${isIt ? 'Copia' : 'Copy'}</button>
+                            <button type="button" class="dua-count-btn${done ? ' done' : ''}" data-count-id="${item.id}" data-count-target="${item.target}">
+                                ${done ? (isIt ? '✓ Fatto' : '✓ Done') : `${cur} / ${item.target}`}
+                            </button>
                         </div>
-                        <p class="dua-item-arabic" lang="ar" dir="rtl">${escapeHtml(item.arabic)}</p>
-                        <p class="dua-item-translit">${escapeHtml(item.translit)}</p>
-                        <p class="dua-item-translation">${escapeHtml(isIt ? item.it : item.en)}</p>
-                        <div class="dua-item-footer">
-                            <a class="dua-item-ref" href="${escapeHtml(item.url || 'https://sunnah.com/hisn')}" target="_blank" rel="noopener noreferrer" style="text-decoration: underline;">${escapeHtml(item.ref)} ↗</a>
-                            <div class="dua-item-actions">
-                                <button type="button" class="dua-copy-btn" data-copy-id="${item.id}" data-copy-group="${activePeriod}">${isIt ? 'Copia' : 'Copy'}</button>
-                                <button type="button" class="dua-count-btn${done ? ' done' : ''}" data-count-id="${item.id}" data-count-target="${item.target}">
-                                    ${done ? (isIt ? '✓ Fatto' : '✓ Done') : `${cur} / ${item.target}`}
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-                `;
-            }).join('');
+                    </div>
+                </article>
+            `;
         };
 
         const renderExamDuas = () => {
             const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
-            examListEl.innerHTML = EXAM_DUAS.map(item => `
+            // Show only 1 featured Exam Dua on the homepage; full collection lives on /adhkar?tab=exams
+            const dayIdx = new Date().getDate() % EXAM_DUAS.length;
+            const item = EXAM_DUAS[dayIdx] || EXAM_DUAS[0];
+            examListEl.style.gridTemplateColumns = '1fr';
+            examListEl.style.maxWidth = '680px';
+            examListEl.style.margin = '0 auto';
+            examListEl.innerHTML = `
                 <article class="dua-item-card">
                     <div class="dua-item-top">
                         <span class="dua-item-title">${escapeHtml(isIt ? item.titleIt : item.titleEn)}</span>
@@ -3704,7 +3714,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                     </div>
                 </article>
-            `).join('');
+            `;
         };
 
         tabBtns.forEach(btn => {

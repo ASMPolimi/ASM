@@ -489,6 +489,10 @@
         margin: 0 0 1rem;
     }
 
+    .ak-translation.hidden-translation {
+        display: none;
+    }
+
     .ak-footer {
         padding-top: 0.85rem;
         border-top: 1px dashed #e2e8f0;
@@ -781,6 +785,10 @@
                             <span class="ak-en">Transliteration: ON</span>
                             <span class="ak-it">Traslitterazione: ON</span>
                         </button>
+                        <button type="button" id="ak-toggle-translation" class="ak-tool-btn active">
+                            <span class="ak-en">Translation: ON</span>
+                            <span class="ak-it">Traduzione: ON</span>
+                        </button>
                     </div>
                     <button type="button" id="ak-reset-cat" class="ak-tool-btn">
                         <span class="ak-en">↺ Reset Visible Counters</span>
@@ -1009,8 +1017,26 @@
         : (paramTab === 'morning' || paramTab === 'evening' ? 'morning-evening' : 'morning-evening');
     let selectedChapterId = null;
     let searchQuery = '';
-    let showTranslit = true;
-    let fontScale = 1.0;
+    let showTranslit = localStorage.getItem('asm_adhkar_show_translit') !== '0';
+    let showTranslation = localStorage.getItem('asm_adhkar_show_translation') !== '0';
+    let fontScale = Math.min(1.6, Math.max(0.5, parseFloat(localStorage.getItem('asm_adhkar_font_scale')) || 1.0));
+
+    function syncToggleButtons() {
+        const tlBtn = document.getElementById('ak-toggle-translit');
+        if (tlBtn) {
+            tlBtn.classList.toggle('active', showTranslit);
+            tlBtn.innerHTML = showTranslit
+                ? '<span class="ak-en">Transliteration: ON</span><span class="ak-it">Traslitterazione: ON</span>'
+                : '<span class="ak-en">Transliteration: OFF</span><span class="ak-it">Traslitterazione: OFF</span>';
+        }
+        const trBtn = document.getElementById('ak-toggle-translation');
+        if (trBtn) {
+            trBtn.classList.toggle('active', showTranslation);
+            trBtn.innerHTML = showTranslation
+                ? '<span class="ak-en">Translation: ON</span><span class="ak-it">Traduzione: ON</span>'
+                : '<span class="ak-en">Translation: OFF</span><span class="ak-it">Traduzione: OFF</span>';
+        }
+    }
 
     function saveCounts() {
         try { localStorage.setItem(todayKey, JSON.stringify(counts)); } catch (e) { }
@@ -1082,7 +1108,7 @@
                     </div>
                     <p class="ak-arabic" lang="ar" dir="rtl">${esc(item.ar)}</p>
                     ${item.tr ? `<p class="ak-translit${showTranslit ? '' : ' hidden-translit'}">${esc(item.tr)}</p>` : ''}
-                    <p class="ak-translation">${esc(translationText)}</p>
+                    <p class="ak-translation${showTranslation ? '' : ' hidden-translation'}">${esc(translationText)}</p>
                     <div class="ak-footer">
                         <a class="ak-ref-link" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.ref)} ↗</a>
                         <div class="ak-actions">
@@ -1306,25 +1332,34 @@
     };
 
     document.getElementById('ak-font-inc').addEventListener('click', () => {
-        fontScale = Math.min(1.45, fontScale + 0.12);
+        fontScale = Math.min(1.6, +(fontScale + 0.1).toFixed(2));
+        try { localStorage.setItem('asm_adhkar_font_scale', String(fontScale)); } catch (e) { }
         updateFont();
     });
 
     document.getElementById('ak-font-dec').addEventListener('click', () => {
-        fontScale = Math.max(0.8, fontScale - 0.12);
+        fontScale = Math.max(0.5, +(fontScale - 0.1).toFixed(2));
+        try { localStorage.setItem('asm_adhkar_font_scale', String(fontScale)); } catch (e) { }
         updateFont();
     });
 
-    document.getElementById('ak-toggle-translit').addEventListener('click', (e) => {
+    updateFont();
+
+    document.getElementById('ak-toggle-translit').addEventListener('click', () => {
         showTranslit = !showTranslit;
-        const btn = e.currentTarget;
-        btn.classList.toggle('active', showTranslit);
-        btn.innerHTML = showTranslit
-            ? '<span class="ak-en">Transliteration: ON</span><span class="ak-it">Traslitterazione: ON</span>'
-            : '<span class="ak-en">Transliteration: OFF</span><span class="ak-it">Traslitterazione: OFF</span>';
+        try { localStorage.setItem('asm_adhkar_show_translit', showTranslit ? '1' : '0'); } catch (e) { }
+        syncToggleButtons();
         render();
     });
 
+    document.getElementById('ak-toggle-translation').addEventListener('click', () => {
+        showTranslation = !showTranslation;
+        try { localStorage.setItem('asm_adhkar_show_translation', showTranslation ? '1' : '0'); } catch (e) { }
+        syncToggleButtons();
+        render();
+    });
+
+    syncToggleButtons();
     window.addEventListener('asmLanguageChanged', render);
     loadHisnData();
 })();
