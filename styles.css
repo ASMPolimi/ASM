@@ -1305,6 +1305,55 @@ body.dark-mode .dua-item-translation { color: #e2e8f0; }
     }
 }
 
+/* Study Mode Toggle Button (Browser Tab Prayer Countdown + Soft Chime) */
+.next-prayer-status-right {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.study-mode-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    padding: 0.44rem 0.85rem;
+    border-radius: 999px;
+    border: 1.5px solid rgba(18, 74, 97, 0.25);
+    background: rgba(255, 255, 255, 0.85);
+    color: #0f3b4d;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.study-mode-btn:hover {
+    border-color: #124a61;
+    background: #f0f9ff;
+    transform: translateY(-1px);
+}
+
+.study-mode-btn.active {
+    background: linear-gradient(135deg, #124a61 0%, #0f3b4d 100%);
+    border-color: #fbbf24;
+    color: #fef3c7;
+    box-shadow: 0 4px 14px rgba(18, 74, 97, 0.25);
+}
+
+body.dark-mode .study-mode-btn {
+    background: rgba(30, 41, 59, 0.85);
+    border-color: rgba(148, 163, 184, 0.3);
+    color: #e2e8f0;
+}
+
+body.dark-mode .study-mode-btn.active {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    border-color: #fde68a;
+    color: #0f172a;
+}
+
 @media (max-width: 640px) {
     .hero-live-pill {
         font-size: 0.79rem;
