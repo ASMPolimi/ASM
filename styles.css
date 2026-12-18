@@ -1684,6 +1684,33 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
     border-top: 1px solid rgba(148, 163, 184, 0.25);
 }
 
+.study-pomo-progress-track {
+    width: 100%;
+    max-width: 340px;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(18, 74, 97, 0.14);
+    overflow: hidden;
+}
+
+.study-mode-panel.study-fullscreen .study-pomo-progress-track {
+    max-width: 520px;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.study-pomo-progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 65%, #fde68a 100%);
+    transition: width 0.5s linear, background 0.3s ease;
+}
+
+.study-pomo-progress-fill.is-break {
+    background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
+}
+
 @media (max-width: 640px) {
     .hero-live-pill {
         font-size: 0.79rem;

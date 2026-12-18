@@ -500,10 +500,20 @@
                         </label>
                     </div>
                     <div class="study-settings-footer">
-                        <label style="display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; font-size: 0.85rem; font-weight: 600;">
-                            <input type="checkbox" id="study-set-chime" checked>
-                            <span data-i18n="study_set_chime">Play soft chime at prayer &amp; timer end</span>
-                        </label>
+                        <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+                            <label style="display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; font-size: 0.84rem; font-weight: 600;">
+                                <input type="checkbox" id="study-set-chime" checked>
+                                <span data-i18n="study_set_chime">Play soft chime at prayer &amp; timer end</span>
+                            </label>
+                            <label style="display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; font-size: 0.84rem; font-weight: 600;">
+                                <input type="checkbox" id="study-set-autobreak" checked>
+                                <span data-i18n="study_set_autobreak">Auto-start break when focus ends</span>
+                            </label>
+                            <label style="display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; font-size: 0.84rem; font-weight: 600;">
+                                <input type="checkbox" id="study-set-wakelock" checked>
+                                <span data-i18n="study_set_wakelock">Keep screen awake while studying</span>
+                            </label>
+                        </div>
                         <button type="button" id="study-settings-save-btn" class="btn btn-primary" style="padding: 0.42rem 1rem; font-size: 0.84rem; border-radius: 999px; font-weight: 700;" data-i18n="study_set_save">Save Settings</button>
                     </div>
                 </div>
@@ -518,6 +528,9 @@
                     </div>
 
                     <div class="study-pomo-clock" id="study-pomo-display">25:00</div>
+                    <div class="study-pomo-progress-track" aria-hidden="true">
+                        <div class="study-pomo-progress-fill" id="study-pomo-progress-fill" style="width: 0%;"></div>
+                    </div>
 
                     <div class="study-pomo-controls">
                         <button type="button" id="study-pomo-start-btn" class="btn btn-primary study-pomo-main-btn">▶ Start Focus</button>

@@ -62,6 +62,8 @@ const ASM_I18N = {
         study_set_prayer_warn: "Pre-Prayer Alert",
         study_set_theme: "Desk Theme",
         study_set_chime: "Play soft chime at prayer & timer end",
+        study_set_autobreak: "Auto-start break when focus ends",
+        study_set_wakelock: "Keep screen awake while studying",
         study_set_save: "Save Settings",
         study_prayer_aware_note: "🕌 Gently alerts you before the next Milan prayer.",
         hero_title: "Welcome to your community.",
@@ -561,6 +563,8 @@ const ASM_I18N = {
         study_set_prayer_warn: "Avviso Preghiera",
         study_set_theme: "Tema",
         study_set_chime: "Suono dolce alla preghiera e fine timer",
+        study_set_autobreak: "Avvia automaticamente la pausa a fine studio",
+        study_set_wakelock: "Mantieni schermo attivo durante lo studio",
         study_set_save: "Salva Impostazioni",
         study_prayer_aware_note: "🕌 Ti avvisa delicatamente prima della prossima preghiera a Milano.",
         hero_title: "Benvenuto nella tua comunità.",
@@ -3830,10 +3834,13 @@ document.addEventListener('DOMContentLoaded', () => {
         window._origDocumentTitle = window._origDocumentTitle || document.title;
         window._studyModeActive = localStorage.getItem('asm_study_mode') === '1';
 
-        const todaySessionsKey = 'asm_pomo_sessions_' + new Date().toISOString().slice(0, 10);
+        const todayDateStr = new Date().toISOString().slice(0, 10);
+        const todaySessionsKey = 'asm_pomo_sessions_' + todayDateStr;
+        const todayMinutesKey = 'asm_pomo_minutes_' + todayDateStr;
         let completedSessions = parseInt(localStorage.getItem(todaySessionsKey) || '0', 10) || 0;
+        let completedMinutes = parseInt(localStorage.getItem(todayMinutesKey) || '0', 10) || 0;
 
-        let studySettings = { focusMin: 25, breakMin: 5, warnMin: 5, chime: true, theme: 'teal' };
+        let studySettings = { focusMin: 25, breakMin: 5, warnMin: 5, chime: true, autoBreak: true, wakeLock: true, theme: 'teal' };
         try {
             const saved = JSON.parse(localStorage.getItem('asm_study_settings') || '{}');
             if (saved && typeof saved === 'object') {
@@ -3842,10 +3849,32 @@ document.addEventListener('DOMContentLoaded', () => {
                     breakMin: Math.min(45, Math.max(1, parseInt(saved.breakMin, 10) || 5)),
                     warnMin: [0, 5, 10, 15].includes(parseInt(saved.warnMin, 10)) ? parseInt(saved.warnMin, 10) : 5,
                     chime: saved.chime !== false,
+                    autoBreak: saved.autoBreak !== false,
+                    wakeLock: saved.wakeLock !== false,
                     theme: ['teal', 'emerald', 'warm', 'oled'].includes(saved.theme) ? saved.theme : 'teal'
                 };
             }
         } catch (e) { }
+
+        let wakeLockSentinel = null;
+        const syncWakeLock = async () => {
+            const panel = document.getElementById('study-mode-panel');
+            const shouldHold = Boolean(studySettings.wakeLock && window._studyModeActive && (pomoRunning || (panel && panel.classList.contains('study-fullscreen'))));
+            if (shouldHold) {
+                if (!wakeLockSentinel && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+                    try {
+                        wakeLockSentinel = await navigator.wakeLock.request('screen');
+                        wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+                    } catch (e) { }
+                }
+            } else if (wakeLockSentinel) {
+                try { await wakeLockSentinel.release(); } catch (e) { }
+                wakeLockSentinel = null;
+            }
+        };
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') syncWakeLock();
+        });
 
         let pomoDurationSec = studySettings.focusMin * 60;
         let pomoRemainingSec = studySettings.focusMin * 60;
@@ -3861,11 +3890,15 @@ document.addEventListener('DOMContentLoaded', () => {
             const wIn = document.getElementById('study-set-warn-min');
             const tIn = document.getElementById('study-set-theme');
             const cIn = document.getElementById('study-set-chime');
+            const abIn = document.getElementById('study-set-autobreak');
+            const wlIn = document.getElementById('study-set-wakelock');
             if (fIn) fIn.value = String(studySettings.focusMin);
             if (bIn) bIn.value = String(studySettings.breakMin);
             if (wIn) wIn.value = String(studySettings.warnMin);
             if (tIn) tIn.value = studySettings.theme;
             if (cIn) cIn.checked = studySettings.chime;
+            if (abIn) abIn.checked = studySettings.autoBreak;
+            if (wlIn) wlIn.checked = studySettings.wakeLock;
 
             const presets = document.querySelectorAll('.study-mode-preset');
             if (presets[0]) {
@@ -3932,6 +3965,14 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (panel) panel.classList.toggle('hidden', !active);
             if (displayEl) displayEl.textContent = fmtClock(pomoRemainingSec);
+            const progFill = document.getElementById('study-pomo-progress-fill');
+            if (progFill) {
+                const elapsedPct = pomoDurationSec > 0
+                    ? Math.min(100, Math.max(0, ((pomoDurationSec - pomoRemainingSec) / pomoDurationSec) * 100))
+                    : 0;
+                progFill.style.width = `${elapsedPct.toFixed(1)}%`;
+                progFill.classList.toggle('is-break', pomoType === 'break');
+            }
             if (startBtn) {
                 if (pomoRunning) {
                     startBtn.textContent = isIt ? '⏸ Pausa' : '⏸ Pause';
@@ -3943,9 +3984,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (sessionsEl) {
                 sessionsEl.textContent = isIt
-                    ? `${completedSessions} sessioni oggi`
-                    : `${completedSessions} ${completedSessions === 1 ? 'session' : 'sessions'} today`;
+                    ? `${completedSessions} sessioni · ${completedMinutes} min oggi`
+                    : `${completedSessions} ${completedSessions === 1 ? 'session' : 'sessions'} · ${completedMinutes}m today`;
             }
+            syncWakeLock();
 
             const pInfo = window._lastNextPrayerInfo;
             if (!active) {
@@ -4019,12 +4061,31 @@ document.addEventListener('DOMContentLoaded', () => {
                 const alertEl = document.getElementById('study-prayer-alert');
                 if (pomoType === 'focus') {
                     completedSessions += 1;
-                    try { localStorage.setItem(todaySessionsKey, String(completedSessions)); } catch (e) { }
-                    if (alertEl) {
+                    completedMinutes += Math.max(1, Math.round(pomoDurationSec / 60));
+                    try {
+                        localStorage.setItem(todaySessionsKey, String(completedSessions));
+                        localStorage.setItem(todayMinutesKey, String(completedMinutes));
+                    } catch (e) { }
+                    if (studySettings.autoBreak) {
+                        pomoType = 'break';
+                        pomoDurationSec = studySettings.breakMin * 60;
+                        pomoRemainingSec = pomoDurationSec;
+                        const presets = document.querySelectorAll('.study-mode-preset');
+                        presets.forEach((b, i) => b.classList.toggle('active', i === 1));
+                        pomoRunning = true;
+                        pomoInterval = setInterval(tickPomo, 1000);
+                        if (alertEl) {
+                            alertEl.dataset.pomoComplete = '1';
+                            alertEl.textContent = isIt
+                                ? `🎉 Sessione completata! Pausa automatica di ${studySettings.breakMin} min avviata.`
+                                : `🎉 Focus complete! Auto-started your ${studySettings.breakMin}-minute break.`;
+                            alertEl.classList.remove('hidden');
+                        }
+                    } else if (alertEl) {
                         alertEl.dataset.pomoComplete = '1';
                         alertEl.textContent = isIt
-                            ? '🎉 Sessione completata! Ottimo lavoro — prenditi una pausa di 5 minuti.'
-                            : '🎉 Focus session complete! Great work — take a 5-minute break.';
+                            ? `🎉 Sessione completata! Ottimo lavoro — prenditi una pausa di ${studySettings.breakMin} minuti.`
+                            : `🎉 Focus session complete! Great work — take a ${studySettings.breakMin}-minute break.`;
                         alertEl.classList.remove('hidden');
                     }
                 } else if (alertEl) {
@@ -4124,6 +4185,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 } catch (e) { }
             }
+            syncWakeLock();
         };
 
         document.getElementById('study-fullscreen-btn')?.addEventListener('click', () => {
@@ -4159,12 +4221,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const wVal = parseInt(document.getElementById('study-set-warn-min')?.value, 10);
             const tVal = document.getElementById('study-set-theme')?.value || 'teal';
             const cVal = Boolean(document.getElementById('study-set-chime')?.checked);
+            const abVal = Boolean(document.getElementById('study-set-autobreak')?.checked);
+            const wlVal = Boolean(document.getElementById('study-set-wakelock')?.checked);
 
             studySettings = {
                 focusMin: Math.min(120, Math.max(5, fVal)),
                 breakMin: Math.min(45, Math.max(1, bVal)),
                 warnMin: [0, 5, 10, 15].includes(wVal) ? wVal : 5,
                 chime: cVal,
+                autoBreak: abVal,
+                wakeLock: wlVal,
                 theme: ['teal', 'emerald', 'warm', 'oled'].includes(tVal) ? tVal : 'teal'
             };
             try { localStorage.setItem('asm_study_settings', JSON.stringify(studySettings)); } catch (e) { }
