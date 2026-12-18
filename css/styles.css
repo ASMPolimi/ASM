@@ -650,7 +650,7 @@ body.dark-mode .daily-ayah-translation-text {
     padding-bottom: 3.5rem;
     box-sizing: border-box;
     transition: padding-top 0.4s ease;
-    background-image: url('../assets/hero_bg.png');
+    background-image: url('../assets/hero_bg.webp');
     background-size: cover;
     background-position: center;
     background-attachment: fixed;

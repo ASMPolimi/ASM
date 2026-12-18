@@ -313,6 +313,7 @@
         padding: 1.45rem 1.4rem;
         box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
         transition: border-color 0.2s ease, background 0.2s ease;
+        scroll-margin-top: 92px;
     }
 
     .ak-card.completed {
@@ -772,14 +773,14 @@
             return;
         }
 
-        container.innerHTML = items.map(item => {
+        container.innerHTML = items.map((item, idx) => {
             const cur = Math.min(item.repeat, counts[item.id] || 0);
             const done = cur >= item.repeat;
-            const titleText = (isIt && item.titleIt) ? item.titleIt : item.title;
+            const titleText = item.hideTitle ? `#${idx + 1}` : ((isIt && item.titleIt) ? item.titleIt : item.title);
             const translationText = (isIt && item.it) ? item.it : item.en;
             const repeatBadge = item.repeat > 1 ? `${item.repeat}×` : '1×';
             return `
-                <article class="ak-card${done ? ' completed' : ''}">
+                <article class="ak-card${done ? ' completed' : ''}" data-card-id="${esc(item.id)}">
                     <div class="ak-card-head">
                         <span class="ak-card-title">${esc(titleText)}</span>
                         <span class="ak-card-virtue">${repeatBadge}</span>
@@ -852,11 +853,8 @@
             chaptersGrid.classList.add('hidden');
             chapterSelect.classList.add('hidden');
             const ch27 = allChapters.find(c => c.id === 27);
-            const items = ch27 ? ch27.items.map(it => normalizeHisnItem(ch27, it)) : [];
-            renderCards(
-                items,
-                `<div class="ak-chapter-heading"><h2>🌅 ${isIt ? 'Adhkar Completi del Mattino e della Sera (Capitolo 27 — 24 Adhkar)' : 'Complete Morning & Evening Adhkar (Chapter 27 — 24 Remembrances)'}</h2></div>`
-            );
+            const items = ch27 ? ch27.items.map(it => ({ ...normalizeHisnItem(ch27, it), hideTitle: true })) : [];
+            renderCards(items, null);
             return;
         }
 
@@ -975,9 +973,22 @@
             const id = countBtn.getAttribute('data-count-id');
             const target = parseInt(countBtn.getAttribute('data-count-target'), 10) || 1;
             const cur = counts[id] || 0;
-            counts[id] = cur >= target ? 0 : cur + 1;
+            const nextVal = cur >= target ? 0 : cur + 1;
+            const justCompleted = (cur < target && nextVal >= target);
+            counts[id] = nextVal;
             saveCounts();
             render();
+            if (justCompleted) {
+                const idx = currentVisibleItems.findIndex(x => x.id === id);
+                const nextItem = currentVisibleItems.slice(idx + 1).find(x => (counts[x.id] || 0) < x.repeat)
+                    || currentVisibleItems[idx + 1];
+                if (nextItem) {
+                    setTimeout(() => {
+                        const nextEl = document.querySelector(`.ak-card[data-card-id="${CSS.escape(nextItem.id)}"]`);
+                        if (nextEl) nextEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 220);
+                }
+            }
             return;
         }
         const copyBtn = e.target.closest('.ak-copy-btn');
