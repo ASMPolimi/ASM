@@ -1862,6 +1862,99 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
     }
 }
 
+/* Live 5-Prayer Milan Mini-Bar inside Study Mode */
+.study-prayers-minibar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 1rem;
+}
+
+.study-prayer-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.32rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(18, 74, 97, 0.08);
+    border: 1px solid rgba(18, 74, 97, 0.16);
+    color: #334155;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.study-prayer-chip strong {
+    font-weight: 800;
+    color: #0f3b4d;
+}
+
+.study-prayer-chip.is-next {
+    background: rgba(245, 158, 11, 0.18);
+    border-color: #f59e0b;
+    color: #92400e;
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
+}
+
+.study-prayer-chip.is-next strong {
+    color: #92400e;
+}
+
+.study-mode-panel.study-fullscreen .study-prayer-chip {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: rgba(248, 250, 252, 0.8);
+    font-size: 0.86rem;
+    padding: 0.38rem 0.85rem;
+}
+
+.study-mode-panel.study-fullscreen .study-prayer-chip strong {
+    color: #ffffff;
+}
+
+.study-mode-panel.study-fullscreen .study-prayer-chip.is-next {
+    background: rgba(251, 191, 36, 0.22);
+    border-color: #fbbf24;
+    color: #fde68a;
+    box-shadow: 0 0 18px rgba(251, 191, 36, 0.35);
+}
+
+.study-mode-panel.study-fullscreen .study-prayer-chip.is-next strong {
+    color: #fef3c7;
+}
+
+body.dark-mode .study-prayer-chip {
+    background: rgba(15, 23, 42, 0.65);
+    border-color: rgba(148, 163, 184, 0.22);
+    color: #cbd5e1;
+}
+
+body.dark-mode .study-prayer-chip strong { color: #f8fafc; }
+
+.study-kbd-hint {
+    display: none;
+    opacity: 0.78;
+}
+
+@media (min-width: 900px) {
+    .study-mode-panel.study-fullscreen .study-kbd-hint {
+        display: inline;
+    }
+}
+
+@media (max-width: 640px) {
+    .study-prayers-minibar {
+        gap: 0.32rem;
+        margin-top: 0.75rem;
+    }
+    .study-prayer-chip,
+    .study-mode-panel.study-fullscreen .study-prayer-chip {
+        font-size: 0.73rem;
+        padding: 0.28rem 0.52rem;
+    }
+}
+
 @media (max-width: 640px) {
     .hero-live-pill {
         font-size: 0.79rem;

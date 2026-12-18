@@ -437,6 +437,15 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                                 <option value="oled">Pitch Black</option>
                             </select>
                         </label>
+                        <label class="study-setting-field">
+                            <span data-i18n="study_set_chime_sound">Chime Sound</span>
+                            <select id="study-set-chime-sound">
+                                <option value="triad">Soft Triad</option>
+                                <option value="bell">Calm Bell</option>
+                                <option value="crystal">Crystal Ding</option>
+                                <option value="harp">Warm Harp</option>
+                            </select>
+                        </label>
                     </div>
                     <div class="study-settings-footer">
                         <div style="display: flex; flex-direction: column; gap: 0.4rem;">
@@ -480,9 +489,12 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                     </div>
                 </div>
 
+                <div id="study-prayers-minibar" class="study-prayers-minibar" aria-label="Today's Milan Prayer Times"></div>
+
                 <div class="study-panel-footer">
                     <span id="study-tab-preview">💻 Browser tab live: --</span>
-                    <span data-i18n="study_prayer_aware_note">🕌 Gently alerts you 5 min before the next Milan prayer.</span>
+                    <span class="study-kbd-hint">⌨️ Space: Start/Pause &bull; R: Reset &bull; S: Settings</span>
+                    <span data-i18n="study_prayer_aware_note">🕌 Gently alerts you before the next Milan prayer.</span>
                 </div>
             </div>
         </div>

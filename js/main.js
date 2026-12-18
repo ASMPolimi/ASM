@@ -61,6 +61,7 @@ const ASM_I18N = {
         study_set_break: "Break (min)",
         study_set_prayer_warn: "Pre-Prayer Alert",
         study_set_theme: "Desk Theme",
+        study_set_chime_sound: "Chime Sound",
         study_set_chime: "Play soft chime at prayer & timer end",
         study_set_autobreak: "Auto-start break when focus ends",
         study_set_wakelock: "Keep screen awake while studying",
@@ -562,6 +563,7 @@ const ASM_I18N = {
         study_set_break: "Pausa (min)",
         study_set_prayer_warn: "Avviso Preghiera",
         study_set_theme: "Tema",
+        study_set_chime_sound: "Suono Avviso",
         study_set_chime: "Suono dolce alla preghiera e fine timer",
         study_set_autobreak: "Avvia automaticamente la pausa a fine studio",
         study_set_wakelock: "Mantieni schermo attivo durante lo studio",
@@ -1522,7 +1524,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     name: nextPrayer.name,
                     diffMinutes: diffMinutes,
                     countdownStr: countdownStr,
-                    exactPrayer: prayers.find(p => getMinutes(p.time) === currentMinutes) || null
+                    exactPrayer: prayers.find(p => getMinutes(p.time) === currentMinutes) || null,
+                    allPrayers: prayers.map(p => ({ name: p.name, time: formatTime(p.time) }))
                 };
                 if (typeof window.syncStudyModeLiveUI === 'function') {
                     window.syncStudyModeLiveUI();
@@ -3840,7 +3843,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let completedSessions = parseInt(localStorage.getItem(todaySessionsKey) || '0', 10) || 0;
         let completedMinutes = parseInt(localStorage.getItem(todayMinutesKey) || '0', 10) || 0;
 
-        let studySettings = { focusMin: 25, breakMin: 5, warnMin: 5, chime: true, autoBreak: true, wakeLock: true, theme: 'teal' };
+        let studySettings = { focusMin: 25, breakMin: 5, warnMin: 5, chime: true, chimeSound: 'triad', autoBreak: true, wakeLock: true, theme: 'teal' };
         try {
             const saved = JSON.parse(localStorage.getItem('asm_study_settings') || '{}');
             if (saved && typeof saved === 'object') {
@@ -3849,6 +3852,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     breakMin: Math.min(45, Math.max(1, parseInt(saved.breakMin, 10) || 5)),
                     warnMin: [0, 5, 10, 15].includes(parseInt(saved.warnMin, 10)) ? parseInt(saved.warnMin, 10) : 5,
                     chime: saved.chime !== false,
+                    chimeSound: ['triad', 'bell', 'crystal', 'harp'].includes(saved.chimeSound) ? saved.chimeSound : 'triad',
                     autoBreak: saved.autoBreak !== false,
                     wakeLock: saved.wakeLock !== false,
                     theme: ['teal', 'emerald', 'warm', 'oled'].includes(saved.theme) ? saved.theme : 'teal'
@@ -3912,6 +3916,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const bIn = document.getElementById('study-set-break-min');
             const wIn = document.getElementById('study-set-warn-min');
             const tIn = document.getElementById('study-set-theme');
+            const csIn = document.getElementById('study-set-chime-sound');
             const cIn = document.getElementById('study-set-chime');
             const abIn = document.getElementById('study-set-autobreak');
             const wlIn = document.getElementById('study-set-wakelock');
@@ -3919,6 +3924,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (bIn) bIn.value = String(studySettings.breakMin);
             if (wIn) wIn.value = String(studySettings.warnMin);
             if (tIn) tIn.value = studySettings.theme;
+            if (csIn) csIn.value = studySettings.chimeSound;
             if (cIn) cIn.checked = studySettings.chime;
             if (abIn) abIn.checked = studySettings.autoBreak;
             if (wlIn) wlIn.checked = studySettings.wakeLock;
@@ -3934,27 +3940,45 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
-        window.playSoftAdhanChime = function () {
+        window.playSoftAdhanChime = function (overrideSound) {
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 if (!AudioCtx) return;
                 const ctx = window._asmAudioCtx || (window._asmAudioCtx = new AudioCtx());
                 if (ctx.state === 'suspended') ctx.resume();
-                const notes = [523.25, 659.25, 783.99]; // Gentle C5 -> E5 -> G5 triad
+                const sound = overrideSound || studySettings.chimeSound || 'triad';
                 const now = ctx.currentTime;
-                notes.forEach((freq, idx) => {
+
+                const playTone = (freq, startOffset, dur, peak, type = 'sine') => {
                     const osc = ctx.createOscillator();
                     const gain = ctx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, now + idx * 0.22);
-                    gain.gain.setValueAtTime(0.0001, now + idx * 0.22);
-                    gain.gain.exponentialRampToValueAtTime(0.09, now + idx * 0.22 + 0.04);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.22 + 0.72);
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now + startOffset);
+                    gain.gain.setValueAtTime(0.0001, now + startOffset);
+                    gain.gain.exponentialRampToValueAtTime(peak, now + startOffset + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + dur);
                     osc.connect(gain);
                     gain.connect(ctx.destination);
-                    osc.start(now + idx * 0.22);
-                    osc.stop(now + idx * 0.22 + 0.76);
-                });
+                    osc.start(now + startOffset);
+                    osc.stop(now + startOffset + dur + 0.04);
+                };
+
+                if (sound === 'bell') {
+                    // Warm temple/meditation bell with subtle harmonic overtone
+                    playTone(440, 0, 1.5, 0.11, 'sine');
+                    playTone(880, 0, 1.1, 0.04, 'triangle');
+                    playTone(1320, 0, 0.7, 0.02, 'sine');
+                } else if (sound === 'crystal') {
+                    // Crisp high double-chime desk bell
+                    playTone(1046.5, 0, 0.55, 0.08, 'sine');
+                    playTone(1318.5, 0.22, 0.75, 0.08, 'sine');
+                } else if (sound === 'harp') {
+                    // Gentle 4-note ascending pentatonic arpeggio
+                    [392.0, 440.0, 523.25, 659.25].forEach((f, i) => playTone(f, i * 0.15, 0.85, 0.08, 'triangle'));
+                } else {
+                    // Default Soft Triad (C5 -> E5 -> G5)
+                    [523.25, 659.25, 783.99].forEach((f, i) => playTone(f, i * 0.22, 0.72, 0.09, 'sine'));
+                }
             } catch (e) { }
         };
 
@@ -4065,6 +4089,15 @@ document.addEventListener('DOMContentLoaded', () => {
             if (tabPreviewEl) {
                 tabPreviewEl.textContent = `💻 Tab: ${titleStr}`;
             }
+
+            // Render Live 5-Prayer Milan Mini-Bar
+            const miniBar = document.getElementById('study-prayers-minibar');
+            if (miniBar && pInfo && Array.isArray(pInfo.allPrayers)) {
+                miniBar.innerHTML = pInfo.allPrayers.map(p => {
+                    const isNext = (p.name === pInfo.name);
+                    return `<span class="study-prayer-chip${isNext ? ' is-next' : ''}"><span>${escapeHtml(p.name)}</span><strong>${escapeHtml(p.time)}</strong></span>`;
+                }).join('');
+            }
         };
         window.syncStudyModeLiveUI = syncStudyModeLiveUI;
 
@@ -4160,7 +4193,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         document.getElementById('study-test-chime-btn')?.addEventListener('click', () => {
-            window.playSoftAdhanChime();
+            const selectedSound = document.getElementById('study-set-chime-sound')?.value || studySettings.chimeSound;
+            window.playSoftAdhanChime(selectedSound);
         });
 
         document.querySelectorAll('.study-mode-preset').forEach(presetBtn => {
@@ -4263,6 +4297,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const bVal = parseInt(document.getElementById('study-set-break-min')?.value, 10) || 5;
             const wVal = parseInt(document.getElementById('study-set-warn-min')?.value, 10);
             const tVal = document.getElementById('study-set-theme')?.value || 'teal';
+            const csVal = document.getElementById('study-set-chime-sound')?.value || 'triad';
             const cVal = Boolean(document.getElementById('study-set-chime')?.checked);
             const abVal = Boolean(document.getElementById('study-set-autobreak')?.checked);
             const wlVal = Boolean(document.getElementById('study-set-wakelock')?.checked);
@@ -4272,6 +4307,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 breakMin: Math.min(45, Math.max(1, bVal)),
                 warnMin: [0, 5, 10, 15].includes(wVal) ? wVal : 5,
                 chime: cVal,
+                chimeSound: ['triad', 'bell', 'crystal', 'harp'].includes(csVal) ? csVal : 'triad',
                 autoBreak: abVal,
                 wakeLock: wlVal,
                 theme: ['teal', 'emerald', 'warm', 'oled'].includes(tVal) ? tVal : 'teal'
@@ -4295,8 +4331,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
         document.addEventListener('keydown', (e) => {
             const panel = document.getElementById('study-mode-panel');
-            if (e.key === 'Escape' && panel && panel.classList.contains('study-fullscreen')) {
+            if (!panel || !panel.classList.contains('study-fullscreen')) return;
+            if (e.key === 'Escape') {
                 setStudyFullscreen(false);
+                return;
+            }
+            const tag = (document.activeElement && document.activeElement.tagName) ? document.activeElement.tagName.toUpperCase() : '';
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            if (e.code === 'Space' || e.key === ' ') {
+                e.preventDefault();
+                document.getElementById('study-pomo-start-btn')?.click();
+            } else if (e.key === 'r' || e.key === 'R') {
+                e.preventDefault();
+                document.getElementById('study-pomo-reset-btn')?.click();
+            } else if (e.key === 's' || e.key === 'S') {
+                e.preventDefault();
+                document.getElementById('study-settings-btn')?.click();
             }
         });
 
