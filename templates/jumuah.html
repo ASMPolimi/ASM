@@ -206,7 +206,7 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                         <span class="study-panel-sessions" id="study-sessions-count">0 sessions today</span>
                     </div>
                     <div class="study-panel-header-actions">
-                        <a href="/adhkar?tab=exams" class="study-mini-btn" style="text-decoration: none;">🎓 <span data-i18n="dua_tab_exams">Before Exams</span></a>
+                        <a href="/adhkar?tab=exams" class="study-mini-btn" style="text-decoration: none;">🤲 <span data-i18n="study_dua_btn">Dua</span></a>
                         <button type="button" id="study-settings-btn" class="study-mini-btn" title="Study Mode Settings">⚙️ <span data-i18n="study_settings">Settings</span></button>
                         <button type="button" id="study-fullscreen-btn" class="study-mini-btn study-fs-btn" title="Toggle Full-Screen Study Desk">⛶ <span data-i18n="study_fullscreen">Full Screen</span></button>
                     </div>
@@ -265,6 +265,10 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                                 <input type="checkbox" id="study-set-wakelock" checked>
                                 <span data-i18n="study_set_wakelock">Keep screen awake while studying</span>
                             </label>
+                            <label style="display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; font-size: 0.84rem; font-weight: 600;">
+                                <input type="checkbox" id="study-set-show-prayers" checked>
+                                <span data-i18n="study_set_show_prayers">Show Milan prayer timings bar</span>
+                            </label>
                         </div>
                         <div style="display: inline-flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
                             <button type="button" id="study-test-chime-btn" class="study-mini-btn" title="Preview soft Adhan / break chime">🔔 <span data-i18n="study_test_chime">Test Chime</span></button>
@@ -296,7 +300,7 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                 <div id="study-prayers-minibar" class="study-prayers-minibar" aria-label="Today's Milan Prayer Times"></div>
 
                 <div class="study-panel-footer">
-                    <span id="study-tab-preview">💻 Browser tab live: --</span>
+                    <span id="study-tab-preview">💻 --</span>
                     <span class="study-kbd-hint">⌨️ Space: Start/Pause &bull; R: Reset &bull; S: Settings</span>
                     <span data-i18n="study_prayer_aware_note">🕌 Gently alerts you before the next Milan prayer.</span>
                 </div>
