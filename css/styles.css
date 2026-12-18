@@ -1524,6 +1524,92 @@ body.dark-mode .study-mode-preset { color: #cbd5e1; }
 body.dark-mode .study-mode-preset.active { background: #fbbf24; color: #0f172a; }
 body.dark-mode .study-panel-footer { color: #cbd5e1; }
 
+/* Full-Screen Distraction-Free Study Desk */
+.study-mode-panel.study-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    margin: 0;
+    border-radius: 0;
+    border: none;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    background: radial-gradient(circle at 20% 20%, rgba(251, 191, 36, 0.14), transparent 45%),
+                linear-gradient(155deg, #071e2b 0%, #0f3b4d 55%, #124a61 100%);
+    color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-y: auto;
+}
+
+.study-mode-panel.study-fullscreen .study-panel-header {
+    border-bottom-color: rgba(255, 255, 255, 0.14);
+}
+
+.study-mode-panel.study-fullscreen .study-panel-badge {
+    color: #fde68a;
+    font-size: 1.05rem;
+}
+
+.study-mode-panel.study-fullscreen .study-mini-btn {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.25);
+    color: #f8fafc;
+}
+
+.study-mode-panel.study-fullscreen .study-mini-btn:hover {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: #fde68a;
+    color: #fde68a;
+}
+
+.study-mode-panel.study-fullscreen .study-pomo-body {
+    margin: auto 0;
+    gap: 1.5rem;
+}
+
+.study-mode-panel.study-fullscreen .study-pomo-modes {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.study-mode-panel.study-fullscreen .study-mode-preset {
+    color: rgba(248, 250, 252, 0.85);
+    font-size: 0.95rem;
+    padding: 0.5rem 1.15rem;
+}
+
+.study-mode-panel.study-fullscreen .study-mode-preset.active {
+    background: #fbbf24;
+    color: #0f172a;
+}
+
+.study-mode-panel.study-fullscreen .study-pomo-clock {
+    font-size: clamp(4.75rem, 16vw, 8.5rem);
+    color: #ffffff;
+    text-shadow: 0 12px 36px rgba(0, 0, 0, 0.32);
+}
+
+.study-mode-panel.study-fullscreen .study-pomo-main-btn {
+    padding: 0.85rem 2.4rem !important;
+    font-size: 1.1rem !important;
+    background: #fbbf24 !important;
+    color: #0f172a !important;
+    border-color: #fbbf24 !important;
+}
+
+.study-mode-panel.study-fullscreen .study-panel-footer {
+    border-top-color: rgba(255, 255, 255, 0.16);
+    color: rgba(248, 250, 252, 0.85);
+    font-size: 0.92rem;
+}
+
+.study-mode-panel.study-fullscreen .study-prayer-alert {
+    max-width: 640px;
+    margin: 0 auto 0.5rem;
+    font-size: 1rem;
+}
+
 @media (max-width: 640px) {
     .hero-live-pill {
         font-size: 0.79rem;

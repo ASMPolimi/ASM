@@ -55,6 +55,7 @@ const ASM_I18N = {
         study_mode_on: "Study Mode: ON",
         study_panel_title: "Study Mode & Prayer-Aware Pomodoro",
         study_test_chime: "Test Chime",
+        study_fullscreen: "Full Screen",
         study_prayer_aware_note: "🕌 Gently alerts you 5 min before the next Milan prayer.",
         hero_title: "Welcome to your community.",
         hero_subtitle: "Fostering faith, brotherhood, sisterhood, and excellence at Politecnico di Milano.",
@@ -546,6 +547,7 @@ const ASM_I18N = {
         study_mode_on: "Modalità Studio: ON",
         study_panel_title: "Modalità Studio e Pomodoro Preghiera",
         study_test_chime: "Prova Suono",
+        study_fullscreen: "Schermo Intero",
         study_prayer_aware_note: "🕌 Ti avvisa delicatamente 5 min prima della prossima preghiera a Milano.",
         hero_title: "Benvenuto nella tua comunità.",
         hero_subtitle: "Promuoviamo la fede, la fratellanza e l'eccellenza al Politecnico di Milano.",
@@ -4040,6 +4042,54 @@ document.addEventListener('DOMContentLoaded', () => {
             const alertEl = document.getElementById('study-prayer-alert');
             if (alertEl) { delete alertEl.dataset.pomoComplete; alertEl.classList.add('hidden'); }
             syncStudyModeLiveUI();
+        });
+
+        // Full-Screen Study Desk Toggle
+        const setStudyFullscreen = (enabled) => {
+            const panel = document.getElementById('study-mode-panel');
+            const fsBtn = document.getElementById('study-fullscreen-btn');
+            if (!panel) return;
+            panel.classList.toggle('study-fullscreen', enabled);
+            document.body.style.overflow = enabled ? 'hidden' : '';
+            const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
+            if (fsBtn) {
+                fsBtn.innerHTML = enabled
+                    ? (isIt ? '✕ Esci' : '✕ Exit Full Screen')
+                    : (isIt ? '⛶ Schermo Intero' : '⛶ Full Screen');
+            }
+            if (enabled) {
+                try {
+                    if (panel.requestFullscreen && !document.fullscreenElement) {
+                        panel.requestFullscreen().catch(() => { });
+                    }
+                } catch (e) { }
+            } else {
+                try {
+                    if (document.fullscreenElement && document.exitFullscreen) {
+                        document.exitFullscreen().catch(() => { });
+                    }
+                } catch (e) { }
+            }
+        };
+
+        document.getElementById('study-fullscreen-btn')?.addEventListener('click', () => {
+            const panel = document.getElementById('study-mode-panel');
+            if (!panel) return;
+            setStudyFullscreen(!panel.classList.contains('study-fullscreen'));
+        });
+
+        document.addEventListener('fullscreenchange', () => {
+            const panel = document.getElementById('study-mode-panel');
+            if (panel && !document.fullscreenElement && panel.classList.contains('study-fullscreen')) {
+                setStudyFullscreen(false);
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            const panel = document.getElementById('study-mode-panel');
+            if (e.key === 'Escape' && panel && panel.classList.contains('study-fullscreen')) {
+                setStudyFullscreen(false);
+            }
         });
 
         window.addEventListener('asmLanguageChanged', syncStudyModeLiveUI);
