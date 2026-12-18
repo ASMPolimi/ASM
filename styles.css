@@ -1445,6 +1445,14 @@ body.dark-mode .study-mode-btn.active {
     gap: 0.85rem;
 }
 
+.study-pomo-modes-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+}
+
 .study-pomo-modes {
     display: inline-flex;
     background: rgba(255, 255, 255, 0.85);
@@ -1452,6 +1460,11 @@ body.dark-mode .study-mode-btn.active {
     border-radius: 999px;
     border: 1px solid #cbd5e1;
     gap: 0.2rem;
+}
+
+.study-pomo-modes-break .study-mode-preset.active {
+    background: #10b981;
+    color: #ffffff;
 }
 
 .study-mode-preset {
@@ -1592,6 +1605,11 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
     color: #0f172a;
 }
 
+.study-mode-panel.study-fullscreen .study-pomo-modes-break .study-mode-preset.active {
+    background: #34d399;
+    color: #022c22;
+}
+
 .study-mode-panel.study-fullscreen .study-pomo-clock {
     font-size: clamp(4.75rem, 16vw, 8.5rem);
     color: #ffffff;
@@ -1677,6 +1695,7 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
 .study-mode-panel.study-fullscreen.study-clock-only .study-panel-header,
 .study-mode-panel.study-fullscreen.study-clock-only .study-settings-drawer,
 .study-mode-panel.study-fullscreen.study-clock-only .study-prayer-alert,
+.study-mode-panel.study-fullscreen.study-clock-only .study-pomo-modes-wrap,
 .study-mode-panel.study-fullscreen.study-clock-only .study-pomo-modes,
 .study-mode-panel.study-fullscreen.study-clock-only .study-pomo-controls,
 .study-mode-panel.study-fullscreen.study-clock-only .study-prayers-minibar,
@@ -1769,7 +1788,8 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
 
 /* Study Settings Drawer */
 .study-settings-drawer {
-    max-width: 680px;
+    max-width: 780px;
+    width: 100%;
     margin: 0 auto 1rem;
     padding: 1rem 1.15rem;
     border-radius: 14px;
@@ -1781,6 +1801,68 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
     flex-shrink: 0;
     overflow-x: hidden;
     overflow-y: visible;
+}
+
+.study-settings-sections {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 0.85rem;
+}
+
+.study-settings-section {
+    background: rgba(15, 59, 77, 0.04);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 12px;
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.study-mode-panel.study-fullscreen .study-settings-section {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+.study-settings-section-title {
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: #124a61;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.study-mode-panel.study-fullscreen .study-settings-section-title {
+    color: #fde68a;
+    border-bottom-color: rgba(255, 255, 255, 0.14);
+}
+
+.study-settings-toggles {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding-top: 0.35rem;
+    border-top: 1px dashed rgba(148, 163, 184, 0.25);
+}
+
+.study-setting-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+@media (max-width: 720px) {
+    .study-settings-sections {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
 }
 
 .study-mode-panel.study-fullscreen .study-panel-header,
@@ -1969,6 +2051,11 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
         gap: 1.15rem;
         width: 100%;
     }
+    .study-mode-panel.study-fullscreen .study-pomo-modes-wrap {
+        width: 100%;
+        flex-direction: column;
+        gap: 0.45rem;
+    }
     .study-mode-panel.study-fullscreen .study-pomo-modes {
         width: 100%;
         display: grid;
@@ -1977,8 +2064,9 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
         padding: 0.25rem;
     }
     .study-mode-panel.study-fullscreen .study-mode-preset {
-        padding: 0.52rem 0.35rem;
-        font-size: 0.82rem;
+        min-height: 44px;
+        padding: 0.55rem 0.45rem;
+        font-size: 0.86rem;
         text-align: center;
     }
     .study-mode-panel.study-fullscreen .study-pomo-clock {

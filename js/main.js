@@ -73,6 +73,8 @@ const ASM_I18N = {
         study_set_size: "Clock Size",
         study_set_accent: "Accent Colour",
         study_set_strict: "Strict mode: remind me before leaving full screen mid-focus",
+        study_sec_timings: "⏱️ Timings & Focus",
+        study_sec_style: "🎨 Theme, Sound & Clock Style",
         study_set_save: "Save Settings",
         study_prayer_aware_note: "🕌 Gently alerts you before the next Milan prayer.",
         hero_title: "Welcome to your community.",
@@ -583,6 +585,8 @@ const ASM_I18N = {
         study_set_size: "Dimensione Orologio",
         study_set_accent: "Colore Principale",
         study_set_strict: "Modalit\u00e0 rigida: avvisami prima di uscire dallo schermo intero durante lo studio",
+        study_sec_timings: "⏱️ Tempi e Studio",
+        study_sec_style: "🎨 Tema, Suono e Orologio",
         study_set_save: "Salva Impostazioni",
         study_prayer_aware_note: "🕌 Ti avvisa delicatamente prima della prossima preghiera a Milano.",
         hero_title: "Benvenuto nella tua comunità.",
@@ -3982,18 +3986,20 @@ document.addEventListener('DOMContentLoaded', () => {
             const miniBar = document.getElementById('study-prayers-minibar');
             if (miniBar) miniBar.classList.toggle('hidden', !studySettings.showPrayers);
 
-            const presets = document.querySelectorAll('.study-mode-preset');
-            if (presets[0]) {
-                presets[0].setAttribute('data-pomo-min', String(studySettings.focusMin));
-                presets[0].textContent = `Focus ${studySettings.focusMin}m`;
+            const focusPreset = document.querySelectorAll('.study-mode-preset[data-pomo-type="focus"]')[0];
+            const breakPreset = document.querySelector('.study-mode-preset[data-pomo-type="break"]:not([data-pomo-long="1"])');
+            const longPreset = document.querySelector('.study-mode-preset[data-pomo-type="break"][data-pomo-long="1"]');
+            if (focusPreset) {
+                focusPreset.setAttribute('data-pomo-min', String(studySettings.focusMin));
+                focusPreset.textContent = `Focus ${studySettings.focusMin}m`;
             }
-            if (presets[1]) {
-                presets[1].setAttribute('data-pomo-min', String(studySettings.breakMin));
-                presets[1].textContent = `Break ${studySettings.breakMin}m`;
+            if (breakPreset) {
+                breakPreset.setAttribute('data-pomo-min', String(studySettings.breakMin));
+                breakPreset.textContent = `Break ${studySettings.breakMin}m`;
             }
-            if (presets[2]) {
-                presets[2].setAttribute('data-pomo-min', String(studySettings.longBreakMin));
-                presets[2].textContent = `Long ${studySettings.longBreakMin}m`;
+            if (longPreset) {
+                longPreset.setAttribute('data-pomo-min', String(studySettings.longBreakMin));
+                longPreset.textContent = `Long ${studySettings.longBreakMin}m`;
             }
         };
 
