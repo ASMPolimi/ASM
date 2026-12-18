@@ -1354,6 +1354,176 @@ body.dark-mode .study-mode-btn.active {
     color: #0f172a;
 }
 
+/* Study Mode & Prayer-Aware Pomodoro Panel */
+.study-mode-panel {
+    margin-top: 1.25rem;
+    padding: 1.25rem 1.35rem;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #f0f9ff 0%, #fffbeb 100%);
+    border: 1.5px solid rgba(18, 74, 97, 0.22);
+    box-shadow: 0 8px 24px rgba(18, 74, 97, 0.08);
+    text-align: center;
+}
+
+.study-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(18, 74, 97, 0.1);
+}
+
+.study-panel-title-group {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+}
+
+.study-panel-badge {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #0f3b4d;
+}
+
+.study-panel-sessions {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #86efac;
+}
+
+.study-panel-header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.study-mini-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.study-mini-btn:hover {
+    border-color: #124a61;
+    color: #124a61;
+}
+
+.study-prayer-alert {
+    margin-bottom: 0.95rem;
+    padding: 0.65rem 1rem;
+    border-radius: 12px;
+    background: #fef3c7;
+    border: 1.5px solid #f59e0b;
+    color: #92400e;
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.study-pomo-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.study-pomo-modes {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.85);
+    padding: 0.25rem;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    gap: 0.2rem;
+}
+
+.study-mode-preset {
+    padding: 0.38rem 0.85rem;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.study-mode-preset.active {
+    background: #124a61;
+    color: #ffffff;
+}
+
+.study-pomo-clock {
+    font-size: 3.1rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #0f3b4d;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+
+.study-pomo-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.study-pomo-main-btn {
+    padding: 0.62rem 1.55rem !important;
+    border-radius: 999px !important;
+    font-weight: 800 !important;
+    font-size: 0.94rem !important;
+}
+
+.study-panel-footer {
+    margin-top: 1rem;
+    padding-top: 0.7rem;
+    border-top: 1px dashed rgba(18, 74, 97, 0.16);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.79rem;
+    color: #475569;
+    font-weight: 600;
+}
+
+body.dark-mode .study-mode-panel {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(18, 74, 97, 0.4) 100%);
+    border-color: rgba(251, 191, 36, 0.35);
+}
+body.dark-mode .study-panel-badge,
+body.dark-mode .study-pomo-clock { color: #fde68a; }
+body.dark-mode .study-mini-btn,
+body.dark-mode .study-pomo-modes {
+    background: rgba(15, 23, 42, 0.7);
+    border-color: rgba(148, 163, 184, 0.25);
+    color: #e2e8f0;
+}
+body.dark-mode .study-mode-preset { color: #cbd5e1; }
+body.dark-mode .study-mode-preset.active { background: #fbbf24; color: #0f172a; }
+body.dark-mode .study-panel-footer { color: #cbd5e1; }
+
 @media (max-width: 640px) {
     .hero-live-pill {
         font-size: 0.79rem;

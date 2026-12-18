@@ -1,4 +1,4 @@
-const CACHE_NAME = 'asm-pwa-v3';
+const CACHE_NAME = 'asm-pwa-v4';
 const MEDIA_CACHE_NAME = 'asm-media-v1';
 
 const STATIC_ASSETS = [
@@ -7,9 +7,11 @@ const STATIC_ASSETS = [
     '/events.html',
     '/event.html',
     '/event-register.html',
+    '/event-feedback.html',
     '/ticket.html',
     '/halal.html',
     '/jumuah.html',
+    '/adhkar.html',
     '/gallery.html',
     '/support.html',
     '/register.html',
@@ -24,6 +26,8 @@ const STATIC_ASSETS = [
     '/data/content.json',
     '/data/custom_barcodes.json',
     '/data/featured_products.json',
+    '/data/hisn_al_muslim.json',
+    '/assets/hero_bg.webp',
     '/assets/asm_logo.png',
     '/assets/favicon-192x192.png',
     '/assets/icon-512x512.png',

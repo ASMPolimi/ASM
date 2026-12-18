@@ -53,6 +53,9 @@ const ASM_I18N = {
         ramadan_iftar_label: "Iftar (Maghrib):",
         study_mode_off: "Study Mode",
         study_mode_on: "Study Mode: ON",
+        study_panel_title: "Study Mode & Prayer-Aware Pomodoro",
+        study_test_chime: "Test Chime",
+        study_prayer_aware_note: "🕌 Gently alerts you 5 min before the next Milan prayer.",
         hero_title: "Welcome to your community.",
         hero_subtitle: "Fostering faith, brotherhood, sisterhood, and excellence at Politecnico di Milano.",
         dock_about: "About Us",
@@ -541,6 +544,9 @@ const ASM_I18N = {
         ramadan_iftar_label: "Iftar (Maghrib):",
         study_mode_off: "Modalità Studio",
         study_mode_on: "Modalità Studio: ON",
+        study_panel_title: "Modalità Studio e Pomodoro Preghiera",
+        study_test_chime: "Prova Suono",
+        study_prayer_aware_note: "🕌 Ti avvisa delicatamente 5 min prima della prossima preghiera a Milano.",
         hero_title: "Benvenuto nella tua comunità.",
         hero_subtitle: "Promuoviamo la fede, la fratellanza e l'eccellenza al Politecnico di Milano.",
         dock_about: "Chi Siamo",
@@ -1491,26 +1497,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (heroCountdownEl) heroCountdownEl.textContent = countdownStr;
                 if (heroTimeEl) heroTimeEl.textContent = `(${formatTime(nextPrayer.time)})`;
 
-                // Study Mode: live prayer countdown in browser tab title + soft chime at exact Adhan time
-                if (window._studyModeActive) {
-                    const isItLang = (currentLang === 'it');
-                    const exactPrayer = prayers.find(p => getMinutes(p.time) === currentMinutes);
-                    if (exactPrayer) {
-                        const chimeKey = new Date().toISOString().slice(0, 10) + '_' + exactPrayer.name;
-                        document.title = isItLang
-                            ? `🕌 È l'ora di ${exactPrayer.name} · ASM Polimi`
-                            : `🕌 ${exactPrayer.name} now · ASM Polimi`;
-                        if (window._lastChimedPrayerKey !== chimeKey) {
-                            window._lastChimedPrayerKey = chimeKey;
-                            if (typeof window.playSoftAdhanChime === 'function') {
-                                window.playSoftAdhanChime();
-                            }
-                        }
-                    } else {
-                        document.title = `${nextPrayer.name} ${countdownStr} · ASM Polimi`;
-                    }
-                } else if (window._origDocumentTitle && document.title !== window._origDocumentTitle) {
-                    document.title = window._origDocumentTitle;
+                // Store latest prayer state for Study Mode & Pomodoro
+                window._lastNextPrayerInfo = {
+                    name: nextPrayer.name,
+                    diffMinutes: diffMinutes,
+                    countdownStr: countdownStr,
+                    exactPrayer: prayers.find(p => getMinutes(p.time) === currentMinutes) || null
+                };
+                if (typeof window.syncStudyModeLiveUI === 'function') {
+                    window.syncStudyModeLiveUI();
                 }
 
                 // Update Automatic Ramadan Mode Suhoor / Iftar Live Bar
@@ -3813,11 +3808,19 @@ document.addEventListener('DOMContentLoaded', () => {
     })();
 
     // ============================================================
-    // Study Mode: Live Prayer Countdown in Browser Tab + Soft Chime
+    // Study Mode: Live Tab Countdown + Prayer-Aware Pomodoro Timer
     // ============================================================
     (function initStudyMode() {
         window._origDocumentTitle = window._origDocumentTitle || document.title;
         window._studyModeActive = localStorage.getItem('asm_study_mode') === '1';
+
+        const todaySessionsKey = 'asm_pomo_sessions_' + new Date().toISOString().slice(0, 10);
+        let completedSessions = parseInt(localStorage.getItem(todaySessionsKey) || '0', 10) || 0;
+        let pomoDurationSec = 25 * 60;
+        let pomoRemainingSec = 25 * 60;
+        let pomoType = 'focus';
+        let pomoRunning = false;
+        let pomoInterval = null;
 
         window.playSoftAdhanChime = function () {
             try {
@@ -3831,39 +3834,163 @@ document.addEventListener('DOMContentLoaded', () => {
                     const osc = ctx.createOscillator();
                     const gain = ctx.createGain();
                     osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, now + idx * 0.24);
-                    gain.gain.setValueAtTime(0.0001, now + idx * 0.24);
-                    gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.24 + 0.05);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.24 + 0.75);
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.22);
+                    gain.gain.setValueAtTime(0.0001, now + idx * 0.22);
+                    gain.gain.exponentialRampToValueAtTime(0.09, now + idx * 0.22 + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.22 + 0.72);
                     osc.connect(gain);
                     gain.connect(ctx.destination);
-                    osc.start(now + idx * 0.24);
-                    osc.stop(now + idx * 0.24 + 0.8);
+                    osc.start(now + idx * 0.22);
+                    osc.stop(now + idx * 0.22 + 0.76);
                 });
             } catch (e) { }
         };
 
-        const syncStudyBtn = () => {
-            const btn = document.getElementById('study-mode-toggle-btn');
-            if (!btn) return;
-            const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
-            const active = Boolean(window._studyModeActive);
-            btn.classList.toggle('active', active);
-            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-            const lbl = btn.querySelector('.study-mode-label');
-            if (lbl) {
-                lbl.textContent = active
-                    ? (isIt ? 'Modalità Studio: ON' : 'Study Mode: ON')
-                    : (isIt ? 'Modalità Studio' : 'Study Mode');
-            }
+        const fmtClock = (sec) => {
+            const safe = Math.max(0, sec);
+            const m = String(Math.floor(safe / 60)).padStart(2, '0');
+            const s = String(safe % 60).padStart(2, '0');
+            return `${m}:${s}`;
         };
 
-        const btn = document.getElementById('study-mode-toggle-btn');
-        if (btn) {
-            btn.addEventListener('click', () => {
+        const syncStudyModeLiveUI = () => {
+            const btn = document.getElementById('study-mode-toggle-btn');
+            const panel = document.getElementById('study-mode-panel');
+            const displayEl = document.getElementById('study-pomo-display');
+            const startBtn = document.getElementById('study-pomo-start-btn');
+            const sessionsEl = document.getElementById('study-sessions-count');
+            const tabPreviewEl = document.getElementById('study-tab-preview');
+            const alertEl = document.getElementById('study-prayer-alert');
+            const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
+            const active = Boolean(window._studyModeActive);
+
+            if (btn) {
+                btn.classList.toggle('active', active);
+                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                const lbl = btn.querySelector('.study-mode-label');
+                if (lbl) {
+                    lbl.textContent = active
+                        ? (isIt ? 'Modalità Studio: ON' : 'Study Mode: ON')
+                        : (isIt ? 'Modalità Studio' : 'Study Mode');
+                }
+            }
+            if (panel) panel.classList.toggle('hidden', !active);
+            if (displayEl) displayEl.textContent = fmtClock(pomoRemainingSec);
+            if (startBtn) {
+                if (pomoRunning) {
+                    startBtn.textContent = isIt ? '⏸ Pausa' : '⏸ Pause';
+                } else {
+                    startBtn.textContent = pomoType === 'break'
+                        ? (isIt ? '▶ Inizia Pausa' : '▶ Start Break')
+                        : (isIt ? '▶ Inizia Studio' : '▶ Start Focus');
+                }
+            }
+            if (sessionsEl) {
+                sessionsEl.textContent = isIt
+                    ? `${completedSessions} sessioni oggi`
+                    : `${completedSessions} ${completedSessions === 1 ? 'session' : 'sessions'} today`;
+            }
+
+            const pInfo = window._lastNextPrayerInfo;
+            if (!active) {
+                if (window._origDocumentTitle && document.title !== window._origDocumentTitle) {
+                    document.title = window._origDocumentTitle;
+                }
+                return;
+            }
+
+            let titleStr = 'ASM Polimi';
+            if (pInfo && pInfo.exactPrayer) {
+                const chimeKey = new Date().toISOString().slice(0, 10) + '_adhan_' + pInfo.exactPrayer.name;
+                titleStr = isIt
+                    ? `🕌 È l'ora di ${pInfo.exactPrayer.name} · ASM Polimi`
+                    : `🕌 ${pInfo.exactPrayer.name} now · ASM Polimi`;
+                if (alertEl) {
+                    alertEl.textContent = isIt
+                        ? `🕌 È l'ora di ${pInfo.exactPrayer.name}! Fai una pausa per la preghiera.`
+                        : `🕌 It's time for ${pInfo.exactPrayer.name}! Take a peaceful break for Salah.`;
+                    alertEl.classList.remove('hidden');
+                }
+                if (window._lastChimedPrayerKey !== chimeKey) {
+                    window._lastChimedPrayerKey = chimeKey;
+                    window.playSoftAdhanChime();
+                }
+            } else if (pInfo) {
+                titleStr = pomoRunning
+                    ? `🍅 ${fmtClock(pomoRemainingSec)} · ${pInfo.name} ${pInfo.countdownStr}`
+                    : `${pInfo.name} ${pInfo.countdownStr} · ASM Polimi`;
+
+                // 5-minute pre-prayer gentle alert
+                if (pInfo.diffMinutes > 0 && pInfo.diffMinutes <= 5) {
+                    const warnKey = new Date().toISOString().slice(0, 10) + '_warn5_' + pInfo.name;
+                    if (alertEl) {
+                        alertEl.textContent = isIt
+                            ? `🕌 Mancano ${pInfo.diffMinutes} min a ${pInfo.name} — concludi la sessione di studio per la preghiera!`
+                            : `🕌 ${pInfo.diffMinutes} min until ${pInfo.name} — wrap up your study block for Salah!`;
+                        alertEl.classList.remove('hidden');
+                    }
+                    if (window._lastWarnedPrayerKey !== warnKey) {
+                        window._lastWarnedPrayerKey = warnKey;
+                        window.playSoftAdhanChime();
+                    }
+                } else if (alertEl && !alertEl.dataset.pomoComplete) {
+                    alertEl.classList.add('hidden');
+                }
+            } else if (pomoRunning) {
+                titleStr = `🍅 ${fmtClock(pomoRemainingSec)} · ASM Polimi`;
+            }
+
+            document.title = titleStr;
+            if (tabPreviewEl) {
+                tabPreviewEl.textContent = `💻 Tab: ${titleStr}`;
+            }
+        };
+        window.syncStudyModeLiveUI = syncStudyModeLiveUI;
+
+        const stopPomo = () => {
+            pomoRunning = false;
+            if (pomoInterval) { clearInterval(pomoInterval); pomoInterval = null; }
+        };
+
+        const tickPomo = () => {
+            if (!pomoRunning) return;
+            pomoRemainingSec -= 1;
+            if (pomoRemainingSec <= 0) {
+                stopPomo();
+                pomoRemainingSec = 0;
+                window.playSoftAdhanChime();
+                const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
+                const alertEl = document.getElementById('study-prayer-alert');
+                if (pomoType === 'focus') {
+                    completedSessions += 1;
+                    try { localStorage.setItem(todaySessionsKey, String(completedSessions)); } catch (e) { }
+                    if (alertEl) {
+                        alertEl.dataset.pomoComplete = '1';
+                        alertEl.textContent = isIt
+                            ? '🎉 Sessione completata! Ottimo lavoro — prenditi una pausa di 5 minuti.'
+                            : '🎉 Focus session complete! Great work — take a 5-minute break.';
+                        alertEl.classList.remove('hidden');
+                    }
+                } else if (alertEl) {
+                    alertEl.dataset.pomoComplete = '1';
+                    alertEl.textContent = isIt
+                        ? '✨ Pausa terminata! Pronto per la prossima sessione di studio?'
+                        : '✨ Break finished! Ready for your next focus session?';
+                    alertEl.classList.remove('hidden');
+                }
+            }
+            syncStudyModeLiveUI();
+        };
+
+        const toggleBtn = document.getElementById('study-mode-toggle-btn');
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', () => {
                 window._studyModeActive = !window._studyModeActive;
                 try { localStorage.setItem('asm_study_mode', window._studyModeActive ? '1' : '0'); } catch (e) { }
-                if (window._studyModeActive) {
+                if (!window._studyModeActive) {
+                    stopPomo();
+                    if (window._origDocumentTitle) document.title = window._origDocumentTitle;
+                } else {
                     try {
                         const AudioCtx = window.AudioContext || window.webkitAudioContext;
                         if (AudioCtx) {
@@ -3871,18 +3998,52 @@ document.addEventListener('DOMContentLoaded', () => {
                             if (ctx.state === 'suspended') ctx.resume();
                         }
                     } catch (e) { }
-                } else if (window._origDocumentTitle) {
-                    document.title = window._origDocumentTitle;
                 }
-                syncStudyBtn();
-                if (typeof window.updatePrayerCountdownAndHighlights === 'function') {
-                    window.updatePrayerCountdownAndHighlights();
-                }
+                syncStudyModeLiveUI();
             });
         }
 
-        window.addEventListener('asmLanguageChanged', syncStudyBtn);
-        syncStudyBtn();
+        document.getElementById('study-test-chime-btn')?.addEventListener('click', () => {
+            window.playSoftAdhanChime();
+        });
+
+        document.querySelectorAll('.study-mode-preset').forEach(presetBtn => {
+            presetBtn.addEventListener('click', () => {
+                stopPomo();
+                const mins = parseInt(presetBtn.getAttribute('data-pomo-min'), 10) || 25;
+                pomoType = presetBtn.getAttribute('data-pomo-type') || 'focus';
+                pomoDurationSec = mins * 60;
+                pomoRemainingSec = pomoDurationSec;
+                document.querySelectorAll('.study-mode-preset').forEach(b => b.classList.toggle('active', b === presetBtn));
+                const alertEl = document.getElementById('study-prayer-alert');
+                if (alertEl) { delete alertEl.dataset.pomoComplete; alertEl.classList.add('hidden'); }
+                syncStudyModeLiveUI();
+            });
+        });
+
+        document.getElementById('study-pomo-start-btn')?.addEventListener('click', () => {
+            const alertEl = document.getElementById('study-prayer-alert');
+            if (alertEl) delete alertEl.dataset.pomoComplete;
+            if (pomoRunning) {
+                stopPomo();
+            } else {
+                if (pomoRemainingSec <= 0) pomoRemainingSec = pomoDurationSec;
+                pomoRunning = true;
+                pomoInterval = setInterval(tickPomo, 1000);
+            }
+            syncStudyModeLiveUI();
+        });
+
+        document.getElementById('study-pomo-reset-btn')?.addEventListener('click', () => {
+            stopPomo();
+            pomoRemainingSec = pomoDurationSec;
+            const alertEl = document.getElementById('study-prayer-alert');
+            if (alertEl) { delete alertEl.dataset.pomoComplete; alertEl.classList.add('hidden'); }
+            syncStudyModeLiveUI();
+        });
+
+        window.addEventListener('asmLanguageChanged', syncStudyModeLiveUI);
+        syncStudyModeLiveUI();
     })();
 });
 

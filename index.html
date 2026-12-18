@@ -652,6 +652,42 @@
                     </button>
                 </div>
             </div>
+
+            <!-- Interactive Study Mode & Prayer-Aware Pomodoro Panel -->
+            <div id="study-mode-panel" class="study-mode-panel hidden" role="region" aria-label="Study Mode Pomodoro Timer">
+                <div class="study-panel-header">
+                    <div class="study-panel-title-group">
+                        <span class="study-panel-badge">🍅 <span data-i18n="study_panel_title">Study Mode &amp; Prayer-Aware Pomodoro</span></span>
+                        <span class="study-panel-sessions" id="study-sessions-count">0 sessions today</span>
+                    </div>
+                    <div class="study-panel-header-actions">
+                        <button type="button" id="study-test-chime-btn" class="study-mini-btn" title="Preview soft Adhan / break chime">🔔 <span data-i18n="study_test_chime">Test Chime</span></button>
+                        <a href="/adhkar?tab=exams" class="study-mini-btn" style="text-decoration: none;">🎓 <span data-i18n="dua_tab_exams">Before Exams</span></a>
+                    </div>
+                </div>
+
+                <div id="study-prayer-alert" class="study-prayer-alert hidden" role="status"></div>
+
+                <div class="study-pomo-body">
+                    <div class="study-pomo-modes" role="group" aria-label="Pomodoro Duration">
+                        <button type="button" class="study-mode-preset active" data-pomo-min="25" data-pomo-type="focus">Focus 25m</button>
+                        <button type="button" class="study-mode-preset" data-pomo-min="5" data-pomo-type="break">Break 5m</button>
+                        <button type="button" class="study-mode-preset" data-pomo-min="50" data-pomo-type="focus">Deep 50m</button>
+                    </div>
+
+                    <div class="study-pomo-clock" id="study-pomo-display">25:00</div>
+
+                    <div class="study-pomo-controls">
+                        <button type="button" id="study-pomo-start-btn" class="btn btn-primary study-pomo-main-btn">▶ Start Focus</button>
+                        <button type="button" id="study-pomo-reset-btn" class="study-mini-btn" style="padding: 0.55rem 1rem; font-size: 0.86rem;">↺ Reset</button>
+                    </div>
+                </div>
+
+                <div class="study-panel-footer">
+                    <span id="study-tab-preview">💻 Browser tab live: --</span>
+                    <span data-i18n="study_prayer_aware_note">🕌 Gently alerts you 5 min before the next Milan prayer.</span>
+                </div>
+            </div>
         </div>
 
         <div class="text-center" style="margin-top: 1rem;">
