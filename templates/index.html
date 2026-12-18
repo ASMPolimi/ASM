@@ -36,7 +36,7 @@
                 </span>
                 <span class="hero-live-arrow" aria-hidden="true">&rarr;</span>
             </a>
-            <button type="button" class="hero-live-pill hero-study-pill" id="hero-study-mode-pill" title="Open Full-Screen Prayer-Aware Study Mode">
+            <button type="button" class="hero-live-pill hero-study-pill" id="hero-study-mode-pill" title="Open Full-Screen Study Mode">
                 <span aria-hidden="true">💻</span>
                 <strong class="hero-live-prayer-name" data-i18n="study_mode_off">Study Mode</strong>
                 <span class="hero-live-arrow" aria-hidden="true">⛶</span>
@@ -454,15 +454,14 @@
                 </div>
             </div>
 
-            <!-- Interactive Study Mode & Prayer-Aware Pomodoro Panel -->
+            <!-- Interactive Study Mode Panel -->
             <div id="study-mode-panel" class="study-mode-panel hidden" role="region" aria-label="Study Mode Pomodoro Timer">
                 <div class="study-panel-header">
                     <div class="study-panel-title-group">
-                        <span class="study-panel-badge">🍅 <span data-i18n="study_panel_title">Study Mode &amp; Prayer-Aware Pomodoro</span></span>
+                        <span class="study-panel-badge">🍅 <span data-i18n="study_panel_title">Study Mode</span></span>
                         <span class="study-panel-sessions" id="study-sessions-count">0 sessions today</span>
                     </div>
                     <div class="study-panel-header-actions">
-                        <button type="button" id="study-test-chime-btn" class="study-mini-btn" title="Preview soft Adhan / break chime">🔔 <span data-i18n="study_test_chime">Test Chime</span></button>
                         <a href="/adhkar?tab=exams" class="study-mini-btn" style="text-decoration: none;">🎓 <span data-i18n="dua_tab_exams">Before Exams</span></a>
                         <button type="button" id="study-settings-btn" class="study-mini-btn" title="Study Mode Settings">⚙️ <span data-i18n="study_settings">Settings</span></button>
                         <button type="button" id="study-fullscreen-btn" class="study-mini-btn study-fs-btn" title="Toggle Full-Screen Study Desk">⛶ <span data-i18n="study_fullscreen">Full Screen</span></button>
@@ -514,7 +513,10 @@
                                 <span data-i18n="study_set_wakelock">Keep screen awake while studying</span>
                             </label>
                         </div>
-                        <button type="button" id="study-settings-save-btn" class="btn btn-primary" style="padding: 0.42rem 1rem; font-size: 0.84rem; border-radius: 999px; font-weight: 700;" data-i18n="study_set_save">Save Settings</button>
+                        <div style="display: inline-flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                            <button type="button" id="study-test-chime-btn" class="study-mini-btn" title="Preview soft Adhan / break chime">🔔 <span data-i18n="study_test_chime">Test Chime</span></button>
+                            <button type="button" id="study-settings-save-btn" class="btn btn-primary" style="padding: 0.42rem 1rem; font-size: 0.84rem; border-radius: 999px; font-weight: 700;" data-i18n="study_set_save">Save Settings</button>
+                        </div>
                     </div>
                 </div>
 
