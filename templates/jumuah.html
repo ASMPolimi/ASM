@@ -208,7 +208,47 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                     <div class="study-panel-header-actions">
                         <button type="button" id="study-test-chime-btn" class="study-mini-btn" title="Preview soft Adhan / break chime">🔔 <span data-i18n="study_test_chime">Test Chime</span></button>
                         <a href="/adhkar?tab=exams" class="study-mini-btn" style="text-decoration: none;">🎓 <span data-i18n="dua_tab_exams">Before Exams</span></a>
+                        <button type="button" id="study-settings-btn" class="study-mini-btn" title="Study Mode Settings">⚙️ <span data-i18n="study_settings">Settings</span></button>
                         <button type="button" id="study-fullscreen-btn" class="study-mini-btn study-fs-btn" title="Toggle Full-Screen Study Desk">⛶ <span data-i18n="study_fullscreen">Full Screen</span></button>
+                    </div>
+                </div>
+
+                <!-- Study Mode Settings Drawer -->
+                <div id="study-settings-drawer" class="study-settings-drawer hidden" role="region" aria-label="Study Mode Settings">
+                    <div class="study-settings-grid">
+                        <label class="study-setting-field">
+                            <span data-i18n="study_set_focus">Focus (min)</span>
+                            <input type="number" id="study-set-focus-min" min="5" max="120" value="25">
+                        </label>
+                        <label class="study-setting-field">
+                            <span data-i18n="study_set_break">Break (min)</span>
+                            <input type="number" id="study-set-break-min" min="1" max="45" value="5">
+                        </label>
+                        <label class="study-setting-field">
+                            <span data-i18n="study_set_prayer_warn">Pre-Prayer Alert</span>
+                            <select id="study-set-warn-min">
+                                <option value="0">Off</option>
+                                <option value="5" selected>5 min before</option>
+                                <option value="10">10 min before</option>
+                                <option value="15">15 min before</option>
+                            </select>
+                        </label>
+                        <label class="study-setting-field">
+                            <span data-i18n="study_set_theme">Desk Theme</span>
+                            <select id="study-set-theme">
+                                <option value="teal">ASM Teal</option>
+                                <option value="emerald">Midnight Emerald</option>
+                                <option value="warm">Warm Dusk</option>
+                                <option value="oled">Pitch Black</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="study-settings-footer">
+                        <label style="display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; font-size: 0.85rem; font-weight: 600;">
+                            <input type="checkbox" id="study-set-chime" checked>
+                            <span data-i18n="study_set_chime">Play soft chime at prayer &amp; timer end</span>
+                        </label>
+                        <button type="button" id="study-settings-save-btn" class="btn btn-primary" style="padding: 0.42rem 1rem; font-size: 0.84rem; border-radius: 999px; font-weight: 700;" data-i18n="study_set_save">Save Settings</button>
                     </div>
                 </div>
 

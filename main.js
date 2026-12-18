@@ -55,8 +55,15 @@ const ASM_I18N = {
         study_mode_on: "Study Mode: ON",
         study_panel_title: "Study Mode & Prayer-Aware Pomodoro",
         study_test_chime: "Test Chime",
+        study_settings: "Settings",
         study_fullscreen: "Full Screen",
-        study_prayer_aware_note: "🕌 Gently alerts you 5 min before the next Milan prayer.",
+        study_set_focus: "Focus (min)",
+        study_set_break: "Break (min)",
+        study_set_prayer_warn: "Pre-Prayer Alert",
+        study_set_theme: "Desk Theme",
+        study_set_chime: "Play soft chime at prayer & timer end",
+        study_set_save: "Save Settings",
+        study_prayer_aware_note: "🕌 Gently alerts you before the next Milan prayer.",
         hero_title: "Welcome to your community.",
         hero_subtitle: "Fostering faith, brotherhood, sisterhood, and excellence at Politecnico di Milano.",
         dock_about: "About Us",
@@ -547,8 +554,15 @@ const ASM_I18N = {
         study_mode_on: "Modalità Studio: ON",
         study_panel_title: "Modalità Studio e Pomodoro Preghiera",
         study_test_chime: "Prova Suono",
+        study_settings: "Impostazioni",
         study_fullscreen: "Schermo Intero",
-        study_prayer_aware_note: "🕌 Ti avvisa delicatamente 5 min prima della prossima preghiera a Milano.",
+        study_set_focus: "Studio (min)",
+        study_set_break: "Pausa (min)",
+        study_set_prayer_warn: "Avviso Preghiera",
+        study_set_theme: "Tema",
+        study_set_chime: "Suono dolce alla preghiera e fine timer",
+        study_set_save: "Salva Impostazioni",
+        study_prayer_aware_note: "🕌 Ti avvisa delicatamente prima della prossima preghiera a Milano.",
         hero_title: "Benvenuto nella tua comunità.",
         hero_subtitle: "Promuoviamo la fede, la fratellanza e l'eccellenza al Politecnico di Milano.",
         dock_about: "Chi Siamo",
@@ -3818,11 +3832,51 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const todaySessionsKey = 'asm_pomo_sessions_' + new Date().toISOString().slice(0, 10);
         let completedSessions = parseInt(localStorage.getItem(todaySessionsKey) || '0', 10) || 0;
-        let pomoDurationSec = 25 * 60;
-        let pomoRemainingSec = 25 * 60;
+
+        let studySettings = { focusMin: 25, breakMin: 5, warnMin: 5, chime: true, theme: 'teal' };
+        try {
+            const saved = JSON.parse(localStorage.getItem('asm_study_settings') || '{}');
+            if (saved && typeof saved === 'object') {
+                studySettings = {
+                    focusMin: Math.min(120, Math.max(5, parseInt(saved.focusMin, 10) || 25)),
+                    breakMin: Math.min(45, Math.max(1, parseInt(saved.breakMin, 10) || 5)),
+                    warnMin: [0, 5, 10, 15].includes(parseInt(saved.warnMin, 10)) ? parseInt(saved.warnMin, 10) : 5,
+                    chime: saved.chime !== false,
+                    theme: ['teal', 'emerald', 'warm', 'oled'].includes(saved.theme) ? saved.theme : 'teal'
+                };
+            }
+        } catch (e) { }
+
+        let pomoDurationSec = studySettings.focusMin * 60;
+        let pomoRemainingSec = studySettings.focusMin * 60;
         let pomoType = 'focus';
         let pomoRunning = false;
         let pomoInterval = null;
+
+        const applyStudySettingsToDOM = () => {
+            const panel = document.getElementById('study-mode-panel');
+            if (panel) panel.setAttribute('data-desk-theme', studySettings.theme);
+            const fIn = document.getElementById('study-set-focus-min');
+            const bIn = document.getElementById('study-set-break-min');
+            const wIn = document.getElementById('study-set-warn-min');
+            const tIn = document.getElementById('study-set-theme');
+            const cIn = document.getElementById('study-set-chime');
+            if (fIn) fIn.value = String(studySettings.focusMin);
+            if (bIn) bIn.value = String(studySettings.breakMin);
+            if (wIn) wIn.value = String(studySettings.warnMin);
+            if (tIn) tIn.value = studySettings.theme;
+            if (cIn) cIn.checked = studySettings.chime;
+
+            const presets = document.querySelectorAll('.study-mode-preset');
+            if (presets[0]) {
+                presets[0].setAttribute('data-pomo-min', String(studySettings.focusMin));
+                presets[0].textContent = `Focus ${studySettings.focusMin}m`;
+            }
+            if (presets[1]) {
+                presets[1].setAttribute('data-pomo-min', String(studySettings.breakMin));
+                presets[1].textContent = `Break ${studySettings.breakMin}m`;
+            }
+        };
 
         window.playSoftAdhanChime = function () {
             try {
@@ -3915,16 +3969,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 if (window._lastChimedPrayerKey !== chimeKey) {
                     window._lastChimedPrayerKey = chimeKey;
-                    window.playSoftAdhanChime();
+                    if (studySettings.chime) window.playSoftAdhanChime();
                 }
             } else if (pInfo) {
                 titleStr = pomoRunning
                     ? `🍅 ${fmtClock(pomoRemainingSec)} · ${pInfo.name} ${pInfo.countdownStr}`
                     : `${pInfo.name} ${pInfo.countdownStr} · ASM Polimi`;
 
-                // 5-minute pre-prayer gentle alert
-                if (pInfo.diffMinutes > 0 && pInfo.diffMinutes <= 5) {
-                    const warnKey = new Date().toISOString().slice(0, 10) + '_warn5_' + pInfo.name;
+                // Configurable pre-prayer gentle alert (5 / 10 / 15 min)
+                if (studySettings.warnMin > 0 && pInfo.diffMinutes > 0 && pInfo.diffMinutes <= studySettings.warnMin) {
+                    const warnKey = new Date().toISOString().slice(0, 10) + '_warn_' + studySettings.warnMin + '_' + pInfo.name;
                     if (alertEl) {
                         alertEl.textContent = isIt
                             ? `🕌 Mancano ${pInfo.diffMinutes} min a ${pInfo.name} — concludi la sessione di studio per la preghiera!`
@@ -3933,7 +3987,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                     if (window._lastWarnedPrayerKey !== warnKey) {
                         window._lastWarnedPrayerKey = warnKey;
-                        window.playSoftAdhanChime();
+                        if (studySettings.chime) window.playSoftAdhanChime();
                     }
                 } else if (alertEl && !alertEl.dataset.pomoComplete) {
                     alertEl.classList.add('hidden');
@@ -3960,7 +4014,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (pomoRemainingSec <= 0) {
                 stopPomo();
                 pomoRemainingSec = 0;
-                window.playSoftAdhanChime();
+                if (studySettings.chime) window.playSoftAdhanChime();
                 const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
                 const alertEl = document.getElementById('study-prayer-alert');
                 if (pomoType === 'focus') {
@@ -4078,6 +4132,51 @@ document.addEventListener('DOMContentLoaded', () => {
             setStudyFullscreen(!panel.classList.contains('study-fullscreen'));
         });
 
+        // Top-of-Homepage Hero Pill: 1-Click Launch into Full-Screen Study Mode
+        document.getElementById('hero-study-mode-pill')?.addEventListener('click', () => {
+            window._studyModeActive = true;
+            try { localStorage.setItem('asm_study_mode', '1'); } catch (e) { }
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) {
+                    const ctx = window._asmAudioCtx || (window._asmAudioCtx = new AudioCtx());
+                    if (ctx.state === 'suspended') ctx.resume();
+                }
+            } catch (e) { }
+            syncStudyModeLiveUI();
+            setStudyFullscreen(true);
+        });
+
+        // Settings Drawer Toggle & Save
+        document.getElementById('study-settings-btn')?.addEventListener('click', () => {
+            const drawer = document.getElementById('study-settings-drawer');
+            if (drawer) drawer.classList.toggle('hidden');
+        });
+
+        document.getElementById('study-settings-save-btn')?.addEventListener('click', () => {
+            const fVal = parseInt(document.getElementById('study-set-focus-min')?.value, 10) || 25;
+            const bVal = parseInt(document.getElementById('study-set-break-min')?.value, 10) || 5;
+            const wVal = parseInt(document.getElementById('study-set-warn-min')?.value, 10);
+            const tVal = document.getElementById('study-set-theme')?.value || 'teal';
+            const cVal = Boolean(document.getElementById('study-set-chime')?.checked);
+
+            studySettings = {
+                focusMin: Math.min(120, Math.max(5, fVal)),
+                breakMin: Math.min(45, Math.max(1, bVal)),
+                warnMin: [0, 5, 10, 15].includes(wVal) ? wVal : 5,
+                chime: cVal,
+                theme: ['teal', 'emerald', 'warm', 'oled'].includes(tVal) ? tVal : 'teal'
+            };
+            try { localStorage.setItem('asm_study_settings', JSON.stringify(studySettings)); } catch (e) { }
+            applyStudySettingsToDOM();
+            if (!pomoRunning) {
+                pomoDurationSec = (pomoType === 'break' ? studySettings.breakMin : studySettings.focusMin) * 60;
+                pomoRemainingSec = pomoDurationSec;
+            }
+            document.getElementById('study-settings-drawer')?.classList.add('hidden');
+            syncStudyModeLiveUI();
+        });
+
         document.addEventListener('fullscreenchange', () => {
             const panel = document.getElementById('study-mode-panel');
             if (panel && !document.fullscreenElement && panel.classList.contains('study-fullscreen')) {
@@ -4092,6 +4191,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
+        applyStudySettingsToDOM();
         window.addEventListener('asmLanguageChanged', syncStudyModeLiveUI);
         syncStudyModeLiveUI();
     })();

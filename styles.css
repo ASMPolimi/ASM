@@ -1610,6 +1610,80 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
     font-size: 1rem;
 }
 
+.hero-study-pill {
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.88rem;
+}
+
+/* Study Mode Full-Screen Themes */
+.study-mode-panel.study-fullscreen[data-desk-theme="emerald"] {
+    background: radial-gradient(circle at 20% 20%, rgba(52, 211, 153, 0.16), transparent 45%),
+                linear-gradient(155deg, #022c22 0%, #064e3b 55%, #0f766e 100%);
+}
+.study-mode-panel.study-fullscreen[data-desk-theme="warm"] {
+    background: radial-gradient(circle at 25% 20%, rgba(251, 191, 36, 0.2), transparent 48%),
+                linear-gradient(155deg, #27150a 0%, #5b2c12 55%, #92400e 100%);
+}
+.study-mode-panel.study-fullscreen[data-desk-theme="oled"] {
+    background: #020617;
+}
+
+/* Study Settings Drawer */
+.study-settings-drawer {
+    max-width: 680px;
+    margin: 0 auto 1rem;
+    padding: 1rem 1.15rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #cbd5e1;
+    color: #0f3b4d;
+    text-align: left;
+}
+
+.study-mode-panel.study-fullscreen .study-settings-drawer {
+    background: rgba(15, 23, 42, 0.72);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: #f8fafc;
+    backdrop-filter: blur(12px);
+}
+
+.study-settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+}
+
+.study-setting-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.study-setting-field input,
+.study-setting-field select {
+    padding: 0.48rem 0.65rem;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font: inherit;
+    font-size: 0.88rem;
+    background: #ffffff;
+    color: #0f172a;
+}
+
+.study-settings-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid rgba(148, 163, 184, 0.25);
+}
+
 @media (max-width: 640px) {
     .hero-live-pill {
         font-size: 0.79rem;
