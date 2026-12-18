@@ -1778,7 +1778,16 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
     color: #0f3b4d;
     text-align: left;
     box-sizing: border-box;
-    overflow: hidden;
+    flex-shrink: 0;
+    overflow-x: hidden;
+    overflow-y: visible;
+}
+
+.study-mode-panel.study-fullscreen .study-panel-header,
+.study-mode-panel.study-fullscreen .study-pomo-body,
+.study-mode-panel.study-fullscreen .study-prayers-minibar,
+.study-mode-panel.study-fullscreen .study-panel-footer {
+    flex-shrink: 0;
 }
 
 .study-mode-panel.study-fullscreen .study-settings-drawer {
