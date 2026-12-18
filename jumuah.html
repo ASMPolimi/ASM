@@ -403,6 +403,7 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                     </div>
                     <div class="study-panel-header-actions">
                         <a href="/adhkar?tab=exams" class="study-mini-btn" style="text-decoration: none;">🤲 <span data-i18n="study_dua_btn">Dua</span></a>
+                        <button type="button" id="study-clockonly-btn" class="study-mini-btn study-icon-btn" title="Clock-only view (C)" aria-label="Clock-only view" aria-pressed="false">&#x1F570;&#xFE0F;</button>
                         <button type="button" id="study-settings-btn" class="study-mini-btn" title="Study Mode Settings">⚙️ <span data-i18n="study_settings">Settings</span></button>
                         <button type="button" id="study-fullscreen-btn" class="study-mini-btn study-fs-btn" title="Toggle Full-Screen Study Desk">⛶ <span data-i18n="study_fullscreen">Full Screen</span></button>
                     </div>
@@ -433,7 +434,9 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                             <select id="study-set-theme">
                                 <option value="teal">ASM Teal</option>
                                 <option value="emerald">Midnight Emerald</option>
+                                <option value="indigo">Midnight Indigo</option>
                                 <option value="warm">Warm Dusk</option>
+                                <option value="rose">Rose Dusk</option>
                                 <option value="oled">Pitch Black</option>
                             </select>
                         </label>
@@ -444,6 +447,39 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                                 <option value="bell">Calm Bell</option>
                                 <option value="crystal">Crystal Ding</option>
                                 <option value="harp">Warm Harp</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="study-settings-grid">
+                        <label class="study-setting-field">
+                            <span data-i18n="study_set_longbreak">Long Break (min)</span>
+                            <input type="number" id="study-set-longbreak-min" min="10" max="45" value="15">
+                        </label>
+                        <label class="study-setting-field">
+                            <span data-i18n="study_set_longevery">Long Break After</span>
+                            <select id="study-set-longbreak-every">
+                                <option value="0">Off</option>
+                                <option value="3">3 sessions</option>
+                                <option value="4" selected>4 sessions</option>
+                                <option value="5">5 sessions</option>
+                                <option value="6">6 sessions</option>
+                            </select>
+                        </label>
+                        <label class="study-setting-field">
+                            <span data-i18n="study_set_font">Clock Font</span>
+                            <select id="study-set-font">
+                                <option value="modern">Modern</option>
+                                <option value="digital">Digital</option>
+                                <option value="serif">Classic Serif</option>
+                                <option value="rounded">Rounded</option>
+                            </select>
+                        </label>
+                        <label class="study-setting-field">
+                            <span data-i18n="study_set_size">Clock Size</span>
+                            <select id="study-set-size">
+                                <option value="normal">Normal</option>
+                                <option value="large">Large</option>
+                                <option value="xl">Extra Large</option>
                             </select>
                         </label>
                     </div>
@@ -465,6 +501,10 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                                 <input type="checkbox" id="study-set-show-prayers" checked>
                                 <span data-i18n="study_set_show_prayers">Show Milan prayer timings bar</span>
                             </label>
+                            <label style="display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; font-size: 0.84rem; font-weight: 600;">
+                                <input type="checkbox" id="study-set-strict">
+                                <span data-i18n="study_set_strict">Strict mode: remind me before leaving full screen mid-focus</span>
+                            </label>
                         </div>
                         <div style="display: inline-flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
                             <button type="button" id="study-test-chime-btn" class="study-mini-btn" title="Preview soft Adhan / break chime">🔔 <span data-i18n="study_test_chime">Test Chime</span></button>
@@ -479,6 +519,7 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                     <div class="study-pomo-modes" role="group" aria-label="Pomodoro Duration">
                         <button type="button" class="study-mode-preset active" data-pomo-min="25" data-pomo-type="focus">Focus 25m</button>
                         <button type="button" class="study-mode-preset" data-pomo-min="5" data-pomo-type="break">Break 5m</button>
+                        <button type="button" class="study-mode-preset" data-pomo-min="15" data-pomo-type="break" data-pomo-long="1">Long 15m</button>
                         <button type="button" class="study-mode-preset" data-pomo-min="50" data-pomo-type="focus">Deep 50m</button>
                     </div>
 
@@ -493,12 +534,25 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                     </div>
                 </div>
 
+                <button type="button" id="study-clockonly-exit" class="study-mini-btn study-clockonly-exit" title="Exit clock-only view (C)" aria-label="Exit clock-only view">&#x2715;</button>
+
+                <div id="study-strict-overlay" class="study-strict-overlay hidden" role="alertdialog" aria-live="assertive" aria-labelledby="study-strict-title">
+                    <div class="study-strict-card">
+                        <div class="study-strict-emoji" aria-hidden="true">&#x1F33F;</div>
+                        <h3 id="study-strict-title">You're mid-focus</h3>
+                        <p id="study-strict-msg">Your focus block is still running. Stay a little longer?</p>
+                        <div class="study-strict-actions">
+                            <button type="button" id="study-strict-stay" class="btn btn-primary">Back to focus</button>
+                            <button type="button" id="study-strict-leave" class="study-mini-btn">Exit anyway</button>
+                        </div>
+                    </div>
+                </div>
+
                 <div id="study-prayers-minibar" class="study-prayers-minibar" aria-label="Today's Milan Prayer Times"></div>
 
                 <div class="study-panel-footer">
                     <span id="study-tab-preview">💻 --</span>
-                    <span class="study-kbd-hint">⌨️ Space: Start/Pause &bull; R: Reset &bull; S: Settings</span>
-                    <span data-i18n="study_prayer_aware_note">🕌 Gently alerts you before the next Milan prayer.</span>
+                    <span class="study-kbd-hint">⌨️ Space: Start/Pause &bull; R: Reset &bull; C: Clock-Only &bull; S: Settings</span>
                 </div>
             </div>
         </div>

@@ -1629,12 +1629,142 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
     background: radial-gradient(circle at 20% 20%, rgba(52, 211, 153, 0.16), transparent 45%),
                 linear-gradient(155deg, #022c22 0%, #064e3b 55%, #0f766e 100%);
 }
+.study-mode-panel.study-fullscreen[data-desk-theme="indigo"] {
+    background: radial-gradient(circle at 20% 20%, rgba(129, 140, 248, 0.2), transparent 45%),
+                linear-gradient(155deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%);
+}
 .study-mode-panel.study-fullscreen[data-desk-theme="warm"] {
     background: radial-gradient(circle at 25% 20%, rgba(251, 191, 36, 0.2), transparent 48%),
                 linear-gradient(155deg, #27150a 0%, #5b2c12 55%, #92400e 100%);
 }
+.study-mode-panel.study-fullscreen[data-desk-theme="rose"] {
+    background: radial-gradient(circle at 25% 20%, rgba(244, 114, 182, 0.18), transparent 48%),
+                linear-gradient(155deg, #1f0a18 0%, #4c1130 55%, #831843 100%);
+}
 .study-mode-panel.study-fullscreen[data-desk-theme="oled"] {
     background: #020617;
+}
+
+/* Clock Fonts & Sizes */
+.study-mode-panel[data-clock-font="digital"] .study-pomo-clock {
+    font-family: 'JetBrains Mono', 'Fira Code', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: 0.04em;
+}
+.study-mode-panel[data-clock-font="serif"] .study-pomo-clock {
+    font-family: Georgia, 'Playfair Display', 'Times New Roman', serif;
+    font-weight: 700;
+}
+.study-mode-panel[data-clock-font="rounded"] .study-pomo-clock {
+    font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Quicksand', sans-serif;
+    font-weight: 800;
+}
+.study-mode-panel.study-fullscreen[data-clock-size="large"] .study-pomo-clock {
+    font-size: clamp(5.5rem, 20vw, 10.5rem);
+}
+.study-mode-panel.study-fullscreen[data-clock-size="xl"] .study-pomo-clock {
+    font-size: clamp(6.25rem, 24vw, 13rem);
+}
+
+/* Clock-Only Minimal Desk View */
+.study-mode-panel:not(.study-fullscreen) #study-clockonly-btn,
+.study-mode-panel:not(.study-clock-only) .study-clockonly-exit {
+    display: none !important;
+}
+.study-mode-panel.study-fullscreen.study-clock-only {
+    justify-content: center;
+    align-items: center;
+}
+.study-mode-panel.study-fullscreen.study-clock-only .study-panel-header,
+.study-mode-panel.study-fullscreen.study-clock-only .study-settings-drawer,
+.study-mode-panel.study-fullscreen.study-clock-only .study-prayer-alert,
+.study-mode-panel.study-fullscreen.study-clock-only .study-pomo-modes,
+.study-mode-panel.study-fullscreen.study-clock-only .study-pomo-controls,
+.study-mode-panel.study-fullscreen.study-clock-only .study-prayers-minibar,
+.study-mode-panel.study-fullscreen.study-clock-only .study-panel-footer {
+    display: none !important;
+}
+.study-mode-panel.study-fullscreen.study-clock-only .study-pomo-body {
+    width: 100%;
+    gap: 1.75rem;
+}
+.study-mode-panel.study-fullscreen.study-clock-only .study-pomo-clock {
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+}
+.study-mode-panel.study-fullscreen.study-clock-only .study-pomo-clock:hover {
+    transform: scale(1.02);
+}
+.study-clockonly-exit {
+    position: fixed;
+    top: calc(1rem + env(safe-area-inset-top, 0px));
+    right: calc(1rem + env(safe-area-inset-right, 0px));
+    width: 42px;
+    height: 42px;
+    padding: 0 !important;
+    justify-content: center;
+    font-size: 1rem !important;
+    opacity: 0.55;
+    z-index: 100001;
+}
+.study-clockonly-exit:hover {
+    opacity: 1;
+}
+
+/* Strict Mode Gentle Reminder Overlay */
+.study-strict-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100002;
+    background: rgba(2, 6, 23, 0.72);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+}
+.study-strict-overlay.hidden {
+    display: none !important;
+}
+.study-strict-card {
+    max-width: 380px;
+    width: 100%;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    border-radius: 18px;
+    padding: 1.5rem;
+    text-align: center;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+}
+.study-strict-emoji {
+    font-size: 2.25rem;
+    margin-bottom: 0.5rem;
+}
+.study-strict-card h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.2rem;
+    color: #fde68a;
+}
+.study-strict-card p {
+    margin: 0 0 1.25rem;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: #cbd5e1;
+}
+.study-strict-actions {
+    display: flex;
+    gap: 0.65rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+.study-strict-actions .btn-primary {
+    background: #fbbf24;
+    color: #0f172a;
+    border-color: #fbbf24;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 0.55rem 1.25rem;
 }
 
 /* Study Settings Drawer */
@@ -1750,6 +1880,47 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
     }
 }
 
+/* Portrait Mode for Phones & Tablets */
+@media (max-width: 1024px) and (orientation: portrait) {
+    .study-mode-panel.study-fullscreen {
+        padding: calc(1.1rem + env(safe-area-inset-top, 0px))
+                 calc(1.25rem + env(safe-area-inset-right, 0px))
+                 calc(1.25rem + env(safe-area-inset-bottom, 0px))
+                 calc(1.25rem + env(safe-area-inset-left, 0px));
+    }
+    .study-mode-panel.study-fullscreen .study-panel-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 0.7rem;
+    }
+    .study-mode-panel.study-fullscreen .study-panel-title-group {
+        justify-content: center;
+    }
+    .study-mode-panel.study-fullscreen .study-panel-header-actions {
+        justify-content: center;
+        flex-wrap: nowrap;
+        width: 100%;
+    }
+    .study-mode-panel.study-fullscreen .study-pomo-body {
+        gap: 1.35rem;
+        width: 100%;
+    }
+    .study-mode-panel.study-fullscreen .study-pomo-clock {
+        font-size: clamp(4.6rem, 20vw, 8rem);
+    }
+    .study-mode-panel.study-fullscreen .study-prayers-minibar {
+        justify-content: center;
+        gap: 0.4rem;
+    }
+    .study-mode-panel.study-fullscreen .study-panel-footer {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 0.35rem;
+    }
+}
+
 /* Phone Portrait Study Mode Full-Screen */
 @media (max-width: 640px) {
     .study-mode-panel.study-fullscreen {
@@ -1792,7 +1963,8 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
     .study-mode-panel.study-fullscreen .study-pomo-modes {
         width: 100%;
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.25rem;
         padding: 0.25rem;
     }
     .study-mode-panel.study-fullscreen .study-mode-preset {

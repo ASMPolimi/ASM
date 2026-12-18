@@ -67,6 +67,12 @@ const ASM_I18N = {
         study_set_autobreak: "Auto-start break when focus ends",
         study_set_wakelock: "Keep screen awake while studying",
         study_set_show_prayers: "Show Milan prayer timings bar",
+        study_set_longbreak: "Long Break (min)",
+        study_set_longevery: "Long Break After",
+        study_set_font: "Clock Font",
+        study_set_size: "Clock Size",
+        study_set_accent: "Accent Colour",
+        study_set_strict: "Strict mode: remind me before leaving full screen mid-focus",
         study_set_save: "Save Settings",
         study_prayer_aware_note: "🕌 Gently alerts you before the next Milan prayer.",
         hero_title: "Welcome to your community.",
@@ -571,6 +577,12 @@ const ASM_I18N = {
         study_set_autobreak: "Avvia automaticamente la pausa a fine studio",
         study_set_wakelock: "Mantieni schermo attivo durante lo studio",
         study_set_show_prayers: "Mostra barra orari preghiere di Milano",
+        study_set_longbreak: "Pausa Lunga (min)",
+        study_set_longevery: "Pausa Lunga Dopo",
+        study_set_font: "Carattere Orologio",
+        study_set_size: "Dimensione Orologio",
+        study_set_accent: "Colore Principale",
+        study_set_strict: "Modalit\u00e0 rigida: avvisami prima di uscire dallo schermo intero durante lo studio",
         study_set_save: "Salva Impostazioni",
         study_prayer_aware_note: "🕌 Ti avvisa delicatamente prima della prossima preghiera a Milano.",
         hero_title: "Benvenuto nella tua comunità.",
@@ -3847,7 +3859,10 @@ document.addEventListener('DOMContentLoaded', () => {
         let completedSessions = parseInt(localStorage.getItem(todaySessionsKey) || '0', 10) || 0;
         let completedMinutes = parseInt(localStorage.getItem(todayMinutesKey) || '0', 10) || 0;
 
-        let studySettings = { focusMin: 25, breakMin: 5, warnMin: 5, chime: true, chimeSound: 'triad', autoBreak: true, wakeLock: true, showPrayers: true, theme: 'teal' };
+        const STUDY_FONTS = ['modern', 'digital', 'serif', 'rounded'];
+        const STUDY_SIZES = ['normal', 'large', 'xl'];
+        const STUDY_LONG_EVERY = [0, 3, 4, 5, 6];
+        let studySettings = { focusMin: 25, breakMin: 5, warnMin: 5, chime: true, chimeSound: 'triad', autoBreak: true, wakeLock: true, showPrayers: true, longBreakMin: 15, longEvery: 4, clockFont: 'modern', clockSize: 'normal', strict: false, theme: 'teal' };
         try {
             const saved = JSON.parse(localStorage.getItem('asm_study_settings') || '{}');
             if (saved && typeof saved === 'object') {
@@ -3860,7 +3875,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     autoBreak: saved.autoBreak !== false,
                     wakeLock: saved.wakeLock !== false,
                     showPrayers: saved.showPrayers !== false,
-                    theme: ['teal', 'emerald', 'warm', 'oled'].includes(saved.theme) ? saved.theme : 'teal'
+                    longBreakMin: Math.min(45, Math.max(10, parseInt(saved.longBreakMin, 10) || 15)),
+                    longEvery: STUDY_LONG_EVERY.includes(parseInt(saved.longEvery, 10)) ? parseInt(saved.longEvery, 10) : 4,
+                    clockFont: STUDY_FONTS.includes(saved.clockFont) ? saved.clockFont : 'modern',
+                    clockSize: STUDY_SIZES.includes(saved.clockSize) ? saved.clockSize : 'normal',
+                    strict: saved.strict === true,
+                    theme: ['teal', 'emerald', 'indigo', 'warm', 'rose', 'oled'].includes(saved.theme) ? saved.theme : 'teal'
                 };
             }
         } catch (e) { }
@@ -3888,6 +3908,9 @@ document.addEventListener('DOMContentLoaded', () => {
         let pomoDurationSec = studySettings.focusMin * 60;
         let pomoRemainingSec = studySettings.focusMin * 60;
         let pomoType = 'focus';
+        let pomoIsLong = false;
+        const cycleKey = 'asm_pomo_cycle_' + todayDateStr;
+        let cycleCount = parseInt(localStorage.getItem(cycleKey) || '0', 10) || 0;
         let pomoRunning = false;
         let pomoEndAt = 0;
         let pomoInterval = null;
@@ -3899,6 +3922,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     running: pomoRunning,
                     endAt: pomoEndAt,
                     remainingSec: pomoRemainingSec,
+                    long: pomoIsLong,
                     durationSec: pomoDurationSec,
                     type: pomoType
                 }));
@@ -3910,7 +3934,9 @@ document.addEventListener('DOMContentLoaded', () => {
             presets.forEach(b => {
                 const mins = parseInt(b.getAttribute('data-pomo-min'), 10);
                 const t = b.getAttribute('data-pomo-type');
-                b.classList.toggle('active', t === pomoType && mins * 60 === pomoDurationSec);
+                const isLongBtn = b.getAttribute('data-pomo-long') === '1';
+                const typeMatch = t === pomoType && mins * 60 === pomoDurationSec;
+                b.classList.toggle('active', typeMatch && (t !== 'break' || isLongBtn === pomoIsLong));
             });
         };
 
@@ -3935,6 +3961,24 @@ document.addEventListener('DOMContentLoaded', () => {
             if (abIn) abIn.checked = studySettings.autoBreak;
             if (wlIn) wlIn.checked = studySettings.wakeLock;
             if (spIn) spIn.checked = studySettings.showPrayers;
+            const lbIn = document.getElementById('study-set-longbreak-min');
+            const leIn = document.getElementById('study-set-longbreak-every');
+            const fontIn = document.getElementById('study-set-font');
+            const sizeIn = document.getElementById('study-set-size');
+            const strictIn = document.getElementById('study-set-strict');
+            if (lbIn) lbIn.value = String(studySettings.longBreakMin);
+            if (leIn) leIn.value = String(studySettings.longEvery);
+            if (fontIn) fontIn.value = studySettings.clockFont;
+            if (sizeIn) sizeIn.value = studySettings.clockSize;
+            if (strictIn) strictIn.checked = studySettings.strict;
+            if (panel) {
+                panel.setAttribute('data-clock-font', studySettings.clockFont);
+                panel.setAttribute('data-clock-size', studySettings.clockSize);
+                panel.removeAttribute('data-accent');
+                panel.style.removeProperty('--study-accent');
+                panel.style.removeProperty('--study-accent-glow');
+                panel.style.removeProperty('--study-accent-ink');
+            }
             const miniBar = document.getElementById('study-prayers-minibar');
             if (miniBar) miniBar.classList.toggle('hidden', !studySettings.showPrayers);
 
@@ -3946,6 +3990,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (presets[1]) {
                 presets[1].setAttribute('data-pomo-min', String(studySettings.breakMin));
                 presets[1].textContent = `Break ${studySettings.breakMin}m`;
+            }
+            if (presets[2]) {
+                presets[2].setAttribute('data-pomo-min', String(studySettings.longBreakMin));
+                presets[2].textContent = `Long ${studySettings.longBreakMin}m`;
             }
         };
 
@@ -4045,6 +4093,13 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             syncWakeLock();
 
+            {
+                const strictOv = document.getElementById('study-strict-overlay');
+                if (strictOv && !strictOv.classList.contains('hidden')) {
+                    if (!isStrictFocusActive()) strictOv.classList.add('hidden');
+                    else updateStrictReminderText();
+                }
+            }
             const pInfo = window._lastNextPrayerInfo;
             if (!active) {
                 if (window._origDocumentTitle && document.title !== window._origDocumentTitle) {
@@ -4131,14 +4186,27 @@ document.addEventListener('DOMContentLoaded', () => {
             const alertEl = document.getElementById('study-prayer-alert');
             if (pomoType === 'focus') {
                 completedSessions += 1;
+                cycleCount += 1;
+                let longDue = false;
+                if (studySettings.longEvery > 0 && cycleCount >= studySettings.longEvery) { longDue = true; cycleCount = 0; }
+                try { localStorage.setItem(cycleKey, String(cycleCount)); } catch (e) { }
+                const nextBreakMin = longDue ? studySettings.longBreakMin : studySettings.breakMin;
                 completedMinutes += Math.max(1, Math.round(pomoDurationSec / 60));
+                if (longDue && !studySettings.autoBreak) {
+                    pomoType = 'break';
+                    pomoIsLong = true;
+                    pomoDurationSec = nextBreakMin * 60;
+                    pomoRemainingSec = pomoDurationSec;
+                    syncPresetActiveUI();
+                }
                 try {
                     localStorage.setItem(todaySessionsKey, String(completedSessions));
                     localStorage.setItem(todayMinutesKey, String(completedMinutes));
                 } catch (e) { }
                 if (studySettings.autoBreak) {
                     pomoType = 'break';
-                    pomoDurationSec = studySettings.breakMin * 60;
+                    pomoIsLong = longDue;
+                    pomoDurationSec = nextBreakMin * 60;
                     pomoRemainingSec = pomoDurationSec;
                     pomoEndAt = Date.now() + pomoRemainingSec * 1000;
                     pomoRunning = true;
@@ -4147,15 +4215,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (alertEl) {
                         alertEl.dataset.pomoComplete = '1';
                         alertEl.textContent = isIt
-                            ? `🎉 Sessione completata! Pausa automatica di ${studySettings.breakMin} min avviata.`
-                            : `🎉 Focus complete! Auto-started your ${studySettings.breakMin}-minute break.`;
+                            ? `🎉 Sessione completata! ${longDue ? 'Pausa lunga' : 'Pausa'} automatica di ${nextBreakMin} min avviata.`
+                            : `🎉 Focus complete! Auto-started your ${nextBreakMin}-minute ${longDue ? 'LONG break \u2014 you earned it!' : 'break.'}`;
                         alertEl.classList.remove('hidden');
                     }
                 } else if (alertEl) {
                     alertEl.dataset.pomoComplete = '1';
                     alertEl.textContent = isIt
-                        ? `🎉 Sessione completata! Ottimo lavoro — prenditi una pausa di ${studySettings.breakMin} minuti.`
-                        : `🎉 Focus session complete! Great work — take a ${studySettings.breakMin}-minute break.`;
+                        ? `🎉 Sessione completata! Ottimo lavoro — ${longDue ? 'la pausa lunga (' + nextBreakMin + ' min) è pronta, premi Inizia.' : 'prenditi una pausa di ' + nextBreakMin + ' minuti.'}`
+                        : `🎉 Focus session complete! Great work — ${longDue ? 'your ' + nextBreakMin + '-minute LONG break is ready, press Start.' : 'take a ' + nextBreakMin + '-minute break.'}`;
                     alertEl.classList.remove('hidden');
                 }
             } else if (alertEl) {
@@ -4209,16 +4277,43 @@ document.addEventListener('DOMContentLoaded', () => {
             window.playSoftAdhanChime(selectedSound);
         });
 
+        let pendingSwitchTarget = null;
+        let pendingSwitchTimer = null;
         document.querySelectorAll('.study-mode-preset').forEach(presetBtn => {
             presetBtn.addEventListener('click', () => {
-                stopPomo();
                 const mins = parseInt(presetBtn.getAttribute('data-pomo-min'), 10) || 25;
-                pomoType = presetBtn.getAttribute('data-pomo-type') || 'focus';
+                const nextType = presetBtn.getAttribute('data-pomo-type') || 'focus';
+                const nextLong = nextType === 'break' && presetBtn.getAttribute('data-pomo-long') === '1';
+                const isSamePreset = nextType === pomoType && mins * 60 === pomoDurationSec && (nextType !== 'break' || nextLong === pomoIsLong);
+                if (isSamePreset) return;
+
+                // Prevent accidental Focus <-> Break switch when a session is running or mid-progress
+                const isMidSession = pomoRunning || (pomoRemainingSec > 0 && pomoRemainingSec < pomoDurationSec);
+                const alertEl = document.getElementById('study-prayer-alert');
+                if (isMidSession && pendingSwitchTarget !== presetBtn) {
+                    pendingSwitchTarget = presetBtn;
+                    if (pendingSwitchTimer) clearTimeout(pendingSwitchTimer);
+                    pendingSwitchTimer = setTimeout(() => { pendingSwitchTarget = null; }, 4000);
+                    if (alertEl) {
+                        const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
+                        alertEl.dataset.pomoComplete = '1';
+                        alertEl.textContent = isIt
+                            ? '⏳ Timer attivo — premi di nuovo entro 4s per cambiare modalità e resettare.'
+                            : '⏳ Timer active — tap again within 4s to switch mode & reset counter.';
+                        alertEl.classList.remove('hidden');
+                    }
+                    return;
+                }
+                pendingSwitchTarget = null;
+                if (pendingSwitchTimer) { clearTimeout(pendingSwitchTimer); pendingSwitchTimer = null; }
+
+                stopPomo();
+                pomoType = nextType;
+                pomoIsLong = nextLong;
                 pomoDurationSec = mins * 60;
                 pomoRemainingSec = pomoDurationSec;
                 savePomoState();
                 document.querySelectorAll('.study-mode-preset').forEach(b => b.classList.toggle('active', b === presetBtn));
-                const alertEl = document.getElementById('study-prayer-alert');
                 if (alertEl) { delete alertEl.dataset.pomoComplete; alertEl.classList.add('hidden'); }
                 syncStudyModeLiveUI();
             });
@@ -4248,12 +4343,107 @@ document.addEventListener('DOMContentLoaded', () => {
             syncStudyModeLiveUI();
         });
 
+        // Clock-only view (hides everything except the clock + progress bar) + 45s auto-enter on inactivity
+        let clockOnlyIdleTimer = null;
+        const scheduleClockOnlyIdle = () => {
+            if (clockOnlyIdleTimer) { clearTimeout(clockOnlyIdleTimer); clockOnlyIdleTimer = null; }
+            const panel = document.getElementById('study-mode-panel');
+            if (!panel || !panel.classList.contains('study-fullscreen') || panel.classList.contains('study-clock-only')) return;
+            clockOnlyIdleTimer = setTimeout(() => {
+                const p = document.getElementById('study-mode-panel');
+                const drawerOpen = !document.getElementById('study-settings-drawer')?.classList.contains('hidden');
+                const strictOpen = !document.getElementById('study-strict-overlay')?.classList.contains('hidden');
+                if (p && p.classList.contains('study-fullscreen') && !drawerOpen && !strictOpen) {
+                    setClockOnly(true);
+                }
+            }, 45000);
+        };
+        const setClockOnly = (on) => {
+            const panel = document.getElementById('study-mode-panel');
+            if (!panel) return;
+            const enable = Boolean(on) && panel.classList.contains('study-fullscreen');
+            panel.classList.toggle('study-clock-only', enable);
+            document.getElementById('study-clockonly-btn')?.setAttribute('aria-pressed', enable ? 'true' : 'false');
+            if (!enable) scheduleClockOnlyIdle();
+            else if (clockOnlyIdleTimer) { clearTimeout(clockOnlyIdleTimer); clockOnlyIdleTimer = null; }
+        };
+        ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(evt => {
+            document.getElementById('study-mode-panel')?.addEventListener(evt, () => {
+                const p = document.getElementById('study-mode-panel');
+                if (p && p.classList.contains('study-fullscreen') && !p.classList.contains('study-clock-only')) {
+                    scheduleClockOnlyIdle();
+                }
+            }, { passive: true });
+        });
+
+        // Strict mode: gentle reminder before leaving full screen mid-focus
+        const isStrictFocusActive = () => Boolean(studySettings.strict && pomoRunning && pomoType === 'focus');
+        const updateStrictReminderText = () => {
+            const ov = document.getElementById('study-strict-overlay');
+            if (!ov || ov.classList.contains('hidden')) return;
+            const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
+            const mins = Math.max(1, Math.ceil(pomoRemainingSec / 60));
+            const t = document.getElementById('study-strict-title');
+            const m = document.getElementById('study-strict-msg');
+            const stay = document.getElementById('study-strict-stay');
+            const leave = document.getElementById('study-strict-leave');
+            if (t) t.textContent = isIt ? '🌿 Sei nel pieno dello studio' : '🌿 You\'re mid-focus';
+            if (m) m.textContent = isIt
+                ? `Mancano circa ${mins} min alla fine del blocco. Resta ancora un po\u2019, ce la fai!`
+                : `About ${mins} min left in this focus block. Stay a little longer \u2014 you\'ve got this!`;
+            if (stay) stay.textContent = isIt ? 'Torna a studiare' : 'Back to focus';
+            if (leave) leave.textContent = isIt ? 'Esci comunque' : 'Exit anyway';
+        };
+        const showStrictReminder = () => {
+            const ov = document.getElementById('study-strict-overlay');
+            if (!ov) return;
+            ov.classList.remove('hidden');
+            updateStrictReminderText();
+            document.getElementById('study-strict-stay')?.focus();
+        };
+        const hideStrictReminder = () => {
+            document.getElementById('study-strict-overlay')?.classList.add('hidden');
+        };
+        const requestExitStudyFullscreen = () => {
+            if (isStrictFocusActive()) { showStrictReminder(); return; }
+            setStudyFullscreen(false);
+        };
+
+        document.getElementById('study-strict-stay')?.addEventListener('click', () => {
+            hideStrictReminder();
+            const panel = document.getElementById('study-mode-panel');
+            if (panel && panel.classList.contains('study-fullscreen')) setStudyFullscreen(true);
+        });
+        document.getElementById('study-strict-leave')?.addEventListener('click', () => {
+            hideStrictReminder();
+            setStudyFullscreen(false);
+        });
+        document.getElementById('study-clockonly-btn')?.addEventListener('click', () => {
+            const panel = document.getElementById('study-mode-panel');
+            if (panel && !panel.classList.contains('study-fullscreen')) setStudyFullscreen(true);
+            setClockOnly(true);
+        });
+        document.getElementById('study-clockonly-exit')?.addEventListener('click', () => setClockOnly(false));
+        document.getElementById('study-pomo-display')?.addEventListener('click', () => {
+            const panel = document.getElementById('study-mode-panel');
+            if (panel && panel.classList.contains('study-clock-only')) {
+                document.getElementById('study-pomo-start-btn')?.click();
+            }
+        });
+
         // Full-Screen Study Desk Toggle
         const setStudyFullscreen = (enabled) => {
             const panel = document.getElementById('study-mode-panel');
             const fsBtn = document.getElementById('study-fullscreen-btn');
             if (!panel) return;
             panel.classList.toggle('study-fullscreen', enabled);
+            if (!enabled) {
+                setClockOnly(false);
+                if (clockOnlyIdleTimer) { clearTimeout(clockOnlyIdleTimer); clockOnlyIdleTimer = null; }
+            } else {
+                scheduleClockOnlyIdle();
+            }
+            hideStrictReminder();
             document.body.style.overflow = enabled ? 'hidden' : '';
             const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
             if (fsBtn) {
@@ -4280,7 +4470,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('study-fullscreen-btn')?.addEventListener('click', () => {
             const panel = document.getElementById('study-mode-panel');
             if (!panel) return;
-            setStudyFullscreen(!panel.classList.contains('study-fullscreen'));
+            if (panel.classList.contains('study-fullscreen')) requestExitStudyFullscreen();
+            else setStudyFullscreen(true);
         });
 
         // Top-of-Homepage Hero Pill: 1-Click Launch into Full-Screen Study Mode
@@ -4314,6 +4505,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const abVal = Boolean(document.getElementById('study-set-autobreak')?.checked);
             const wlVal = Boolean(document.getElementById('study-set-wakelock')?.checked);
             const spVal = Boolean(document.getElementById('study-set-show-prayers')?.checked);
+            const lbVal = parseInt(document.getElementById('study-set-longbreak-min')?.value, 10) || 15;
+            const leVal = parseInt(document.getElementById('study-set-longbreak-every')?.value, 10);
+            const fontVal = document.getElementById('study-set-font')?.value || 'modern';
+            const sizeVal = document.getElementById('study-set-size')?.value || 'normal';
+            const strictVal = Boolean(document.getElementById('study-set-strict')?.checked);
 
             studySettings = {
                 focusMin: Math.min(120, Math.max(5, fVal)),
@@ -4324,12 +4520,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 autoBreak: abVal,
                 wakeLock: wlVal,
                 showPrayers: spVal,
-                theme: ['teal', 'emerald', 'warm', 'oled'].includes(tVal) ? tVal : 'teal'
+                longBreakMin: Math.min(45, Math.max(10, lbVal)),
+                longEvery: STUDY_LONG_EVERY.includes(leVal) ? leVal : 4,
+                clockFont: STUDY_FONTS.includes(fontVal) ? fontVal : 'modern',
+                clockSize: STUDY_SIZES.includes(sizeVal) ? sizeVal : 'normal',
+                strict: strictVal,
+                theme: ['teal', 'emerald', 'indigo', 'warm', 'rose', 'oled'].includes(tVal) ? tVal : 'teal'
             };
             try { localStorage.setItem('asm_study_settings', JSON.stringify(studySettings)); } catch (e) { }
             applyStudySettingsToDOM();
             if (!pomoRunning) {
-                pomoDurationSec = (pomoType === 'break' ? studySettings.breakMin : studySettings.focusMin) * 60;
+                pomoDurationSec = (pomoType === 'break' ? (pomoIsLong ? studySettings.longBreakMin : studySettings.breakMin) : studySettings.focusMin) * 60;
                 pomoRemainingSec = pomoDurationSec;
             }
             document.getElementById('study-settings-drawer')?.classList.add('hidden');
@@ -4338,7 +4539,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         document.addEventListener('fullscreenchange', () => {
             const panel = document.getElementById('study-mode-panel');
-            if (panel && !document.fullscreenElement && panel.classList.contains('study-fullscreen')) {
+            if (panel && !document.fullscreenElement && panel.classList.contains('study-fullscreen') && isStrictFocusActive()) {
+                showStrictReminder();
+            } else if (panel && !document.fullscreenElement && panel.classList.contains('study-fullscreen')) {
                 setStudyFullscreen(false);
             }
         });
@@ -4346,8 +4549,10 @@ document.addEventListener('DOMContentLoaded', () => {
         document.addEventListener('keydown', (e) => {
             const panel = document.getElementById('study-mode-panel');
             if (!panel || !panel.classList.contains('study-fullscreen')) return;
+            const strictOpen = !document.getElementById('study-strict-overlay')?.classList.contains('hidden');
+            if (strictOpen) return;
             if (e.key === 'Escape') {
-                setStudyFullscreen(false);
+                requestExitStudyFullscreen();
                 return;
             }
             const tag = (document.activeElement && document.activeElement.tagName) ? document.activeElement.tagName.toUpperCase() : '';
@@ -4358,8 +4563,12 @@ document.addEventListener('DOMContentLoaded', () => {
             } else if (e.key === 'r' || e.key === 'R') {
                 e.preventDefault();
                 document.getElementById('study-pomo-reset-btn')?.click();
+            } else if ((e.key === 'c' || e.key === 'C') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                e.preventDefault();
+                setClockOnly(!panel.classList.contains('study-clock-only'));
             } else if (e.key === 's' || e.key === 'S') {
                 e.preventDefault();
+                setClockOnly(false);
                 document.getElementById('study-settings-btn')?.click();
             }
         });
@@ -4371,6 +4580,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const savedPomo = JSON.parse(localStorage.getItem(POMO_STATE_KEY) || 'null');
             if (savedPomo && typeof savedPomo === 'object') {
                 pomoType = savedPomo.type === 'break' ? 'break' : 'focus';
+                pomoIsLong = pomoType === 'break' && savedPomo.long === true;
                 pomoDurationSec = Math.max(60, parseInt(savedPomo.durationSec, 10) || (studySettings.focusMin * 60));
                 if (savedPomo.running && savedPomo.endAt) {
                     const rem = Math.ceil((Number(savedPomo.endAt) - Date.now()) / 1000);
