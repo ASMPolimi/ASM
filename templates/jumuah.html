@@ -109,7 +109,7 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                         Sending abundant blessings upon
                         the Prophet
                         Muhammad (PBUH).</li>
-                    <li data-i18n="jumuah_sunnah_dua"><strong>Dua (الدعاء):</strong> Making earnest supplications,
+                    <li data-i18n="jumuah_sunnah_dua"><strong>Dua'a (الدعاء):</strong> Making earnest supplications,
                         especially during the 'hour of
                         acceptance'.</li>
                 </ul>
@@ -204,19 +204,22 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                     <div class="study-panel-title-group">
                         <span class="study-panel-badge">🍅 <span data-i18n="study_panel_title">Study Mode</span></span>
                         <details class="study-history study-history-header">
-                            <summary><span class="study-panel-sessions" id="study-sessions-count">0 sessions today</span></summary>
+                            <summary><span class="study-panel-sessions" id="study-sessions-count">0 sessions
+                                    today</span></summary>
                             <div class="study-history-dropdown">
-                                <div id="study-history-summary" class="study-history-weekly">7 days: 0 sessions · 0m</div>
+                                <div id="study-history-summary" class="study-history-weekly">7 days: 0 sessions · 0m
+                                </div>
                                 <ol id="study-history-list" class="study-history-list"></ol>
                             </div>
                         </details>
                     </div>
                     <div class="study-panel-header-actions">
                         <a href="/adhkar?tab=exams" class="study-mini-btn" style="text-decoration: none;">🤲 <span
-                                data-i18n="study_dua_btn">Dua</span></a>
+                                data-i18n="study_dua_btn">Dua'a</span></a>
                         <button type="button" id="study-clockonly-btn" class="study-mini-btn study-icon-btn"
                             title="Clock-only view (C)" aria-label="Clock-only view"
-                            aria-pressed="false">&#x1F570;&#xFE0F;</button>
+                            aria-pressed="false">&#x1F570;&#xFE0F; <span
+                                data-i18n="study_clockonly_btn">Clock-only</span></button>
                         <button type="button" id="study-settings-btn" class="study-mini-btn"
                             title="Study Mode Settings">⚙️ <span data-i18n="study_settings">Settings</span></button>
                         <button type="button" id="study-fullscreen-btn" class="study-mini-btn study-fs-btn"
@@ -228,189 +231,189 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                 <!-- Study Mode Settings Drawer -->
                 <div id="study-settings-drawer" class="study-settings-drawer hidden" role="region"
                     aria-label="Study Mode Settings">
-                            <div class="study-settings-sections">
-                                <div class="study-settings-section">
-                                    <div class="study-settings-section-title" data-i18n="study_sec_timings">⏱️ Timings
-                                        &amp; Focus</div>
-                                    <div class="study-settings-grid">
-                                        <label class="study-setting-field">
-                                            <span data-i18n="study_set_focus">Focus (min)</span>
-                                            <input type="number" id="study-set-focus-min" min="5" max="120" value="25">
-                                        </label>
-                                        <label class="study-setting-field">
-                                            <span data-i18n="study_set_break">Break (min)</span>
-                                            <input type="number" id="study-set-break-min" min="1" max="45" value="5">
-                                        </label>
-                                        <label class="study-setting-field">
-                                            <span data-i18n="study_set_longbreak">Long Break (min)</span>
-                                            <input type="number" id="study-set-longbreak-min" min="10" max="45"
-                                                value="15">
-                                        </label>
-                                        <label class="study-setting-field">
-                                            <span data-i18n="study_set_longevery">Long Break After</span>
-                                            <select id="study-set-longbreak-every">
-                                                <option value="0">Off</option>
-                                                <option value="3">3 sessions</option>
-                                                <option value="4" selected>4 sessions</option>
-                                                <option value="5">5 sessions</option>
-                                                <option value="6">6 sessions</option>
-                                            </select>
-                                        </label>
-                                        <label class="study-setting-field">
-                                            <span data-i18n="study_set_prayer_warn">Pre-Prayer Alert</span>
-                                            <select id="study-set-warn-min">
-                                                <option value="0">Off</option>
-                                                <option value="5" selected>5 min before</option>
-                                                <option value="10">10 min before</option>
-                                                <option value="15">15 min before</option>
-                                            </select>
-                                        </label>
-                                    </div>
-                                    <div class="study-settings-toggles">
-                                        <label class="study-setting-toggle">
-                                            <input type="checkbox" id="study-set-autobreak">
-                                            <span data-i18n="study_set_autobreak">Auto-start break when focus
-                                                ends</span>
-                                        </label>
-                                    </div>
-                                </div>
-
-                                    <div class="study-settings-section">
-                                        <div class="study-settings-section-title" data-i18n="study_sec_style">🎨 Theme,
-                                            Sound &amp; Clock Style</div>
-                                        <div class="study-settings-grid">
-                                            <label class="study-setting-field">
-                                                <span data-i18n="study_set_theme">Desk Theme</span>
-                                                <select id="study-set-theme">
-                                                    <option value="teal">ASM Teal</option>
-                                                    <option value="emerald">Midnight Emerald</option>
-                                                    <option value="indigo">Midnight Indigo</option>
-                                                    <option value="warm">Warm Dusk</option>
-                                                    <option value="rose">Rose Dusk</option>
-                                                    <option value="oled">Pitch Black</option>
-                                                </select>
-                                            </label>
-                                            <label class="study-setting-field">
-                                                <span data-i18n="study_set_chime_sound">Chime Sound</span>
-                                                <select id="study-set-chime-sound">
-                                                    <option value="triad">Soft Triad</option>
-                                                    <option value="bell">Calm Bell</option>
-                                                    <option value="crystal">Crystal Ding</option>
-                                                    <option value="harp">Warm Harp</option>
-                                                </select>
-                                            </label>
-                                            <label class="study-setting-field">
-                                                <span data-i18n="study_set_font">Clock Font</span>
-                                                <select id="study-set-font">
-                                                    <option value="modern">Inter</option>
-                                                    <option value="outfit">Outfit</option>
-                                                    <option value="digital">Digital</option>
-                                                    <option value="serif">Classic Serif</option>
-                                                    <option value="rounded">Rounded</option>
-                                                </select>
-                                            </label>
-                                            <label class="study-setting-field">
-                                                <span data-i18n="study_set_size">Clock Size</span>
-                                                <select id="study-set-size">
-                                                    <option value="normal">Normal</option>
-                                                    <option value="large">Large</option>
-                                                    <option value="xl">Extra Large</option>
-                                                </select>
-                                            </label>
-                                        </div>
-                                        <div class="study-settings-toggles">
-                                            <label class="study-setting-toggle">
-                                                <input type="checkbox" id="study-set-chime" checked>
-                                                <span data-i18n="study_set_chime">Play soft chime at prayer &amp; timer
-                                                    end</span>
-                                            </label>
-                                            <label class="study-setting-toggle">
-                                                <input type="checkbox" id="study-set-wakelock" checked>
-                                                <span data-i18n="study_set_wakelock">Keep screen awake while
-                                                    studying</span>
-                                            </label>
-                                            <label class="study-setting-toggle">
-                                                <input type="checkbox" id="study-set-show-prayers" checked>
-                                                <span data-i18n="study_set_show_prayers">Show Milan prayer timings
-                                                    bar</span>
-                                            </label>
-                                            <label class="study-setting-toggle">
-                                                <input type="checkbox" id="study-set-extra-dim">
-                                                <span data-i18n="study_set_extra_dim">Extra dim after 45s idle</span>
-                                            </label>
-                                            <label class="study-setting-field study-dim-level-field">
-                                                <span><span data-i18n="study_set_extra_dim_level">Extra dim amount</span> <output id="study-set-extra-dim-level-value">28%</output></span>
-                                                <input type="range" id="study-set-extra-dim-level" min="10" max="65" step="1" value="28">
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
+                    <div class="study-settings-sections">
+                        <div class="study-settings-section">
+                            <div class="study-settings-section-title" data-i18n="study_sec_timings">⏱️ Timings
+                                &amp; Focus</div>
+                            <div class="study-settings-grid">
+                                <label class="study-setting-field">
+                                    <span data-i18n="study_set_focus">Focus (min)</span>
+                                    <input type="number" id="study-set-focus-min" min="5" max="120" value="25">
+                                </label>
+                                <label class="study-setting-field">
+                                    <span data-i18n="study_set_break">Break (min)</span>
+                                    <input type="number" id="study-set-break-min" min="1" max="45" value="5">
+                                </label>
+                                <label class="study-setting-field">
+                                    <span data-i18n="study_set_longbreak">Long Break (min)</span>
+                                    <input type="number" id="study-set-longbreak-min" min="10" max="45" value="15">
+                                </label>
+                                <label class="study-setting-field">
+                                    <span data-i18n="study_set_longevery">Long Break After</span>
+                                    <select id="study-set-longbreak-every">
+                                        <option value="0">Off</option>
+                                        <option value="3">3 sessions</option>
+                                        <option value="4" selected>4 sessions</option>
+                                        <option value="5">5 sessions</option>
+                                        <option value="6">6 sessions</option>
+                                    </select>
+                                </label>
+                                <label class="study-setting-field">
+                                    <span data-i18n="study_set_prayer_warn">Pre-Prayer Alert</span>
+                                    <select id="study-set-warn-min">
+                                        <option value="0">Off</option>
+                                        <option value="5" selected>5 min before</option>
+                                        <option value="10">10 min before</option>
+                                        <option value="15">15 min before</option>
+                                    </select>
+                                </label>
                             </div>
-
-                            <div id="study-prayer-alert" class="study-prayer-alert hidden" role="status"></div>
-
-                            <div class="study-pomo-body">
-                                <div class="study-pomo-modes-wrap" role="group" aria-label="Pomodoro Duration">
-                                    <div class="study-pomo-modes">
-                                        <button type="button" class="study-mode-preset active" data-pomo-min="25"
-                                            data-pomo-type="focus">Focus 25m</button>
-                                        <button type="button" class="study-mode-preset" data-pomo-min="50"
-                                            data-pomo-type="focus">Deep 50m</button>
-                                    </div>
-                                    <div class="study-pomo-modes study-pomo-modes-break">
-                                        <button type="button" class="study-mode-preset" data-pomo-min="5"
-                                            data-pomo-type="break">Break 5m</button>
-                                        <button type="button" class="study-mode-preset" data-pomo-min="15"
-                                            data-pomo-type="break" data-pomo-long="1">Long 15m</button>
-                                    </div>
-                                </div>
-
-                                <div class="study-pomo-clock" id="study-pomo-display">25:00</div>
-                                <div class="study-pomo-progress-track" aria-hidden="true">
-                                    <div class="study-pomo-progress-fill" id="study-pomo-progress-fill"
-                                        style="width: 0%;"></div>
-                                </div>
-
-                                <div class="study-pomo-controls">
-                                    <button type="button" id="study-pomo-start-btn"
-                                        class="btn btn-primary study-pomo-main-btn">▶ Start Focus</button>
-                                    <button type="button" id="study-pomo-reset-btn" class="study-mini-btn"
-                                        style="padding: 0.55rem 1rem; font-size: 0.86rem;">↺ Reset</button>
-                                </div>
+                            <div class="study-settings-toggles">
+                                <label class="study-setting-toggle">
+                                    <input type="checkbox" id="study-set-autobreak">
+                                    <span data-i18n="study_set_autobreak">Auto-start break when focus
+                                        ends</span>
+                                </label>
                             </div>
+                        </div>
 
-                            <button type="button" id="study-clockonly-exit" class="study-mini-btn study-clockonly-exit"
-                                title="Exit clock-only view (C)" aria-label="Exit clock-only view">&#x2715;</button>
-
-                            <div id="study-strict-overlay" class="study-strict-overlay hidden" role="alertdialog"
-                                aria-live="assertive" aria-labelledby="study-strict-title">
-                                <div class="study-strict-card">
-                                    <div class="study-strict-emoji" aria-hidden="true">&#x1F33F;</div>
-                                    <h3 id="study-strict-title">You're mid-focus</h3>
-                                    <p id="study-strict-msg">Your focus block is still running. Stay a little longer?
-                                    </p>
-                                    <div class="study-strict-actions">
-                                        <button type="button" id="study-strict-stay" class="btn btn-primary">Back to
-                                            focus</button>
-                                        <button type="button" id="study-strict-leave" class="study-mini-btn">Exit
-                                            anyway</button>
-                                    </div>
-                                </div>
+                        <div class="study-settings-section">
+                            <div class="study-settings-section-title" data-i18n="study_sec_style">🎨 Theme,
+                                Sound &amp; Clock Style</div>
+                            <div class="study-settings-grid">
+                                <label class="study-setting-field">
+                                    <span data-i18n="study_set_theme">Desk Theme</span>
+                                    <select id="study-set-theme">
+                                        <option value="teal">ASM Teal</option>
+                                        <option value="emerald">Midnight Emerald</option>
+                                        <option value="indigo">Midnight Indigo</option>
+                                        <option value="warm">Warm Dusk</option>
+                                        <option value="rose">Rose Dusk</option>
+                                        <option value="oled">Pitch Black</option>
+                                    </select>
+                                </label>
+                                <label class="study-setting-field">
+                                    <span data-i18n="study_set_chime_sound">Chime Sound</span>
+                                    <select id="study-set-chime-sound">
+                                        <option value="triad">Soft Triad</option>
+                                        <option value="bell">Calm Bell</option>
+                                        <option value="crystal">Crystal Ding</option>
+                                        <option value="harp">Warm Harp</option>
+                                    </select>
+                                </label>
+                                <label class="study-setting-field">
+                                    <span data-i18n="study_set_font">Clock Font</span>
+                                    <select id="study-set-font">
+                                        <option value="modern">Inter</option>
+                                        <option value="outfit">Outfit</option>
+                                        <option value="digital">Digital</option>
+                                        <option value="serif">Classic Serif</option>
+                                        <option value="rounded">Rounded</option>
+                                    </select>
+                                </label>
+                                <label class="study-setting-field">
+                                    <span data-i18n="study_set_size">Clock Size</span>
+                                    <select id="study-set-size">
+                                        <option value="normal">Normal</option>
+                                        <option value="large">Large</option>
+                                        <option value="xl">Extra Large</option>
+                                    </select>
+                                </label>
                             </div>
-
-                            <div id="study-prayers-minibar" class="study-prayers-minibar"
-                                aria-label="Today's Milan Prayer Times"></div>
-                            <div id="study-clockonly-prayer-preview" class="study-clockonly-prayer-preview"
-                                aria-live="polite"></div>
-
-                            <div class="study-panel-footer">
-                                <span id="study-next-prayer-preview">-- 🕌 --</span>
-                                <span class="study-kbd-hint">⌨️ Space: Start/Pause &bull; R: Reset &bull; C: Clock-Only
-                                    &bull; S: Settings</span>
+                            <div class="study-settings-toggles">
+                                <label class="study-setting-toggle">
+                                    <input type="checkbox" id="study-set-chime" checked>
+                                    <span data-i18n="study_set_chime">Play soft chime at prayer &amp; timer
+                                        end</span>
+                                </label>
+                                <label class="study-setting-toggle">
+                                    <input type="checkbox" id="study-set-wakelock" checked>
+                                    <span data-i18n="study_set_wakelock">Keep screen awake while
+                                        studying</span>
+                                </label>
+                                <label class="study-setting-toggle">
+                                    <input type="checkbox" id="study-set-show-prayers" checked>
+                                    <span data-i18n="study_set_show_prayers">Show Milan prayer timings
+                                        bar</span>
+                                </label>
+                                <label class="study-setting-toggle">
+                                    <input type="checkbox" id="study-set-extra-dim">
+                                    <span data-i18n="study_set_extra_dim">Extra dim after 45s idle</span>
+                                </label>
+                                <label class="study-setting-field study-dim-level-field">
+                                    <span><span data-i18n="study_set_extra_dim_level">Extra dim amount</span> <output
+                                            id="study-set-extra-dim-level-value">28%</output></span>
+                                    <input type="range" id="study-set-extra-dim-level" min="10" max="65" step="1"
+                                        value="28">
+                                </label>
                             </div>
                         </div>
                     </div>
                 </div>
+
+                <div id="study-prayer-alert" class="study-prayer-alert hidden" role="status"></div>
+
+                <div class="study-pomo-body">
+                    <div class="study-pomo-modes-wrap" role="group" aria-label="Pomodoro Duration">
+                        <div class="study-pomo-modes">
+                            <button type="button" class="study-mode-preset active" data-pomo-min="25"
+                                data-pomo-type="focus">Focus 25m</button>
+                            <button type="button" class="study-mode-preset" data-pomo-min="50"
+                                data-pomo-type="focus">Deep 50m</button>
+                        </div>
+                        <div class="study-pomo-modes study-pomo-modes-break">
+                            <button type="button" class="study-mode-preset" data-pomo-min="5"
+                                data-pomo-type="break">Break 5m</button>
+                            <button type="button" class="study-mode-preset" data-pomo-min="15" data-pomo-type="break"
+                                data-pomo-long="1">Long 15m</button>
+                        </div>
+                    </div>
+
+                    <div class="study-pomo-clock" id="study-pomo-display">25:00</div>
+                    <div class="study-pomo-progress-track" aria-hidden="true">
+                        <div class="study-pomo-progress-fill" id="study-pomo-progress-fill" style="width: 0%;"></div>
+                    </div>
+
+                    <div class="study-pomo-controls">
+                        <button type="button" id="study-pomo-start-btn" class="btn btn-primary study-pomo-main-btn">▶
+                            Start Focus</button>
+                        <button type="button" id="study-pomo-reset-btn" class="study-mini-btn"
+                            style="padding: 0.55rem 1rem; font-size: 0.86rem;">↺ Reset</button>
+                    </div>
+                </div>
+
+                <button type="button" id="study-clockonly-exit" class="study-mini-btn study-clockonly-exit"
+                    title="Exit clock-only view (C)" aria-label="Exit clock-only view">&#x2715;</button>
+
+                <div id="study-strict-overlay" class="study-strict-overlay hidden" role="alertdialog"
+                    aria-live="assertive" aria-labelledby="study-strict-title">
+                    <div class="study-strict-card">
+                        <div class="study-strict-emoji" aria-hidden="true">&#x1F33F;</div>
+                        <h3 id="study-strict-title">You're mid-focus</h3>
+                        <p id="study-strict-msg">Your focus block is still running. Stay a little longer?
+                        </p>
+                        <div class="study-strict-actions">
+                            <button type="button" id="study-strict-stay" class="btn btn-primary">Back to
+                                focus</button>
+                            <button type="button" id="study-strict-leave" class="study-mini-btn">Exit
+                                anyway</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="study-prayers-minibar" class="study-prayers-minibar" aria-label="Today's Milan Prayer Times">
+                </div>
+                <div id="study-clockonly-prayer-preview" class="study-clockonly-prayer-preview" aria-live="polite">
+                </div>
+
+                <div class="study-panel-footer">
+                    <span id="study-next-prayer-preview">-- 🕌 --</span>
+                    <span class="study-kbd-hint">⌨️ Space: Start/Pause &bull; R: Reset &bull; C: Clock-Only
+                        &bull; S: Settings</span>
+                </div>
+            </div>
+        </div>
+    </div>
 </section>
 
 <!-- Interactive Prayer Locations & Mosques Map Section -->

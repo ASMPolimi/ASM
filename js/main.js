@@ -56,7 +56,8 @@ const ASM_I18N = {
         study_panel_title: "Study Mode",
         study_settings: "Settings",
         study_fullscreen: "Full Screen",
-        study_dua_btn: "Dua",
+        study_dua_btn: "Dua'a",
+        study_clockonly_btn: "Clock-only",
         study_set_focus: "Focus (min)",
         study_set_break: "Break (min)",
         study_set_prayer_warn: "Pre-Prayer Alert",
@@ -122,8 +123,8 @@ const ASM_I18N = {
         adhkar_morning: "Morning",
         adhkar_evening: "Evening",
         adhkar_reset: "Reset Counters",
-        adhkar_open_full: "Open Full Adhkar & Duas Page →",
-        dua_exams_intro: "Authentic Duas from the Quran and Sunnah for beneficial knowledge, clarity, ease, and calm before studying or taking exams.",
+        adhkar_open_full: "Open Full Adhkar & Dua'as Page →",
+        dua_exams_intro: "Authentic Dua'as from the Quran and Sunnah for beneficial knowledge, clarity, ease, and calm before studying or taking exams.",
 
         about_heading: "About Us",
         mission_heading: "Our Mission",
@@ -387,7 +388,7 @@ const ASM_I18N = {
         jumuah_sunnah_siwak: "<strong>Siwak (سواك):</strong> Using the miswak to clean your teeth.",
         jumuah_sunnah_kahf: "<strong>Surah Al-Kahf (سورة الكهف):</strong> Reciting Surah Al-Kahf during the day or the night before.",
         jumuah_sunnah_salawat: "<strong>Prayer on the Prophet (الصلاة على النبي ﷺ):</strong> Sending abundant blessings upon the Prophet Muhammad (PBUH).",
-        jumuah_sunnah_dua: "<strong>Dua (الدعاء):</strong> Making earnest supplications, especially during the 'hour of acceptance'.",
+        jumuah_sunnah_dua: "<strong>Dua'a (الدعاء):</strong> Making earnest supplications, especially during the 'hour of acceptance'.",
 
         // Map Section on Jumu'ah Page
         map_badge: "Campus & Milan Guide",
@@ -567,7 +568,8 @@ const ASM_I18N = {
         study_panel_title: "Modalità Studio",
         study_settings: "Impostazioni",
         study_fullscreen: "Schermo Intero",
-        study_dua_btn: "Dua",
+        study_dua_btn: "Dua'a",
+        study_clockonly_btn: "Solo orologio",
         study_set_focus: "Studio (min)",
         study_set_break: "Pausa (min)",
         study_set_prayer_warn: "Avviso Preghiera",
@@ -634,7 +636,7 @@ const ASM_I18N = {
         adhkar_evening: "Sera",
         adhkar_reset: "Azzera Contatori",
         adhkar_open_full: "Apri la Pagina Completa degli Adhkar →",
-        dua_exams_intro: "Dua autentiche dal Corano e dalla Sunnah per conoscenza utile, chiarezza, facilità e serenità prima di studiare o sostenere un esame.",
+        dua_exams_intro: "Dua'a autentiche dal Corano e dalla Sunnah per conoscenza utile, chiarezza, facilità e serenità prima di studiare o sostenere un esame.",
 
         about_heading: "Chi Siamo",
         mission_heading: "La Nostra Missione",
@@ -898,7 +900,7 @@ const ASM_I18N = {
         jumuah_sunnah_siwak: "<strong>Siwak (سواك):</strong> Usare il miswak o spazzolino per pulire i denti.",
         jumuah_sunnah_kahf: "<strong>Sura Al-Kahf (سورة الكهف):</strong> Recitare la Sura Al-Kahf durante il giorno o la notte precedente.",
         jumuah_sunnah_salawat: "<strong>Preghiera sul Profeta (الصلاة على النبي ﷺ):</strong> Inviare copiose benedizioni sul Profeta Muhammad (pace e benedizioni su di lui).",
-        jumuah_sunnah_dua: "<strong>Dua (الدعاء):</strong> Invocare intensamente Allah, in particolare durante l'ora in cui le suppliche vengono esaudite.",
+        jumuah_sunnah_dua: "<strong>Dua'a (الدعاء):</strong> Invocare intensamente Allah, in particolare durante l'ora in cui le suppliche vengono esaudite.",
 
         // Map Section on Jumu'ah Page
         map_badge: "Guida Campus e Milano",
@@ -2171,7 +2173,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Dua for Mental Clarity & Academic Success
         {
             surah: 20, ayah: "25-28",
-            theme: "📖 Dua for Clarity & Ease",
+            theme: "📖 Dua'a for Clarity & Ease",
             surahName: "Taha",
             arabic: "رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي ۝ وَاحْلُلْ عُقْدَةً مِّن لِّسَانِي ۝ يَفْقَهُوا قَوْلِي",
             english: "My Lord, expand for me my chest [with assurance], and ease for me my task, and untie the knot from my tongue that they may understand my speech.",

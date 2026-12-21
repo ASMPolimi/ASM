@@ -199,7 +199,7 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
                     <a href="/adhkar" class="btn btn-primary"
                         style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.65rem 1.35rem; font-weight: 700; border-radius: 999px;">
                         <span>🤲</span>
-                        <span data-i18n="adhkar_open_full">Open Full Adhkar &amp; Duas Page →</span>
+                        <span data-i18n="adhkar_open_full">Open Full Adhkar &amp; Dua'as Page →</span>
                     </a>
                 </div>
             </div>
@@ -207,7 +207,7 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
             <!-- Panel 3: Before Exams & Study Duas -->
             <div id="dua-panel-exams" class="dua-tab-panel hidden">
                 <p class="dua-exams-intro" data-i18n="dua_exams_intro">
-                    Authentic Duas from the Quran and Sunnah for beneficial knowledge, clarity, ease, and calm before
+                    Authentic Dua'as from the Quran and Sunnah for beneficial knowledge, clarity, ease, and calm before
                     studying or taking exams.
                 </p>
                 <div id="exam-duas-list" class="dua-cards-grid"></div>
@@ -215,7 +215,7 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
                     <a href="/adhkar?tab=exams" class="btn btn-primary"
                         style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.65rem 1.35rem; font-weight: 700; border-radius: 999px;">
                         <span>🤲</span>
-                        <span data-i18n="adhkar_open_full">Open Full Adhkar &amp; Duas Page →</span>
+                        <span data-i18n="adhkar_open_full">Open Full Adhkar &amp; Dua'as Page →</span>
                     </a>
                 </div>
             </div>
@@ -487,17 +487,22 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
                     <div class="study-panel-title-group">
                         <span class="study-panel-badge">🍅 <span data-i18n="study_panel_title">Study Mode</span></span>
                         <details class="study-history study-history-header">
-                            <summary><span class="study-panel-sessions" id="study-sessions-count">0 sessions today</span></summary>
+                            <summary><span class="study-panel-sessions" id="study-sessions-count">0 sessions
+                                    today</span></summary>
                             <div class="study-history-dropdown">
-                                <div id="study-history-summary" class="study-history-weekly">7 days: 0 sessions · 0m</div>
+                                <div id="study-history-summary" class="study-history-weekly">7 days: 0 sessions · 0m
+                                </div>
                                 <ol id="study-history-list" class="study-history-list"></ol>
                             </div>
                         </details>
                     </div>
                     <div class="study-panel-header-actions">
                         <a href="/adhkar?tab=exams" class="study-mini-btn" style="text-decoration: none;">🤲 <span
-                                data-i18n="study_dua_btn">Dua</span></a>
-                        <button type="button" id="study-clockonly-btn" class="study-mini-btn study-icon-btn" title="Clock-only view (C)" aria-label="Clock-only view" aria-pressed="false">&#x1F570;&#xFE0F;</button>
+                                data-i18n="study_dua_btn">Dua'a</span></a>
+                        <button type="button" id="study-clockonly-btn" class="study-mini-btn study-icon-btn"
+                            title="Clock-only view (C)" aria-label="Clock-only view"
+                            aria-pressed="false">&#x1F570;&#xFE0F; <span
+                                data-i18n="study_clockonly_btn">Clock-only</span></button>
                         <button type="button" id="study-settings-btn" class="study-mini-btn"
                             title="Study Mode Settings">⚙️ <span data-i18n="study_settings">Settings</span></button>
                         <button type="button" id="study-fullscreen-btn" class="study-mini-btn study-fs-btn"
@@ -511,7 +516,8 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
                     aria-label="Study Mode Settings">
                     <div class="study-settings-sections">
                         <div class="study-settings-section">
-                            <div class="study-settings-section-title" data-i18n="study_sec_timings">⏱️ Timings &amp; Focus</div>
+                            <div class="study-settings-section-title" data-i18n="study_sec_timings">⏱️ Timings &amp;
+                                Focus</div>
                             <div class="study-settings-grid">
                                 <label class="study-setting-field">
                                     <span data-i18n="study_set_focus">Focus (min)</span>
@@ -554,7 +560,8 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
                         </div>
 
                         <div class="study-settings-section">
-                            <div class="study-settings-section-title" data-i18n="study_sec_style">🎨 Theme, Sound &amp; Clock Style</div>
+                            <div class="study-settings-section-title" data-i18n="study_sec_style">🎨 Theme, Sound &amp;
+                                Clock Style</div>
                             <div class="study-settings-grid">
                                 <label class="study-setting-field">
                                     <span data-i18n="study_set_theme">Desk Theme</span>
@@ -613,8 +620,10 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
                                     <span data-i18n="study_set_extra_dim">Extra dim after 45s idle</span>
                                 </label>
                                 <label class="study-setting-field study-dim-level-field">
-                                    <span><span data-i18n="study_set_extra_dim_level">Extra dim amount</span> <output id="study-set-extra-dim-level-value">28%</output></span>
-                                    <input type="range" id="study-set-extra-dim-level" min="10" max="65" step="1" value="28">
+                                    <span><span data-i18n="study_set_extra_dim_level">Extra dim amount</span> <output
+                                            id="study-set-extra-dim-level-value">28%</output></span>
+                                    <input type="range" id="study-set-extra-dim-level" min="10" max="65" step="1"
+                                        value="28">
                                 </label>
                             </div>
                         </div>
@@ -628,11 +637,13 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
                         <div class="study-pomo-modes">
                             <button type="button" class="study-mode-preset active" data-pomo-min="25"
                                 data-pomo-type="focus">Focus 25m</button>
-                            <button type="button" class="study-mode-preset" data-pomo-min="50" data-pomo-type="focus">Deep
+                            <button type="button" class="study-mode-preset" data-pomo-min="50"
+                                data-pomo-type="focus">Deep
                                 50m</button>
                         </div>
                         <div class="study-pomo-modes study-pomo-modes-break">
-                            <button type="button" class="study-mode-preset" data-pomo-min="5" data-pomo-type="break">Break
+                            <button type="button" class="study-mode-preset" data-pomo-min="5"
+                                data-pomo-type="break">Break
                                 5m</button>
                             <button type="button" class="study-mode-preset" data-pomo-min="15" data-pomo-type="break"
                                 data-pomo-long="1">Long 15m</button>
@@ -652,9 +663,11 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
                     </div>
                 </div>
 
-                <button type="button" id="study-clockonly-exit" class="study-mini-btn study-clockonly-exit" title="Exit clock-only view (C)" aria-label="Exit clock-only view">&#x2715;</button>
+                <button type="button" id="study-clockonly-exit" class="study-mini-btn study-clockonly-exit"
+                    title="Exit clock-only view (C)" aria-label="Exit clock-only view">&#x2715;</button>
 
-                <div id="study-strict-overlay" class="study-strict-overlay hidden" role="alertdialog" aria-live="assertive" aria-labelledby="study-strict-title">
+                <div id="study-strict-overlay" class="study-strict-overlay hidden" role="alertdialog"
+                    aria-live="assertive" aria-labelledby="study-strict-title">
                     <div class="study-strict-card">
                         <div class="study-strict-emoji" aria-hidden="true">&#x1F33F;</div>
                         <h3 id="study-strict-title">You're mid-focus</h3>
@@ -668,11 +681,13 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
 
                 <div id="study-prayers-minibar" class="study-prayers-minibar" aria-label="Today's Milan Prayer Times">
                 </div>
-                <div id="study-clockonly-prayer-preview" class="study-clockonly-prayer-preview" aria-live="polite"></div>
+                <div id="study-clockonly-prayer-preview" class="study-clockonly-prayer-preview" aria-live="polite">
+                </div>
 
                 <div class="study-panel-footer">
                     <span id="study-next-prayer-preview">-- 🕌 --</span>
-                    <span class="study-kbd-hint">⌨️ Space: Start/Pause &bull; R: Reset &bull; C: Clock-Only &bull; S: Settings</span>
+                    <span class="study-kbd-hint">⌨️ Space: Start/Pause &bull; R: Reset &bull; C: Clock-Only &bull; S:
+                        Settings</span>
                 </div>
             </div>
         </div>
