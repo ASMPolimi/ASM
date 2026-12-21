@@ -1847,10 +1847,10 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
     position: fixed;
     z-index: 100000;
     left: 50%;
-    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
-    display: block !important;
-    visibility: visible;
-    opacity: 1;
+    bottom: calc(9.25rem + env(safe-area-inset-bottom, 0px));
+    display: none !important;
+    visibility: hidden;
+    opacity: 0;
     width: max-content;
     max-width: calc(100vw - 2rem);
     padding: 0.45rem 0.85rem;
@@ -1865,10 +1865,17 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
     pointer-events: none;
     transform: translateX(-50%);
     backdrop-filter: blur(10px);
+    transition: opacity 0.25s ease;
 }
-.study-mode-panel.study-fullscreen.study-clock-only.study-clock-controls-visible .study-clockonly-prayer-preview,
+.study-mode-panel.study-fullscreen.study-clock-only.study-clock-controls-visible .study-clockonly-prayer-preview {
+    display: block !important;
+    visibility: visible;
+    opacity: 1;
+}
 .study-mode-panel.study-fullscreen.study-clock-only.study-clock-controls-fading .study-clockonly-prayer-preview {
-    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    display: block !important;
+    visibility: visible;
+    opacity: 0;
 }
 .study-mode-panel.study-fullscreen.study-clock-only.study-clock-controls-fading .study-pomo-controls,
 .study-mode-panel.study-fullscreen.study-clock-only.study-clock-controls-fading .study-clockonly-exit {

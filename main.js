@@ -4188,14 +4188,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
             let titleStr = 'ASM Polimi';
             let nextPrayerPreviewText = '';
+            let currentPrayerTime = '';
+            try {
+                currentPrayerTime = new Intl.DateTimeFormat(isIt ? 'it-IT' : 'en-US', {
+                    timeZone: 'Europe/Rome',
+                    hour: 'numeric',
+                    minute: '2-digit'
+                }).format(new Date());
+            } catch (e) {
+                currentPrayerTime = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+            }
             if (pInfo) {
                 const prayerName = pInfo.exactPrayer ? pInfo.exactPrayer.name : pInfo.name;
                 const remaining = pInfo.exactPrayer ? (isIt ? 'Adesso' : 'Now') : pInfo.countdownStr;
-                nextPrayerPreviewText = isIt
-                    ? `🕌 Prossima preghiera: ${prayerName} · ${remaining}`
-                    : `🕌 Next prayer: ${prayerName} · ${remaining}`;
+                nextPrayerPreviewText = `${currentPrayerTime} 🕌 ${prayerName} · ${remaining}`;
             } else {
-                nextPrayerPreviewText = isIt ? '🕌 Prossima preghiera: --' : '🕌 Next prayer: --';
+                nextPrayerPreviewText = `${currentPrayerTime} 🕌 --`;
             }
             if (nextPrayerPreviewEl) {
                 nextPrayerPreviewEl.textContent = nextPrayerPreviewText;
