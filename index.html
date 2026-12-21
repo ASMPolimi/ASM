@@ -745,12 +745,8 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!">
                             </div>
                             <div class="study-settings-toggles">
                                 <label class="study-setting-toggle">
-                                    <input type="checkbox" id="study-set-autobreak" checked>
+                                    <input type="checkbox" id="study-set-autobreak">
                                     <span data-i18n="study_set_autobreak">Auto-start break when focus ends</span>
-                                </label>
-                                <label class="study-setting-toggle">
-                                    <input type="checkbox" id="study-set-strict">
-                                    <span data-i18n="study_set_strict">Strict mode: remind me before leaving full screen mid-focus</span>
                                 </label>
                             </div>
                         </div>
@@ -781,7 +777,8 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!">
                                 <label class="study-setting-field">
                                     <span data-i18n="study_set_font">Clock Font</span>
                                     <select id="study-set-font">
-                                        <option value="modern">Modern</option>
+                                        <option value="modern">Inter</option>
+                                        <option value="outfit">Outfit</option>
                                         <option value="digital">Digital</option>
                                         <option value="serif">Classic Serif</option>
                                         <option value="rounded">Rounded</option>
@@ -811,14 +808,6 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!">
                                 </label>
                             </div>
                         </div>
-                    </div>
-                    <div class="study-settings-footer">
-                        <button type="button" id="study-test-chime-btn" class="study-mini-btn"
-                            title="Preview soft Adhan / break chime">🔔 <span data-i18n="study_test_chime">Test
-                                Chime</span></button>
-                        <button type="button" id="study-settings-save-btn" class="btn btn-primary"
-                            style="padding: 0.42rem 1rem; font-size: 0.84rem; border-radius: 999px; font-weight: 700;"
-                            data-i18n="study_set_save">Save Settings</button>
                     </div>
                 </div>
 
@@ -870,8 +859,16 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!">
                 <div id="study-prayers-minibar" class="study-prayers-minibar" aria-label="Today's Milan Prayer Times">
                 </div>
 
+                <details class="study-history">
+                    <summary>
+                        <span id="study-history-title">Session history</span>
+                        <strong id="study-history-summary">7 days: 0 sessions · 0m</strong>
+                    </summary>
+                    <ol id="study-history-list" class="study-history-list"></ol>
+                </details>
+
                 <div class="study-panel-footer">
-                    <span id="study-tab-preview">💻 --</span>
+                    <span id="study-tab-preview">⏲️ --</span>
                     <span class="study-kbd-hint">⌨️ Space: Start/Pause &bull; R: Reset &bull; C: Clock-Only &bull; S: Settings</span>
                 </div>
             </div>
