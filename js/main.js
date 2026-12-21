@@ -4667,7 +4667,22 @@ document.addEventListener('DOMContentLoaded', () => {
             if (drawer) drawer.classList.toggle('hidden');
         });
 
+        let settingsPointerGesture = null;
         document.addEventListener('pointerdown', (event) => {
+            const drawer = document.getElementById('study-settings-drawer');
+            if (!drawer || drawer.classList.contains('hidden')) return;
+            settingsPointerGesture = {
+                pointerId: event.pointerId,
+                startX: event.clientX,
+                startY: event.clientY
+            };
+        });
+        document.addEventListener('pointerup', (event) => {
+            if (!settingsPointerGesture || settingsPointerGesture.pointerId !== event.pointerId) return;
+            const gesture = settingsPointerGesture;
+            settingsPointerGesture = null;
+            if (Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY) > 8) return;
+
             const drawer = document.getElementById('study-settings-drawer');
             const settingsBtn = document.getElementById('study-settings-btn');
             if (drawer && !drawer.classList.contains('hidden') &&
@@ -4675,13 +4690,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 drawer.classList.add('hidden');
             }
         });
+        document.addEventListener('pointercancel', (event) => {
+            if (settingsPointerGesture?.pointerId === event.pointerId) settingsPointerGesture = null;
+        });
         document.addEventListener('focusin', (event) => {
+            if (settingsPointerGesture) return;
             const drawer = document.getElementById('study-settings-drawer');
             const settingsBtn = document.getElementById('study-settings-btn');
             if (drawer && !drawer.classList.contains('hidden') &&
                 !drawer.contains(event.target) && !settingsBtn?.contains(event.target)) {
                 drawer.classList.add('hidden');
             }
+        });
+        document.addEventListener('click', (event) => {
+            document.querySelectorAll('.study-history-header[open]').forEach(history => {
+                if (!history.contains(event.target)) history.open = false;
+            });
         });
 
         const saveStudySettings = () => {
