@@ -4136,6 +4136,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     : 0;
                 progFill.style.width = `${elapsedPct.toFixed(1)}%`;
                 progFill.classList.toggle('is-break', pomoType === 'break');
+                progFill.classList.toggle('is-running', pomoRunning);
             }
             if (startBtn) {
                 if (pomoRunning) {
@@ -4242,6 +4243,9 @@ document.addEventListener('DOMContentLoaded', () => {
             stopPomo(false);
             pomoRemainingSec = 0;
             if (studySettings.chime) window.playSoftAdhanChime();
+            try {
+                if (typeof navigator.vibrate === 'function') navigator.vibrate([120, 60, 120]);
+            } catch (e) { }
             const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
             const alertEl = document.getElementById('study-prayer-alert');
             if (pomoType === 'focus') {
@@ -4402,8 +4406,10 @@ document.addEventListener('DOMContentLoaded', () => {
             syncStudyModeLiveUI();
         });
 
-        // Clock-only view (hides everything except the clock + progress bar) + 45s auto-enter on inactivity
+        // Clock-only view (hides everything except the clock + progress bar) + 15s auto-enter on inactivity
         let clockOnlyIdleTimer = null;
+        let clockOnlyControlsTimer = null;
+        let clockOnlyControlsFadeTimer = null;
         const scheduleClockOnlyIdle = () => {
             if (clockOnlyIdleTimer) { clearTimeout(clockOnlyIdleTimer); clockOnlyIdleTimer = null; }
             const panel = document.getElementById('study-mode-panel');
@@ -4415,7 +4421,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (p && p.classList.contains('study-fullscreen') && !drawerOpen && !strictOpen) {
                     setClockOnly(true);
                 }
-            }, 45000);
+            }, 15000);
         };
         const setClockOnly = (on) => {
             const panel = document.getElementById('study-mode-panel');
@@ -4423,13 +4429,36 @@ document.addEventListener('DOMContentLoaded', () => {
             const enable = Boolean(on) && panel.classList.contains('study-fullscreen');
             panel.classList.toggle('study-clock-only', enable);
             document.getElementById('study-clockonly-btn')?.setAttribute('aria-pressed', enable ? 'true' : 'false');
+            panel.classList.remove('study-clock-controls-visible');
+            panel.classList.remove('study-clock-controls-fading');
+            if (clockOnlyControlsTimer) { clearTimeout(clockOnlyControlsTimer); clockOnlyControlsTimer = null; }
+            if (clockOnlyControlsFadeTimer) { clearTimeout(clockOnlyControlsFadeTimer); clockOnlyControlsFadeTimer = null; }
             if (!enable) scheduleClockOnlyIdle();
             else if (clockOnlyIdleTimer) { clearTimeout(clockOnlyIdleTimer); clockOnlyIdleTimer = null; }
+        };
+        const revealClockOnlyControls = () => {
+            const panel = document.getElementById('study-mode-panel');
+            if (!panel || !panel.classList.contains('study-fullscreen') || !panel.classList.contains('study-clock-only')) return;
+            panel.classList.remove('study-clock-controls-fading');
+            panel.classList.add('study-clock-controls-visible');
+            if (clockOnlyControlsTimer) clearTimeout(clockOnlyControlsTimer);
+            if (clockOnlyControlsFadeTimer) { clearTimeout(clockOnlyControlsFadeTimer); clockOnlyControlsFadeTimer = null; }
+            clockOnlyControlsTimer = setTimeout(() => {
+                panel.classList.remove('study-clock-controls-visible');
+                clockOnlyControlsTimer = null;
+                panel.classList.add('study-clock-controls-fading');
+                clockOnlyControlsFadeTimer = setTimeout(() => {
+                    panel.classList.remove('study-clock-controls-fading');
+                    clockOnlyControlsFadeTimer = null;
+                }, 260);
+            }, 3500);
         };
         ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(evt => {
             document.getElementById('study-mode-panel')?.addEventListener(evt, () => {
                 const p = document.getElementById('study-mode-panel');
-                if (p && p.classList.contains('study-fullscreen') && !p.classList.contains('study-clock-only')) {
+                if (p && p.classList.contains('study-clock-only')) {
+                    revealClockOnlyControls();
+                } else if (p && p.classList.contains('study-fullscreen')) {
                     scheduleClockOnlyIdle();
                 }
             }, { passive: true });

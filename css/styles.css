@@ -1762,8 +1762,44 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
 .study-mode-panel.study-fullscreen.study-clock-only .study-pomo-controls,
 .study-mode-panel.study-fullscreen.study-clock-only .study-prayers-minibar,
 .study-mode-panel.study-fullscreen.study-clock-only .study-history,
-.study-mode-panel.study-fullscreen.study-clock-only .study-panel-footer {
+.study-mode-panel.study-fullscreen.study-clock-only .study-panel-footer,
+.study-mode-panel.study-fullscreen.study-clock-only .study-clockonly-exit {
     display: none !important;
+}
+.study-mode-panel.study-fullscreen.study-clock-only.study-clock-controls-visible .study-pomo-controls {
+    position: fixed;
+    z-index: 100001;
+    left: 50%;
+    bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    display: inline-flex !important;
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+    padding: 0.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.78);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(14px);
+    opacity: 1;
+    transition: opacity 0.25s ease;
+    transform: translateX(-50%);
+    animation: study-clock-controls-in 0.22s ease-out both;
+}
+.study-mode-panel.study-fullscreen.study-clock-only.study-clock-controls-visible .study-clockonly-exit {
+    display: inline-flex !important;
+    opacity: 1;
+    transition: opacity 0.25s ease;
+    animation: study-clock-controls-in 0.22s ease-out both;
+}
+.study-mode-panel.study-fullscreen.study-clock-only.study-clock-controls-fading .study-pomo-controls,
+.study-mode-panel.study-fullscreen.study-clock-only.study-clock-controls-fading .study-clockonly-exit {
+    display: inline-flex !important;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+@keyframes study-clock-controls-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 .study-mode-panel.study-fullscreen.study-clock-only .study-pomo-body {
     width: 100%;
@@ -1999,15 +2035,61 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
 }
 
 .study-pomo-progress-fill {
+    position: relative;
     height: 100%;
     width: 0%;
     border-radius: 999px;
     background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 65%, #fde68a 100%);
-    transition: width 0.5s linear, background 0.3s ease;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.3);
+    transition: width 1.05s linear, background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.study-pomo-progress-fill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 42%;
+    transform: translateX(-120%);
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+    pointer-events: none;
+}
+
+.study-pomo-progress-fill.is-running {
+    box-shadow: 0 0 18px rgba(251, 191, 36, 0.55);
+}
+
+.study-pomo-progress-fill.is-running::after {
+    animation: study-progress-sheen 1.8s ease-in-out infinite;
 }
 
 .study-pomo-progress-fill.is-break {
     background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
+    box-shadow: 0 0 12px rgba(52, 211, 153, 0.3);
+}
+
+.study-pomo-progress-fill.is-break.is-running {
+    box-shadow: 0 0 18px rgba(52, 211, 153, 0.55);
+}
+
+@keyframes study-progress-sheen {
+    0% { transform: translateX(-120%); }
+    100% { transform: translateX(260%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .study-pomo-progress-fill {
+        transition: none;
+    }
+    .study-pomo-progress-fill.is-running::after {
+        animation: none;
+    }
+    .study-mode-panel.study-fullscreen.study-clock-only.study-clock-controls-visible .study-pomo-controls,
+    .study-mode-panel.study-fullscreen.study-clock-only.study-clock-controls-visible .study-clockonly-exit,
+    .study-mode-panel.study-fullscreen.study-clock-only.study-clock-controls-fading .study-pomo-controls,
+    .study-mode-panel.study-fullscreen.study-clock-only.study-clock-controls-fading .study-clockonly-exit {
+        animation: none;
+        transition: none;
+    }
 }
 
 /* Tablet Study Mode Full-Screen (iPad / Android Tablets) */
