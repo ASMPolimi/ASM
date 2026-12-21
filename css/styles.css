@@ -1616,6 +1616,13 @@ body.dark-mode .study-history {
     overflow: visible;
 }
 
+.study-history-exit-group {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 0.55rem;
+}
+
 .study-history-header>summary {
     display: inline-flex;
     padding: 0;
@@ -1886,6 +1893,12 @@ body.dark-mode .study-panel-footer {
     letter-spacing: -0.045em;
 }
 
+.study-mode-panel[data-clock-font="space"] .study-pomo-clock {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+}
+
 .study-mode-panel[data-clock-font="digital"] .study-pomo-clock {
     font-family: 'JetBrains Mono', 'Fira Code', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace;
     letter-spacing: 0.04em;
@@ -1901,11 +1914,15 @@ body.dark-mode .study-panel-footer {
     font-weight: 800;
 }
 
-.study-mode-panel.study-fullscreen[data-clock-size="large"] .study-pomo-clock {
+.study-mode-panel.study-fullscreen[data-clock-size="small"] .study-pomo-clock {
+    font-size: clamp(4.75rem, 16vw, 8.5rem);
+}
+
+.study-mode-panel.study-fullscreen[data-clock-size="normal"] .study-pomo-clock {
     font-size: clamp(5.5rem, 20vw, 10.5rem);
 }
 
-.study-mode-panel.study-fullscreen[data-clock-size="xl"] .study-pomo-clock {
+.study-mode-panel.study-fullscreen[data-clock-size="large"] .study-pomo-clock {
     font-size: clamp(6.25rem, 24vw, 13rem);
 }
 
@@ -1999,6 +2016,11 @@ body.dark-mode .study-panel-footer {
     display: block !important;
     visibility: visible;
     opacity: 0;
+}
+
+.study-mode-panel.study-fullscreen.study-clock-only[data-show-prayers="0"] .study-clockonly-prayer-preview {
+    display: none !important;
+    visibility: hidden !important;
 }
 
 .study-mode-panel.study-fullscreen.study-clock-only.study-clock-controls-fading .study-pomo-controls,

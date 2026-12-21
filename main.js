@@ -56,7 +56,7 @@ const ASM_I18N = {
         study_panel_title: "Study Mode",
         study_settings: "Settings",
         study_fullscreen: "Full Screen",
-        study_dua_btn: "Dua'",
+        study_dua_btn: "Dua'a",
         study_clockonly_btn: "Clock-only",
         study_set_focus: "Focus (min)",
         study_set_break: "Break (min)",
@@ -65,7 +65,6 @@ const ASM_I18N = {
         study_set_chime_sound: "Chime Sound",
         study_set_chime: "Play soft chime at prayer & timer end",
         study_set_autobreak: "Auto-start break when focus ends",
-        study_set_wakelock: "Keep screen awake while studying",
         study_set_show_prayers: "Show Milan prayer timings bar",
         study_set_extra_dim: "Extra dim after 45s idle",
         study_set_extra_dim_level: "Extra dim amount",
@@ -123,8 +122,8 @@ const ASM_I18N = {
         adhkar_morning: "Morning",
         adhkar_evening: "Evening",
         adhkar_reset: "Reset Counters",
-        adhkar_open_full: "Open Full Adhkar & Duas Page →",
-        dua_exams_intro: "Authentic Duas from the Quran and Sunnah for beneficial knowledge, clarity, ease, and calm before studying or taking exams.",
+        adhkar_open_full: "Open Full Adhkar & Dua'as Page →",
+        dua_exams_intro: "Authentic Dua'as from the Quran and Sunnah for beneficial knowledge, clarity, ease, and calm before studying or taking exams.",
 
         about_heading: "About Us",
         mission_heading: "Our Mission",
@@ -388,7 +387,7 @@ const ASM_I18N = {
         jumuah_sunnah_siwak: "<strong>Siwak (سواك):</strong> Using the miswak to clean your teeth.",
         jumuah_sunnah_kahf: "<strong>Surah Al-Kahf (سورة الكهف):</strong> Reciting Surah Al-Kahf during the day or the night before.",
         jumuah_sunnah_salawat: "<strong>Prayer on the Prophet (الصلاة على النبي ﷺ):</strong> Sending abundant blessings upon the Prophet Muhammad (PBUH).",
-        jumuah_sunnah_dua: "<strong>Dua (الدعاء):</strong> Making earnest supplications, especially during the 'hour of acceptance'.",
+        jumuah_sunnah_dua: "<strong>Dua'a (الدعاء):</strong> Making earnest supplications, especially during the 'hour of acceptance'.",
 
         // Map Section on Jumu'ah Page
         map_badge: "Campus & Milan Guide",
@@ -568,7 +567,7 @@ const ASM_I18N = {
         study_panel_title: "Modalità Studio",
         study_settings: "Impostazioni",
         study_fullscreen: "Schermo Intero",
-        study_dua_btn: "Dua'",
+        study_dua_btn: "Dua'a",
         study_clockonly_btn: "Solo orologio",
         study_set_focus: "Studio (min)",
         study_set_break: "Pausa (min)",
@@ -577,7 +576,6 @@ const ASM_I18N = {
         study_set_chime_sound: "Suono Avviso",
         study_set_chime: "Suono dolce alla preghiera e fine timer",
         study_set_autobreak: "Avvia automaticamente la pausa a fine studio",
-        study_set_wakelock: "Mantieni schermo attivo durante lo studio",
         study_set_show_prayers: "Mostra barra orari preghiere di Milano",
         study_set_extra_dim: "Attenua dopo 45 s di inattivitÃ ",
         study_set_extra_dim_level: "Livello di attenuazione",
@@ -636,7 +634,7 @@ const ASM_I18N = {
         adhkar_evening: "Sera",
         adhkar_reset: "Azzera Contatori",
         adhkar_open_full: "Apri la Pagina Completa degli Adhkar →",
-        dua_exams_intro: "Dua autentiche dal Corano e dalla Sunnah per conoscenza utile, chiarezza, facilità e serenità prima di studiare o sostenere un esame.",
+        dua_exams_intro: "Dua'a autentiche dal Corano e dalla Sunnah per conoscenza utile, chiarezza, facilità e serenità prima di studiare o sostenere un esame.",
 
         about_heading: "Chi Siamo",
         mission_heading: "La Nostra Missione",
@@ -900,7 +898,7 @@ const ASM_I18N = {
         jumuah_sunnah_siwak: "<strong>Siwak (سواك):</strong> Usare il miswak o spazzolino per pulire i denti.",
         jumuah_sunnah_kahf: "<strong>Sura Al-Kahf (سورة الكهف):</strong> Recitare la Sura Al-Kahf durante il giorno o la notte precedente.",
         jumuah_sunnah_salawat: "<strong>Preghiera sul Profeta (الصلاة على النبي ﷺ):</strong> Inviare copiose benedizioni sul Profeta Muhammad (pace e benedizioni su di lui).",
-        jumuah_sunnah_dua: "<strong>Dua (الدعاء):</strong> Invocare intensamente Allah, in particolare durante l'ora in cui le suppliche vengono esaudite.",
+        jumuah_sunnah_dua: "<strong>Dua'a (الدعاء):</strong> Invocare intensamente Allah, in particolare durante l'ora in cui le suppliche vengono esaudite.",
 
         // Map Section on Jumu'ah Page
         map_badge: "Guida Campus e Milano",
@@ -2173,7 +2171,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Dua for Mental Clarity & Academic Success
         {
             surah: 20, ayah: "25-28",
-            theme: "📖 Dua for Clarity & Ease",
+            theme: "📖 Dua'a for Clarity & Ease",
             surahName: "Taha",
             arabic: "رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي ۝ وَاحْلُلْ عُقْدَةً مِّن لِّسَانِي ۝ يَفْقَهُوا قَوْلِي",
             english: "My Lord, expand for me my chest [with assurance], and ease for me my task, and untie the knot from my tongue that they may understand my speech.",
@@ -3882,13 +3880,17 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } catch (e) { }
 
-        const STUDY_FONTS = ['modern', 'outfit', 'digital', 'serif', 'rounded'];
-        const STUDY_SIZES = ['normal', 'large', 'xl'];
+        const STUDY_FONTS = ['modern', 'outfit', 'space', 'digital', 'serif', 'rounded'];
+        const STUDY_SIZES = ['small', 'normal', 'large'];
         const STUDY_LONG_EVERY = [0, 3, 4, 5, 6];
-        let studySettings = { focusMin: 25, breakMin: 5, warnMin: 5, chime: true, chimeSound: 'triad', autoBreak: false, wakeLock: true, showPrayers: true, extraDim: false, extraDimLevel: 28, longBreakMin: 15, longEvery: 4, clockFont: 'modern', clockSize: 'normal', theme: 'teal' };
+        let studySettings = { focusMin: 25, breakMin: 5, warnMin: 5, chime: true, chimeSound: 'triad', autoBreak: false, showPrayers: true, extraDim: false, extraDimLevel: 28, longBreakMin: 15, longEvery: 4, clockFont: 'modern', clockSize: 'large', clockSizeVersion: 2, theme: 'teal' };
         try {
             const saved = JSON.parse(localStorage.getItem('asm_study_settings') || '{}');
             if (saved && typeof saved === 'object') {
+                const legacyClockSizes = { normal: 'large', large: 'normal', xl: 'large' };
+                const savedClockSize = saved.clockSizeVersion === 2
+                    ? saved.clockSize
+                    : (legacyClockSizes[saved.clockSize] || 'large');
                 studySettings = {
                     focusMin: Math.min(120, Math.max(5, parseInt(saved.focusMin, 10) || 25)),
                     breakMin: Math.min(45, Math.max(1, parseInt(saved.breakMin, 10) || 5)),
@@ -3896,14 +3898,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     chime: saved.chime !== false,
                     chimeSound: ['triad', 'bell', 'crystal', 'harp'].includes(saved.chimeSound) ? saved.chimeSound : 'triad',
                     autoBreak: saved.autoBreak === true,
-                    wakeLock: saved.wakeLock !== false,
                     showPrayers: saved.showPrayers !== false,
                     extraDim: saved.extraDim === true,
                     extraDimLevel: Math.min(65, Math.max(10, parseInt(saved.extraDimLevel, 10) || 28)),
                     longBreakMin: Math.min(45, Math.max(10, parseInt(saved.longBreakMin, 10) || 15)),
                     longEvery: STUDY_LONG_EVERY.includes(parseInt(saved.longEvery, 10)) ? parseInt(saved.longEvery, 10) : 4,
                     clockFont: STUDY_FONTS.includes(saved.clockFont) ? saved.clockFont : 'modern',
-                    clockSize: STUDY_SIZES.includes(saved.clockSize) ? saved.clockSize : 'normal',
+                    clockSize: STUDY_SIZES.includes(savedClockSize) ? savedClockSize : 'large',
+                    clockSizeVersion: 2,
                     theme: ['teal', 'emerald', 'indigo', 'warm', 'rose', 'oled'].includes(saved.theme) ? saved.theme : 'teal'
                 };
             }
@@ -3911,8 +3913,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let wakeLockSentinel = null;
         const syncWakeLock = async () => {
-            const panel = document.getElementById('study-mode-panel');
-            const shouldHold = Boolean(studySettings.wakeLock && window._studyModeActive && (pomoRunning || (panel && panel.classList.contains('study-fullscreen'))));
+            const shouldHold = Boolean(window._studyModeActive);
             if (shouldHold) {
                 if (!wakeLockSentinel && 'wakeLock' in navigator && document.visibilityState === 'visible') {
                     try {
@@ -3967,6 +3968,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (panel) {
                 panel.setAttribute('data-desk-theme', studySettings.theme);
                 panel.setAttribute('data-extra-dim', studySettings.extraDim ? '1' : '0');
+                panel.setAttribute('data-show-prayers', studySettings.showPrayers ? '1' : '0');
                 panel.style.setProperty('--study-dim-brightness', String(1 - studySettings.extraDimLevel / 100));
             }
             const fIn = document.getElementById('study-set-focus-min');
@@ -3976,7 +3978,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const csIn = document.getElementById('study-set-chime-sound');
             const cIn = document.getElementById('study-set-chime');
             const abIn = document.getElementById('study-set-autobreak');
-            const wlIn = document.getElementById('study-set-wakelock');
             const spIn = document.getElementById('study-set-show-prayers');
             const edIn = document.getElementById('study-set-extra-dim');
             const edLevelIn = document.getElementById('study-set-extra-dim-level');
@@ -3988,7 +3989,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (csIn) csIn.value = studySettings.chimeSound;
             if (cIn) cIn.checked = studySettings.chime;
             if (abIn) abIn.checked = studySettings.autoBreak;
-            if (wlIn) wlIn.checked = studySettings.wakeLock;
             if (spIn) spIn.checked = studySettings.showPrayers;
             if (edIn) edIn.checked = studySettings.extraDim;
             if (edLevelIn) edLevelIn.value = String(studySettings.extraDimLevel);
@@ -4140,6 +4140,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const alertEl = document.getElementById('study-prayer-alert');
             const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
             const active = Boolean(window._studyModeActive);
+            if (panel) panel.setAttribute('data-show-prayers', studySettings.showPrayers ? '1' : '0');
             syncClockOnlyIdleForTimerState();
 
             if (btn) {
@@ -4417,7 +4418,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (isMidSession && pendingSwitchTarget !== presetBtn) {
                     pendingSwitchTarget = presetBtn;
                     if (pendingSwitchTimer) clearTimeout(pendingSwitchTimer);
-                    pendingSwitchTimer = setTimeout(() => { pendingSwitchTarget = null; }, 4000);
                     if (alertEl) {
                         const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
                         alertEl.dataset.pomoComplete = '1';
@@ -4425,6 +4425,20 @@ document.addEventListener('DOMContentLoaded', () => {
                             ? '⏳ Timer attivo — premi di nuovo entro 4s per cambiare modalità e resettare.'
                             : '⏳ Timer active — tap again within 4s to switch mode & reset counter.';
                         alertEl.classList.remove('hidden');
+                        const promptText = alertEl.textContent;
+                        pendingSwitchTimer = setTimeout(() => {
+                            pendingSwitchTarget = null;
+                            if (alertEl.textContent === promptText) {
+                                delete alertEl.dataset.pomoComplete;
+                                alertEl.classList.add('hidden');
+                            }
+                            pendingSwitchTimer = null;
+                        }, 4000);
+                    } else {
+                        pendingSwitchTimer = setTimeout(() => {
+                            pendingSwitchTarget = null;
+                            pendingSwitchTimer = null;
+                        }, 4000);
                     }
                     return;
                 }
@@ -4728,14 +4742,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const csVal = document.getElementById('study-set-chime-sound')?.value || 'triad';
             const cVal = Boolean(document.getElementById('study-set-chime')?.checked);
             const abVal = Boolean(document.getElementById('study-set-autobreak')?.checked);
-            const wlVal = Boolean(document.getElementById('study-set-wakelock')?.checked);
             const spVal = Boolean(document.getElementById('study-set-show-prayers')?.checked);
             const edVal = Boolean(document.getElementById('study-set-extra-dim')?.checked);
             const edLevelVal = parseInt(document.getElementById('study-set-extra-dim-level')?.value, 10);
             const lbVal = parseInt(document.getElementById('study-set-longbreak-min')?.value, 10) || 15;
             const leVal = parseInt(document.getElementById('study-set-longbreak-every')?.value, 10);
             const fontVal = document.getElementById('study-set-font')?.value || 'modern';
-            const sizeVal = document.getElementById('study-set-size')?.value || 'normal';
+            const sizeVal = document.getElementById('study-set-size')?.value || 'large';
 
             studySettings = {
                 focusMin: Math.min(120, Math.max(5, fVal)),
@@ -4744,14 +4757,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 chime: cVal,
                 chimeSound: ['triad', 'bell', 'crystal', 'harp'].includes(csVal) ? csVal : 'triad',
                 autoBreak: abVal,
-                wakeLock: wlVal,
                 showPrayers: spVal,
                 extraDim: edVal,
                 extraDimLevel: Math.min(65, Math.max(10, edLevelVal || 28)),
                 longBreakMin: Math.min(45, Math.max(10, lbVal)),
                 longEvery: STUDY_LONG_EVERY.includes(leVal) ? leVal : 4,
                 clockFont: STUDY_FONTS.includes(fontVal) ? fontVal : 'modern',
-                clockSize: STUDY_SIZES.includes(sizeVal) ? sizeVal : 'normal',
+                clockSize: STUDY_SIZES.includes(sizeVal) ? sizeVal : 'large',
+                clockSizeVersion: 2,
                 theme: ['teal', 'emerald', 'indigo', 'warm', 'rose', 'oled'].includes(tVal) ? tVal : 'teal'
             };
             try { localStorage.setItem('asm_study_settings', JSON.stringify(studySettings)); } catch (e) { }
