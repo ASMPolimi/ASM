@@ -66,7 +66,8 @@ const ASM_I18N = {
         study_set_autobreak: "Auto-start break when focus ends",
         study_set_wakelock: "Keep screen awake while studying",
         study_set_show_prayers: "Show Milan prayer timings bar",
-        study_set_extra_dim: "Extra dim full-screen desk",
+        study_set_extra_dim: "Extra dim after 45s idle",
+        study_set_extra_dim_level: "Extra dim amount",
         study_set_longbreak: "Long Break (min)",
         study_set_longevery: "Long Break After",
         study_set_font: "Clock Font",
@@ -576,7 +577,8 @@ const ASM_I18N = {
         study_set_autobreak: "Avvia automaticamente la pausa a fine studio",
         study_set_wakelock: "Mantieni schermo attivo durante lo studio",
         study_set_show_prayers: "Mostra barra orari preghiere di Milano",
-        study_set_extra_dim: "Schermo intero extra attenuato",
+        study_set_extra_dim: "Attenua dopo 45 s di inattivitÃ ",
+        study_set_extra_dim_level: "Livello di attenuazione",
         study_set_longbreak: "Pausa Lunga (min)",
         study_set_longevery: "Pausa Lunga Dopo",
         study_set_font: "Carattere Orologio",
@@ -3872,7 +3874,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const STUDY_FONTS = ['modern', 'outfit', 'digital', 'serif', 'rounded'];
         const STUDY_SIZES = ['normal', 'large', 'xl'];
         const STUDY_LONG_EVERY = [0, 3, 4, 5, 6];
-        let studySettings = { focusMin: 25, breakMin: 5, warnMin: 5, chime: true, chimeSound: 'triad', autoBreak: false, wakeLock: true, showPrayers: true, extraDim: false, longBreakMin: 15, longEvery: 4, clockFont: 'modern', clockSize: 'normal', theme: 'teal' };
+        let studySettings = { focusMin: 25, breakMin: 5, warnMin: 5, chime: true, chimeSound: 'triad', autoBreak: false, wakeLock: true, showPrayers: true, extraDim: false, extraDimLevel: 28, longBreakMin: 15, longEvery: 4, clockFont: 'modern', clockSize: 'normal', theme: 'teal' };
         try {
             const saved = JSON.parse(localStorage.getItem('asm_study_settings') || '{}');
             if (saved && typeof saved === 'object') {
@@ -3886,6 +3888,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     wakeLock: saved.wakeLock !== false,
                     showPrayers: saved.showPrayers !== false,
                     extraDim: saved.extraDim === true,
+                    extraDimLevel: Math.min(65, Math.max(10, parseInt(saved.extraDimLevel, 10) || 28)),
                     longBreakMin: Math.min(45, Math.max(10, parseInt(saved.longBreakMin, 10) || 15)),
                     longEvery: STUDY_LONG_EVERY.includes(parseInt(saved.longEvery, 10)) ? parseInt(saved.longEvery, 10) : 4,
                     clockFont: STUDY_FONTS.includes(saved.clockFont) ? saved.clockFont : 'modern',
@@ -3955,6 +3958,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (panel) {
                 panel.setAttribute('data-desk-theme', studySettings.theme);
                 panel.setAttribute('data-extra-dim', studySettings.extraDim ? '1' : '0');
+                panel.style.setProperty('--study-dim-brightness', String(1 - studySettings.extraDimLevel / 100));
             }
             const fIn = document.getElementById('study-set-focus-min');
             const bIn = document.getElementById('study-set-break-min');
@@ -3966,6 +3970,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const wlIn = document.getElementById('study-set-wakelock');
             const spIn = document.getElementById('study-set-show-prayers');
             const edIn = document.getElementById('study-set-extra-dim');
+            const edLevelIn = document.getElementById('study-set-extra-dim-level');
+            const edLevelOut = document.getElementById('study-set-extra-dim-level-value');
             if (fIn) fIn.value = String(studySettings.focusMin);
             if (bIn) bIn.value = String(studySettings.breakMin);
             if (wIn) wIn.value = String(studySettings.warnMin);
@@ -3976,6 +3982,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (wlIn) wlIn.checked = studySettings.wakeLock;
             if (spIn) spIn.checked = studySettings.showPrayers;
             if (edIn) edIn.checked = studySettings.extraDim;
+            if (edLevelIn) edLevelIn.value = String(studySettings.extraDimLevel);
+            if (edLevelOut) edLevelOut.textContent = `${studySettings.extraDimLevel}%`;
             const lbIn = document.getElementById('study-set-longbreak-min');
             const leIn = document.getElementById('study-set-longbreak-every');
             const fontIn = document.getElementById('study-set-font');
@@ -4121,6 +4129,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const startBtn = document.getElementById('study-pomo-start-btn');
             const sessionsEl = document.getElementById('study-sessions-count');
             const nextPrayerPreviewEl = document.getElementById('study-next-prayer-preview');
+            const clockOnlyPrayerPreviewEl = document.getElementById('study-clockonly-prayer-preview');
             const alertEl = document.getElementById('study-prayer-alert');
             const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
             const active = Boolean(window._studyModeActive);
@@ -4178,16 +4187,21 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             let titleStr = 'ASM Polimi';
+            let nextPrayerPreviewText = '';
+            if (pInfo) {
+                const prayerName = pInfo.exactPrayer ? pInfo.exactPrayer.name : pInfo.name;
+                const remaining = pInfo.exactPrayer ? (isIt ? 'Adesso' : 'Now') : pInfo.countdownStr;
+                nextPrayerPreviewText = isIt
+                    ? `Prossima preghiera: ${prayerName} · ${remaining}`
+                    : `Next prayer: ${prayerName} · ${remaining}`;
+            } else {
+                nextPrayerPreviewText = isIt ? 'Prossima preghiera: --' : 'Next prayer: --';
+            }
             if (nextPrayerPreviewEl) {
-                if (pInfo) {
-                    const prayerName = pInfo.exactPrayer ? pInfo.exactPrayer.name : pInfo.name;
-                    const remaining = pInfo.exactPrayer ? (isIt ? 'Adesso' : 'Now') : pInfo.countdownStr;
-                    nextPrayerPreviewEl.textContent = isIt
-                        ? `Prossima preghiera: ${prayerName} · ${remaining}`
-                        : `Next prayer: ${prayerName} · ${remaining}`;
-                } else {
-                    nextPrayerPreviewEl.textContent = isIt ? 'Prossima preghiera: --' : 'Next prayer: --';
-                }
+                nextPrayerPreviewEl.textContent = nextPrayerPreviewText;
+            }
+            if (clockOnlyPrayerPreviewEl) {
+                clockOnlyPrayerPreviewEl.textContent = nextPrayerPreviewText;
             }
             if (pInfo && pInfo.exactPrayer) {
                 const chimeKey = new Date().toISOString().slice(0, 10) + '_adhan_' + pInfo.exactPrayer.name;
@@ -4425,6 +4439,22 @@ document.addEventListener('DOMContentLoaded', () => {
         let clockOnlyIdleTimer = null;
         let clockOnlyControlsTimer = null;
         let clockOnlyControlsFadeTimer = null;
+        let extraDimIdleTimer = null;
+        const clearExtraDimIdleTimer = () => {
+            if (extraDimIdleTimer) { clearTimeout(extraDimIdleTimer); extraDimIdleTimer = null; }
+            document.getElementById('study-mode-panel')?.removeAttribute('data-extra-dim-active');
+        };
+        const scheduleExtraDim = () => {
+            clearExtraDimIdleTimer();
+            const panel = document.getElementById('study-mode-panel');
+            if (!panel || !panel.classList.contains('study-fullscreen') || !studySettings.extraDim) return;
+            extraDimIdleTimer = setTimeout(() => {
+                if (panel.classList.contains('study-fullscreen') && studySettings.extraDim) {
+                    panel.setAttribute('data-extra-dim-active', '1');
+                }
+                extraDimIdleTimer = null;
+            }, 45000);
+        };
         const scheduleClockOnlyIdle = () => {
             if (clockOnlyIdleTimer) { clearTimeout(clockOnlyIdleTimer); clockOnlyIdleTimer = null; }
             const panel = document.getElementById('study-mode-panel');
@@ -4468,9 +4498,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 }, 260);
             }, 3500);
         };
-        ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(evt => {
-            document.getElementById('study-mode-panel')?.addEventListener(evt, () => {
+        ['pointerdown', 'pointermove', 'touchstart', 'keydown', 'click'].forEach(evt => {
+            document.addEventListener(evt, () => {
                 const p = document.getElementById('study-mode-panel');
+                if (p && p.classList.contains('study-fullscreen')) scheduleExtraDim();
                 if (p && p.classList.contains('study-clock-only')) {
                     revealClockOnlyControls();
                 } else if (p && p.classList.contains('study-fullscreen')) {
@@ -4547,6 +4578,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const fsBtn = document.getElementById('study-fullscreen-btn');
             if (!panel) return;
             panel.classList.toggle('study-fullscreen', enabled);
+            if (enabled) scheduleExtraDim();
+            else clearExtraDimIdleTimer();
             if (!enabled) {
                 setClockOnly(false);
                 if (clockOnlyIdleTimer) { clearTimeout(clockOnlyIdleTimer); clockOnlyIdleTimer = null; }
@@ -4617,6 +4650,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const wlVal = Boolean(document.getElementById('study-set-wakelock')?.checked);
             const spVal = Boolean(document.getElementById('study-set-show-prayers')?.checked);
             const edVal = Boolean(document.getElementById('study-set-extra-dim')?.checked);
+            const edLevelVal = parseInt(document.getElementById('study-set-extra-dim-level')?.value, 10);
             const lbVal = parseInt(document.getElementById('study-set-longbreak-min')?.value, 10) || 15;
             const leVal = parseInt(document.getElementById('study-set-longbreak-every')?.value, 10);
             const fontVal = document.getElementById('study-set-font')?.value || 'modern';
@@ -4632,6 +4666,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 wakeLock: wlVal,
                 showPrayers: spVal,
                 extraDim: edVal,
+                extraDimLevel: Math.min(65, Math.max(10, edLevelVal || 28)),
                 longBreakMin: Math.min(45, Math.max(10, lbVal)),
                 longEvery: STUDY_LONG_EVERY.includes(leVal) ? leVal : 4,
                 clockFont: STUDY_FONTS.includes(fontVal) ? fontVal : 'modern',
@@ -4640,6 +4675,7 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             try { localStorage.setItem('asm_study_settings', JSON.stringify(studySettings)); } catch (e) { }
             applyStudySettingsToDOM();
+            scheduleExtraDim();
             if (!pomoRunning) {
                 pomoDurationSec = (pomoType === 'break' ? (pomoIsLong ? studySettings.longBreakMin : studySettings.breakMin) : studySettings.focusMin) * 60;
                 pomoRemainingSec = pomoDurationSec;
@@ -4653,6 +4689,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('#study-settings-drawer input, #study-settings-drawer select').forEach(control => {
             control.addEventListener('change', saveStudySettings);
         });
+        document.getElementById('study-set-extra-dim-level')?.addEventListener('input', saveStudySettings);
 
         document.addEventListener('fullscreenchange', () => {
             const panel = document.getElementById('study-mode-panel');

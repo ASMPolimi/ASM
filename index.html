@@ -808,7 +808,11 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!">
                                 </label>
                                 <label class="study-setting-toggle">
                                     <input type="checkbox" id="study-set-extra-dim">
-                                    <span data-i18n="study_set_extra_dim">Extra dim full-screen desk</span>
+                                    <span data-i18n="study_set_extra_dim">Extra dim after 45s idle</span>
+                                </label>
+                                <label class="study-setting-field study-dim-level-field">
+                                    <span><span data-i18n="study_set_extra_dim_level">Extra dim amount</span> <output id="study-set-extra-dim-level-value">28%</output></span>
+                                    <input type="range" id="study-set-extra-dim-level" min="10" max="65" step="1" value="28">
                                 </label>
                             </div>
                         </div>
@@ -862,6 +866,7 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!">
 
                 <div id="study-prayers-minibar" class="study-prayers-minibar" aria-label="Today's Milan Prayer Times">
                 </div>
+                <div id="study-clockonly-prayer-preview" class="study-clockonly-prayer-preview" aria-live="polite"></div>
 
                 <details class="study-history">
                     <summary>
