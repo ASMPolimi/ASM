@@ -4120,6 +4120,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const displayEl = document.getElementById('study-pomo-display');
             const startBtn = document.getElementById('study-pomo-start-btn');
             const sessionsEl = document.getElementById('study-sessions-count');
+            const nextPrayerPreviewEl = document.getElementById('study-next-prayer-preview');
             const alertEl = document.getElementById('study-prayer-alert');
             const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
             const active = Boolean(window._studyModeActive);
@@ -4177,6 +4178,17 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             let titleStr = 'ASM Polimi';
+            if (nextPrayerPreviewEl) {
+                if (pInfo) {
+                    const prayerName = pInfo.exactPrayer ? pInfo.exactPrayer.name : pInfo.name;
+                    const remaining = pInfo.exactPrayer ? (isIt ? 'Adesso' : 'Now') : pInfo.countdownStr;
+                    nextPrayerPreviewEl.textContent = isIt
+                        ? `Prossima preghiera: ${prayerName} · ${remaining}`
+                        : `Next prayer: ${prayerName} · ${remaining}`;
+                } else {
+                    nextPrayerPreviewEl.textContent = isIt ? 'Prossima preghiera: --' : 'Next prayer: --';
+                }
+            }
             if (pInfo && pInfo.exactPrayer) {
                 const chimeKey = new Date().toISOString().slice(0, 10) + '_adhan_' + pInfo.exactPrayer.name;
                 titleStr = isIt
@@ -4546,7 +4558,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
             if (fsBtn) {
                 fsBtn.innerHTML = enabled
-                    ? (isIt ? '✕ Esci' : '✕ Exit Full Screen')
+                    ? (isIt ? '✕ Esci' : '✕ Exit')
                     : (isIt ? '⛶ Schermo Intero' : '⛶ Full Screen');
             }
             if (enabled) {
