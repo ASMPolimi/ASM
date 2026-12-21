@@ -1605,6 +1605,10 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
     -webkit-tap-highlight-color: transparent;
 }
 
+.study-mode-panel.study-fullscreen[data-extra-dim="1"] {
+    filter: brightness(0.72);
+}
+
 .study-mode-panel.study-fullscreen input,
 .study-mode-panel.study-fullscreen textarea {
     user-select: text;
@@ -1797,6 +1801,15 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
     opacity: 0;
     transition: opacity 0.25s ease;
 }
+.study-mode-panel.study-fullscreen.study-clock-only.study-clock-controls-fading .study-pomo-controls {
+    position: fixed;
+    z-index: 100001;
+    left: 50%;
+    bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+    transform: translateX(-50%);
+}
 @keyframes study-clock-controls-in {
     from { opacity: 0; }
     to { opacity: 1; }
@@ -1806,12 +1819,8 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
     gap: 1.75rem;
 }
 .study-mode-panel.study-fullscreen.study-clock-only .study-pomo-clock {
-    cursor: pointer;
+    cursor: default;
     user-select: none;
-    transition: transform 0.15s ease, opacity 0.2s ease;
-}
-.study-mode-panel.study-fullscreen.study-clock-only .study-pomo-clock:hover {
-    transform: scale(1.02);
 }
 .study-clockonly-exit {
     position: fixed;
@@ -2044,22 +2053,8 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
     transition: width 1.05s linear, background 0.3s ease, box-shadow 0.3s ease;
 }
 
-.study-pomo-progress-fill::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    width: 42%;
-    transform: translateX(-120%);
-    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.65), transparent);
-    pointer-events: none;
-}
-
 .study-pomo-progress-fill.is-running {
     box-shadow: 0 0 18px rgba(251, 191, 36, 0.55);
-}
-
-.study-pomo-progress-fill.is-running::after {
-    animation: study-progress-sheen 1.8s ease-in-out infinite;
 }
 
 .study-pomo-progress-fill.is-break {
@@ -2071,17 +2066,9 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
     box-shadow: 0 0 18px rgba(52, 211, 153, 0.55);
 }
 
-@keyframes study-progress-sheen {
-    0% { transform: translateX(-120%); }
-    100% { transform: translateX(260%); }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .study-pomo-progress-fill {
         transition: none;
-    }
-    .study-pomo-progress-fill.is-running::after {
-        animation: none;
     }
     .study-mode-panel.study-fullscreen.study-clock-only.study-clock-controls-visible .study-pomo-controls,
     .study-mode-panel.study-fullscreen.study-clock-only.study-clock-controls-visible .study-clockonly-exit,

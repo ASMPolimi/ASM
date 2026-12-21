@@ -66,6 +66,7 @@ const ASM_I18N = {
         study_set_autobreak: "Auto-start break when focus ends",
         study_set_wakelock: "Keep screen awake while studying",
         study_set_show_prayers: "Show Milan prayer timings bar",
+        study_set_extra_dim: "Extra dim full-screen desk",
         study_set_longbreak: "Long Break (min)",
         study_set_longevery: "Long Break After",
         study_set_font: "Clock Font",
@@ -575,6 +576,7 @@ const ASM_I18N = {
         study_set_autobreak: "Avvia automaticamente la pausa a fine studio",
         study_set_wakelock: "Mantieni schermo attivo durante lo studio",
         study_set_show_prayers: "Mostra barra orari preghiere di Milano",
+        study_set_extra_dim: "Schermo intero extra attenuato",
         study_set_longbreak: "Pausa Lunga (min)",
         study_set_longevery: "Pausa Lunga Dopo",
         study_set_font: "Carattere Orologio",
@@ -3870,7 +3872,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const STUDY_FONTS = ['modern', 'outfit', 'digital', 'serif', 'rounded'];
         const STUDY_SIZES = ['normal', 'large', 'xl'];
         const STUDY_LONG_EVERY = [0, 3, 4, 5, 6];
-        let studySettings = { focusMin: 25, breakMin: 5, warnMin: 5, chime: true, chimeSound: 'triad', autoBreak: false, wakeLock: true, showPrayers: true, longBreakMin: 15, longEvery: 4, clockFont: 'modern', clockSize: 'normal', theme: 'teal' };
+        let studySettings = { focusMin: 25, breakMin: 5, warnMin: 5, chime: true, chimeSound: 'triad', autoBreak: false, wakeLock: true, showPrayers: true, extraDim: false, longBreakMin: 15, longEvery: 4, clockFont: 'modern', clockSize: 'normal', theme: 'teal' };
         try {
             const saved = JSON.parse(localStorage.getItem('asm_study_settings') || '{}');
             if (saved && typeof saved === 'object') {
@@ -3883,6 +3885,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     autoBreak: saved.autoBreak === true,
                     wakeLock: saved.wakeLock !== false,
                     showPrayers: saved.showPrayers !== false,
+                    extraDim: saved.extraDim === true,
                     longBreakMin: Math.min(45, Math.max(10, parseInt(saved.longBreakMin, 10) || 15)),
                     longEvery: STUDY_LONG_EVERY.includes(parseInt(saved.longEvery, 10)) ? parseInt(saved.longEvery, 10) : 4,
                     clockFont: STUDY_FONTS.includes(saved.clockFont) ? saved.clockFont : 'modern',
@@ -3949,7 +3952,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const applyStudySettingsToDOM = () => {
             const panel = document.getElementById('study-mode-panel');
-            if (panel) panel.setAttribute('data-desk-theme', studySettings.theme);
+            if (panel) {
+                panel.setAttribute('data-desk-theme', studySettings.theme);
+                panel.setAttribute('data-extra-dim', studySettings.extraDim ? '1' : '0');
+            }
             const fIn = document.getElementById('study-set-focus-min');
             const bIn = document.getElementById('study-set-break-min');
             const wIn = document.getElementById('study-set-warn-min');
@@ -3959,6 +3965,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const abIn = document.getElementById('study-set-autobreak');
             const wlIn = document.getElementById('study-set-wakelock');
             const spIn = document.getElementById('study-set-show-prayers');
+            const edIn = document.getElementById('study-set-extra-dim');
             if (fIn) fIn.value = String(studySettings.focusMin);
             if (bIn) bIn.value = String(studySettings.breakMin);
             if (wIn) wIn.value = String(studySettings.warnMin);
@@ -3968,6 +3975,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (abIn) abIn.checked = studySettings.autoBreak;
             if (wlIn) wlIn.checked = studySettings.wakeLock;
             if (spIn) spIn.checked = studySettings.showPrayers;
+            if (edIn) edIn.checked = studySettings.extraDim;
             const lbIn = document.getElementById('study-set-longbreak-min');
             const leIn = document.getElementById('study-set-longbreak-every');
             const fontIn = document.getElementById('study-set-font');
@@ -4112,7 +4120,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const displayEl = document.getElementById('study-pomo-display');
             const startBtn = document.getElementById('study-pomo-start-btn');
             const sessionsEl = document.getElementById('study-sessions-count');
-            const tabPreviewEl = document.getElementById('study-tab-preview');
             const alertEl = document.getElementById('study-prayer-alert');
             const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
             const active = Boolean(window._studyModeActive);
@@ -4211,10 +4218,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             document.title = titleStr;
-            if (tabPreviewEl) {
-                tabPreviewEl.textContent = `💻 ${titleStr}`;
-            }
-
             // Render Live 5-Prayer Milan Mini-Bar
             const miniBar = document.getElementById('study-prayers-minibar');
             if (miniBar) {
@@ -4526,13 +4529,6 @@ document.addEventListener('DOMContentLoaded', () => {
             setClockOnly(true);
         });
         document.getElementById('study-clockonly-exit')?.addEventListener('click', () => setClockOnly(false));
-        document.getElementById('study-pomo-display')?.addEventListener('click', () => {
-            const panel = document.getElementById('study-mode-panel');
-            if (panel && panel.classList.contains('study-clock-only')) {
-                document.getElementById('study-pomo-start-btn')?.click();
-            }
-        });
-
         // Full-Screen Study Desk Toggle
         const setStudyFullscreen = (enabled) => {
             const panel = document.getElementById('study-mode-panel');
@@ -4608,6 +4604,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const abVal = Boolean(document.getElementById('study-set-autobreak')?.checked);
             const wlVal = Boolean(document.getElementById('study-set-wakelock')?.checked);
             const spVal = Boolean(document.getElementById('study-set-show-prayers')?.checked);
+            const edVal = Boolean(document.getElementById('study-set-extra-dim')?.checked);
             const lbVal = parseInt(document.getElementById('study-set-longbreak-min')?.value, 10) || 15;
             const leVal = parseInt(document.getElementById('study-set-longbreak-every')?.value, 10);
             const fontVal = document.getElementById('study-set-font')?.value || 'modern';
@@ -4622,6 +4619,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 autoBreak: abVal,
                 wakeLock: wlVal,
                 showPrayers: spVal,
+                extraDim: edVal,
                 longBreakMin: Math.min(45, Math.max(10, lbVal)),
                 longEvery: STUDY_LONG_EVERY.includes(leVal) ? leVal : 4,
                 clockFont: STUDY_FONTS.includes(fontVal) ? fontVal : 'modern',
