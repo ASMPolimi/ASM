@@ -203,7 +203,13 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                 <div class="study-panel-header">
                     <div class="study-panel-title-group">
                         <span class="study-panel-badge">🍅 <span data-i18n="study_panel_title">Study Mode</span></span>
-                        <span class="study-panel-sessions" id="study-sessions-count">0 sessions today</span>
+                        <details class="study-history study-history-header">
+                            <summary><span class="study-panel-sessions" id="study-sessions-count">0 sessions today</span></summary>
+                            <div class="study-history-dropdown">
+                                <div id="study-history-summary" class="study-history-weekly">7 days: 0 sessions · 0m</div>
+                                <ol id="study-history-list" class="study-history-list"></ol>
+                            </div>
+                        </details>
                     </div>
                     <div class="study-panel-header-actions">
                         <a href="/adhkar?tab=exams" class="study-mini-btn" style="text-decoration: none;">🤲 <span
@@ -397,16 +403,8 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                             <div id="study-clockonly-prayer-preview" class="study-clockonly-prayer-preview"
                                 aria-live="polite"></div>
 
-                            <details class="study-history">
-                                <summary>
-                                    <span id="study-history-title">Session history</span>
-                                    <strong id="study-history-summary">7 days: 0 sessions · 0m</strong>
-                                </summary>
-                                <ol id="study-history-list" class="study-history-list"></ol>
-                            </details>
-
                             <div class="study-panel-footer">
-                                <span id="study-next-prayer-preview">Next prayer: --</span>
+                                <span id="study-next-prayer-preview">🕌 Next prayer: --</span>
                                 <span class="study-kbd-hint">⌨️ Space: Start/Pause &bull; R: Reset &bull; C: Clock-Only
                                     &bull; S: Settings</span>
                             </div>

@@ -1381,6 +1381,8 @@ body.dark-mode .study-mode-btn.active {
     align-items: center;
     flex-wrap: wrap;
     gap: 0.55rem;
+    position: relative;
+    position: relative;
 }
 
 .study-panel-badge {
@@ -1546,6 +1548,43 @@ body.dark-mode .study-mode-btn.active {
 .study-history-empty { list-style: none; opacity: 0.7; }
 body.dark-mode .study-history { background: rgba(15, 23, 42, 0.5); border-color: rgba(148, 163, 184, 0.25); }
 
+.study-history-header {
+    position: relative;
+    width: auto;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    overflow: visible;
+}
+
+.study-history-header > summary {
+    display: inline-flex;
+    padding: 0;
+}
+
+.study-history-header > summary::after { display: none; }
+
+.study-history-dropdown {
+    position: absolute;
+    top: calc(100% + 0.55rem);
+    left: 0;
+    z-index: 100003;
+    display: none;
+    width: min(340px, calc(100vw - 2rem));
+    padding: 0.75rem;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 14px;
+    background: #f8fafc;
+    color: #0f172a;
+    box-shadow: 0 16px 42px rgba(2, 6, 23, 0.28);
+}
+
+.study-history-header[open] .study-history-dropdown { display: block; }
+.study-history-weekly { font-size: 0.78rem; font-weight: 800; }
+.study-history-header .study-history-list { margin-top: 0.4rem; padding-left: 1.25rem; }
+body.dark-mode .study-history-dropdown { background: #0f172a; color: #e2e8f0; border-color: rgba(148, 163, 184, 0.3); }
+
 .study-panel-footer {
     margin-top: 1rem;
     padding-top: 0.7rem;
@@ -1676,6 +1715,12 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
     border-color: #fbbf24 !important;
 }
 
+.study-mode-panel.study-fullscreen[data-pomo-type="break"] .study-pomo-main-btn {
+    background: linear-gradient(90deg, #10b981 0%, #34d399 100%) !important;
+    color: #022c22 !important;
+    border-color: #34d399 !important;
+}
+
 .study-mode-panel.study-fullscreen .study-panel-footer {
     border-top-color: rgba(255, 255, 255, 0.16);
     color: rgba(248, 250, 252, 0.85);
@@ -1803,7 +1848,9 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
     z-index: 100000;
     left: 50%;
     bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
-    display: block;
+    display: block !important;
+    visibility: visible;
+    opacity: 1;
     width: max-content;
     max-width: calc(100vw - 2rem);
     padding: 0.45rem 0.85rem;

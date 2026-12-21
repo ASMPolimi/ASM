@@ -4076,8 +4076,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!summaryEl || !listEl) return;
 
             const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
-            const titleEl = document.getElementById('study-history-title');
-            if (titleEl) titleEl.textContent = isIt ? 'Cronologia sessioni' : 'Session history';
             const today = new Date();
             const weekStart = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6);
             const weekStartKey = studyDateKey(weekStart);
@@ -4133,6 +4131,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const alertEl = document.getElementById('study-prayer-alert');
             const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
             const active = Boolean(window._studyModeActive);
+            syncClockOnlyIdleForTimerState();
 
             if (btn) {
                 btn.classList.toggle('active', active);
@@ -4145,6 +4144,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
             if (panel) panel.classList.toggle('hidden', !active);
+            if (panel) panel.setAttribute('data-pomo-type', pomoType);
             if (displayEl) displayEl.textContent = fmtClock(pomoRemainingSec);
             const progFill = document.getElementById('study-pomo-progress-fill');
             if (progFill) {
@@ -4192,10 +4192,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 const prayerName = pInfo.exactPrayer ? pInfo.exactPrayer.name : pInfo.name;
                 const remaining = pInfo.exactPrayer ? (isIt ? 'Adesso' : 'Now') : pInfo.countdownStr;
                 nextPrayerPreviewText = isIt
-                    ? `Prossima preghiera: ${prayerName} · ${remaining}`
-                    : `Next prayer: ${prayerName} · ${remaining}`;
+                    ? `🕌 Prossima preghiera: ${prayerName} · ${remaining}`
+                    : `🕌 Next prayer: ${prayerName} · ${remaining}`;
             } else {
-                nextPrayerPreviewText = isIt ? 'Prossima preghiera: --' : 'Next prayer: --';
+                nextPrayerPreviewText = isIt ? '🕌 Prossima preghiera: --' : '🕌 Next prayer: --';
             }
             if (nextPrayerPreviewEl) {
                 nextPrayerPreviewEl.textContent = nextPrayerPreviewText;
@@ -4287,9 +4287,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const sessionMinutes = Math.max(1, Math.round(pomoDurationSec / 60));
                 completedMinutes += sessionMinutes;
                 recordStudyFocusSession(sessionMinutes);
-                if (longDue && !studySettings.autoBreak) {
+                if (!studySettings.autoBreak) {
                     pomoType = 'break';
-                    pomoIsLong = true;
+                    pomoIsLong = longDue;
                     pomoDurationSec = nextBreakMin * 60;
                     pomoRemainingSec = pomoDurationSec;
                     syncPresetActiveUI();
@@ -4328,7 +4328,21 @@ document.addEventListener('DOMContentLoaded', () => {
                     : '✨ Break finished! Ready for your next focus session?';
                 alertEl.classList.remove('hidden');
             }
+            if (pomoType === 'break' && pomoRemainingSec <= 0) {
+                pomoType = 'focus';
+                pomoIsLong = false;
+                pomoDurationSec = studySettings.focusMin * 60;
+                pomoRemainingSec = pomoDurationSec;
+                syncPresetActiveUI();
+                if (alertEl) {
+                    alertEl.dataset.pomoComplete = '1';
+                    alertEl.textContent = isIt
+                        ? '✨ Pausa terminata! Inizia la prossima sessione di studio quando vuoi.'
+                        : '✨ Break complete! Start your next focus session when you’re ready.';
+                }
+            }
             savePomoState();
+            syncStudyModeLiveUI();
         };
 
         const tickPomo = () => {
@@ -4466,7 +4480,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (p && p.classList.contains('study-fullscreen') && !drawerOpen && !strictOpen) {
                     setClockOnly(true);
                 }
-            }, 15000);
+            }, pomoRunning ? 15000 : 30000);
+        };
+        let lastClockOnlyPomoRunning = null;
+        const syncClockOnlyIdleForTimerState = () => {
+            if (lastClockOnlyPomoRunning === pomoRunning) return;
+            lastClockOnlyPomoRunning = pomoRunning;
+            scheduleClockOnlyIdle();
         };
         const setClockOnly = (on) => {
             const panel = document.getElementById('study-mode-panel');
@@ -4480,6 +4500,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (clockOnlyControlsFadeTimer) { clearTimeout(clockOnlyControlsFadeTimer); clockOnlyControlsFadeTimer = null; }
             if (!enable) scheduleClockOnlyIdle();
             else if (clockOnlyIdleTimer) { clearTimeout(clockOnlyIdleTimer); clockOnlyIdleTimer = null; }
+            if (enable) syncStudyModeLiveUI();
         };
         const revealClockOnlyControls = () => {
             const panel = document.getElementById('study-mode-panel');
@@ -4636,6 +4657,23 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('study-settings-btn')?.addEventListener('click', () => {
             const drawer = document.getElementById('study-settings-drawer');
             if (drawer) drawer.classList.toggle('hidden');
+        });
+
+        document.addEventListener('pointerdown', (event) => {
+            const drawer = document.getElementById('study-settings-drawer');
+            const settingsBtn = document.getElementById('study-settings-btn');
+            if (drawer && !drawer.classList.contains('hidden') &&
+                !drawer.contains(event.target) && !settingsBtn?.contains(event.target)) {
+                drawer.classList.add('hidden');
+            }
+        });
+        document.addEventListener('focusin', (event) => {
+            const drawer = document.getElementById('study-settings-drawer');
+            const settingsBtn = document.getElementById('study-settings-btn');
+            if (drawer && !drawer.classList.contains('hidden') &&
+                !drawer.contains(event.target) && !settingsBtn?.contains(event.target)) {
+                drawer.classList.add('hidden');
+            }
         });
 
         const saveStudySettings = () => {
