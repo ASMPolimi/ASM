@@ -3855,11 +3855,20 @@ document.addEventListener('DOMContentLoaded', () => {
         window._origDocumentTitle = window._origDocumentTitle || document.title;
         window._studyModeActive = localStorage.getItem('asm_study_mode') === '1';
 
-        const todayDateStr = new Date().toISOString().slice(0, 10);
-        const todaySessionsKey = 'asm_pomo_sessions_' + todayDateStr;
-        const todayMinutesKey = 'asm_pomo_minutes_' + todayDateStr;
-        let completedSessions = parseInt(localStorage.getItem(todaySessionsKey) || '0', 10) || 0;
-        let completedMinutes = parseInt(localStorage.getItem(todayMinutesKey) || '0', 10) || 0;
+        const studyDateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+        let todayDateStr;
+        let completedSessions = 0;
+        let completedMinutes = 0;
+        let cycleCount = 0;
+        const refreshStudyDay = () => {
+            const date = studyDateKey(new Date());
+            if (date === todayDateStr) return;
+            todayDateStr = date;
+            completedSessions = parseInt(localStorage.getItem('asm_pomo_sessions_' + date) || '0', 10) || 0;
+            completedMinutes = parseInt(localStorage.getItem('asm_pomo_minutes_' + date) || '0', 10) || 0;
+            cycleCount = parseInt(localStorage.getItem('asm_pomo_cycle_' + date) || '0', 10) || 0;
+        };
+        refreshStudyDay();
         const STUDY_HISTORY_KEY = 'asm_pomo_history';
         let completedFocusHistory = [];
         try {
@@ -3922,8 +3931,6 @@ document.addEventListener('DOMContentLoaded', () => {
         let pomoRemainingSec = studySettings.focusMin * 60;
         let pomoType = 'focus';
         let pomoIsLong = false;
-        const cycleKey = 'asm_pomo_cycle_' + todayDateStr;
-        let cycleCount = parseInt(localStorage.getItem(cycleKey) || '0', 10) || 0;
         let pomoRunning = false;
         let pomoEndAt = 0;
         let pomoInterval = null;
@@ -4069,7 +4076,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return `${m}:${s}`;
         };
 
-        const studyDateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
         const renderStudyHistory = () => {
             const summaryEl = document.getElementById('study-history-summary');
             const listEl = document.getElementById('study-history-list');
@@ -4121,6 +4127,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         const syncStudyModeLiveUI = () => {
+            refreshStudyDay();
             const btn = document.getElementById('study-mode-toggle-btn');
             const panel = document.getElementById('study-mode-panel');
             const displayEl = document.getElementById('study-pomo-display');
@@ -4286,11 +4293,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
             const alertEl = document.getElementById('study-prayer-alert');
             if (pomoType === 'focus') {
+                refreshStudyDay();
                 completedSessions += 1;
                 cycleCount += 1;
                 let longDue = false;
                 if (studySettings.longEvery > 0 && cycleCount >= studySettings.longEvery) { longDue = true; cycleCount = 0; }
-                try { localStorage.setItem(cycleKey, String(cycleCount)); } catch (e) { }
+                try { localStorage.setItem('asm_pomo_cycle_' + todayDateStr, String(cycleCount)); } catch (e) { }
                 const nextBreakMin = longDue ? studySettings.longBreakMin : studySettings.breakMin;
                 const sessionMinutes = Math.max(1, Math.round(pomoDurationSec / 60));
                 completedMinutes += sessionMinutes;
@@ -4303,8 +4311,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     syncPresetActiveUI();
                 }
                 try {
-                    localStorage.setItem(todaySessionsKey, String(completedSessions));
-                    localStorage.setItem(todayMinutesKey, String(completedMinutes));
+                    localStorage.setItem('asm_pomo_sessions_' + todayDateStr, String(completedSessions));
+                    localStorage.setItem('asm_pomo_minutes_' + todayDateStr, String(completedMinutes));
                 } catch (e) { }
                 if (studySettings.autoBreak) {
                     pomoType = 'break';
@@ -4709,6 +4717,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         const saveStudySettings = () => {
+            const previousSettings = studySettings;
             const previousChimeSound = studySettings.chimeSound;
             const fVal = parseInt(document.getElementById('study-set-focus-min')?.value, 10) || 25;
             const bVal = parseInt(document.getElementById('study-set-break-min')?.value, 10) || 5;
@@ -4746,9 +4755,14 @@ document.addEventListener('DOMContentLoaded', () => {
             try { localStorage.setItem('asm_study_settings', JSON.stringify(studySettings)); } catch (e) { }
             applyStudySettingsToDOM();
             scheduleExtraDim();
-            if (!pomoRunning) {
-                pomoDurationSec = (pomoType === 'break' ? (pomoIsLong ? studySettings.longBreakMin : studySettings.breakMin) : studySettings.focusMin) * 60;
+            const previousMinutes = pomoType === 'break' ? (pomoIsLong ? previousSettings.longBreakMin : previousSettings.breakMin) : previousSettings.focusMin;
+            const nextMinutes = pomoType === 'break' ? (pomoIsLong ? studySettings.longBreakMin : studySettings.breakMin) : studySettings.focusMin;
+            if (!pomoRunning && pomoRemainingSec === pomoDurationSec &&
+                pomoDurationSec === previousMinutes * 60 && nextMinutes !== previousMinutes) {
+                pomoDurationSec = nextMinutes * 60;
                 pomoRemainingSec = pomoDurationSec;
+                savePomoState();
+                syncPresetActiveUI();
             }
             syncStudyModeLiveUI();
             if (studySettings.chimeSound !== previousChimeSound) {

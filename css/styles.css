@@ -1864,7 +1864,7 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
     position: fixed;
     z-index: 100000;
     left: 50%;
-    bottom: calc(9.25rem + env(safe-area-inset-bottom, 0px));
+    bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
     display: none !important;
     visibility: hidden;
     opacity: 0;
@@ -1908,6 +1908,19 @@ body.dark-mode .study-panel-footer { color: #cbd5e1; }
     width: max-content;
     max-width: calc(100vw - 2rem);
     transform: translateX(-50%);
+}
+@media (max-width: 640px) {
+    .study-mode-panel.study-fullscreen.study-clock-only.study-clock-controls-visible .study-pomo-controls,
+    .study-mode-panel.study-fullscreen.study-clock-only.study-clock-controls-fading .study-pomo-controls {
+        flex-wrap: nowrap;
+    }
+    .study-mode-panel.study-fullscreen.study-clock-only .study-pomo-main-btn {
+        padding: 0.6rem 1.1rem !important;
+        font-size: 0.95rem !important;
+    }
+    .study-mode-panel.study-fullscreen.study-clock-only #study-pomo-reset-btn {
+        padding: 0.5rem 0.75rem !important;
+    }
 }
 @keyframes study-clock-controls-in {
     from { opacity: 0; }

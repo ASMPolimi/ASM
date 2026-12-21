@@ -9,6 +9,7 @@ GitHub Pages: Enable GitHub Pages in repository settings pointing to `/ (root)` 
 ## 🌟 Features
 - **Community & Mission**: Overview of ASM Polimi, community photo, board members.
 - **Daily Prayer Timings & Ayah**: Automatic Milan prayer schedule (Aladhan API) with daily Ayah (AlQuran API).
+- **Study Mode**: Prayer-aware focus and break timers. Changing settings preserves an in-progress paused timer; updated durations apply to new sessions. Daily session totals use the device's local date.
 - **Jumu'ah Timings & Locations**: Friday prayer information for Bovisa and Leonardo with interactive maps.
 - **Halal Product Scanner**: Live camera barcode scanner, manual barcode lookup via Open Food Facts, ingredients analyzer with Haram/Mashbuh classification, and custom barcodes database. Custom products (including Excel imports) without a photo automatically look up an Open Food Facts photo in the background, without changing their custom details or classification.
 - **Featured Products**: In Admin Scanner, open **Review & Edit**, select **Show on Halal page**, and save. Uncheck and save to remove a product. Selected products appear in a dedicated public section with their current classification, barcode, photo (when available), and expandable ingredients. Featuring a product does not certify it as halal. The section is hidden when no products are selected.
