@@ -8335,6 +8335,11 @@ body.dark-mode .dropdown-install-btn {
     pointer-events: none;
 }
 
+.study-mode-panel.study-fullscreen.study-clock-only {
+    padding: 0 !important;
+    overflow: hidden;
+}
+
 .study-mode-panel.study-fullscreen.study-clock-only .study-pomo-body {
     margin: auto;
     align-items: center;
