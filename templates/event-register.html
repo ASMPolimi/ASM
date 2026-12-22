@@ -657,6 +657,7 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
                     <input type="tel" id="input-phone" placeholder="e.g. +39 340 123 4567" required>
                     <small style="color: #64748b; font-size: 0.8rem;" data-i18n="event_phone_hint">Used for day-of
                         reminders and joining the event WhatsApp group.</small>
+                    <div id="event-otp-container" class="hidden" style="margin-top: 0.65rem;"></div>
                 </div>
 
                 <div class="form-group" id="group-origin-country">
@@ -1355,6 +1356,9 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
             if (!email || !email.includes('@') || !email.includes('.')) return showError("Please enter a valid email address.");
             if (!phone || phone.length < 6) return showError("Please enter a valid WhatsApp phone number.");
             if (!originCountry) return showError("Please enter or select your Country of Origin.");
+            if (window._eventOtpVerifier && !window._eventOtpVerifier.isSatisfied()) {
+                return showError(window._eventOtpVerifier.getErrorMessage());
+            }
 
             goToStep(3);
         });
@@ -1491,6 +1495,7 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
 
         const payload = {
             turnstile_token: turnstileToken,
+            otp_verified_token: window._eventOtpVerifier ? window._eventOtpVerifier.getToken() : '',
             event_id: selectedEvent ? selectedEvent.id : null,
             private_key: window._privateEventKey || '',
             event_title: selectedEvent ? selectedEvent.title : 'Event',
@@ -1651,5 +1656,17 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
             if (btn) btn.disabled = false;
         }
     });
+</script>
+<script src="/js/otp-verify.js"></script>
+<script>
+    if (typeof window.createAsmOtpVerifier === 'function') {
+        window._eventOtpVerifier = window.createAsmOtpVerifier({
+            containerId: 'event-otp-container',
+            phoneInputId: 'input-phone',
+            emailInputId: 'input-email',
+            purpose: 'event_register'
+        });
+        window.addEventListener('asmLanguageChanged', () => window._eventOtpVerifier?.refreshLanguage());
+    }
 </script>
 {% endblock %}

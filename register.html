@@ -1306,6 +1306,7 @@
                             <input type="tel" id="app-phone" required placeholder="+39 123 456 7890">
                             <div class="field-hint" id="hint-phone">Remember to include country code (e.g., +39 for
                                 Italy, +966, +92, etc.).</div>
+                            <div id="member-otp-container" class="hidden" style="margin-top: 0.65rem;"></div>
                         </div>
 
                         <!-- Country of Origin -->
@@ -2600,6 +2601,7 @@
         if (lblOrig) lblOrig.textContent = t.lblOriginCountry;
         if (inpOrig) inpOrig.placeholder = t.placeholderOriginCountry;
         if (hintOrig) hintOrig.textContent = t.hintOriginCountry;
+        if (window._memberOtpVerifier) window._memberOtpVerifier.refreshLanguage();
         document.getElementById('lbl-course-level').textContent = t.lblCourseLevel;
         document.getElementById('opt-level-bachelor').textContent = t.optBachelor;
         document.getElementById('opt-level-master').textContent = t.optMaster;
@@ -2899,6 +2901,13 @@
             return;
         }
 
+        if (window._memberOtpVerifier && !window._memberOtpVerifier.isSatisfied()) {
+            errBanner.textContent = window._memberOtpVerifier.getErrorMessage();
+            errBanner.classList.add('alert-error');
+            errBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+
         goToStep(4);
     }
 
@@ -3104,6 +3113,7 @@
                                document.querySelector('[name="cf-turnstile-response"]')?.value || '';
         const payload = {
             turnstile_token: turnstileToken,
+            otp_verified_token: window._memberOtpVerifier ? window._memberOtpVerifier.getToken() : '',
             full_name: fullName,
             matricola: matricola,
             email: email,
@@ -3359,6 +3369,18 @@
             }
         });
     });
+</script>
+<script src="/js/otp-verify.js"></script>
+<script>
+    if (typeof window.createAsmOtpVerifier === 'function') {
+        window._memberOtpVerifier = window.createAsmOtpVerifier({
+            containerId: 'member-otp-container',
+            phoneInputId: 'app-phone',
+            emailInputId: 'app-email',
+            purpose: 'membership',
+            getLang: () => (typeof regLang !== 'undefined' ? regLang : (localStorage.getItem('site_lang') || 'en'))
+        });
+    }
 </script>
 
 </body>
