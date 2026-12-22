@@ -4263,15 +4263,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     baseLabel = isIt ? 'STUDIO' : 'FOCUS';
                 }
                 const shortName = currentSessionName && pomoType === 'focus'
-                    ? (currentSessionName.length > 22 ? currentSessionName.slice(0, 22) + '…' : currentSessionName)
+                    ? (currentSessionName.length > 24 ? currentSessionName.slice(0, 24) + '…' : currentSessionName)
                     : '';
-                const goalBadge = currentSessionGoal > 0 && pomoType === 'focus'
-                    ? `${Math.min(currentSessionDone, currentSessionGoal)}/${currentSessionGoal}`
-                    : '';
-                const parts = [baseLabel];
-                if (shortName) parts.push(shortName);
-                if (goalBadge) parts.push(goalBadge);
-                stateText.textContent = parts.join(' · ');
+                stateText.textContent = shortName ? `${baseLabel} · ${shortName}` : baseLabel;
             }
             const cycleDotsEl = document.getElementById('study-cycle-dots');
             if (cycleDotsEl) {
