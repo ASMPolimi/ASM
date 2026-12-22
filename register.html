@@ -1308,6 +1308,57 @@
                                 Italy, +966, +92, etc.).</div>
                         </div>
 
+                        <!-- Country of Origin -->
+                        <div class="form-group">
+                            <label for="app-origin-country" id="lbl-origin-country">Country of Origin *</label>
+                            <input type="text" id="app-origin-country" list="origin-countries-list"
+                                placeholder="e.g. Italy, Morocco, Pakistan, Egypt..." autocomplete="country-name" required>
+                            <datalist id="origin-countries-list">
+                                <option value="Afghanistan">
+                                <option value="Albania">
+                                <option value="Algeria">
+                                <option value="Bahrain">
+                                <option value="Bangladesh">
+                                <option value="Bosnia and Herzegovina">
+                                <option value="Canada">
+                                <option value="Egypt">
+                                <option value="France">
+                                <option value="Germany">
+                                <option value="India">
+                                <option value="Indonesia">
+                                <option value="Iran">
+                                <option value="Iraq">
+                                <option value="Italy">
+                                <option value="Jordan">
+                                <option value="Kazakhstan">
+                                <option value="Kosovo">
+                                <option value="Kuwait">
+                                <option value="Lebanon">
+                                <option value="Libya">
+                                <option value="Malaysia">
+                                <option value="Morocco">
+                                <option value="Nigeria">
+                                <option value="Oman">
+                                <option value="Pakistan">
+                                <option value="Palestine">
+                                <option value="Qatar">
+                                <option value="Saudi Arabia">
+                                <option value="Somalia">
+                                <option value="Spain">
+                                <option value="Sudan">
+                                <option value="Syria">
+                                <option value="Tunisia">
+                                <option value="Turkey">
+                                <option value="United Arab Emirates">
+                                <option value="United Kingdom">
+                                <option value="United States">
+                                <option value="Uzbekistan">
+                                <option value="Yemen">
+                                <option value="Other">
+                            </datalist>
+                            <div class="field-hint" id="hint-origin-country">Tell us where you are from so we can celebrate our community's diversity.</div>
+                        </div>
+
                         <!-- Course Level -->
                         <div class="form-group">
                             <label id="lbl-course-level">Course level *</label>
@@ -2075,6 +2126,9 @@
             lblPhone: "Phone number with the national prefix *",
             placeholderPhone: "+39 123 456 7890",
             hintPhone: "Remember to include country code (e.g., +39 for Italy, +966, +92, etc.).",
+            lblOriginCountry: "Country of Origin *",
+            placeholderOriginCountry: "e.g. Italy, Morocco, Pakistan, Egypt...",
+            hintOriginCountry: "Tell us where you are from so we can celebrate our community's diversity.",
             lblCourseLevel: "Course level *",
             optBachelor: "Bachelor",
             optMaster: "Master",
@@ -2210,6 +2264,9 @@
             lblPhone: "Numero di telefono con prefisso internazionale *",
             placeholderPhone: "+39 123 456 7890",
             hintPhone: "Ricorda di includere il prefisso internazionale (es. +39 per l'Italia).",
+            lblOriginCountry: "Paese di origine *",
+            placeholderOriginCountry: "es. Italia, Marocco, Pakistan, Egitto...",
+            hintOriginCountry: "Raccontaci da dove vieni per celebrare la diversità della nostra comunità.",
             lblCourseLevel: "Livello del corso *",
             optBachelor: "Laurea Triennale (Bachelor)",
             optMaster: "Laurea Magistrale (Master)",
@@ -2537,6 +2594,12 @@
         document.getElementById('lbl-phone').textContent = t.lblPhone;
         document.getElementById('app-phone').placeholder = t.placeholderPhone;
         document.getElementById('hint-phone').textContent = t.hintPhone;
+        const lblOrig = document.getElementById('lbl-origin-country');
+        const inpOrig = document.getElementById('app-origin-country');
+        const hintOrig = document.getElementById('hint-origin-country');
+        if (lblOrig) lblOrig.textContent = t.lblOriginCountry;
+        if (inpOrig) inpOrig.placeholder = t.placeholderOriginCountry;
+        if (hintOrig) hintOrig.textContent = t.hintOriginCountry;
         document.getElementById('lbl-course-level').textContent = t.lblCourseLevel;
         document.getElementById('opt-level-bachelor').textContent = t.optBachelor;
         document.getElementById('opt-level-master').textContent = t.optMaster;
@@ -2636,9 +2699,10 @@
         const mat = document.getElementById('app-matricola')?.value?.trim() || '';
         const em = document.getElementById('app-email')?.value?.trim() || '';
         const ph = document.getElementById('app-phone')?.value?.trim() || '';
+        const og = document.getElementById('app-origin-country')?.value?.trim() || '';
         const co = document.getElementById('app-course')?.value?.trim() || '';
         const cm = document.getElementById('app-comments')?.value?.trim() || '';
-        return !!(fn || mat || em || (ph && ph !== '+39' && ph !== '+39 ') || co || cm);
+        return !!(fn || mat || em || (ph && ph !== '+39' && ph !== '+39 ') || og || co || cm);
     }
 
     // Persists written inputs automatically so data is never lost on refresh or accidental back
@@ -2653,6 +2717,7 @@
                     matricola: document.getElementById('app-matricola')?.value || '',
                     email: document.getElementById('app-email')?.value || '',
                     phone: document.getElementById('app-phone')?.value || '',
+                    originCountry: document.getElementById('app-origin-country')?.value || '',
                     course: document.getElementById('app-course')?.value || '',
                     skillOther: document.getElementById('app-skill-other')?.value || '',
                     teamOther: document.getElementById('app-team-other')?.value || '',
@@ -2703,6 +2768,7 @@
                 setVal('app-matricola', draft.text.matricola);
                 setVal('app-email', draft.text.email);
                 setVal('app-phone', draft.text.phone);
+                setVal('app-origin-country', draft.text.originCountry);
                 setVal('app-course', draft.text.course);
                 setVal('app-skill-other', draft.text.skillOther);
                 setVal('app-team-other', draft.text.teamOther);
@@ -2815,10 +2881,11 @@
         const matricola = document.getElementById('app-matricola').value.trim();
         const email = document.getElementById('app-email').value.trim();
         const phone = document.getElementById('app-phone').value.trim();
+        const originCountry = document.getElementById('app-origin-country').value.trim();
         const course = document.getElementById('app-course').value.trim();
         const courseLevel = document.querySelector('input[name="course_level"]:checked');
 
-        if (!fullName || !matricola || !email || !phone || !course || !courseLevel) {
+        if (!fullName || !matricola || !email || !phone || !originCountry || !course || !courseLevel) {
             errBanner.textContent = t.errRequiredFields;
             errBanner.classList.add('alert-error');
             errBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2976,6 +3043,7 @@
         const matricola = document.getElementById('app-matricola').value.trim();
         const email = document.getElementById('app-email').value.trim();
         const phone = document.getElementById('app-phone').value.trim();
+        const originCountry = document.getElementById('app-origin-country').value.trim();
         const course = document.getElementById('app-course').value.trim();
 
         const courseLevelEl = document.querySelector('input[name="course_level"]:checked');
@@ -3040,6 +3108,7 @@
             matricola: matricola,
             email: email,
             phone: phone,
+            origin_country: originCountry,
             course_level: courseLevel,
             course: course,
             skills: skills,

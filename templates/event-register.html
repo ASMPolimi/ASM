@@ -1195,17 +1195,10 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
         document.getElementById('card-price-non').textContent = `Price: ${pNon}`;
 
         const groupOrigin = document.getElementById('group-origin-country');
-        const shouldAskOrigin = !ev || (ev.ask_origin_country !== 0 && ev.ask_origin_country !== false && ev.ask_origin_country !== '0');
         if (groupOrigin) {
-            if (shouldAskOrigin) {
-                groupOrigin.classList.remove('hidden');
-                const inp = document.getElementById('input-origin-country');
-                if (inp) inp.required = true;
-            } else {
-                groupOrigin.classList.add('hidden');
-                const inp = document.getElementById('input-origin-country');
-                if (inp) inp.required = false;
-            }
+            groupOrigin.classList.remove('hidden');
+            const inp = document.getElementById('input-origin-country');
+            if (inp) inp.required = true;
         }
     }
 
@@ -1357,12 +1350,11 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
             const email = document.getElementById('input-email').value.trim();
             const phone = document.getElementById('input-phone').value.trim();
             const originCountry = document.getElementById('input-origin-country').value.trim();
-            const shouldAskOrigin = !selectedEvent || (selectedEvent.ask_origin_country !== 0 && selectedEvent.ask_origin_country !== false && selectedEvent.ask_origin_country !== '0');
 
             if (!name) return showError("Please enter your Full Name.");
             if (!email || !email.includes('@') || !email.includes('.')) return showError("Please enter a valid email address.");
             if (!phone || phone.length < 6) return showError("Please enter a valid WhatsApp phone number.");
-            if (shouldAskOrigin && !originCountry) return showError("Please enter or select your Country of Origin.");
+            if (!originCountry) return showError("Please enter or select your Country of Origin.");
 
             goToStep(3);
         });
