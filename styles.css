@@ -7632,7 +7632,7 @@ body.dark-mode .dropdown-install-btn {
 /* 2. State Pill, Session Name & Focus Cycle Dots */
 .study-session-name-wrap {
     width: 100%;
-    max-width: 340px;
+    max-width: 400px;
     display: flex;
     justify-content: center;
 }
