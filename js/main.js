@@ -4304,9 +4304,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (pInfo) {
                 const prayerName = pInfo.exactPrayer ? pInfo.exactPrayer.name : pInfo.name;
                 const remaining = pInfo.exactPrayer ? (isIt ? 'Adesso' : 'Now') : pInfo.countdownStr;
-                nextPrayerPreviewText = `${currentPrayerTime} 🕌 ${prayerName} · ${remaining}`;
+                nextPrayerPreviewText = `${currentPrayerTime} · 🕌 ${prayerName} · ${remaining}`;
             } else {
-                nextPrayerPreviewText = `${currentPrayerTime} 🕌 --`;
+                nextPrayerPreviewText = `${currentPrayerTime} · 🕌 --`;
             }
             if (nextPrayerPreviewEl) {
                 nextPrayerPreviewEl.textContent = nextPrayerPreviewText;
