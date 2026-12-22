@@ -4054,19 +4054,17 @@ document.addEventListener('DOMContentLoaded', () => {
             const fontIn = document.getElementById('study-set-font');
             const sizeIn = document.getElementById('study-set-size');
             const progStyleIn = document.getElementById('study-set-progress-style');
-            const orientIn = document.getElementById('study-set-clock-orient');
             if (lbIn) lbIn.value = String(studySettings.longBreakMin);
             if (leIn) leIn.value = String(studySettings.longEvery);
             if (fontIn) fontIn.value = studySettings.clockFont;
             if (sizeIn) sizeIn.value = studySettings.clockSize;
             if (progStyleIn) progStyleIn.value = studySettings.progressStyle || 'bar';
-            if (orientIn) orientIn.value = studySettings.clockOrient || 'auto';
             const orientBtn = document.getElementById('study-clockonly-orient-btn');
             if (orientBtn) {
                 const isItNow = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
                 const orientLabels = isItNow
-                    ? { auto: '🔄 Auto', horizontal: '↔ Orizz.', vertical: '↕ Vert.' }
-                    : { auto: '🔄 Auto', horizontal: '↔ Horiz.', vertical: '↕ Vert.' };
+                    ? { auto: '🔄 Auto', horizontal: '↔ Orizzontale', vertical: '↕ Verticale' }
+                    : { auto: '🔄 Auto', horizontal: '↔ Landscape', vertical: '↕ Portrait' };
                 orientBtn.textContent = orientLabels[studySettings.clockOrient] || orientLabels.auto;
             }
             if (panel) {
@@ -4613,6 +4611,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         document.getElementById('study-pomo-start-btn')?.addEventListener('click', () => {
+            clearPendingSkip();
+            clearPendingReset();
             const alertEl = document.getElementById('study-prayer-alert');
             if (alertEl) delete alertEl.dataset.pomoComplete;
             if (pomoRunning) {
@@ -4637,15 +4637,14 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         document.getElementById('study-pomo-skip-btn')?.addEventListener('click', () => {
             const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
-            const isMidSession = pomoRunning || (pomoRemainingSec > 0 && pomoRemainingSec < pomoDurationSec);
-            if (isMidSession && !pendingSkipConfirm) {
+            if (!pendingSkipConfirm) {
                 clearPendingReset();
                 pendingSkipConfirm = true;
                 const skipBtn = document.getElementById('study-pomo-skip-btn');
                 if (skipBtn) skipBtn.textContent = isIt ? '⏭ Conferma?' : '⏭ Tap again?';
                 showStudyToastAlert(isIt
-                    ? '⏭️ Premi Skip di nuovo entro 4s per terminare questo blocco.'
-                    : '⏭️ Tap Skip again within 4s to finish this block early.', 4000);
+                    ? '⏭️ Premi Skip di nuovo entro 4s per confermare.'
+                    : '⏭️ Tap Skip again within 4s to confirm.', 4000);
                 if (pendingSkipTimer) clearTimeout(pendingSkipTimer);
                 pendingSkipTimer = setTimeout(clearPendingSkip, 4000);
                 return;
@@ -5111,7 +5110,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const fontVal = document.getElementById('study-set-font')?.value || 'modern';
             const sizeVal = document.getElementById('study-set-size')?.value || 'large';
             const progStyleVal = document.getElementById('study-set-progress-style')?.value === 'ring' ? 'ring' : 'bar';
-            const orientVal = document.getElementById('study-set-clock-orient')?.value || 'auto';
+            const orientVal = studySettings.clockOrient || 'auto';
 
             studySettings = {
                 focusMin: Math.min(120, Math.max(5, fVal)),
