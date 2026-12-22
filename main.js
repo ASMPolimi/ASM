@@ -4023,14 +4023,17 @@ document.addEventListener('DOMContentLoaded', () => {
             const longPreset = document.querySelector('.study-mode-preset[data-pomo-type="break"][data-pomo-long="1"]');
             if (focusPreset) {
                 focusPreset.setAttribute('data-pomo-min', String(studySettings.focusMin));
+                focusPreset.textContent = `Focus ${studySettings.focusMin}m`;
                 focusPreset.textContent = `🎯 Focus ${studySettings.focusMin}m`;
             }
             if (breakPreset) {
                 breakPreset.setAttribute('data-pomo-min', String(studySettings.breakMin));
+                breakPreset.textContent = `Break ${studySettings.breakMin}m`;
                 breakPreset.textContent = `☕ Break ${studySettings.breakMin}m`;
             }
             if (longPreset) {
                 longPreset.setAttribute('data-pomo-min', String(studySettings.longBreakMin));
+                longPreset.textContent = `Long ${studySettings.longBreakMin}m`;
                 longPreset.textContent = `🌿 Long ${studySettings.longBreakMin}m`;
             }
         };
@@ -4215,6 +4218,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ringFill.style.strokeDasharray = circ.toFixed(2);
                 ringFill.style.strokeDashoffset = (circ * (1 - elapsedPct / 100)).toFixed(2);
                 ringFill.classList.toggle('is-break', pomoType === 'break');
+                ringFill.classList.toggle('is-running', pomoRunning);
             }
             if (startBtn) {
                 if (pomoRunning) {
@@ -4318,9 +4322,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (miniBar) {
                 miniBar.classList.toggle('hidden', !studySettings.showPrayers);
                 if (studySettings.showPrayers && pInfo && Array.isArray(pInfo.allPrayers)) {
+                    const nextTagLabel = pInfo.exactPrayer
+                        ? (isIt ? 'ORA' : 'NOW')
+                        : (isIt ? 'PROSS.' : 'NEXT');
                     miniBar.innerHTML = pInfo.allPrayers.map(p => {
                         const isNext = (p.name === pInfo.name);
-                        return `<span class="study-prayer-chip${isNext ? ' is-next' : ''}"><span class="study-prayer-name">${escapeHtml(p.name)}</span><strong class="study-prayer-time">${escapeHtml(p.time)}</strong></span>`;
+                        const tagHtml = isNext ? `<span class="study-prayer-next-tag">${nextTagLabel}</span>` : '';
+                        return `<span class="study-prayer-chip${isNext ? ' is-next' : ''}">${tagHtml}<span class="study-prayer-name">${escapeHtml(p.name)}</span><strong class="study-prayer-time">${escapeHtml(p.time)}</strong></span>`;
                     }).join('');
                 }
             }

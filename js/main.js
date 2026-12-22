@@ -4218,6 +4218,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ringFill.style.strokeDasharray = circ.toFixed(2);
                 ringFill.style.strokeDashoffset = (circ * (1 - elapsedPct / 100)).toFixed(2);
                 ringFill.classList.toggle('is-break', pomoType === 'break');
+                ringFill.classList.toggle('is-running', pomoRunning);
             }
             if (startBtn) {
                 if (pomoRunning) {
@@ -4321,9 +4322,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (miniBar) {
                 miniBar.classList.toggle('hidden', !studySettings.showPrayers);
                 if (studySettings.showPrayers && pInfo && Array.isArray(pInfo.allPrayers)) {
+                    const nextTagLabel = pInfo.exactPrayer
+                        ? (isIt ? 'ORA' : 'NOW')
+                        : (isIt ? 'PROSS.' : 'NEXT');
                     miniBar.innerHTML = pInfo.allPrayers.map(p => {
                         const isNext = (p.name === pInfo.name);
-                        return `<span class="study-prayer-chip${isNext ? ' is-next' : ''}"><span class="study-prayer-name">${escapeHtml(p.name)}</span><strong class="study-prayer-time">${escapeHtml(p.time)}</strong></span>`;
+                        const tagHtml = isNext ? `<span class="study-prayer-next-tag">${nextTagLabel}</span>` : '';
+                        return `<span class="study-prayer-chip${isNext ? ' is-next' : ''}">${tagHtml}<span class="study-prayer-name">${escapeHtml(p.name)}</span><strong class="study-prayer-time">${escapeHtml(p.time)}</strong></span>`;
                     }).join('');
                 }
             }

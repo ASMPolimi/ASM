@@ -7800,13 +7800,27 @@ body.dark-mode .dropdown-install-btn {
     stroke: #fbbf24;
     stroke-width: 6.5;
     stroke-linecap: round;
-    filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.45));
-    transition: stroke-dashoffset 0.55s linear, stroke 0.35s ease;
+    filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.35));
+    transition: stroke-dashoffset 1.05s linear, stroke 0.35s ease, filter 0.35s ease;
+}
+
+.study-pomo-ring-fill.is-running {
+    filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.6));
 }
 
 .study-pomo-ring-fill.is-break {
     stroke: #34d399;
-    filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.45));
+    filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.35));
+}
+
+.study-pomo-ring-fill.is-break.is-running {
+    filter: drop-shadow(0 0 12px rgba(52, 211, 153, 0.6));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .study-pomo-ring-fill {
+        transition: none;
+    }
 }
 
 /* 5. Single-Row 5-Tile Prayer Dock Bar (Time Under Name) */
@@ -7858,9 +7872,33 @@ body.dark-mode .dropdown-install-btn {
 }
 
 .study-mode-panel.study-fullscreen .study-prayer-chip.is-next {
+    position: relative;
     background: rgba(251, 191, 36, 0.16);
     border-color: rgba(251, 191, 36, 0.72);
     box-shadow: 0 0 14px rgba(251, 191, 36, 0.22);
+}
+
+.study-prayer-next-tag {
+    position: absolute;
+    top: -0.52rem;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.08rem 0.36rem;
+    border-radius: 999px;
+    background: #fbbf24;
+    color: #0f172a;
+    font-size: 0.56rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    line-height: 1.25;
+    text-transform: uppercase;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    pointer-events: none;
+}
+
+.study-mode-panel.study-fullscreen .study-prayers-minibar {
+    overflow: visible;
 }
 
 .study-mode-panel.study-fullscreen .study-prayer-chip.is-next .study-prayer-name {
@@ -7918,7 +7956,22 @@ body.dark-mode .dropdown-install-btn {
 }
 
 .study-mode-panel.study-fullscreen.study-clock-only .study-state-row {
-    opacity: 0.78;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.study-mode-panel.study-fullscreen.study-clock-only.study-clock-controls-visible .study-state-row {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.study-mode-panel.study-fullscreen.study-clock-only.study-clock-controls-fading .study-state-row {
+    opacity: 0;
+    visibility: visible;
+    pointer-events: none;
 }
 
 /* 7. Cleaner, Minimal Top Bar in Full-Screen Study Mode */
@@ -7935,10 +7988,18 @@ body.dark-mode .dropdown-install-btn {
     opacity: 0.95;
 }
 
+.study-mode-panel.study-fullscreen .study-history-header,
+body.dark-mode .study-history-header {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
 .study-mode-panel.study-fullscreen .study-panel-sessions {
     background: rgba(255, 255, 255, 0.09) !important;
     color: rgba(248, 250, 252, 0.92) !important;
     border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-radius: 999px !important;
     box-shadow: none !important;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
