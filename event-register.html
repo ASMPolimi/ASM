@@ -78,7 +78,7 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="/css/styles.css">
     <script src="/js/main.js" defer></script>
@@ -1368,10 +1368,32 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
 
         populateEventDropdown();
 
-        // Check query param for pre-selected event
+        // Check query param for pre-selected event (including private/unlisted invite links)
         const urlParams = new URLSearchParams(window.location.search);
         const eventId = urlParams.get('event') || urlParams.get('event_id');
+        window._privateEventKey = urlParams.get('key') || '';
+
         if (eventId) {
+            const existing = siteEvents.find(ev => String(ev.id) === String(eventId) || ev.title === eventId);
+            if (!existing && /^\d+$/.test(String(eventId))) {
+                const q = window._privateEventKey ? `?key=${encodeURIComponent(window._privateEventKey)}` : '';
+                const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+                const singleUrls = isLocal
+                    ? [`/api/events/${eventId}${q}`, `https://admin.asmpolimi.it/api/events/${eventId}${q}`]
+                    : [`https://admin.asmpolimi.it/api/events/${eventId}${q}`, `/api/events/${eventId}${q}`, `https://asmpolimi.onrender.com/api/events/${eventId}${q}`];
+                for (const u of singleUrls) {
+                    try {
+                        const r = await fetch(u, { cache: 'no-store' });
+                        if (!r.ok) continue;
+                        const res = await r.json();
+                        if (res && res.success && res.event) {
+                            siteEvents.unshift(res.event);
+                            populateEventDropdown();
+                            break;
+                        }
+                    } catch (e) { }
+                }
+            }
             selectEventByIdOrTitle(eventId);
         } else if (siteEvents.length > 0) {
             const firstOpen = siteEvents.find(e => getEventStatus(e) === 'open') || siteEvents[0];
@@ -1461,9 +1483,10 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
         if (status === 'open' && ev.id && Number(ev.max_capacity) > 0) {
             (async () => {
                 const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+                const keyQ = window._privateEventKey ? `?key=${encodeURIComponent(window._privateEventKey)}` : '';
                 const availUrls = isLocal
-                    ? [`/api/events/${ev.id}/availability`, `https://admin.asmpolimi.it/api/events/${ev.id}/availability`]
-                    : [`https://admin.asmpolimi.it/api/events/${ev.id}/availability`, `/api/events/${ev.id}/availability`];
+                    ? [`/api/events/${ev.id}/availability${keyQ}`, `https://admin.asmpolimi.it/api/events/${ev.id}/availability${keyQ}`]
+                    : [`https://admin.asmpolimi.it/api/events/${ev.id}/availability${keyQ}`, `/api/events/${ev.id}/availability${keyQ}`];
                 for (const u of availUrls) {
                     try {
                         const r = await fetch(u, { cache: 'no-store' });
@@ -1796,6 +1819,7 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
         const payload = {
             turnstile_token: turnstileToken,
             event_id: selectedEvent ? selectedEvent.id : null,
+            private_key: window._privateEventKey || '',
             event_title: selectedEvent ? selectedEvent.title : 'Event',
             date: selectedEvent ? (selectedEvent.date || '') : '',
             location: selectedEvent ? (selectedEvent.location || '') : '',

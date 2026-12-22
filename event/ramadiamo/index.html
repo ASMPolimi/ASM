@@ -73,7 +73,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="/css/styles.css">
     <script src="/js/main.js" defer></script>
@@ -1036,8 +1036,9 @@
         return String(value || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
     }
 
-    async function getEventAvailability(eventId) {
-        for (const url of [`https://admin.asmpolimi.it/api/events/${eventId}/availability`, `/api/events/${eventId}/availability`, `https://asmpolimi.onrender.com/api/events/${eventId}/availability`]) {
+    async function getEventAvailability(eventId, privateKey = '') {
+        const q = privateKey ? `?key=${encodeURIComponent(privateKey)}` : '';
+        for (const url of [`https://admin.asmpolimi.it/api/events/${eventId}/availability${q}`, `/api/events/${eventId}/availability${q}`, `https://asmpolimi.onrender.com/api/events/${eventId}/availability${q}`]) {
             try {
                 const response = await fetch(url);
                 if (!response.ok) continue;
@@ -1048,11 +1049,37 @@
         return null;
     }
 
+    async function fetchSingleEventById(eventId, privateKey = '') {
+        const q = privateKey ? `?key=${encodeURIComponent(privateKey)}` : '';
+        const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+        const urls = isLocal
+            ? [`/api/events/${eventId}${q}`, `https://admin.asmpolimi.it/api/events/${eventId}${q}`]
+            : [`https://admin.asmpolimi.it/api/events/${eventId}${q}`, `/api/events/${eventId}${q}`, `https://asmpolimi.onrender.com/api/events/${eventId}${q}`];
+        let sawPrivateDenied = false;
+        for (const url of urls) {
+            try {
+                const response = await fetch(url, { cache: 'no-store' });
+                if (response.status === 403) {
+                    sawPrivateDenied = true;
+                    continue;
+                }
+                if (!response.ok) continue;
+                const result = await response.json();
+                if (result && result.success && result.event) {
+                    return { event: result.event, privateDenied: false };
+                }
+            } catch (error) { }
+        }
+        return { event: null, privateDenied: sawPrivateDenied };
+    }
+
     async function loadEventDetail() {
         const isItalian = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
         const content = document.getElementById('event-detail-content');
         document.getElementById('event-back-label').textContent = isItalian ? 'Tutti gli eventi' : 'All events';
-        const eventId = new URLSearchParams(window.location.search).get('id');
+        const urlParams = new URLSearchParams(window.location.search);
+        const eventId = urlParams.get('id');
+        const privateKey = urlParams.get('key') || '';
         const eventSlug = decodeURIComponent(window.location.pathname.replace(/\/+$/, '').split('/').pop() || '');
         if (!eventId && !eventSlug) {
             showEventNotFound(isItalian);
@@ -1069,12 +1096,7 @@
             }
         }
 
-        if (!data) {
-            content.innerHTML = `<div style="text-align: center; padding: 1rem;"><h1 style="color: var(--color-primary);">${isItalian ? 'Dettagli non disponibili' : 'Event details unavailable'}</h1><p style="color: #64748b;">${isItalian ? 'Riprova tra poco o torna all’elenco degli eventi.' : 'Please try again shortly or return to the events list.'}</p><button class="btn btn-primary" type="button" onclick="loadEventDetail()">${isItalian ? 'Riprova' : 'Try again'}</button> <a class="btn btn-secondary" href="/events">${isItalian ? 'Tutti gli eventi' : 'All events'}</a></div>`;
-            return;
-        }
-
-        const event = Array.isArray(data.events)
+        let event = (data && Array.isArray(data.events))
             ? data.events.find(item => {
                 if (eventId) return String(item.id) === String(eventId);
                 const baseSlug = eventDetailSlug(item.title);
@@ -1083,6 +1105,21 @@
                 return eventSlug === expectedSlug || eventSlug === baseSlug;
             })
             : null;
+
+        if (!event && eventId) {
+            const singleRes = await fetchSingleEventById(eventId, privateKey);
+            if (singleRes.event) {
+                event = singleRes.event;
+            } else if (singleRes.privateDenied) {
+                content.innerHTML = `<div style="text-align: center; padding: 1.5rem 1rem;"><div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🔒</div><h1 style="color: var(--color-primary);">${isItalian ? 'Evento Privato' : 'Private Event'}</h1><p style="color: #64748b; max-width: 460px; margin: 0.5rem auto 1.25rem;">${isItalian ? 'Questo evento è privato e non è visibile pubblicamente. Apri il link di invito ricevuto per visualizzarlo e registrarti.' : 'This event is private and unlisted. Please open it using the invite link shared with you to view details and register.'}</p><a class="btn btn-secondary" href="/events">${isItalian ? 'Vedi gli eventi pubblici' : 'Browse public events'}</a></div>`;
+                return;
+            }
+        }
+
+        if (!event && !data) {
+            content.innerHTML = `<div style="text-align: center; padding: 1rem;"><h1 style="color: var(--color-primary);">${isItalian ? 'Dettagli non disponibili' : 'Event details unavailable'}</h1><p style="color: #64748b;">${isItalian ? 'Riprova tra poco o torna all’elenco degli eventi.' : 'Please try again shortly or return to the events list.'}</p><button class="btn btn-primary" type="button" onclick="loadEventDetail()">${isItalian ? 'Riprova' : 'Try again'}</button> <a class="btn btn-secondary" href="/events">${isItalian ? 'Tutti gli eventi' : 'All events'}</a></div>`;
+            return;
+        }
         if (!event) {
             showEventNotFound(isItalian);
             return;
@@ -1103,8 +1140,9 @@
         const locationLabel = isItalian ? 'Luogo' : 'Location';
         const membersLabel = isItalian ? 'Prezzo soci' : 'Member price';
         const guestsLabel = isItalian ? 'Prezzo ospiti' : 'Guest price';
+        const registerHref = `/event-register?event=${encodeURIComponent(event.id)}${privateKey ? `&key=${encodeURIComponent(privateKey)}` : ''}`;
         const registerButton = status === 'open'
-            ? `<a class="btn btn-primary" href="/event-register?event=${encodeURIComponent(event.id)}">${isItalian ? 'Registrati' : 'Register for this event'}</a>`
+            ? `<a class="btn btn-primary" href="${registerHref}">${isItalian ? 'Registrati' : 'Register for this event'}</a>`
             : '';
         let directionsUrl = '';
         try {
@@ -1194,7 +1232,7 @@
                         <span>${eventDetailEscape(membersLabel)}: ${eventDetailEscape(priceMembers)}</span>
                         <strong>${eventDetailEscape(guestsLabel)}: ${eventDetailEscape(priceGuests)}</strong>
                     </div>
-                    <a class="btn btn-primary" href="/event-register?event=${encodeURIComponent(event.id)}">${isItalian ? 'Registrati' : 'Register'}</a>
+                    <a class="btn btn-primary" href="${registerHref}">${isItalian ? 'Registrati' : 'Register'}</a>
                 `;
             } else {
                 stickyBar.hidden = true;
@@ -1204,7 +1242,7 @@
 
         const capacityBadge = document.getElementById('event-detail-capacity');
         if (Number(event.max_capacity) > 0) {
-            const availability = await getEventAvailability(event.id);
+            const availability = await getEventAvailability(event.id, privateKey);
             if (availability && availability.spots_remaining !== null && capacityBadge) {
                 const remaining = Number(availability.spots_remaining);
                 capacityBadge.hidden = false;
