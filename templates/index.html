@@ -662,6 +662,23 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
                 <div id="study-prayer-alert" class="study-prayer-alert hidden" role="status"></div>
 
                 <div class="study-pomo-body">
+                    <div class="study-session-name-wrap">
+                        <input type="text" id="study-session-name-input" class="study-session-name-input" maxlength="60"
+                            placeholder="✏️ What are you studying? (e.g. Calculus, Thesis...)"
+                            aria-label="Current study session name" autocomplete="off">
+                        <select id="study-session-goal-select" class="study-session-goal-select"
+                            aria-label="Sessions needed for this task" title="Sessions needed for this task">
+                            <option value="0">🎯 —</option>
+                            <option value="1">🎯 1</option>
+                            <option value="2">🎯 2</option>
+                            <option value="3">🎯 3</option>
+                            <option value="4">🎯 4</option>
+                            <option value="5">🎯 5</option>
+                            <option value="6">🎯 6</option>
+                            <option value="8">🎯 8</option>
+                        </select>
+                    </div>
+
                     <div class="study-pomo-modes-wrap" role="group" aria-label="Pomodoro Duration">
                         <div class="study-pomo-modes">
                             <button type="button" class="study-mode-preset active" data-pomo-min="25"
@@ -675,12 +692,6 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
                             <button type="button" class="study-mode-preset" data-pomo-min="15" data-pomo-type="break"
                                 data-pomo-long="1">🌿 Long 15m</button>
                         </div>
-                    </div>
-
-                    <div class="study-session-name-wrap">
-                        <input type="text" id="study-session-name-input" class="study-session-name-input" maxlength="60"
-                            placeholder="✏️ What are you studying? (e.g. Calculus, Thesis...)"
-                            aria-label="Current study session name" autocomplete="off">
                     </div>
 
                     <div class="study-state-row">
@@ -707,6 +718,9 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
                     <div class="study-pomo-controls">
                         <button type="button" id="study-pomo-start-btn" class="btn btn-primary study-pomo-main-btn">▶
                             Start Focus</button>
+                        <button type="button" id="study-pomo-skip-btn" class="study-mini-btn"
+                            title="Finish current block early and save elapsed focus time"
+                            style="padding: 0.55rem 0.95rem; font-size: 0.86rem;">⏭ Skip</button>
                         <button type="button" id="study-pomo-reset-btn" class="study-mini-btn"
                             style="padding: 0.55rem 1rem; font-size: 0.86rem;">↺ Reset</button>
                     </div>

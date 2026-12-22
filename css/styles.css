@@ -2561,9 +2561,10 @@ body.dark-mode .study-panel-footer {
         padding: 0.75rem 1.25rem !important;
     }
 
-    .study-mode-panel.study-fullscreen #study-pomo-reset-btn {
+    .study-mode-panel.study-fullscreen #study-pomo-reset-btn,
+    .study-mode-panel.study-fullscreen #study-pomo-skip-btn {
         min-height: 52px;
-        padding: 0.65rem 1.1rem !important;
+        padding: 0.65rem 0.95rem !important;
         border-radius: 999px;
     }
 
@@ -7632,13 +7633,16 @@ body.dark-mode .dropdown-install-btn {
 /* 2. State Pill, Session Name & Focus Cycle Dots */
 .study-session-name-wrap {
     width: 100%;
-    max-width: 400px;
+    max-width: 440px;
     display: flex;
+    align-items: center;
     justify-content: center;
+    gap: 0.45rem;
 }
 
 .study-session-name-input {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
     padding: 0.42rem 0.9rem;
     border-radius: 999px;
     border: 1px solid rgba(18, 74, 97, 0.2);
@@ -7651,6 +7655,38 @@ body.dark-mode .dropdown-install-btn {
     outline: none;
     transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
     box-sizing: border-box;
+}
+
+.study-session-goal-select {
+    flex: 0 0 auto;
+    padding: 0.42rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid rgba(18, 74, 97, 0.2);
+    background: rgba(255, 255, 255, 0.85);
+    color: #0f3b4d;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.study-mode-panel.study-fullscreen .study-session-goal-select {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #f8fafc;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.study-mode-panel.study-fullscreen .study-session-goal-select option {
+    background: #0f172a;
+    color: #f8fafc;
+}
+
+.study-mode-panel.study-fullscreen .study-session-goal-select:focus {
+    border-color: rgba(251, 191, 36, 0.7);
 }
 
 .study-session-name-input::placeholder {
@@ -8158,6 +8194,11 @@ body.dark-mode .dropdown-install-btn {
 }
 
 .study-mode-panel.study-fullscreen.study-clock-only .study-state-row {
+    position: fixed;
+    top: calc(1.1rem + env(safe-area-inset-top, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100000;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -8174,6 +8215,16 @@ body.dark-mode .dropdown-install-btn {
     opacity: 0;
     visibility: visible;
     pointer-events: none;
+}
+
+.study-mode-panel.study-fullscreen.study-clock-only .study-pomo-body {
+    margin: auto;
+    align-items: center;
+    justify-content: center;
+}
+
+.study-mode-panel.study-fullscreen.study-clock-only[data-progress-style="ring"] .study-pomo-body {
+    gap: 0;
 }
 
 /* 7. Cleaner, Minimal Top Bar & Footer in Full-Screen Study Mode */
