@@ -57,6 +57,7 @@ const ASM_I18N = {
         study_settings: "Settings",
         study_fullscreen: "Full Screen",
         study_dua_btn: "Dua'a",
+        study_dua_open_page: "Dua'a Page",
         study_clockonly_btn: "Clock-only",
         study_set_focus: "Focus (min)",
         study_set_break: "Break (min)",
@@ -569,6 +570,7 @@ const ASM_I18N = {
         study_settings: "Impostazioni",
         study_fullscreen: "Schermo Intero",
         study_dua_btn: "Dua'a",
+        study_dua_open_page: "Dua'a Page",
         study_clockonly_btn: "Solo orologio",
         study_set_focus: "Studio (min)",
         study_set_break: "Pausa (min)",
@@ -3536,6 +3538,65 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'Escape') closeInstallModal();
     });
 
+    // Shared Authentic Study & Before-Exams Duas (used by Homepage Dua Corner & Study Mode)
+    window.ASM_EXAM_DUAS = [
+        {
+            id: 'ex-knowledge',
+            titleEn: 'Increase in Knowledge',
+            titleIt: 'Accrescere la Conoscenza',
+            arabic: 'رَّبِّ زِدْنِي عِلْمًا',
+            translit: 'Rabbi zidni ‘ilma.',
+            en: 'My Lord, increase me in knowledge.',
+            it: 'Mio Signore, accresci la mia conoscenza.',
+            ref: 'Surah Ta-Ha (20:114)',
+            url: 'https://quran.com/20/114'
+        },
+        {
+            id: 'ex-clarity',
+            titleEn: 'Clarity, Confidence & Ease of Speech',
+            titleIt: 'Chiarezza, Serenità e Facilità nel Parlare',
+            arabic: 'رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي ۝ وَاحْلُلْ عُقْدَةً مِّن لِّسَانِي ۝ يَفْقَهُوا قَوْلِي',
+            translit: 'Rabbish-rah li sadri, wa yassir li amri, wahlul ‘uqdatan min lisani, yafqahu qawli.',
+            en: 'My Lord, expand for me my chest, ease for me my task, and untie the knot from my tongue so that they may understand my speech. (Especially helpful before oral exams!)',
+            it: 'Mio Signore, dilata il mio petto, facilita il mio compito e sciogli il nodo dalla mia lingua affinché comprendano le mie parole. (Ottima prima degli esami orali!)',
+            ref: 'Surah Ta-Ha (20:25–28)',
+            url: 'https://quran.com/20/25-28'
+        },
+        {
+            id: 'ex-ease',
+            titleEn: 'When an Exam Feels Difficult',
+            titleIt: 'Quando un Esame Sembra Difficile',
+            arabic: 'اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا، وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلًا',
+            translit: 'Allahumma la sahla illa ma ja‘altahu sahla, wa Anta taj‘alul-hazna idha shi’ta sahla.',
+            en: 'O Allah, there is no ease other than what You make easy. If You please, You ease difficulty.',
+            it: 'O Allah, nulla è facile se non ciò che Tu rendi facile, e Tu rendi facile anche ciò che è difficile quando lo vuoi.',
+            ref: 'Hisn al-Muslim #139 · Ibn Hibban 2427',
+            url: 'https://sunnah.com/hisn:139'
+        },
+        {
+            id: 'ex-beneficial',
+            titleEn: 'Beneficial Knowledge (Morning Study)',
+            titleIt: 'Conoscenza Utile (Studio Mattutino)',
+            arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا',
+            translit: 'Allahumma inni as’aluka ‘ilman nafi‘an, wa rizqan tayyiban, wa ‘amalan mutaqabbalan.',
+            en: 'O Allah, I ask You for knowledge which is beneficial, sustenance which is good, and deeds which are acceptable.',
+            it: 'O Allah, Ti chiedo conoscenza utile, provvidenza pura e azioni accettate.',
+            ref: 'Hisn al-Muslim #73 · Ibn Majah 925',
+            url: 'https://sunnah.com/hisn:73'
+        },
+        {
+            id: 'ex-calm',
+            titleEn: 'Relief From Exam Stress & Anxiety',
+            titleIt: 'Sollievo da Ansia e Stress da Esame',
+            arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ',
+            translit: 'Allahumma inni a‘udhu bika minal-hammi wal-hazan, wal-‘ajzi wal-kasal, wal-bukhli wal-jubn, wa dala‘id-dayni wa ghalabatir-rijal.',
+            en: 'O Allah, I seek refuge in You from worry and grief, from incapacity and laziness, from miserliness and cowardice, and from being heavily burdened by debt and overpowered by others.',
+            it: 'O Allah, cerco rifugio in Te dall’ansia e dalla tristezza, dall’incapacità e dalla pigrizia, dall’avarizia e dalla codardia, dal peso dei debiti e dalla sopraffazione degli altri.',
+            ref: 'Hisn al-Muslim #121 · Sahih al-Bukhari 6369',
+            url: 'https://sunnah.com/hisn:121'
+        }
+    ];
+
     // ============================================================
     // Daily Adhkar & "Before Exams" Dua Corner
     // ============================================================
@@ -3648,63 +3709,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ]
         };
 
-        const EXAM_DUAS = [
-            {
-                id: 'ex-knowledge',
-                titleEn: 'Increase in Knowledge',
-                titleIt: 'Accrescere la Conoscenza',
-                arabic: 'رَّبِّ زِدْنِي عِلْمًا',
-                translit: 'Rabbi zidni ‘ilma.',
-                en: 'My Lord, increase me in knowledge.',
-                it: 'Mio Signore, accresci la mia conoscenza.',
-                ref: 'Surah Ta-Ha (20:114)',
-                url: 'https://quran.com/20/114'
-            },
-            {
-                id: 'ex-clarity',
-                titleEn: 'Clarity, Confidence & Ease of Speech',
-                titleIt: 'Chiarezza, Serenità e Facilità nel Parlare',
-                arabic: 'رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي ۝ وَاحْلُلْ عُقْدَةً مِّن لِّسَانِي ۝ يَفْقَهُوا قَوْلِي',
-                translit: 'Rabbish-rah li sadri, wa yassir li amri, wahlul ‘uqdatan min lisani, yafqahu qawli.',
-                en: 'My Lord, expand for me my chest, ease for me my task, and untie the knot from my tongue so that they may understand my speech. (Especially helpful before oral exams!)',
-                it: 'Mio Signore, dilata il mio petto, facilita il mio compito e sciogli il nodo dalla mia lingua affinché comprendano le mie parole. (Ottima prima degli esami orali!)',
-                ref: 'Surah Ta-Ha (20:25–28)',
-                url: 'https://quran.com/20/25-28'
-            },
-            {
-                id: 'ex-ease',
-                titleEn: 'When an Exam Feels Difficult',
-                titleIt: 'Quando un Esame Sembra Difficile',
-                arabic: 'اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا، وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلًا',
-                translit: 'Allahumma la sahla illa ma ja‘altahu sahla, wa Anta taj‘alul-hazna idha shi’ta sahla.',
-                en: 'O Allah, there is no ease other than what You make easy. If You please, You ease difficulty.',
-                it: 'O Allah, nulla è facile se non ciò che Tu rendi facile, e Tu rendi facile anche ciò che è difficile quando lo vuoi.',
-                ref: 'Hisn al-Muslim #139 · Ibn Hibban 2427',
-                url: 'https://sunnah.com/hisn:139'
-            },
-            {
-                id: 'ex-beneficial',
-                titleEn: 'Beneficial Knowledge (Morning Study)',
-                titleIt: 'Conoscenza Utile (Studio Mattutino)',
-                arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا',
-                translit: 'Allahumma inni as’aluka ‘ilman nafi‘an, wa rizqan tayyiban, wa ‘amalan mutaqabbalan.',
-                en: 'O Allah, I ask You for knowledge which is beneficial, sustenance which is good, and deeds which are acceptable.',
-                it: 'O Allah, Ti chiedo conoscenza utile, provvidenza pura e azioni accettate.',
-                ref: 'Hisn al-Muslim #73 · Ibn Majah 925',
-                url: 'https://sunnah.com/hisn:73'
-            },
-            {
-                id: 'ex-calm',
-                titleEn: 'Relief From Exam Stress & Anxiety',
-                titleIt: 'Sollievo da Ansia e Stress da Esame',
-                arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ',
-                translit: 'Allahumma inni a‘udhu bika minal-hammi wal-hazan, wal-‘ajzi wal-kasal, wal-bukhli wal-jubn, wa dala‘id-dayni wa ghalabatir-rijal.',
-                en: 'O Allah, I seek refuge in You from worry and grief, from incapacity and laziness, from miserliness and cowardice, and from being heavily burdened by debt and overpowered by others.',
-                it: 'O Allah, cerco rifugio in Te dall’ansia e dalla tristezza, dall’incapacità e dalla pigrizia, dall’avarizia e dalla codardia, dal peso dei debiti e dalla sopraffazione degli altri.',
-                ref: 'Hisn al-Muslim #121 · Sahih al-Bukhari 6369',
-                url: 'https://sunnah.com/hisn:121'
-            }
-        ];
+        const EXAM_DUAS = window.ASM_EXAM_DUAS || [];
 
         const todayKey = 'asm_adhkar_counts_' + new Date().toISOString().slice(0, 10);
         let counts = {};
@@ -3872,6 +3877,24 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         refreshStudyDay();
         const STUDY_HISTORY_KEY = 'asm_pomo_history';
+        const STUDY_SESSION_NAME_KEY = 'asm_study_session_name';
+        let currentSessionName = '';
+        try { currentSessionName = String(localStorage.getItem(STUDY_SESSION_NAME_KEY) || '').trim().slice(0, 60); } catch (e) { }
+        const sessionNameInput = document.getElementById('study-session-name-input');
+        if (sessionNameInput) {
+            sessionNameInput.value = currentSessionName;
+            sessionNameInput.addEventListener('input', () => {
+                currentSessionName = sessionNameInput.value.trim().slice(0, 60);
+                try { localStorage.setItem(STUDY_SESSION_NAME_KEY, currentSessionName); } catch (e) { }
+                syncStudyModeLiveUI();
+            });
+            sessionNameInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    sessionNameInput.blur();
+                }
+            });
+        }
         let completedFocusHistory = [];
         try {
             const savedHistory = JSON.parse(localStorage.getItem(STUDY_HISTORY_KEY) || '[]');
@@ -4122,16 +4145,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 const completedAt = new Date(Number(item.completedAt));
                 const dateLabel = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(completedAt);
                 const timeLabel = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(completedAt);
+                const labelSuffix = item.label ? ` — ${item.label}` : '';
                 row.textContent = isIt
-                    ? `${dateLabel}, ${timeLabel} · ${Number(item.minutes)} min di studio`
-                    : `${dateLabel}, ${timeLabel} · ${Number(item.minutes)} min focus`;
+                    ? `${dateLabel}, ${timeLabel} · ${Number(item.minutes)} min${labelSuffix || ' di studio'}`
+                    : `${dateLabel}, ${timeLabel} · ${Number(item.minutes)} min${labelSuffix || ' focus'}`;
                 listEl.appendChild(row);
             });
         };
 
         const recordStudyFocusSession = (minutes) => {
             const completedAt = Date.now();
-            completedFocusHistory.push({ date: studyDateKey(new Date(completedAt)), minutes, completedAt });
+            const entry = { date: studyDateKey(new Date(completedAt)), minutes, completedAt };
+            if (currentSessionName) entry.label = currentSessionName;
+            completedFocusHistory.push(entry);
             completedFocusHistory = completedFocusHistory.slice(-90);
             try { localStorage.setItem(STUDY_HISTORY_KEY, JSON.stringify(completedFocusHistory)); } catch (e) { }
             renderStudyHistory();
@@ -4170,21 +4196,33 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (displayEl) displayEl.textContent = fmtClock(pomoRemainingSec);
 
+            // Session name placeholder i18n
+            if (sessionNameInput) {
+                sessionNameInput.placeholder = isIt
+                    ? '✏️ Cosa stai studiando? (es. Analisi, Tesi...)'
+                    : '✏️ What are you studying? (e.g. Calculus, Thesis...)';
+            }
+
             // State pill & Focus Cycle Dots
             const statePill = document.getElementById('study-state-pill');
             const stateText = document.getElementById('study-state-text');
             if (statePill && stateText) {
                 statePill.classList.toggle('is-running', pomoRunning);
                 statePill.classList.toggle('is-break', pomoType === 'break');
+                let baseLabel = '';
                 if (!pomoRunning && pomoRemainingSec < pomoDurationSec && pomoRemainingSec > 0) {
-                    stateText.textContent = isIt ? 'IN PAUSA' : 'PAUSED';
+                    baseLabel = isIt ? 'IN PAUSA' : 'PAUSED';
                 } else if (pomoType === 'break') {
-                    stateText.textContent = pomoIsLong
+                    baseLabel = pomoIsLong
                         ? (isIt ? 'PAUSA LUNGA' : 'LONG BREAK')
                         : (isIt ? 'PAUSA BREVE' : 'SHORT BREAK');
                 } else {
-                    stateText.textContent = isIt ? 'STUDIO' : 'FOCUS';
+                    baseLabel = isIt ? 'STUDIO' : 'FOCUS';
                 }
+                const shortName = currentSessionName && pomoType === 'focus'
+                    ? (currentSessionName.length > 24 ? currentSessionName.slice(0, 24) + '…' : currentSessionName)
+                    : '';
+                stateText.textContent = shortName ? `${baseLabel} · ${shortName}` : baseLabel;
             }
             const cycleDotsEl = document.getElementById('study-cycle-dots');
             if (cycleDotsEl) {
@@ -4622,8 +4660,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }, { passive: true });
         });
 
-        // Strict mode: gentle reminder before leaving full screen mid-focus
-        const isStrictFocusActive = () => Boolean(pomoRunning && pomoType === 'focus');
+        // Exit reminder when leaving full screen while timer is running
+        const isStrictFocusActive = () => Boolean(pomoRunning);
         const updateStrictReminderText = () => {
             const ov = document.getElementById('study-strict-overlay');
             if (!ov || ov.classList.contains('hidden')) return;
@@ -4632,13 +4670,19 @@ document.addEventListener('DOMContentLoaded', () => {
             const t = document.getElementById('study-strict-title');
             const m = document.getElementById('study-strict-msg');
             const stay = document.getElementById('study-strict-stay');
+            const keep = document.getElementById('study-strict-keep');
             const leave = document.getElementById('study-strict-leave');
-            if (t) t.textContent = isIt ? '🌿 Sei nel pieno dello studio' : '🌿 You\'re mid-focus';
+            if (t) t.textContent = pomoType === 'break'
+                ? (isIt ? '☕ Pausa in corso' : '☕ Break in progress')
+                : (isIt ? '🌿 Sei nel pieno dello studio' : '🌿 You\'re mid-focus');
             if (m) m.textContent = isIt
-                ? `Mancano circa ${mins} min alla fine del blocco. Resta ancora un po\u2019, ce la fai!`
-                : `About ${mins} min left in this focus block. Stay a little longer \u2014 you\'ve got this!`;
-            if (stay) stay.textContent = isIt ? 'Torna a studiare' : 'Back to focus';
-            if (leave) leave.textContent = isIt ? 'Esci comunque' : 'Exit anyway';
+                ? `Mancano circa ${mins} min alla fine del timer. Puoi restare, uscire tenendo il timer attivo oppure metterlo in pausa.`
+                : `About ${mins} min left on your timer. You can stay, exit while keeping it counting, or pause it.`;
+            if (stay) stay.textContent = pomoType === 'break'
+                ? (isIt ? 'Torna alla pausa' : 'Back to break')
+                : (isIt ? 'Torna a studiare' : 'Back to focus');
+            if (keep) keep.textContent = isIt ? '⏱️ Esci e mantieni il timer attivo' : '⏱️ Exit & keep timer running';
+            if (leave) leave.textContent = isIt ? '⏸️ Esci e metti in pausa' : '⏸️ Exit & pause timer';
         };
         const showStrictReminder = () => {
             const ov = document.getElementById('study-strict-overlay');
@@ -4658,7 +4702,6 @@ document.addEventListener('DOMContentLoaded', () => {
             window._studyModeActive = false;
             try { localStorage.setItem('asm_study_mode', '0'); } catch (e) { }
             stopPomo(false);
-            pomoRemainingSec = pomoDurationSec;
             const alertEl = document.getElementById('study-prayer-alert');
             if (alertEl) {
                 delete alertEl.dataset.pomoComplete;
@@ -4673,6 +4716,12 @@ document.addEventListener('DOMContentLoaded', () => {
             hideStrictReminder();
             const panel = document.getElementById('study-mode-panel');
             if (panel && panel.classList.contains('study-fullscreen')) setStudyFullscreen(true);
+        });
+        document.getElementById('study-strict-keep')?.addEventListener('click', () => {
+            hideStrictReminder();
+            savePomoState();
+            setStudyFullscreen(false);
+            syncStudyModeLiveUI();
         });
         document.getElementById('study-strict-leave')?.addEventListener('click', () => {
             hideStrictReminder();
@@ -4743,6 +4792,51 @@ document.addEventListener('DOMContentLoaded', () => {
             syncStudyModeLiveUI();
             setStudyFullscreen(true);
         });
+
+        // Study Mode Inline Dua'a Bar (Prev / Next + Link to Full Dua'a Page)
+        let studyDuaIndex = 0;
+        const renderStudyDuaBar = () => {
+            const list = Array.isArray(window.ASM_EXAM_DUAS) ? window.ASM_EXAM_DUAS : [];
+            if (!list.length) return;
+            studyDuaIndex = ((studyDuaIndex % list.length) + list.length) % list.length;
+            const item = list[studyDuaIndex];
+            const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
+            const titleEl = document.getElementById('study-dua-title');
+            const counterEl = document.getElementById('study-dua-counter');
+            const arabicEl = document.getElementById('study-dua-arabic');
+            const translitEl = document.getElementById('study-dua-translit');
+            const transEl = document.getElementById('study-dua-translation');
+            const refEl = document.getElementById('study-dua-ref');
+            if (titleEl) titleEl.textContent = `🤲 ${isIt ? item.titleIt : item.titleEn}`;
+            if (counterEl) counterEl.textContent = `${studyDuaIndex + 1} / ${list.length}`;
+            if (arabicEl) arabicEl.textContent = item.arabic;
+            if (translitEl) translitEl.textContent = item.translit;
+            if (transEl) transEl.textContent = isIt ? item.it : item.en;
+            if (refEl) refEl.textContent = item.ref;
+        };
+        document.getElementById('study-dua-toggle-btn')?.addEventListener('click', () => {
+            const bar = document.getElementById('study-dua-bar');
+            const btn = document.getElementById('study-dua-toggle-btn');
+            if (!bar) return;
+            const willOpen = bar.classList.contains('hidden');
+            bar.classList.toggle('hidden', !willOpen);
+            btn?.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            if (willOpen) renderStudyDuaBar();
+        });
+        document.getElementById('study-dua-prev-btn')?.addEventListener('click', () => {
+            studyDuaIndex -= 1;
+            renderStudyDuaBar();
+        });
+        document.getElementById('study-dua-next-btn')?.addEventListener('click', () => {
+            studyDuaIndex += 1;
+            renderStudyDuaBar();
+        });
+        document.getElementById('study-dua-close-btn')?.addEventListener('click', () => {
+            document.getElementById('study-dua-bar')?.classList.add('hidden');
+            document.getElementById('study-dua-toggle-btn')?.setAttribute('aria-expanded', 'false');
+        });
+        window.addEventListener('asmLanguageChanged', renderStudyDuaBar);
+        renderStudyDuaBar();
 
         // Settings Drawer Toggle & Automatic Save
         document.getElementById('study-settings-btn')?.addEventListener('click', () => {

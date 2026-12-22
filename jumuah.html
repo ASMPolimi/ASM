@@ -403,23 +403,24 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                     <div class="study-panel-title-group">
                         <span class="study-panel-badge">🍅 <span data-i18n="study_panel_title">Study Mode</span></span>
                         <div class="study-history-exit-group">
-                        <details class="study-history study-history-header">
-                            <summary><span class="study-panel-sessions" id="study-sessions-count">0 sessions
-                                    today</span></summary>
-                            <div class="study-history-dropdown">
-                                <div id="study-history-summary" class="study-history-weekly">7 days: 0 sessions · 0m
+                            <details class="study-history study-history-header">
+                                <summary><span class="study-panel-sessions" id="study-sessions-count">0 sessions
+                                        today</span></summary>
+                                <div class="study-history-dropdown">
+                                    <div id="study-history-summary" class="study-history-weekly">7 days: 0 sessions · 0m
+                                    </div>
+                                    <ol id="study-history-list" class="study-history-list"></ol>
                                 </div>
-                                <ol id="study-history-list" class="study-history-list"></ol>
-                            </div>
-                        </details>
-                        <button type="button" id="study-fullscreen-btn" class="study-mini-btn study-fs-btn"
-                            title="Toggle Full-Screen Study Desk">⛶ <span data-i18n="study_fullscreen">Full
-                                Screen</span></button>
+                            </details>
+                            <button type="button" id="study-fullscreen-btn" class="study-mini-btn study-fs-btn"
+                                title="Toggle Full-Screen Study Desk">⛶ <span data-i18n="study_fullscreen">Full
+                                    Screen</span></button>
                         </div>
                     </div>
                     <div class="study-panel-header-actions">
-                        <a href="/adhkar?tab=exams" class="study-mini-btn" style="text-decoration: none;">🤲 <span
-                                data-i18n="study_dua_btn">Dua'a</span></a>
+                        <button type="button" id="study-dua-toggle-btn" class="study-mini-btn"
+                            title="Study &amp; Exam Duas" aria-expanded="false">🤲 <span
+                                data-i18n="study_dua_btn">Dua'a</span></button>
                         <button type="button" id="study-clockonly-btn" class="study-mini-btn study-icon-btn"
                             title="Clock-only view (C)" aria-label="Clock-only view"
                             aria-pressed="false">&#x1F570;&#xFE0F; <span
@@ -433,9 +434,10 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                 <div id="study-settings-drawer" class="study-settings-drawer hidden" role="region"
                     aria-label="Study Mode Settings">
                     <div class="study-settings-sections">
-                        <div class="study-settings-section">
-                            <div class="study-settings-section-title" data-i18n="study_sec_timings">⏱️ Timings
-                                &amp; Focus</div>
+                        <details class="study-settings-section">
+                            <summary class="study-settings-section-title" data-i18n="study_sec_timings">⏱️ Timings
+                                &amp; Focus</summary>
+                            <div class="study-settings-section-body">
                             <div class="study-settings-grid">
                                 <label class="study-setting-field">
                                     <span data-i18n="study_set_focus">Focus (min)</span>
@@ -476,11 +478,13 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                                         ends</span>
                                 </label>
                             </div>
-                        </div>
+                            </div>
+                        </details>
 
-                        <div class="study-settings-section">
-                            <div class="study-settings-section-title" data-i18n="study_sec_style">🎨 Theme,
-                                Sound &amp; Clock Style</div>
+                        <details class="study-settings-section">
+                            <summary class="study-settings-section-title" data-i18n="study_sec_style">🎨 Theme,
+                                Sound &amp; Clock Style</summary>
+                            <div class="study-settings-section-body">
                             <div class="study-settings-grid">
                                 <label class="study-setting-field">
                                     <span data-i18n="study_set_theme">Desk Theme</span>
@@ -552,8 +556,26 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                                         value="28">
                                 </label>
                             </div>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+
+                <div id="study-dua-bar" class="study-dua-bar hidden" role="region" aria-label="Study Duas">
+                    <div class="study-dua-bar-top">
+                        <span class="study-dua-bar-title" id="study-dua-title">🤲 Study Dua'a</span>
+                        <div class="study-dua-bar-nav">
+                            <button type="button" id="study-dua-prev-btn" class="study-mini-btn" aria-label="Previous Dua">‹</button>
+                            <span class="study-dua-counter" id="study-dua-counter">1 / 5</span>
+                            <button type="button" id="study-dua-next-btn" class="study-mini-btn" aria-label="Next Dua">›</button>
+                            <a href="/adhkar?tab=exams" target="_blank" rel="noopener" class="study-mini-btn study-dua-page-link" style="text-decoration: none;">📖 <span data-i18n="study_dua_open_page">Dua'a Page</span> ↗</a>
+                            <button type="button" id="study-dua-close-btn" class="study-mini-btn" aria-label="Close Dua bar">✕</button>
                         </div>
                     </div>
+                    <p class="study-dua-arabic" id="study-dua-arabic" dir="rtl" lang="ar"></p>
+                    <p class="study-dua-translit" id="study-dua-translit"></p>
+                    <p class="study-dua-translation" id="study-dua-translation"></p>
+                    <div class="study-dua-ref" id="study-dua-ref"></div>
                 </div>
 
                 <div id="study-prayer-alert" class="study-prayer-alert hidden" role="status"></div>
@@ -562,16 +584,26 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                     <div class="study-pomo-modes-wrap" role="group" aria-label="Pomodoro Duration">
                         <div class="study-pomo-modes">
                             <button type="button" class="study-mode-preset active" data-pomo-min="25"
-                                data-pomo-type="focus">🎯 Focus 25m</button>
+                                data-pomo-type="focus">Focus 25m</button>
+                            data-pomo-type="focus">🎯 Focus 25m</button>
                             <button type="button" class="study-mode-preset" data-pomo-min="50"
-                                data-pomo-type="focus">🔥 Deep 50m</button>
+                                data-pomo-type="focus">Deep 50m</button>
+                            data-pomo-type="focus">🔥 Deep 50m</button>
                         </div>
                         <div class="study-pomo-modes study-pomo-modes-break">
                             <button type="button" class="study-mode-preset" data-pomo-min="5"
-                                data-pomo-type="break">☕ Break 5m</button>
+                                data-pomo-type="break">Break 5m</button>
+                            data-pomo-type="break">☕ Break 5m</button>
                             <button type="button" class="study-mode-preset" data-pomo-min="15" data-pomo-type="break"
-                                data-pomo-long="1">🌿 Long 15m</button>
+                                data-pomo-long="1">Long 15m</button>
+                            data-pomo-long="1">🌿 Long 15m</button>
                         </div>
+                    </div>
+
+                    <div class="study-session-name-wrap">
+                        <input type="text" id="study-session-name-input" class="study-session-name-input" maxlength="60"
+                            placeholder="✏️ What are you studying? (e.g. Calculus, Thesis...)"
+                            aria-label="Current study session name" autocomplete="off">
                     </div>
 
                     <div class="study-state-row">
@@ -586,7 +618,8 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                         <div class="study-clock-halo" aria-hidden="true"></div>
                         <svg class="study-pomo-ring" viewBox="0 0 260 260" aria-hidden="true">
                             <circle class="study-pomo-ring-track" cx="130" cy="130" r="118"></circle>
-                            <circle class="study-pomo-ring-fill" id="study-pomo-ring-fill" cx="130" cy="130" r="118"></circle>
+                            <circle class="study-pomo-ring-fill" id="study-pomo-ring-fill" cx="130" cy="130" r="118">
+                            </circle>
                         </svg>
                         <div class="study-pomo-clock" id="study-pomo-display">25:00</div>
                     </div>
@@ -615,8 +648,9 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                         <div class="study-strict-actions">
                             <button type="button" id="study-strict-stay" class="btn btn-primary">Back to
                                 focus</button>
-                            <button type="button" id="study-strict-leave" class="study-mini-btn">Exit
-                                anyway</button>
+                            <button type="button" id="study-strict-keep" class="study-mini-btn">⏱️ Exit &amp; keep timer running</button>
+                            <button type="button" id="study-strict-leave" class="study-mini-btn">⏸️ Exit &amp; pause
+                                timer</button>
                         </div>
                     </div>
                 </div>
