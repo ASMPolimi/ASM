@@ -533,6 +533,14 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                                         <option value="ring">Progress Ring</option>
                                     </select>
                                 </label>
+                                <label class="study-setting-field">
+                                    <span data-i18n="study_set_clock_orient">Clock-Only Orientation</span>
+                                    <select id="study-set-clock-orient">
+                                        <option value="auto">🔄 Automatic</option>
+                                        <option value="horizontal">↔ Horizontal</option>
+                                        <option value="vertical">↕ Vertical</option>
+                                    </select>
+                                </label>
                             </div>
                             <div class="study-settings-toggles">
                                 <label class="study-setting-toggle">
@@ -645,8 +653,13 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                     </div>
                 </div>
 
-                <button type="button" id="study-clockonly-exit" class="study-mini-btn study-clockonly-exit"
-                    title="Exit clock-only view (C)" aria-label="Exit clock-only view">&#x2715;</button>
+                <div class="study-clockonly-top-actions">
+                    <button type="button" id="study-clockonly-orient-btn" class="study-mini-btn study-clockonly-orient-btn"
+                        title="Switch Clock-Only orientation (Auto / Horizontal / Vertical)"
+                        aria-label="Clock-Only orientation">🔄 Auto</button>
+                    <button type="button" id="study-clockonly-exit" class="study-mini-btn study-clockonly-exit"
+                        title="Exit clock-only view (C)" aria-label="Exit clock-only view">&#x2715;</button>
+                </div>
 
                 <div id="study-strict-overlay" class="study-strict-overlay hidden" role="alertdialog"
                     aria-live="assertive" aria-labelledby="study-strict-title">

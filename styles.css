@@ -8227,6 +8227,71 @@ body.dark-mode .dropdown-install-btn {
     gap: 0;
 }
 
+/* Clock-Only Top-Right Actions (Orientation Switcher + Exit) */
+.study-clockonly-top-actions {
+    display: none;
+}
+
+.study-mode-panel.study-fullscreen.study-clock-only.study-clock-controls-visible .study-clockonly-top-actions {
+    position: fixed;
+    top: calc(1rem + env(safe-area-inset-top, 0px));
+    right: calc(1rem + env(safe-area-inset-right, 0px));
+    z-index: 100001;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    opacity: 1;
+    transition: opacity 0.25s ease;
+    animation: study-clock-controls-in 0.22s ease-out both;
+}
+
+.study-mode-panel.study-fullscreen.study-clock-only.study-clock-controls-fading .study-clockonly-top-actions {
+    position: fixed;
+    top: calc(1rem + env(safe-area-inset-top, 0px));
+    right: calc(1rem + env(safe-area-inset-right, 0px));
+    z-index: 100001;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+}
+
+.study-mode-panel.study-fullscreen.study-clock-only .study-clockonly-top-actions .study-clockonly-exit {
+    position: static !important;
+    display: inline-flex !important;
+    opacity: 1;
+}
+
+.study-mode-panel.study-fullscreen.study-clock-only .study-clockonly-orient-btn {
+    min-height: 42px;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.8rem;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #f8fafc;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+/* Universal CSS Fallback for Forced Horizontal / Vertical Clock-Only Orientation */
+@media (orientation: portrait) {
+    .study-mode-panel.study-fullscreen.study-clock-only[data-clock-orient="horizontal"] .study-pomo-body {
+        transform: rotate(90deg);
+        width: min(82dvh, 520px);
+        max-width: 82dvh;
+    }
+}
+
+@media (orientation: landscape) {
+    .study-mode-panel.study-fullscreen.study-clock-only[data-clock-orient="vertical"] .study-pomo-body {
+        transform: rotate(-90deg);
+        width: min(82dvh, 420px);
+        max-width: 82dvh;
+    }
+}
+
 /* 7. Cleaner, Minimal Top Bar & Footer in Full-Screen Study Mode */
 .study-mode-panel.study-fullscreen .study-panel-header {
     border-bottom: none;

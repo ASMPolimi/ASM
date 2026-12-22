@@ -74,6 +74,7 @@ const ASM_I18N = {
         study_set_font: "Clock Font",
         study_set_size: "Clock Size",
         study_set_progress: "Progress Style",
+        study_set_clock_orient: "Clock-Only Orientation",
         study_set_accent: "Accent Colour",
         study_sec_timings: "⏱️ Timings & Focus",
         study_sec_style: "🎨 Theme, Sound & Clock Style",
@@ -587,6 +588,7 @@ const ASM_I18N = {
         study_set_font: "Carattere Orologio",
         study_set_size: "Dimensione Orologio",
         study_set_progress: "Stile Progresso",
+        study_set_clock_orient: "Orientamento Orologio",
         study_set_accent: "Colore Principale",
         study_sec_timings: "⏱️ Tempi e Studio",
         study_sec_style: "🎨 Tema, Suono e Orologio",
@@ -3934,7 +3936,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const STUDY_FONTS = ['modern', 'outfit', 'condensed', 'space', 'digital', 'serif', 'rounded'];
         const STUDY_SIZES = ['small', 'normal', 'large'];
         const STUDY_LONG_EVERY = [0, 3, 4, 5, 6];
-        let studySettings = { focusMin: 25, breakMin: 5, warnMin: 5, chime: true, chimeSound: 'triad', autoBreak: false, showPrayers: true, extraDim: false, extraDimLevel: 28, longBreakMin: 15, longEvery: 4, clockFont: 'modern', clockSize: 'large', clockSizeVersion: 2, progressStyle: 'bar', theme: 'teal' };
+        const STUDY_ORIENTS = ['auto', 'horizontal', 'vertical'];
+        let studySettings = { focusMin: 25, breakMin: 5, warnMin: 5, chime: true, chimeSound: 'triad', autoBreak: false, showPrayers: true, extraDim: false, extraDimLevel: 28, longBreakMin: 15, longEvery: 4, clockFont: 'modern', clockSize: 'large', clockSizeVersion: 2, progressStyle: 'bar', clockOrient: 'auto', theme: 'teal' };
         try {
             const saved = JSON.parse(localStorage.getItem('asm_study_settings') || '{}');
             if (saved && typeof saved === 'object') {
@@ -3958,6 +3961,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     clockSize: STUDY_SIZES.includes(savedClockSize) ? savedClockSize : 'large',
                     clockSizeVersion: 2,
                     progressStyle: saved.progressStyle === 'ring' ? 'ring' : 'bar',
+                    clockOrient: STUDY_ORIENTS.includes(saved.clockOrient) ? saved.clockOrient : 'auto',
                     theme: ['teal', 'emerald', 'indigo', 'warm', 'rose', 'oled'].includes(saved.theme) ? saved.theme : 'teal'
                 };
             }
@@ -4050,15 +4054,26 @@ document.addEventListener('DOMContentLoaded', () => {
             const fontIn = document.getElementById('study-set-font');
             const sizeIn = document.getElementById('study-set-size');
             const progStyleIn = document.getElementById('study-set-progress-style');
+            const orientIn = document.getElementById('study-set-clock-orient');
             if (lbIn) lbIn.value = String(studySettings.longBreakMin);
             if (leIn) leIn.value = String(studySettings.longEvery);
             if (fontIn) fontIn.value = studySettings.clockFont;
             if (sizeIn) sizeIn.value = studySettings.clockSize;
             if (progStyleIn) progStyleIn.value = studySettings.progressStyle || 'bar';
+            if (orientIn) orientIn.value = studySettings.clockOrient || 'auto';
+            const orientBtn = document.getElementById('study-clockonly-orient-btn');
+            if (orientBtn) {
+                const isItNow = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
+                const orientLabels = isItNow
+                    ? { auto: '🔄 Auto', horizontal: '↔ Orizz.', vertical: '↕ Vert.' }
+                    : { auto: '🔄 Auto', horizontal: '↔ Horiz.', vertical: '↕ Vert.' };
+                orientBtn.textContent = orientLabels[studySettings.clockOrient] || orientLabels.auto;
+            }
             if (panel) {
                 panel.setAttribute('data-clock-font', studySettings.clockFont);
                 panel.setAttribute('data-clock-size', studySettings.clockSize);
                 panel.setAttribute('data-progress-style', studySettings.progressStyle || 'bar');
+                panel.setAttribute('data-clock-orient', studySettings.clockOrient || 'auto');
                 panel.removeAttribute('data-accent');
                 panel.style.removeProperty('--study-accent');
                 panel.style.removeProperty('--study-accent-glow');
@@ -4749,6 +4764,17 @@ document.addEventListener('DOMContentLoaded', () => {
             lastClockOnlyPomoRunning = pomoRunning;
             scheduleClockOnlyIdle();
         };
+        const syncClockOrientationLock = (inClockOnly) => {
+            try {
+                if (!screen || !screen.orientation) return;
+                if (!inClockOnly || studySettings.clockOrient === 'auto') {
+                    if (typeof screen.orientation.unlock === 'function') screen.orientation.unlock();
+                } else if (typeof screen.orientation.lock === 'function') {
+                    const target = studySettings.clockOrient === 'horizontal' ? 'landscape' : 'portrait';
+                    screen.orientation.lock(target).catch(() => { });
+                }
+            } catch (e) { }
+        };
         const setClockOnly = (on) => {
             const panel = document.getElementById('study-mode-panel');
             if (!panel) return;
@@ -4761,6 +4787,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (clockOnlyControlsFadeTimer) { clearTimeout(clockOnlyControlsFadeTimer); clockOnlyControlsFadeTimer = null; }
             if (!enable) scheduleClockOnlyIdle();
             else if (clockOnlyIdleTimer) { clearTimeout(clockOnlyIdleTimer); clockOnlyIdleTimer = null; }
+            syncClockOrientationLock(enable);
             if (enable) syncStudyModeLiveUI();
         };
         const hideClockOnlyControls = () => {
@@ -4884,6 +4911,14 @@ document.addEventListener('DOMContentLoaded', () => {
             setClockOnly(true);
         });
         document.getElementById('study-clockonly-exit')?.addEventListener('click', () => setClockOnly(false));
+        document.getElementById('study-clockonly-orient-btn')?.addEventListener('click', () => {
+            const idx = STUDY_ORIENTS.indexOf(studySettings.clockOrient || 'auto');
+            studySettings.clockOrient = STUDY_ORIENTS[(idx + 1) % STUDY_ORIENTS.length];
+            try { localStorage.setItem('asm_study_settings', JSON.stringify(studySettings)); } catch (e) { }
+            applyStudySettingsToDOM();
+            syncClockOrientationLock(true);
+            revealClockOnlyControls();
+        });
         // Full-Screen Study Desk Toggle
         const setStudyFullscreen = (enabled) => {
             const panel = document.getElementById('study-mode-panel');
@@ -5054,6 +5089,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const fontVal = document.getElementById('study-set-font')?.value || 'modern';
             const sizeVal = document.getElementById('study-set-size')?.value || 'large';
             const progStyleVal = document.getElementById('study-set-progress-style')?.value === 'ring' ? 'ring' : 'bar';
+            const orientVal = document.getElementById('study-set-clock-orient')?.value || 'auto';
 
             studySettings = {
                 focusMin: Math.min(120, Math.max(5, fVal)),
@@ -5071,6 +5107,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 clockSize: STUDY_SIZES.includes(sizeVal) ? sizeVal : 'large',
                 clockSizeVersion: 2,
                 progressStyle: progStyleVal,
+                clockOrient: STUDY_ORIENTS.includes(orientVal) ? orientVal : 'auto',
                 theme: ['teal', 'emerald', 'indigo', 'warm', 'rose', 'oled'].includes(tVal) ? tVal : 'teal'
             };
             try { localStorage.setItem('asm_study_settings', JSON.stringify(studySettings)); } catch (e) { }
