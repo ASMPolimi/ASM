@@ -72,6 +72,7 @@ const ASM_I18N = {
         study_set_longevery: "Long Break After",
         study_set_font: "Clock Font",
         study_set_size: "Clock Size",
+        study_set_progress: "Progress Style",
         study_set_accent: "Accent Colour",
         study_sec_timings: "⏱️ Timings & Focus",
         study_sec_style: "🎨 Theme, Sound & Clock Style",
@@ -583,6 +584,7 @@ const ASM_I18N = {
         study_set_longevery: "Pausa Lunga Dopo",
         study_set_font: "Carattere Orologio",
         study_set_size: "Dimensione Orologio",
+        study_set_progress: "Stile Progresso",
         study_set_accent: "Colore Principale",
         study_sec_timings: "⏱️ Tempi e Studio",
         study_sec_style: "🎨 Tema, Suono e Orologio",
@@ -3883,7 +3885,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const STUDY_FONTS = ['modern', 'outfit', 'space', 'digital', 'serif', 'rounded'];
         const STUDY_SIZES = ['small', 'normal', 'large'];
         const STUDY_LONG_EVERY = [0, 3, 4, 5, 6];
-        let studySettings = { focusMin: 25, breakMin: 5, warnMin: 5, chime: true, chimeSound: 'triad', autoBreak: false, showPrayers: true, extraDim: false, extraDimLevel: 28, longBreakMin: 15, longEvery: 4, clockFont: 'modern', clockSize: 'large', clockSizeVersion: 2, theme: 'teal' };
+        let studySettings = { focusMin: 25, breakMin: 5, warnMin: 5, chime: true, chimeSound: 'triad', autoBreak: false, showPrayers: true, extraDim: false, extraDimLevel: 28, longBreakMin: 15, longEvery: 4, clockFont: 'modern', clockSize: 'large', clockSizeVersion: 2, progressStyle: 'bar', theme: 'teal' };
         try {
             const saved = JSON.parse(localStorage.getItem('asm_study_settings') || '{}');
             if (saved && typeof saved === 'object') {
@@ -3906,6 +3908,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     clockFont: STUDY_FONTS.includes(saved.clockFont) ? saved.clockFont : 'modern',
                     clockSize: STUDY_SIZES.includes(savedClockSize) ? savedClockSize : 'large',
                     clockSizeVersion: 2,
+                    progressStyle: saved.progressStyle === 'ring' ? 'ring' : 'bar',
                     theme: ['teal', 'emerald', 'indigo', 'warm', 'rose', 'oled'].includes(saved.theme) ? saved.theme : 'teal'
                 };
             }
@@ -3997,13 +4000,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const leIn = document.getElementById('study-set-longbreak-every');
             const fontIn = document.getElementById('study-set-font');
             const sizeIn = document.getElementById('study-set-size');
+            const progStyleIn = document.getElementById('study-set-progress-style');
             if (lbIn) lbIn.value = String(studySettings.longBreakMin);
             if (leIn) leIn.value = String(studySettings.longEvery);
             if (fontIn) fontIn.value = studySettings.clockFont;
             if (sizeIn) sizeIn.value = studySettings.clockSize;
+            if (progStyleIn) progStyleIn.value = studySettings.progressStyle || 'bar';
             if (panel) {
                 panel.setAttribute('data-clock-font', studySettings.clockFont);
                 panel.setAttribute('data-clock-size', studySettings.clockSize);
+                panel.setAttribute('data-progress-style', studySettings.progressStyle || 'bar');
                 panel.removeAttribute('data-accent');
                 panel.style.removeProperty('--study-accent');
                 panel.style.removeProperty('--study-accent-glow');
@@ -4154,16 +4160,61 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
             if (panel) panel.classList.toggle('hidden', !active);
-            if (panel) panel.setAttribute('data-pomo-type', pomoType);
+            if (panel) {
+                panel.setAttribute('data-pomo-type', pomoType);
+                panel.classList.toggle('is-running', pomoRunning);
+                panel.classList.toggle('is-break', pomoType === 'break');
+            }
             if (displayEl) displayEl.textContent = fmtClock(pomoRemainingSec);
+
+            // State pill & Focus Cycle Dots
+            const statePill = document.getElementById('study-state-pill');
+            const stateText = document.getElementById('study-state-text');
+            if (statePill && stateText) {
+                statePill.classList.toggle('is-running', pomoRunning);
+                statePill.classList.toggle('is-break', pomoType === 'break');
+                if (!pomoRunning && pomoRemainingSec < pomoDurationSec && pomoRemainingSec > 0) {
+                    stateText.textContent = isIt ? 'IN PAUSA' : 'PAUSED';
+                } else if (pomoType === 'break') {
+                    stateText.textContent = pomoIsLong
+                        ? (isIt ? 'PAUSA LUNGA' : 'LONG BREAK')
+                        : (isIt ? 'PAUSA BREVE' : 'SHORT BREAK');
+                } else {
+                    stateText.textContent = isIt ? 'STUDIO' : 'FOCUS';
+                }
+            }
+            const cycleDotsEl = document.getElementById('study-cycle-dots');
+            if (cycleDotsEl) {
+                const totalCycle = Number(studySettings.longEvery) || 0;
+                if (totalCycle > 0) {
+                    const filled = typeof cycleCount === 'number' ? cycleCount : 0;
+                    cycleDotsEl.style.display = 'inline-flex';
+                    let dotsHtml = '';
+                    for (let i = 0; i < totalCycle; i++) {
+                        dotsHtml += `<span class="study-cycle-dot${i < filled ? ' filled' : ''}"></span>`;
+                    }
+                    cycleDotsEl.innerHTML = dotsHtml;
+                } else {
+                    cycleDotsEl.style.display = 'none';
+                    cycleDotsEl.innerHTML = '';
+                }
+            }
+
+            const elapsedPct = pomoDurationSec > 0
+                ? Math.min(100, Math.max(0, ((pomoDurationSec - pomoRemainingSec) / pomoDurationSec) * 100))
+                : 0;
             const progFill = document.getElementById('study-pomo-progress-fill');
             if (progFill) {
-                const elapsedPct = pomoDurationSec > 0
-                    ? Math.min(100, Math.max(0, ((pomoDurationSec - pomoRemainingSec) / pomoDurationSec) * 100))
-                    : 0;
                 progFill.style.width = `${elapsedPct.toFixed(1)}%`;
                 progFill.classList.toggle('is-break', pomoType === 'break');
                 progFill.classList.toggle('is-running', pomoRunning);
+            }
+            const ringFill = document.getElementById('study-pomo-ring-fill');
+            if (ringFill) {
+                const circ = 2 * Math.PI * 118;
+                ringFill.style.strokeDasharray = circ.toFixed(2);
+                ringFill.style.strokeDashoffset = (circ * (1 - elapsedPct / 100)).toFixed(2);
+                ringFill.classList.toggle('is-break', pomoType === 'break');
             }
             if (startBtn) {
                 if (pomoRunning) {
@@ -4269,7 +4320,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (studySettings.showPrayers && pInfo && Array.isArray(pInfo.allPrayers)) {
                     miniBar.innerHTML = pInfo.allPrayers.map(p => {
                         const isNext = (p.name === pInfo.name);
-                        return `<span class="study-prayer-chip${isNext ? ' is-next' : ''}"><span>${escapeHtml(p.name)}</span><strong>${escapeHtml(p.time)}</strong></span>`;
+                        const cd = isNext && pInfo.countdownStr ? `<em class="study-prayer-cd">· ${escapeHtml(pInfo.countdownStr)}</em>` : '';
+                        return `<span class="study-prayer-chip${isNext ? ' is-next' : ''}"><span>${escapeHtml(p.name)}</span><strong>${escapeHtml(p.time)}</strong>${cd}</span>`;
                     }).join('');
                 }
             }
@@ -4685,10 +4737,18 @@ document.addEventListener('DOMContentLoaded', () => {
             setStudyFullscreen(true);
         });
 
-        // Settings Drawer Toggle & Automatic Save
+        // Settings Drawer Toggle & Close (Backdrop click + Close button)
         document.getElementById('study-settings-btn')?.addEventListener('click', () => {
             const drawer = document.getElementById('study-settings-drawer');
             if (drawer) drawer.classList.toggle('hidden');
+        });
+        document.getElementById('study-settings-close-btn')?.addEventListener('click', () => {
+            document.getElementById('study-settings-drawer')?.classList.add('hidden');
+        });
+        document.getElementById('study-settings-drawer')?.addEventListener('click', (event) => {
+            if (event.target && event.target.id === 'study-settings-drawer') {
+                event.target.classList.add('hidden');
+            }
         });
 
         let settingsPointerGesture = null;
@@ -4749,6 +4809,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const leVal = parseInt(document.getElementById('study-set-longbreak-every')?.value, 10);
             const fontVal = document.getElementById('study-set-font')?.value || 'modern';
             const sizeVal = document.getElementById('study-set-size')?.value || 'large';
+            const progStyleVal = document.getElementById('study-set-progress-style')?.value === 'ring' ? 'ring' : 'bar';
 
             studySettings = {
                 focusMin: Math.min(120, Math.max(5, fVal)),
@@ -4765,6 +4826,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 clockFont: STUDY_FONTS.includes(fontVal) ? fontVal : 'modern',
                 clockSize: STUDY_SIZES.includes(sizeVal) ? sizeVal : 'large',
                 clockSizeVersion: 2,
+                progressStyle: progStyleVal,
                 theme: ['teal', 'emerald', 'indigo', 'warm', 'rose', 'oled'].includes(tVal) ? tVal : 'teal'
             };
             try { localStorage.setItem('asm_study_settings', JSON.stringify(studySettings)); } catch (e) { }

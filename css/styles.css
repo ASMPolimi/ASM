@@ -7580,3 +7580,325 @@ body.dark-mode .dropdown-install-btn {
         display: none;
     }
 }
+
+/* ================================================================ */
+/* Full-Screen Study Mode — UI Polish (Modal/Sheet, Halo, Ring, Dock) */
+/* ================================================================ */
+
+/* 1. Settings Modal (Desktop) & Slide-Up Bottom Sheet (Phone) in Full-Screen */
+.study-settings-handle,
+.study-settings-sheet-header {
+    display: none;
+}
+
+.study-mode-panel.study-fullscreen .study-settings-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 100003;
+    max-width: none !important;
+    width: 100vw !important;
+    height: 100dvh;
+    margin: 0 !important;
+    padding: 1.25rem;
+    border: none;
+    border-radius: 0;
+    background: rgba(2, 6, 23, 0.62);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: studyBackdropFade 0.18s ease-out;
+}
+
+.study-mode-panel.study-fullscreen .study-settings-drawer.hidden {
+    display: none !important;
+}
+
+.study-mode-panel.study-fullscreen .study-settings-sheet {
+    width: 100%;
+    max-width: 780px;
+    max-height: 86dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 20px;
+    padding: 1.15rem 1.3rem 1.25rem;
+    color: #f8fafc;
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.55);
+    animation: studyModalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.study-mode-panel.study-fullscreen .study-settings-sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 1rem;
+    font-weight: 800;
+    color: #fde68a;
+}
+
+@keyframes studyBackdropFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes studyModalPop {
+    from { opacity: 0; transform: translateY(14px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 640px) {
+    .study-mode-panel.study-fullscreen .study-settings-drawer {
+        align-items: flex-end;
+        padding: 0 !important;
+    }
+    .study-mode-panel.study-fullscreen .study-settings-sheet {
+        max-width: 100%;
+        max-height: 84dvh;
+        border-radius: 22px 22px 0 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        padding: 0.65rem 1rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+        animation: studySheetSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .study-mode-panel.study-fullscreen .study-settings-handle {
+        display: block;
+        width: 40px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.32);
+        margin: 0 auto 0.65rem;
+    }
+}
+
+@keyframes studySheetSlideUp {
+    from { opacity: 0.5; transform: translateY(100%); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* 2. State Pill & Focus Cycle Dots */
+.study-state-row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    flex-wrap: wrap;
+}
+
+.study-state-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.26rem 0.78rem;
+    border-radius: 999px;
+    background: rgba(18, 74, 97, 0.1);
+    border: 1px solid rgba(18, 74, 97, 0.18);
+    color: #0f3b4d;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.study-mode-panel.study-fullscreen .study-state-pill {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: rgba(248, 250, 252, 0.9);
+    backdrop-filter: blur(8px);
+}
+
+.study-state-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #94a3b8;
+    transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.study-state-pill.is-running .study-state-dot {
+    background: #fbbf24;
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.85);
+    animation: studyDotPulse 1.8s ease-in-out infinite;
+}
+
+.study-state-pill.is-running.is-break .study-state-dot {
+    background: #34d399;
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.85);
+}
+
+@keyframes studyDotPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+.study-cycle-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.study-cycle-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(148, 163, 184, 0.35);
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    transition: all 0.25s ease;
+}
+
+.study-mode-panel.study-fullscreen .study-cycle-dot {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+.study-cycle-dot.filled {
+    background: #fbbf24 !important;
+    border-color: #fde68a !important;
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.65);
+}
+
+/* 3. Mode-Aware Ambient Glow & 4. Optional Circular Progress Ring */
+.study-clock-stage {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.study-clock-halo {
+    display: none;
+}
+
+.study-mode-panel.study-fullscreen .study-clock-halo {
+    display: block;
+    position: absolute;
+    width: clamp(220px, 44vw, 440px);
+    height: clamp(220px, 44vw, 440px);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(251, 191, 36, 0.2) 0%, rgba(251, 191, 36, 0.05) 45%, transparent 72%);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+    transition: opacity 0.6s ease, background 0.6s ease, transform 0.6s ease;
+}
+
+.study-mode-panel.study-fullscreen.is-break .study-clock-halo {
+    background: radial-gradient(circle, rgba(52, 211, 153, 0.22) 0%, rgba(52, 211, 153, 0.06) 45%, transparent 72%);
+}
+
+.study-mode-panel.study-fullscreen.is-running .study-clock-halo {
+    opacity: 1;
+    animation: studyHaloBreathe 4.2s ease-in-out infinite;
+}
+
+@keyframes studyHaloBreathe {
+    0%, 100% { transform: scale(0.95); opacity: 0.72; }
+    50% { transform: scale(1.08); opacity: 1; }
+}
+
+.study-clock-stage .study-pomo-clock {
+    position: relative;
+    z-index: 2;
+}
+
+.study-pomo-ring {
+    display: none;
+    position: absolute;
+    z-index: 1;
+    width: clamp(260px, 56vw, 370px);
+    height: clamp(260px, 56vw, 370px);
+    transform: rotate(-90deg);
+    pointer-events: none;
+}
+
+.study-mode-panel.study-fullscreen[data-progress-style="ring"] .study-clock-stage {
+    min-width: clamp(260px, 56vw, 370px);
+    min-height: clamp(260px, 56vw, 370px);
+}
+
+.study-mode-panel.study-fullscreen[data-progress-style="ring"] .study-pomo-ring {
+    display: block;
+}
+
+.study-mode-panel.study-fullscreen[data-progress-style="ring"] .study-pomo-progress-track {
+    display: none;
+}
+
+.study-mode-panel.study-fullscreen[data-progress-style="ring"] .study-pomo-clock {
+    font-size: clamp(3.4rem, 11vw, 5.2rem);
+}
+
+.study-pomo-ring-track {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.14);
+    stroke-width: 7;
+}
+
+.study-pomo-ring-fill {
+    fill: none;
+    stroke: #fbbf24;
+    stroke-width: 7;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.45));
+    transition: stroke-dashoffset 0.55s linear, stroke 0.35s ease;
+}
+
+.study-pomo-ring-fill.is-break {
+    stroke: #34d399;
+    filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.45));
+}
+
+/* 5. Sleeker Frosted-Glass Prayer Dock Bar + Live Countdown */
+.study-mode-panel.study-fullscreen .study-prayers-minibar {
+    width: fit-content;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 0.35rem 0.5rem;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.36);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+}
+
+@media (max-width: 640px) {
+    .study-mode-panel.study-fullscreen .study-prayers-minibar {
+        border-radius: 16px;
+        padding: 0.45rem 0.55rem;
+    }
+}
+
+.study-prayer-cd {
+    font-style: normal;
+    font-size: 0.74rem;
+    opacity: 0.9;
+    color: #fde68a;
+    margin-left: 0.12rem;
+}
+
+/* 6. Smooth Clock-Only Fade & Tactile Button Feedback */
+.study-mode-panel.study-fullscreen .study-panel-header,
+.study-mode-panel.study-fullscreen .study-pomo-modes-wrap,
+.study-mode-panel.study-fullscreen .study-pomo-controls,
+.study-mode-panel.study-fullscreen .study-prayers-minibar,
+.study-mode-panel.study-fullscreen .study-panel-footer {
+    transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.study-mode-panel.study-fullscreen .study-pomo-main-btn:active,
+.study-mode-panel.study-fullscreen .study-mode-preset:active,
+.study-mode-panel.study-fullscreen .study-mini-btn:active {
+    transform: scale(0.96);
+}
+
+.study-mode-panel.study-fullscreen.study-clock-only .study-state-row {
+    opacity: 0.78;
+}

@@ -426,10 +426,16 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                     </div>
                 </div>
 
-                <!-- Study Mode Settings Drawer -->
-                <div id="study-settings-drawer" class="study-settings-drawer hidden" role="region"
+                <!-- Study Mode Settings Drawer (Modal on Desktop / Bottom Sheet on Phone in Full-Screen) -->
+                <div id="study-settings-drawer" class="study-settings-drawer hidden" role="dialog"
                     aria-label="Study Mode Settings">
-                    <div class="study-settings-sections">
+                    <div class="study-settings-sheet">
+                        <div class="study-settings-handle" aria-hidden="true"></div>
+                        <div class="study-settings-sheet-header">
+                            <span data-i18n="study_settings">Settings</span>
+                            <button type="button" id="study-settings-close-btn" class="study-mini-btn" aria-label="Close settings" style="padding: 0.25rem 0.65rem;">✕</button>
+                        </div>
+                        <div class="study-settings-sections">
                         <div class="study-settings-section">
                             <div class="study-settings-section-title" data-i18n="study_sec_timings">⏱️ Timings
                                 &amp; Focus</div>
@@ -518,6 +524,13 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                                         <option value="large" selected>Large</option>
                                     </select>
                                 </label>
+                                <label class="study-setting-field">
+                                    <span data-i18n="study_set_progress">Progress Style</span>
+                                    <select id="study-set-progress-style">
+                                        <option value="bar">Progress Bar</option>
+                                        <option value="ring">Progress Ring</option>
+                                    </select>
+                                </label>
                             </div>
                             <div class="study-settings-toggles">
                                 <label class="study-setting-toggle">
@@ -543,6 +556,7 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                             </div>
                         </div>
                     </div>
+                    </div>
                 </div>
 
                 <div id="study-prayer-alert" class="study-prayer-alert hidden" role="status"></div>
@@ -563,7 +577,22 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                         </div>
                     </div>
 
-                    <div class="study-pomo-clock" id="study-pomo-display">25:00</div>
+                    <div class="study-state-row">
+                        <span class="study-state-pill" id="study-state-pill">
+                            <span class="study-state-dot" aria-hidden="true"></span>
+                            <span id="study-state-text">FOCUS</span>
+                        </span>
+                        <div class="study-cycle-dots" id="study-cycle-dots" aria-label="Focus cycle progress"></div>
+                    </div>
+
+                    <div class="study-clock-stage">
+                        <div class="study-clock-halo" aria-hidden="true"></div>
+                        <svg class="study-pomo-ring" viewBox="0 0 260 260" aria-hidden="true">
+                            <circle class="study-pomo-ring-track" cx="130" cy="130" r="118"></circle>
+                            <circle class="study-pomo-ring-fill" id="study-pomo-ring-fill" cx="130" cy="130" r="118"></circle>
+                        </svg>
+                        <div class="study-pomo-clock" id="study-pomo-display">25:00</div>
+                    </div>
                     <div class="study-pomo-progress-track" aria-hidden="true">
                         <div class="study-pomo-progress-fill" id="study-pomo-progress-fill" style="width: 0%;"></div>
                     </div>
