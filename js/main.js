@@ -4569,11 +4569,43 @@ document.addEventListener('DOMContentLoaded', () => {
             syncStudyModeLiveUI();
         });
 
+        let pendingResetConfirm = false;
+        let pendingResetTimer = null;
+        const clearPendingReset = () => {
+            pendingResetConfirm = false;
+            if (pendingResetTimer) { clearTimeout(pendingResetTimer); pendingResetTimer = null; }
+            const resetBtn = document.getElementById('study-pomo-reset-btn');
+            if (resetBtn) resetBtn.textContent = '↺ Reset';
+        };
         document.getElementById('study-pomo-reset-btn')?.addEventListener('click', () => {
+            const isMidSession = pomoRunning || (pomoRemainingSec > 0 && pomoRemainingSec < pomoDurationSec);
+            const alertEl = document.getElementById('study-prayer-alert');
+            if (isMidSession && !pendingResetConfirm) {
+                pendingResetConfirm = true;
+                const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
+                const resetBtn = document.getElementById('study-pomo-reset-btn');
+                if (resetBtn) resetBtn.textContent = isIt ? '↺ Conferma?' : '↺ Tap again?';
+                if (alertEl) {
+                    alertEl.dataset.pomoComplete = '1';
+                    alertEl.textContent = isIt
+                        ? '⏳ Timer attivo — premi Reset di nuovo entro 4s per confermare.'
+                        : '⏳ Timer active — tap Reset again within 4s to confirm.';
+                    alertEl.classList.remove('hidden');
+                }
+                if (pendingResetTimer) clearTimeout(pendingResetTimer);
+                pendingResetTimer = setTimeout(() => {
+                    clearPendingReset();
+                    if (alertEl && alertEl.dataset.pomoComplete === '1') {
+                        delete alertEl.dataset.pomoComplete;
+                        alertEl.classList.add('hidden');
+                    }
+                }, 4000);
+                return;
+            }
+            clearPendingReset();
             stopPomo(false);
             pomoRemainingSec = pomoDurationSec;
             savePomoState();
-            const alertEl = document.getElementById('study-prayer-alert');
             if (alertEl) { delete alertEl.dataset.pomoComplete; alertEl.classList.add('hidden'); }
             syncStudyModeLiveUI();
         });

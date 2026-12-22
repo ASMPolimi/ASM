@@ -7954,6 +7954,7 @@ body.dark-mode .dropdown-install-btn {
     z-index: 1;
     width: var(--study-ring-size, 320px);
     height: var(--study-ring-size, 320px);
+    overflow: visible;
     transform: rotate(-90deg);
     pointer-events: none;
     transition: width 0.3s ease, height 0.3s ease;
