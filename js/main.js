@@ -4627,10 +4627,32 @@ document.addEventListener('DOMContentLoaded', () => {
             syncStudyModeLiveUI();
         });
 
+        let pendingSkipConfirm = false;
+        let pendingSkipTimer = null;
+        const clearPendingSkip = () => {
+            pendingSkipConfirm = false;
+            if (pendingSkipTimer) { clearTimeout(pendingSkipTimer); pendingSkipTimer = null; }
+            const skipBtn = document.getElementById('study-pomo-skip-btn');
+            if (skipBtn) skipBtn.textContent = '⏭ Skip';
+        };
         document.getElementById('study-pomo-skip-btn')?.addEventListener('click', () => {
+            const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
+            const isMidSession = pomoRunning || (pomoRemainingSec > 0 && pomoRemainingSec < pomoDurationSec);
+            if (isMidSession && !pendingSkipConfirm) {
+                clearPendingReset();
+                pendingSkipConfirm = true;
+                const skipBtn = document.getElementById('study-pomo-skip-btn');
+                if (skipBtn) skipBtn.textContent = isIt ? '⏭ Conferma?' : '⏭ Tap again?';
+                showStudyToastAlert(isIt
+                    ? '⏭️ Premi Skip di nuovo entro 4s per terminare questo blocco.'
+                    : '⏭️ Tap Skip again within 4s to finish this block early.', 4000);
+                if (pendingSkipTimer) clearTimeout(pendingSkipTimer);
+                pendingSkipTimer = setTimeout(clearPendingSkip, 4000);
+                return;
+            }
+            clearPendingSkip();
             clearPendingReset();
             stopPomo(false);
-            const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
             const alertEl = document.getElementById('study-prayer-alert');
 
             if (pomoType === 'focus') {
