@@ -3882,7 +3882,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } catch (e) { }
 
-        const STUDY_FONTS = ['modern', 'outfit', 'space', 'digital', 'serif', 'rounded'];
+        const STUDY_FONTS = ['modern', 'outfit', 'condensed', 'space', 'digital', 'serif', 'rounded'];
         const STUDY_SIZES = ['small', 'normal', 'large'];
         const STUDY_LONG_EVERY = [0, 3, 4, 5, 6];
         let studySettings = { focusMin: 25, breakMin: 5, warnMin: 5, chime: true, chimeSound: 'triad', autoBreak: false, showPrayers: true, extraDim: false, extraDimLevel: 28, longBreakMin: 15, longEvery: 4, clockFont: 'modern', clockSize: 'large', clockSizeVersion: 2, progressStyle: 'bar', theme: 'teal' };
@@ -4023,15 +4023,15 @@ document.addEventListener('DOMContentLoaded', () => {
             const longPreset = document.querySelector('.study-mode-preset[data-pomo-type="break"][data-pomo-long="1"]');
             if (focusPreset) {
                 focusPreset.setAttribute('data-pomo-min', String(studySettings.focusMin));
-                focusPreset.textContent = `Focus ${studySettings.focusMin}m`;
+                focusPreset.textContent = `🎯 Focus ${studySettings.focusMin}m`;
             }
             if (breakPreset) {
                 breakPreset.setAttribute('data-pomo-min', String(studySettings.breakMin));
-                breakPreset.textContent = `Break ${studySettings.breakMin}m`;
+                breakPreset.textContent = `☕ Break ${studySettings.breakMin}m`;
             }
             if (longPreset) {
                 longPreset.setAttribute('data-pomo-min', String(studySettings.longBreakMin));
-                longPreset.textContent = `Long ${studySettings.longBreakMin}m`;
+                longPreset.textContent = `🌿 Long ${studySettings.longBreakMin}m`;
             }
         };
 
@@ -4320,8 +4320,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (studySettings.showPrayers && pInfo && Array.isArray(pInfo.allPrayers)) {
                     miniBar.innerHTML = pInfo.allPrayers.map(p => {
                         const isNext = (p.name === pInfo.name);
-                        const cd = isNext && pInfo.countdownStr ? `<em class="study-prayer-cd">· ${escapeHtml(pInfo.countdownStr)}</em>` : '';
-                        return `<span class="study-prayer-chip${isNext ? ' is-next' : ''}"><span>${escapeHtml(p.name)}</span><strong>${escapeHtml(p.time)}</strong>${cd}</span>`;
+                        return `<span class="study-prayer-chip${isNext ? ' is-next' : ''}"><span class="study-prayer-name">${escapeHtml(p.name)}</span><strong class="study-prayer-time">${escapeHtml(p.time)}</strong></span>`;
                     }).join('');
                 }
             }
@@ -4737,18 +4736,10 @@ document.addEventListener('DOMContentLoaded', () => {
             setStudyFullscreen(true);
         });
 
-        // Settings Drawer Toggle & Close (Backdrop click + Close button)
+        // Settings Drawer Toggle & Automatic Save
         document.getElementById('study-settings-btn')?.addEventListener('click', () => {
             const drawer = document.getElementById('study-settings-drawer');
             if (drawer) drawer.classList.toggle('hidden');
-        });
-        document.getElementById('study-settings-close-btn')?.addEventListener('click', () => {
-            document.getElementById('study-settings-drawer')?.classList.add('hidden');
-        });
-        document.getElementById('study-settings-drawer')?.addEventListener('click', (event) => {
-            if (event.target && event.target.id === 'study-settings-drawer') {
-                event.target.classList.add('hidden');
-            }
         });
 
         let settingsPointerGesture = null;

@@ -80,6 +80,9 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap"
         rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@600;700&family=Orbitron:wght@600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:wght@600;700&text=0123456789:&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="/css/styles.css">
     <script src="/js/main.js" defer></script>
 
@@ -426,16 +429,10 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                     </div>
                 </div>
 
-                <!-- Study Mode Settings Drawer (Modal on Desktop / Bottom Sheet on Phone in Full-Screen) -->
-                <div id="study-settings-drawer" class="study-settings-drawer hidden" role="dialog"
+                <!-- Study Mode Settings Drawer -->
+                <div id="study-settings-drawer" class="study-settings-drawer hidden" role="region"
                     aria-label="Study Mode Settings">
-                    <div class="study-settings-sheet">
-                        <div class="study-settings-handle" aria-hidden="true"></div>
-                        <div class="study-settings-sheet-header">
-                            <span data-i18n="study_settings">Settings</span>
-                            <button type="button" id="study-settings-close-btn" class="study-mini-btn" aria-label="Close settings" style="padding: 0.25rem 0.65rem;">✕</button>
-                        </div>
-                        <div class="study-settings-sections">
+                    <div class="study-settings-sections">
                         <div class="study-settings-section">
                             <div class="study-settings-section-title" data-i18n="study_sec_timings">⏱️ Timings
                                 &amp; Focus</div>
@@ -508,12 +505,13 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                                 <label class="study-setting-field">
                                     <span data-i18n="study_set_font">Clock Font</span>
                                     <select id="study-set-font">
-                                        <option value="modern">Inter</option>
-                                        <option value="outfit">Outfit</option>
-                                        <option value="space">Space Grotesk</option>
-                                        <option value="digital">Digital</option>
-                                        <option value="serif">Classic Serif</option>
-                                        <option value="rounded">Rounded</option>
+                                        <option value="outfit">Clean Geometric</option>
+                                        <option value="condensed">Tall Flip-Clock</option>
+                                        <option value="digital">Digital LED</option>
+                                        <option value="space">Swiss Mono</option>
+                                        <option value="serif">Luxury Serif</option>
+                                        <option value="rounded">Soft Rounded</option>
+                                        <option value="modern">Minimal Sans</option>
                                     </select>
                                 </label>
                                 <label class="study-setting-field">
@@ -556,7 +554,6 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                             </div>
                         </div>
                     </div>
-                    </div>
                 </div>
 
                 <div id="study-prayer-alert" class="study-prayer-alert hidden" role="status"></div>
@@ -565,15 +562,15 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                     <div class="study-pomo-modes-wrap" role="group" aria-label="Pomodoro Duration">
                         <div class="study-pomo-modes">
                             <button type="button" class="study-mode-preset active" data-pomo-min="25"
-                                data-pomo-type="focus">Focus 25m</button>
+                                data-pomo-type="focus">🎯 Focus 25m</button>
                             <button type="button" class="study-mode-preset" data-pomo-min="50"
-                                data-pomo-type="focus">Deep 50m</button>
+                                data-pomo-type="focus">🔥 Deep 50m</button>
                         </div>
                         <div class="study-pomo-modes study-pomo-modes-break">
                             <button type="button" class="study-mode-preset" data-pomo-min="5"
-                                data-pomo-type="break">Break 5m</button>
+                                data-pomo-type="break">☕ Break 5m</button>
                             <button type="button" class="study-mode-preset" data-pomo-min="15" data-pomo-type="break"
-                                data-pomo-long="1">Long 15m</button>
+                                data-pomo-long="1">🌿 Long 15m</button>
                         </div>
                     </div>
 
