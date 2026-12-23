@@ -363,6 +363,9 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
     .summary-row {
         display: flex;
         justify-content: space-between;
+        align-items: baseline;
+        gap: 0.5rem 1rem;
+        flex-wrap: wrap;
         padding: 0.65rem 0;
         border-bottom: 1px solid #edf2f7;
         font-size: 0.92rem;
@@ -386,6 +389,9 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
         color: #0f172a;
         font-weight: 600;
         text-align: right;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        word-break: break-word;
     }
 
     body.dark-mode .summary-value {
@@ -518,10 +524,7 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
 
         <!-- Page Header -->
         <div class="section-header text-center" style="margin-bottom: 2.25rem;">
-            <span class="badge"
-                style="background: rgba(18, 74, 97, 0.1); color: var(--color-primary); padding: 0.4rem 1rem; border-radius: 999px; font-weight: 700; font-size: 0.85rem; text-transform: uppercase;"
-                data-i18n="event_reg_badge">Official Event Application</span>
-            <h1 style="margin: 0.65rem 0 0.5rem 0; color: var(--color-primary); font-size: 2.25rem;"
+            <h1 style="margin: 0 0 0.5rem 0; color: var(--color-primary); font-size: 2.25rem;"
                 data-i18n="event_reg_title">Event Application & Registration</h1>
             <div class="divider"></div>
             <p style="color: #64748b; font-size: 1.05rem;" data-i18n="event_reg_subtitle">Step-by-step registration for
@@ -867,8 +870,12 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
                     <span class="summary-value" id="sum-attendee-country">-</span>
                 </div>
                 <div class="summary-row">
-                    <span class="summary-label" data-i18n="summary_contact">Contact</span>
-                    <span class="summary-value" id="sum-attendee-contact">-</span>
+                    <span class="summary-label" data-i18n="summary_email">Email</span>
+                    <span class="summary-value" id="sum-attendee-email">-</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label" data-i18n="summary_phone">Phone</span>
+                    <span class="summary-value" id="sum-attendee-phone">-</span>
                 </div>
                 <div class="summary-row">
                     <span class="summary-label" data-i18n="summary_membership">Membership Tier</span>
@@ -973,7 +980,7 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
                         data-i18n="ticket_title">Your Entry Ticket</span></h3>
                 <p style="margin: 0 0 1rem 0; color: #475569; font-size: 0.92rem;" data-i18n="ticket_hint">Show this QR code
                     at the entrance to check in. We have also emailed it to you.</p>
-                <img id="success-ticket-qr" alt="Event ticket QR code" width="220" height="220"
+                <img id="success-ticket-qr" crossorigin="anonymous" alt="Event ticket QR code" width="220" height="220"
                     style="width: 220px; height: 220px; max-width: 100%; background: #ffffff; padding: 8px; border: 1px solid #e2e8f0; border-radius: 12px;">
                 <div style="margin-top: 1rem; display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap;">
                     <a id="success-ticket-link" href="#" class="btn btn-primary" style="font-weight: 700;"
@@ -1431,7 +1438,9 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
         document.getElementById('sum-event-datetime').textContent = selectedEvent ? `${selectedEvent.date || 'TBD'} ${selectedEvent.time ? '• ' + selectedEvent.time : ''}` : '-';
         document.getElementById('sum-event-location').textContent = selectedEvent ? (selectedEvent.location || 'Campus Leonardo') : '-';
         document.getElementById('sum-attendee-name').textContent = `${name} (${matricola})`;
-        document.getElementById('sum-attendee-contact').textContent = `${email} • ${phone}`;
+        document.getElementById('sum-attendee-email').textContent = email || '-';
+        document.getElementById('sum-attendee-phone').textContent = phone || '-';
+        if (window._eventOtpVerifier) window._eventOtpVerifier.refreshContact();
 
         const sumCountryRow = document.getElementById('sum-row-origin-country');
         const sumCountryVal = document.getElementById('sum-attendee-country');
@@ -1612,10 +1621,12 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
                     const apiBase = successEndpoint.replace(/\/api\/event-applications$/, '');
                     const qrUrl = `${apiBase}/api/tickets/${encodeURIComponent(successData.ticket_token)}/qr.png`;
                     const qrImg = document.getElementById('success-ticket-qr');
+                    qrImg.crossOrigin = 'anonymous';
                     qrImg.src = qrUrl;
                     document.getElementById('success-ticket-link').href = `/ticket?t=${encodeURIComponent(successData.ticket_token)}`;
                     window._currentTicketCard = {
                         qrUrl,
+                        qrImgEl: qrImg,
                         token: successData.ticket_token,
                         eventTitle: selectedEvent ? (selectedEvent.title || 'ASM Event') : 'ASM Event',
                         eventDetails: document.getElementById('success-event-details').textContent || '',
@@ -1656,7 +1667,8 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
                 statusEl.classList.remove('hidden');
             }
         } catch (err) {
-            window.open(info.qrUrl, '_blank', 'noopener');
+            const sep = info.qrUrl.includes('?') ? '&' : '?';
+            window.location.href = `${info.qrUrl}${sep}download=1`;
         } finally {
             if (btn) btn.disabled = false;
         }
@@ -1669,7 +1681,8 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
             containerId: 'event-otp-container',
             phoneInputId: 'input-phone',
             emailInputId: 'input-email',
-            purpose: 'event_register'
+            purpose: 'event_register',
+            onContactUpdated: () => { if (typeof populateReviewSummary === 'function') populateReviewSummary(); }
         });
         window.addEventListener('asmLanguageChanged', () => window._eventOtpVerifier?.refreshLanguage());
     }

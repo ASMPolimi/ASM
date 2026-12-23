@@ -3126,21 +3126,9 @@ window.sortEventsChronologically = function (events) {
 // Shared Event Ticket PNG Renderer & Gallery Saver (iOS Share Sheet -> Save Image; Android/Desktop -> 1-tap download)
 window.saveEventTicketImage = async function (info) {
     if (!info || !info.qrUrl) return 'error';
-    const res = await fetch(info.qrUrl, { mode: 'cors' });
-    if (!res.ok) throw new Error('QR fetch failed');
-    const qrBlob = await res.blob();
 
-    let finalBlob = qrBlob;
-    try {
-        const imgUrl = URL.createObjectURL(qrBlob);
-        const qrImg = await new Promise((resolve, reject) => {
-            const im = new Image();
-            im.onload = () => resolve(im);
-            im.onerror = reject;
-            im.src = imgUrl;
-        });
-        URL.revokeObjectURL(imgUrl);
-
+    // Helper: draw the branded ASM ticket card onto an offscreen canvas
+    const renderTicketCardBlob = async (qrImg) => {
         const canvas = document.createElement('canvas');
         canvas.width = 760;
         canvas.height = 980;
@@ -3194,9 +3182,49 @@ window.saveEventTicketImage = async function (info) {
             ctx.fillText(`Code: ${info.token}`, canvas.width / 2, 925);
         }
 
-        const cardBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-        if (cardBlob) finalBlob = cardBlob;
-    } catch (err) { }
+        return await new Promise((resolve, reject) => {
+            try {
+                canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('toBlob empty'))), 'image/png');
+            } catch (e) {
+                reject(e);
+            }
+        });
+    };
+
+    let finalBlob = null;
+
+    // Fast path: if the displayed <img> is already loaded with CORS, render directly without a network round-trip
+    // (also keeps iOS Safari's user-gesture activation alive for navigator.share)
+    if (info.qrImgEl && info.qrImgEl.complete && info.qrImgEl.naturalWidth > 0) {
+        try {
+            finalBlob = await renderTicketCardBlob(info.qrImgEl);
+        } catch (err) {
+            finalBlob = null;
+        }
+    }
+
+    // Network path: bypass any non-CORS <img> HTTP cache entry using a distinct query param + cache: 'no-store'
+    if (!finalBlob) {
+        const sep = info.qrUrl.includes('?') ? '&' : '?';
+        const corsUrl = `${info.qrUrl}${sep}cors=1`;
+        const res = await fetch(corsUrl, { mode: 'cors', cache: 'no-store' });
+        if (!res.ok) throw new Error('QR fetch failed');
+        const qrBlob = await res.blob();
+        finalBlob = qrBlob;
+
+        try {
+            const imgUrl = URL.createObjectURL(qrBlob);
+            const qrImg = await new Promise((resolve, reject) => {
+                const im = new Image();
+                im.onload = () => resolve(im);
+                im.onerror = reject;
+                im.src = imgUrl;
+            });
+            URL.revokeObjectURL(imgUrl);
+            const cardBlob = await renderTicketCardBlob(qrImg);
+            if (cardBlob) finalBlob = cardBlob;
+        } catch (err) { }
+    }
 
     const safeSlug = String(info.eventTitle || 'event').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'event';
     const filename = `asm-ticket-${safeSlug}.png`;
@@ -3222,7 +3250,7 @@ window.saveEventTicketImage = async function (info) {
     document.body.appendChild(link);
     link.click();
     link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2500);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
     return 'downloaded';
 };
 

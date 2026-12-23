@@ -387,7 +387,7 @@
                 </div>
                 <div class="ticket-body">
                     <div class="ticket-qr-frame">
-                        <img id="ticket-qr" alt="Ticket QR code" width="260" height="260">
+                        <img id="ticket-qr" crossorigin="anonymous" alt="Ticket QR code" width="260" height="260">
                     </div>
                     <p class="ticket-note" data-i18n="ticket_page_hint">Show this QR code at the entrance. Increase your
                         screen brightness for faster scanning.</p>
@@ -638,7 +638,9 @@
             }
             if (!activeTicket) return showError();
 
-            el('ticket-qr').src = `${activeBase}/api/tickets/${encodeURIComponent(token)}/qr.png`;
+            const qrImg = el('ticket-qr');
+            qrImg.crossOrigin = 'anonymous';
+            qrImg.src = `${activeBase}/api/tickets/${encodeURIComponent(token)}/qr.png`;
             el('ticket-loading').classList.add('hidden');
             el('ticket-content').classList.remove('hidden');
             render();
@@ -652,6 +654,7 @@
             try {
                 const info = {
                     qrUrl: el('ticket-qr').src,
+                    qrImgEl: el('ticket-qr'),
                     token: token,
                     eventTitle: activeTicket.event_title || 'ASM Event',
                     eventDetails: [activeTicket.event_date, activeTicket.event_time, activeTicket.event_location].filter(Boolean).join(' • '),
@@ -665,7 +668,9 @@
                     statusEl.classList.remove('hidden');
                 }
             } catch (err) {
-                window.open(el('ticket-qr').src, '_blank', 'noopener');
+                const qrSrc = el('ticket-qr').src;
+                const sep = qrSrc.includes('?') ? '&' : '?';
+                window.location.href = `${qrSrc}${sep}download=1`;
             } finally {
                 btn.disabled = false;
             }

@@ -40,6 +40,7 @@
         let verifiedToken = '';
         let verifiedChannel = '';
         let verifiedContact = '';
+        let editingContact = false;
         let cooldownSec = 0;
         let cooldownTimer = null;
 
@@ -60,6 +61,10 @@
                     verifiedWa: '✅ Numero WhatsApp verificato',
                     verifiedEm: '✅ Email verificata',
                     change: 'Cambia',
+                    sendingTo: 'Invio a:',
+                    edit: '✏️ Modifica',
+                    save: 'Salva',
+                    missingContact: '(non inserito)',
                     errNeedVerify: whatsappAvailable
                         ? 'Verifica il tuo numero WhatsApp (o la tua email) con il codice a 6 cifre prima di continuare.'
                         : 'Verifica il tuo indirizzo email con il codice a 6 cifre prima di continuare.',
@@ -81,6 +86,10 @@
                 verifiedWa: '✅ WhatsApp number verified',
                 verifiedEm: '✅ Email verified',
                 change: 'Change',
+                sendingTo: 'Sending to:',
+                edit: '✏️ Edit',
+                save: 'Save',
+                missingContact: '(not entered)',
                 errNeedVerify: whatsappAvailable
                     ? 'Please verify your WhatsApp number (or email) with the 6-digit code before continuing.'
                     : 'Please verify your email address with the 6-digit code before continuing.',
@@ -158,11 +167,28 @@
 
             const sendLabel = activeChannel === 'whatsapp' ? tr.btnWa : tr.btnEm;
             const altLabel = activeChannel === 'whatsapp' ? tr.altEm : (whatsappAvailable ? tr.altWa : '');
+            const targetInput = activeChannel === 'whatsapp' ? phoneEl : emailEl;
+            const currentTargetVal = (targetInput ? targetInput.value.trim() : '');
+            const safeVal = currentTargetVal.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+            const contactHtml = editingContact
+                ? `<div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;margin-bottom:0.65rem;">
+                        <input type="${activeChannel === 'whatsapp' ? 'tel' : 'email'}" class="asm-otp-edit-input" value="${safeVal}" placeholder="${activeChannel === 'whatsapp' ? '+39 340 123 4567' : 'name@mail.polimi.it'}" style="flex:1;min-width:180px;padding:0.42rem 0.65rem;border:1.5px solid #124a61;border-radius:8px;font-size:0.88rem;font-weight:600;">
+                        <button type="button" class="asm-otp-save-contact-btn btn btn-primary" style="padding:0.42rem 0.85rem;font-size:0.82rem;border-radius:8px;font-weight:700;">${tr.save}</button>
+                   </div>`
+                : `<div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.65rem;padding:0.45rem 0.7rem;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
+                        <span style="font-size:0.84rem;color:#334155;overflow-wrap:anywhere;word-break:break-word;">
+                            <span style="color:#64748b;font-weight:600;">${tr.sendingTo}</span>
+                            <strong style="color:#0f3b4d;margin-left:0.25rem;">${safeVal || tr.missingContact}</strong>
+                        </span>
+                        <button type="button" class="asm-otp-edit-contact-btn" style="background:none;border:none;color:#124a61;font-size:0.8rem;font-weight:700;cursor:pointer;white-space:nowrap;padding:0.15rem 0.3rem;">${tr.edit}</button>
+                   </div>`;
 
             container.innerHTML = `
                 <div style="padding:0.9rem 1rem;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:10px;">
                     <div style="font-weight:700;color:#0f3b4d;font-size:0.9rem;margin-bottom:0.2rem;">${tr.title}</div>
-                    <div style="font-size:0.8rem;color:#64748b;margin-bottom:0.65rem;">${tr.sub}</div>
+                    <div style="font-size:0.8rem;color:#64748b;margin-bottom:0.55rem;">${tr.sub}</div>
+                    ${contactHtml}
                     <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
                         <button type="button" class="asm-otp-send-btn btn btn-primary" style="padding:0.48rem 0.95rem;font-size:0.84rem;border-radius:8px;font-weight:700;">${sendLabel}</button>
                         ${altLabel ? `<button type="button" class="asm-otp-switch-btn" style="background:none;border:none;color:#0f3b4d;font-size:0.8rem;font-weight:600;text-decoration:underline;cursor:pointer;">${altLabel}</button>` : ''}
@@ -175,8 +201,30 @@
                 </div>
             `;
 
+            container.querySelector('.asm-otp-edit-contact-btn')?.addEventListener('click', () => {
+                editingContact = true;
+                render();
+                container.querySelector('.asm-otp-edit-input')?.focus();
+            });
+            const commitContactEdit = () => {
+                const inp = container.querySelector('.asm-otp-edit-input');
+                if (inp && targetInput) {
+                    targetInput.value = inp.value.trim();
+                    targetInput.dispatchEvent(new Event('input', { bubbles: true }));
+                    targetInput.dispatchEvent(new Event('change', { bubbles: true }));
+                    if (typeof opts.onContactUpdated === 'function') opts.onContactUpdated();
+                }
+                editingContact = false;
+                render();
+            };
+            container.querySelector('.asm-otp-save-contact-btn')?.addEventListener('click', commitContactEdit);
+            container.querySelector('.asm-otp-edit-input')?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') { e.preventDefault(); commitContactEdit(); }
+            });
+
             container.querySelector('.asm-otp-switch-btn')?.addEventListener('click', () => {
                 activeChannel = activeChannel === 'whatsapp' ? 'email' : 'whatsapp';
+                editingContact = false;
                 render();
             });
 
@@ -248,12 +296,14 @@
             updateSendButtonState();
         }
 
-        // Invalidate verified token if the user edits their verified phone or email
+        // Invalidate verified token or refresh displayed destination when user edits phone/email
         phoneEl?.addEventListener('input', () => {
             if (verifiedChannel === 'whatsapp') resetVerification(false);
+            else if (enabled && !editingContact) render();
         });
         emailEl?.addEventListener('input', () => {
             if (verifiedChannel === 'email') resetVerification(false);
+            else if (enabled && !editingContact) render();
         });
 
         async function init() {
@@ -273,7 +323,8 @@
             isSatisfied: () => !enabled || Boolean(verifiedToken),
             getToken: () => verifiedToken,
             getErrorMessage: () => t().errNeedVerify,
-            refreshLanguage: () => render()
+            refreshLanguage: () => render(),
+            refreshContact: () => { if (!editingContact) render(); }
         };
     };
 })();
