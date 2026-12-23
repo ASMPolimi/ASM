@@ -8400,18 +8400,24 @@ body.dark-mode .dropdown-install-btn {
 
 /* Universal CSS Fallback for Forced Horizontal / Vertical Clock-Only Orientation */
 @media (orientation: portrait) {
-    .study-mode-panel.study-fullscreen.study-clock-only[data-clock-orient="horizontal"] .study-pomo-body {
+    .study-mode-panel.study-fullscreen.study-clock-only[data-clock-orient="horizontal"] .study-clock-stage {
         transform: rotate(90deg);
-        width: min(82dvh, 520px);
-        max-width: 82dvh;
+        width: min(76dvh, 520px);
+        max-width: 76dvh;
+    }
+    .study-mode-panel.study-fullscreen.study-clock-only[data-clock-orient="horizontal"] .study-pomo-progress-track {
+        display: none;
     }
 }
 
 @media (orientation: landscape) {
-    .study-mode-panel.study-fullscreen.study-clock-only[data-clock-orient="vertical"] .study-pomo-body {
+    .study-mode-panel.study-fullscreen.study-clock-only[data-clock-orient="vertical"] .study-clock-stage {
         transform: rotate(-90deg);
-        width: min(82dvh, 420px);
-        max-width: 82dvh;
+        width: min(76dvh, 420px);
+        max-width: 76dvh;
+    }
+    .study-mode-panel.study-fullscreen.study-clock-only[data-clock-orient="vertical"] .study-pomo-progress-track {
+        display: none;
     }
 }
 

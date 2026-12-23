@@ -4263,15 +4263,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     baseLabel = isIt ? 'STUDIO' : 'FOCUS';
                 }
                 const shortName = currentSessionName && pomoType === 'focus'
-                    ? (currentSessionName.length > 22 ? currentSessionName.slice(0, 22) + '…' : currentSessionName)
+                    ? (currentSessionName.length > 24 ? currentSessionName.slice(0, 24) + '…' : currentSessionName)
                     : '';
-                const goalBadge = currentSessionGoal > 0 && pomoType === 'focus'
-                    ? `${Math.min(currentSessionDone, currentSessionGoal)}/${currentSessionGoal}`
-                    : '';
-                const parts = [baseLabel];
-                if (shortName) parts.push(shortName);
-                if (goalBadge) parts.push(goalBadge);
-                stateText.textContent = parts.join(' · ');
+                stateText.textContent = shortName ? `${baseLabel} · ${shortName}` : baseLabel;
             }
             const cycleDotsEl = document.getElementById('study-cycle-dots');
             if (cycleDotsEl) {
@@ -4824,9 +4818,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 clockOnlyControlsFadeTimer = null;
             }, 260);
         };
-        const revealClockOnlyControls = () => {
+        let lastPointerMoveRevealAt = 0;
+        const revealClockOnlyControls = (fromPointerMove = false) => {
             const panel = document.getElementById('study-mode-panel');
             if (!panel || !panel.classList.contains('study-fullscreen') || !panel.classList.contains('study-clock-only')) return;
+            const wasVisible = panel.classList.contains('study-clock-controls-visible');
+            if (fromPointerMove && !wasVisible) lastPointerMoveRevealAt = Date.now();
             panel.classList.remove('study-clock-controls-fading');
             panel.classList.add('study-clock-controls-visible');
             if (clockOnlyControlsTimer) clearTimeout(clockOnlyControlsTimer);
@@ -4844,14 +4841,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (evt === 'click') {
                         const hitControl = e.target && e.target.closest && e.target.closest('button, a, input, select, .study-pomo-controls, .study-clockonly-exit');
                         if (hitControl) {
-                            revealClockOnlyControls();
-                        } else if (p.classList.contains('study-clock-controls-visible')) {
+                            revealClockOnlyControls(false);
+                        } else if (p.classList.contains('study-clock-controls-visible') && (Date.now() - lastPointerMoveRevealAt > 450)) {
                             hideClockOnlyControls();
                         } else {
-                            revealClockOnlyControls();
+                            revealClockOnlyControls(false);
                         }
-                    } else if (evt === 'keydown' || (evt === 'pointermove' && e.pointerType === 'mouse')) {
-                        revealClockOnlyControls();
+                    } else if (evt === 'keydown') {
+                        revealClockOnlyControls(false);
+                    } else if (evt === 'pointermove' && e.pointerType === 'mouse') {
+                        revealClockOnlyControls(true);
                     }
                 } else {
                     scheduleClockOnlyIdle();
@@ -4941,10 +4940,21 @@ document.addEventListener('DOMContentLoaded', () => {
             revealClockOnlyControls();
         });
         // Full-Screen Study Desk Toggle
+        let studyPanelHome = null;
         const setStudyFullscreen = (enabled) => {
             const panel = document.getElementById('study-mode-panel');
             const fsBtn = document.getElementById('study-fullscreen-btn');
             if (!panel) return;
+            if (enabled) {
+                if (!studyPanelHome && panel.parentNode && panel.parentNode !== document.body) {
+                    studyPanelHome = { parent: panel.parentNode, next: panel.nextSibling };
+                }
+                if (typeof document.body?.appendChild === 'function' && panel.parentNode !== document.body) {
+                    document.body.appendChild(panel);
+                }
+            } else if (studyPanelHome && studyPanelHome.parent && typeof studyPanelHome.parent.insertBefore === 'function' && panel.parentNode === document.body) {
+                studyPanelHome.parent.insertBefore(panel, studyPanelHome.next);
+            }
             panel.classList.toggle('study-fullscreen', enabled);
             if (enabled) scheduleExtraDim();
             else clearExtraDimIdleTimer();
