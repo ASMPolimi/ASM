@@ -1309,7 +1309,6 @@
                             <input type="tel" id="app-phone" required placeholder="+39 123 456 7890">
                             <div class="field-hint" id="hint-phone">Remember to include country code (e.g., +39 for
                                 Italy, +966, +92, etc.).</div>
-                            <div id="member-otp-container" class="hidden" style="margin-top: 0.65rem;"></div>
                         </div>
 
                         <!-- Country of Origin -->
@@ -1762,6 +1761,9 @@
                                 </span>
                             </label>
                         </div>
+
+                        <!-- Step 5: Inline WhatsApp / Email OTP Verification -->
+                        <div id="member-otp-container" class="hidden" style="margin-top: 1.25rem; margin-bottom: 1rem;"></div>
 
                         <!-- Actions Bar -->
                         <!-- Cloudflare Turnstile Privacy-Friendly Anti-Bot Verification -->
@@ -2904,13 +2906,6 @@
             return;
         }
 
-        if (window._memberOtpVerifier && !window._memberOtpVerifier.isSatisfied()) {
-            errBanner.textContent = window._memberOtpVerifier.getErrorMessage();
-            errBanner.classList.add('alert-error');
-            errBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            return;
-        }
-
         goToStep(4);
     }
 
@@ -3081,6 +3076,13 @@
             errorBanner.textContent = t.errConsent;
             errorBanner.classList.add('alert-error');
             errorBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+
+        if (window._memberOtpVerifier && !window._memberOtpVerifier.isSatisfied()) {
+            errorBanner.textContent = window._memberOtpVerifier.getErrorMessage();
+            errorBanner.classList.add('alert-error');
+            document.getElementById('member-otp-container')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
             return;
         }
 

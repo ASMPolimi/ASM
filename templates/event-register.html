@@ -552,7 +552,7 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
             <div class="step-divider"></div>
             <div class="step-item" id="step-nav-5">
                 <span class="step-badge">5</span>
-                <span data-i18n="event_step5_label">Review & Confirm</span>
+                <span data-i18n="event_step5_label">Review & Submit</span>
             </div>
         </div>
 
@@ -657,7 +657,6 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
                     <input type="tel" id="input-phone" placeholder="e.g. +39 340 123 4567" required>
                     <small style="color: #64748b; font-size: 0.8rem;" data-i18n="event_phone_hint">Used for day-of
                         reminders and joining the event WhatsApp group.</small>
-                    <div id="event-otp-container" class="hidden" style="margin-top: 0.65rem;"></div>
                 </div>
 
                 <div class="form-group" id="group-origin-country">
@@ -837,11 +836,11 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
         <!-- ============================================================ -->
         <div id="step-panel-5" class="form-card hidden">
             <div class="step-title-wrap">
-                <div class="step-title-icon">✅</div>
+                <div class="step-title-icon">📋</div>
                 <div>
-                    <h2 class="step-heading" data-i18n="event_step5_heading">Step 5: Review & Confirm Registration</h2>
-                    <p class="step-desc" data-i18n="event_step5_desc">Please review your booking details before
-                        confirming.</p>
+                    <h2 class="step-heading" data-i18n="event_step5_heading">Step 5: Review Before Submitting</h2>
+                    <p class="step-desc" data-i18n="event_step5_desc">Your registration is not complete yet — check your
+                        details below and press Submit to finish.</p>
                 </div>
             </div>
 
@@ -920,6 +919,9 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
                     </span>
                 </label>
             </div>
+
+            <!-- Step 5: Inline WhatsApp / Email OTP Verification -->
+            <div id="event-otp-container" class="hidden" style="margin-top: 1.25rem; margin-bottom: 1rem;"></div>
 
             <div class="step-actions-bar">
                 <button type="button" class="btn btn-secondary btn-step-prev" id="btn-prev-step-5">&larr; Back to Step
@@ -1356,9 +1358,6 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
             if (!email || !email.includes('@') || !email.includes('.')) return showError("Please enter a valid email address.");
             if (!phone || phone.length < 6) return showError("Please enter a valid WhatsApp phone number.");
             if (!originCountry) return showError("Please enter or select your Country of Origin.");
-            if (window._eventOtpVerifier && !window._eventOtpVerifier.isSatisfied()) {
-                return showError(window._eventOtpVerifier.getErrorMessage());
-            }
 
             goToStep(3);
         });
@@ -1470,6 +1469,12 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
             const t = (window.ASM_I18N && window.ASM_I18N[currentLang]) || {};
             showError(t.event_err_consent || (currentLang === 'it' ? "È necessario accettare lo Statuto e il consenso privacy GDPR per completare l'iscrizione." : "Please accept the Statute and GDPR privacy consent to complete your application."));
             if (consentCheckbox) consentCheckbox.focus();
+            return;
+        }
+
+        if (window._eventOtpVerifier && !window._eventOtpVerifier.isSatisfied()) {
+            showError(window._eventOtpVerifier.getErrorMessage());
+            document.getElementById('event-otp-container')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
             return;
         }
 
