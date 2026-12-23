@@ -45,24 +45,33 @@
 
         const t = () => {
             const isIt = String(getLang()).toLowerCase().startsWith('it');
-            return isIt ? {
-                title: '📲 Verifica WhatsApp richiesta',
-                sub: 'Conferma il tuo numero con un codice a 6 cifre (oppure usa la tua email come alternativa gratuita).',
-                btnWa: '📲 Invia codice WhatsApp',
-                btnEm: '✉️ Invia codice via Email',
-                altEm: 'Usa invece verifica via Email',
-                altWa: 'Usa invece WhatsApp',
-                codePlaceholder: 'Codice a 6 cifre',
-                btnVerify: 'Verifica',
-                verifiedWa: '✅ Numero WhatsApp verificato',
-                verifiedEm: '✅ Email verificata',
-                change: 'Cambia',
-                errNeedVerify: 'Verifica il tuo numero WhatsApp (o la tua email) con il codice a 6 cifre prima di continuare.',
-                sending: 'Invio...',
-                verifying: 'Verifica...'
-            } : {
-                title: '📲 Quick Verification Required',
-                sub: 'Confirm your WhatsApp number with a 6-digit code (or use free Email verification as a fallback).',
+            if (isIt) {
+                return {
+                    title: whatsappAvailable ? '📲 Verifica rapida richiesta' : '✉️ Verifica Email richiesta',
+                    sub: whatsappAvailable
+                        ? 'Conferma il tuo numero WhatsApp con un codice a 6 cifre (oppure verifica via Email).'
+                        : 'Conferma il tuo indirizzo email con un codice di verifica a 6 cifre.',
+                    btnWa: '📲 Invia codice WhatsApp',
+                    btnEm: '✉️ Invia codice via Email',
+                    altEm: 'Usa invece verifica via Email',
+                    altWa: 'Usa invece WhatsApp',
+                    codePlaceholder: 'Codice a 6 cifre',
+                    btnVerify: 'Verifica',
+                    verifiedWa: '✅ Numero WhatsApp verificato',
+                    verifiedEm: '✅ Email verificata',
+                    change: 'Cambia',
+                    errNeedVerify: whatsappAvailable
+                        ? 'Verifica il tuo numero WhatsApp (o la tua email) con il codice a 6 cifre prima di continuare.'
+                        : 'Verifica il tuo indirizzo email con il codice a 6 cifre prima di continuare.',
+                    sending: 'Invio...',
+                    verifying: 'Verifica...'
+                };
+            }
+            return {
+                title: whatsappAvailable ? '📲 Quick Verification Required' : '✉️ Email Verification Required',
+                sub: whatsappAvailable
+                    ? 'Confirm your WhatsApp number with a 6-digit code (or use Email verification instead).'
+                    : 'Confirm your email address with a 6-digit verification code.',
                 btnWa: '📲 Send WhatsApp Code',
                 btnEm: '✉️ Send Email Code',
                 altEm: 'Verify via Email instead',
@@ -72,7 +81,9 @@
                 verifiedWa: '✅ WhatsApp number verified',
                 verifiedEm: '✅ Email verified',
                 change: 'Change',
-                errNeedVerify: 'Please verify your WhatsApp number (or email) with the 6-digit code before continuing.',
+                errNeedVerify: whatsappAvailable
+                    ? 'Please verify your WhatsApp number (or email) with the 6-digit code before continuing.'
+                    : 'Please verify your email address with the 6-digit code before continuing.',
                 sending: 'Sending...',
                 verifying: 'Verifying...'
             };
