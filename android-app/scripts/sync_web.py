@@ -116,20 +116,35 @@ def patch_html(html: str, filename: str) -> str:
 
 
 def patch_main_js(main_js_path: Path) -> None:
-    """Disable Service Worker registration inside the bundled Capacitor copy."""
+    """Disable web-only clean-URL .html stripping and Service Worker inside Capacitor."""
     if not main_js_path.exists():
         return
     content = main_js_path.read_text(encoding="utf-8")
-    target = "if ('serviceWorker' in navigator && window.location.protocol.startsWith('http'))"
-    replacement = (
+
+    # 1. Keep .html in URLs inside Capacitor (stripping it causes reload/fallback loops)
+    clean_url_target = "if (window.location.protocol.startsWith('http') && window.location.pathname.endsWith('.html'))"
+    clean_url_replacement = (
+        "if (false && window.location.protocol.startsWith('http') && window.location.pathname.endsWith('.html')) "
+        "/* disabled inside Capacitor Android app */"
+    )
+    if clean_url_target in content:
+        content = content.replace(clean_url_target, clean_url_replacement, 1)
+        print("[sync_web] Disabled .html URL stripping in www/js/main.js")
+    else:
+        print("[sync_web] Note: clean-URL guard string not matched in js/main.js")
+
+    # 2. Disable Service Worker registration inside the bundled Capacitor copy
+    sw_target = "if ('serviceWorker' in navigator && window.location.protocol.startsWith('http'))"
+    sw_replacement = (
         "if (false && 'serviceWorker' in navigator && window.location.protocol.startsWith('http')) "
         "/* disabled inside Capacitor Android app */"
     )
-    if target in content:
-        content = content.replace(target, replacement, 1)
+    if sw_target in content:
+        content = content.replace(sw_target, sw_replacement, 1)
         print("[sync_web] Disabled Service Worker registration in www/js/main.js")
     else:
         print("[sync_web] Note: Service Worker guard string not matched in js/main.js")
+
     content = rewrite_internal_routes(content)
     main_js_path.write_text(content, encoding="utf-8")
 

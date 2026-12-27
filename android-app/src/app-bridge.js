@@ -1006,15 +1006,6 @@
         }
     }
 
-    function redirectIfExtensionlessCurrentUrl() {
-        const resolved = resolveInternalAppUrl(window.location.href);
-        if (resolved) {
-            window.location.replace(resolved);
-            return true;
-        }
-        return false;
-    }
-
     // ------------------------------------------------------------------
     // Open external links via Browser plugin & rewrite internal routes
     // ------------------------------------------------------------------
@@ -1122,7 +1113,6 @@
     // Boot
     // ------------------------------------------------------------------
     function boot() {
-        if (redirectIfExtensionlessCurrentUrl()) return;
         renderBottomNav();
         updateInlinePrayerAlertButton();
         initHalalNativeScanner();
