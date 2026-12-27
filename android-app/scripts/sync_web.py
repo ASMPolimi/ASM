@@ -67,7 +67,7 @@ PUBLIC_ROOT_FILES = ["favicon.ico", "manifest.json"]
 BRIDGE_HEAD_SNIPPET = (
     '\n    <!-- Capacitor Android App Bridge -->\n'
     '    <link rel="stylesheet" href="/css/app-bridge.css">\n'
-    '    <script src="/js/app-bridge.js" defer></script>\n'
+    '    <script src="/js/app-bridge.js"></script>\n'
 )
 
 

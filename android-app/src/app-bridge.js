@@ -27,6 +27,7 @@
     const CameraPlugin = Plugins.Camera;
 
     const APP_HOST = 'app.asmpolimi.it';
+    const LIVE_API_ORIGIN = 'https://admin.asmpolimi.it';
     const PRAYER_SETTINGS_KEY = 'asm_android_prayer_notif_v1';
     const PRAYER_CAL_CACHE_KEY = 'asm_android_prayer_cal_v1';
     const STUDY_NOTIF_IDS = [91001, 91002];
@@ -34,6 +35,35 @@
     const TEST_NOTIF_ID = 79999;
 
     document.documentElement.classList.add('asm-native-app');
+
+    // ------------------------------------------------------------------
+    // Proxy local /api/* calls (except static .json snapshots) to live backend
+    // Fixes pages like support.html (/api/questions) & register.html inside APK
+    // ------------------------------------------------------------------
+    (function installApiFetchProxy() {
+        if (typeof window.fetch !== 'function') return;
+        const origFetch = window.fetch.bind(window);
+        window.fetch = function (input, init) {
+            try {
+                const rawUrl = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+                if (rawUrl) {
+                    const parsed = new URL(rawUrl, window.location.href);
+                    if (
+                        parsed.hostname === APP_HOST &&
+                        parsed.pathname.startsWith('/api/') &&
+                        !parsed.pathname.endsWith('.json')
+                    ) {
+                        const rewritten = `${LIVE_API_ORIGIN}${parsed.pathname}${parsed.search}`;
+                        if (typeof input === 'string') {
+                            return origFetch(rewritten, init);
+                        }
+                        return origFetch(new Request(rewritten, input), init);
+                    }
+                }
+            } catch (e) { }
+            return origFetch(input, init);
+        };
+    })();
 
     // ------------------------------------------------------------------
     // Localization helper (mirrors website's site_lang: 'en' | 'it')
@@ -385,7 +415,7 @@
                     smallIcon: 'ic_stat_asm',
                     iconColor: '#124a61',
                     schedule: { at: fireAt, allowWhileIdle: true },
-                    extra: { route: '/#prayer-times' }
+                    extra: { route: '/index.html#prayer-times' }
                 });
             }
 
@@ -491,7 +521,7 @@
                         iconColor: '#124a61',
                         ongoing: true,
                         schedule: { at: new Date(Date.now() + 250) },
-                        extra: { route: '/#prayer-times' }
+                        extra: { route: '/index.html#prayer-times' }
                     },
                     {
                         id: STUDY_NOTIF_IDS[1],
@@ -501,7 +531,7 @@
                         smallIcon: 'ic_stat_asm',
                         iconColor: '#124a61',
                         schedule: { at: endDate, allowWhileIdle: true },
-                        extra: { route: '/#prayer-times' }
+                        extra: { route: '/index.html#prayer-times' }
                     }
                 ]
             });
@@ -911,9 +941,9 @@
     function activeTabKey() {
         const p = (window.location.pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
         if (p === '/' || p === '/index.html') return 'home';
-        if (p.startsWith('/halal')) return 'halal';
-        if (p.startsWith('/event') || p.startsWith('/ticket')) return 'events';
-        if (p.startsWith('/jumuah')) return 'jumuah';
+        if (p === '/halal' || p === '/halal.html' || p.startsWith('/halal/')) return 'halal';
+        if (p.startsWith('/event') || p.startsWith('/islamic-events') || p.startsWith('/ticket')) return 'events';
+        if (p === '/jumuah' || p === '/jumuah.html' || p.startsWith('/jumuah/')) return 'jumuah';
         return 'more';
     }
 
