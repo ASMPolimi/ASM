@@ -1,0 +1,311 @@
+#!/usr/bin/env python3
+"""
+Configure the generated Capacitor Android project (android-app/android/).
+
+Idempotently applies:
+1. Required Android permissions & ML Kit metadata in AndroidManifest.xml
+2. Branded launcher icons, adaptive icon, notification small icon, and splash screen
+   reusing existing assets from the repo (requires Pillow; skips cleanly if missing)
+3. Release signing configuration reading environment variables in app/build.gradle
+4. Brand colors in values/colors.xml and values/styles.xml
+5. Safe versionName / versionCode overrides from env vars (APP_VERSION_NAME / APP_VERSION_CODE)
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+APP_DIR = Path(__file__).resolve().parent.parent
+REPO_ROOT = APP_DIR.parent
+ANDROID_DIR = APP_DIR / "android"
+APP_MAIN_DIR = ANDROID_DIR / "app" / "src" / "main"
+RES_DIR = APP_MAIN_DIR / "res"
+ASSETS_DIR = REPO_ROOT / "assets"
+
+BRAND_PRIMARY = "#124a61"
+BRAND_ACCENT = "#f59e0b"
+
+REQUIRED_PERMISSIONS = [
+    ("android.permission.INTERNET", {}),
+    ("android.permission.CAMERA", {}),
+    ("android.permission.POST_NOTIFICATIONS", {}),
+    ("android.permission.RECEIVE_BOOT_COMPLETED", {}),
+    ("android.permission.WAKE_LOCK", {}),
+    ("android.permission.VIBRATE", {}),
+    ("android.permission.SCHEDULE_EXACT_ALARM", {}),
+]
+
+REQUIRED_FEATURES = [
+    ("android.hardware.camera", "false"),
+    ("android.hardware.camera.autofocus", "false"),
+]
+
+ANDROID_NS = "http://schemas.android.com/apk/res/android"
+ET.register_namespace("android", ANDROID_NS)
+
+
+def android_attr(name: str) -> str:
+    return f"{{{ANDROID_NS}}}{name}"
+
+
+def update_manifest() -> None:
+    manifest_path = APP_MAIN_DIR / "AndroidManifest.xml"
+    if not manifest_path.exists():
+        raise FileNotFoundError(f"Missing {manifest_path}")
+
+    tree = ET.parse(manifest_path)
+    root = tree.getroot()
+
+    existing_perms = {
+        el.get(android_attr("name")) for el in root.findall("uses-permission")
+    }
+    for perm, extras in REQUIRED_PERMISSIONS:
+        if perm not in existing_perms:
+            el = ET.Element("uses-permission", {android_attr("name"): perm, **extras})
+            root.append(el)
+
+    existing_feats = {
+        el.get(android_attr("name")) for el in root.findall("uses-feature")
+    }
+    for feat, required in REQUIRED_FEATURES:
+        if feat not in existing_feats:
+            el = ET.Element(
+                "uses-feature",
+                {android_attr("name"): feat, android_attr("required"): required},
+            )
+            root.append(el)
+
+    app_el = root.find("application")
+    if app_el is not None:
+        # Ensure ML Kit Barcode UI module metadata is declared for Google Play Services auto-download
+        existing_meta = {
+            el.get(android_attr("name")) for el in app_el.findall("meta-data")
+        }
+        if "com.google.mlkit.vision.DEPENDENCIES" not in existing_meta:
+            meta = ET.Element(
+                "meta-data",
+                {
+                    android_attr("name"): "com.google.mlkit.vision.DEPENDENCIES",
+                    android_attr("value"): "barcode_ui",
+                },
+            )
+            app_el.append(meta)
+
+        # Explicitly disable cleartext HTTP traffic
+        app_el.set(android_attr("usesCleartextTraffic"), "false")
+
+    ET.indent(tree, space="    ")
+    tree.write(manifest_path, encoding="utf-8", xml_declaration=True)
+    print(f"[configure_android] Updated {manifest_path.relative_to(APP_DIR)}")
+
+
+def update_colors_and_styles() -> None:
+    values_dir = RES_DIR / "values"
+    values_dir.mkdir(parents=True, exist_ok=True)
+
+    colors_path = values_dir / "colors.xml"
+    colors_xml = f"""<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">{BRAND_PRIMARY}</color>
+    <color name="colorPrimaryDark">#0d3748</color>
+    <color name="colorAccent">{BRAND_ACCENT}</color>
+    <color name="ic_launcher_background">{BRAND_PRIMARY}</color>
+    <color name="splash_background">{BRAND_PRIMARY}</color>
+</resources>
+"""
+    colors_path.write_text(colors_xml, encoding="utf-8")
+
+    # Update strings.xml app_name safely
+    strings_path = values_dir / "strings.xml"
+    if strings_path.exists():
+        text = strings_path.read_text(encoding="utf-8")
+        text = re.sub(
+            r'(<string name="app_name">)(.*?)(</string>)',
+            r"\1ASM Polimi\3",
+            text,
+        )
+        text = re.sub(
+            r'(<string name="title_activity_main">)(.*?)(</string>)',
+            r"\1ASM Polimi\3",
+            text,
+        )
+        strings_path.write_text(text, encoding="utf-8")
+
+    print("[configure_android] Updated colors.xml and strings.xml")
+
+
+def generate_icons_and_splash() -> None:
+    try:
+        from PIL import Image, ImageOps
+    except ImportError:
+        print("[configure_android] Pillow not installed; skipping icon & splash generation")
+        return
+
+    icon_src = ASSETS_DIR / "icon-512x512.png"
+    maskable_src = ASSETS_DIR / "icon-512x512-maskable.png"
+    logo_src = ASSETS_DIR / "asm_logo.png"
+
+    if not icon_src.exists():
+        print(f"[configure_android] Missing {icon_src}; skipping icon generation")
+        return
+
+    base_icon = Image.open(icon_src).convert("RGBA")
+    fg_source = Image.open(maskable_src if maskable_src.exists() else icon_src).convert("RGBA")
+
+    mipmap_sizes = {
+        "mipmap-mdpi": 48,
+        "mipmap-hdpi": 72,
+        "mipmap-xhdpi": 96,
+        "mipmap-xxhdpi": 144,
+        "mipmap-xxxhdpi": 192,
+    }
+    fg_sizes = {
+        "mipmap-mdpi": 108,
+        "mipmap-hdpi": 162,
+        "mipmap-xhdpi": 216,
+        "mipmap-xxhdpi": 324,
+        "mipmap-xxxhdpi": 432,
+    }
+
+    for folder, size in mipmap_sizes.items():
+        out_dir = RES_DIR / folder
+        out_dir.mkdir(parents=True, exist_ok=True)
+        resized = base_icon.resize((size, size), Image.Resampling.LANCZOS)
+        resized.save(out_dir / "ic_launcher.png")
+        # Round icon copy
+        round_icon = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+        mask = Image.new("L", (size, size), 0)
+        from PIL import ImageDraw
+        draw = ImageDraw.Draw(mask)
+        draw.ellipse((0, 0, size - 1, size - 1), fill=255)
+        round_icon.paste(resized, (0, 0), mask)
+        round_icon.save(out_dir / "ic_launcher_round.png")
+
+    for folder, size in fg_sizes.items():
+        out_dir = RES_DIR / folder
+        out_dir.mkdir(parents=True, exist_ok=True)
+        canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+        inner = int(size * 0.68)
+        fg_resized = fg_source.resize((inner, inner), Image.Resampling.LANCZOS)
+        offset = (size - inner) // 2
+        canvas.paste(fg_resized, (offset, offset), fg_resized)
+        canvas.save(out_dir / "ic_launcher_foreground.png")
+
+    # Small monochrome notification icon (Android status bar requires white alpha silhouette)
+    notif_source = Image.open(logo_src if logo_src.exists() else icon_src).convert("RGBA")
+    notif_sizes = {
+        "drawable-mdpi": 24,
+        "drawable-hdpi": 36,
+        "drawable-xhdpi": 48,
+        "drawable-xxhdpi": 72,
+        "drawable-xxxhdpi": 96,
+    }
+    for folder, size in notif_sizes.items():
+        out_dir = RES_DIR / folder
+        out_dir.mkdir(parents=True, exist_ok=True)
+        resized = ImageOps.contain(notif_source, (size, size), Image.Resampling.LANCZOS)
+        alpha = resized.getchannel("A")
+        mono = Image.new("RGBA", (size, size), (255, 255, 255, 0))
+        white_layer = Image.new("RGBA", resized.size, (255, 255, 255, 255))
+        offset = ((size - resized.width) // 2, (size - resized.height) // 2)
+        mono.paste(white_layer, offset, alpha)
+        mono.save(out_dir / "ic_stat_asm.png")
+
+    # Branded splash screens
+    splash_bg = (18, 74, 97, 255)  # #124a61
+    splash_source = Image.open(logo_src if logo_src.exists() else icon_src).convert("RGBA")
+    splash_specs = {
+        "drawable": (480, 800),
+        "drawable-port-mdpi": (320, 480),
+        "drawable-port-hdpi": (480, 800),
+        "drawable-port-xhdpi": (720, 1280),
+        "drawable-port-xxhdpi": (960, 1600),
+        "drawable-port-xxxhdpi": (1280, 1920),
+        "drawable-land-mdpi": (480, 320),
+        "drawable-land-hdpi": (800, 480),
+        "drawable-land-xhdpi": (1280, 720),
+        "drawable-land-xxhdpi": (1600, 960),
+        "drawable-land-xxxhdpi": (1920, 1280),
+    }
+    for folder, (w, h) in splash_specs.items():
+        out_dir = RES_DIR / folder
+        out_dir.mkdir(parents=True, exist_ok=True)
+        canvas = Image.new("RGBA", (w, h), splash_bg)
+        logo_box = int(min(w, h) * 0.36)
+        logo_resized = ImageOps.contain(splash_source, (logo_box, logo_box), Image.Resampling.LANCZOS)
+        ox = (w - logo_resized.width) // 2
+        oy = (h - logo_resized.height) // 2
+        canvas.paste(logo_resized, (ox, oy), logo_resized)
+        canvas.convert("RGB").save(out_dir / "splash.png", format="PNG")
+
+    print("[configure_android] Generated launcher icons, notification icon, and splash screens")
+
+
+def update_build_gradle() -> None:
+    gradle_path = ANDROID_DIR / "app" / "build.gradle"
+    if not gradle_path.exists():
+        raise FileNotFoundError(f"Missing {gradle_path}")
+
+    content = gradle_path.read_text(encoding="utf-8")
+
+    # Apply optional versionCode / versionName overrides from CI
+    version_code = os.environ.get("APP_VERSION_CODE")
+    version_name = os.environ.get("APP_VERSION_NAME")
+    if version_code and version_code.isdigit():
+        content = re.sub(r"versionCode\s+\d+", f"versionCode {version_code}", content, count=1)
+    if version_name:
+        content = re.sub(r'versionName\s+"[^"]+"', f'versionName "{version_name}"', content, count=1)
+
+    # Ensure compileOptions match Java 21 (Capacitor 7)
+    if "signingConfigs" not in content:
+        signing_block = """    signingConfigs {
+        release {
+            def ksPath = System.getenv("ANDROID_KEYSTORE_PATH")
+            if (ksPath) {
+                storeFile file(ksPath)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            def ksPath = System.getenv("ANDROID_KEYSTORE_PATH")
+            if (ksPath) {
+                signingConfig signingConfigs.release
+            }"""
+        content, replaced = re.subn(
+            r"^[ \t]*buildTypes[ \t]*\{\s*release[ \t]*\{",
+            signing_block,
+            content,
+            count=1,
+            flags=re.MULTILINE,
+        )
+        if not replaced:
+            print("[configure_android] Warning: could not match buildTypes.release block for signing config")
+
+    gradle_path.write_text(content, encoding="utf-8")
+    print("[configure_android] Updated app/build.gradle")
+
+
+def main() -> int:
+    if not ANDROID_DIR.exists():
+        print("[configure_android] ERROR: android-app/android/ does not exist yet. Run 'npx cap add android' first.", file=sys.stderr)
+        return 1
+
+    update_manifest()
+    update_colors_and_styles()
+    generate_icons_and_splash()
+    update_build_gradle()
+    print("[configure_android] Configuration complete")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

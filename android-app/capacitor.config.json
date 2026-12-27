@@ -1,0 +1,38 @@
+{
+  "appId": "it.asmpolimi.app",
+  "appName": "ASM Polimi",
+  "webDir": "www",
+  "server": {
+    "hostname": "app.asmpolimi.it",
+    "androidScheme": "https",
+    "allowNavigation": [
+      "app.asmpolimi.it"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#124a61",
+    "captureInput": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#124a61",
+      "androidSplashResourceName": "splash",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false,
+      "splashFullScreen": true,
+      "splashImmersive": true
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#124a61",
+      "overlaysWebView": false
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_asm",
+      "iconColor": "#124a61"
+    }
+  }
+}

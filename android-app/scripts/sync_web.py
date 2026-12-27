@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+"""
+Copy the public static ASM Polimi website into android-app/www/ for Capacitor.
+
+- Excludes all admin panels, backend scripts, database files, spreadsheets, and sw.js.
+- Normalizes bare relative assets/ paths so extensionless route copies work reliably.
+- Creates extensionless route directories (e.g. /events -> events/index.html).
+- Injects app-only bridge CSS and JS (bottom tab bar, notifications, Study Mode, scanner).
+- Disables Service Worker registration inside the bundled Capacitor copy of js/main.js.
+"""
+
+from __future__ import annotations
+
+import re
+import shutil
+import sys
+from pathlib import Path
+
+APP_DIR = Path(__file__).resolve().parent.parent
+REPO_ROOT = APP_DIR.parent
+WWW_DIR = APP_DIR / "www"
+SRC_DIR = APP_DIR / "src"
+
+PUBLIC_HTML_PAGES = [
+    "index.html",
+    "events.html",
+    "event.html",
+    "event-register.html",
+    "event-feedback.html",
+    "ticket.html",
+    "halal.html",
+    "jumuah.html",
+    "adhkar.html",
+    "gallery.html",
+    "support.html",
+    "register.html",
+    "privacy.html",
+    "terms.html",
+    "cookies.html",
+    "halal-terms.html",
+    "404.html",
+]
+
+# Extensionless routes that should resolve cleanly inside Capacitor WebView
+EXTENSIONLESS_ROUTES = [
+    "events",
+    "event",
+    "event-register",
+    "event-feedback",
+    "ticket",
+    "halal",
+    "jumuah",
+    "adhkar",
+    "gallery",
+    "support",
+    "register",
+    "privacy",
+    "terms",
+    "cookies",
+    "halal-terms",
+]
+
+PUBLIC_DIRS = ["css", "js", "assets", "data", "event", "islamic-events"]
+PUBLIC_API_FILES = ["content.json", "custom_barcodes.json", "featured_products.json"]
+PUBLIC_ROOT_FILES = ["favicon.ico", "manifest.json"]
+
+BRIDGE_HEAD_SNIPPET = (
+    '\n    <!-- Capacitor Android App Bridge -->\n'
+    '    <link rel="stylesheet" href="/css/app-bridge.css">\n'
+    '    <script src="/js/app-bridge.js" defer></script>\n'
+)
+
+
+def patch_html(html: str, filename: str) -> str:
+    """Normalize paths and inject the app-only bridge into a copied HTML file."""
+    # Fix bare relative assets/ references (e.g., in gallery.html)
+    html = re.sub(r'((?:src|href)=["\'])assets/', r'\1/assets/', html)
+
+    # Ensure viewport-fit=cover is present for edge-to-edge / safe-area insets
+    if "viewport-fit=cover" not in html:
+        html = re.sub(
+            r'(<meta\s+name=["\']viewport["\']\s+content=["\'][^"\']+)(["\'])',
+            r'\1, viewport-fit=cover\2',
+            html,
+            count=1,
+            flags=re.IGNORECASE,
+        )
+
+    # Inject bridge stylesheet and script right before </head>
+    if "/js/app-bridge.js" not in html:
+        if "</head>" in html:
+            html = html.replace("</head>", f"{BRIDGE_HEAD_SNIPPET}</head>", 1)
+        elif "</HEAD>" in html:
+            html = html.replace("</HEAD>", f"{BRIDGE_HEAD_SNIPPET}</HEAD>", 1)
+        else:
+            print(f"[sync_web] Warning: no </head> tag found in {filename}")
+
+    return html
+
+
+def patch_main_js(main_js_path: Path) -> None:
+    """Disable Service Worker registration inside the bundled Capacitor copy."""
+    if not main_js_path.exists():
+        return
+    content = main_js_path.read_text(encoding="utf-8")
+    target = "if ('serviceWorker' in navigator && window.location.protocol.startsWith('http'))"
+    replacement = (
+        "if (false && 'serviceWorker' in navigator && window.location.protocol.startsWith('http')) "
+        "/* disabled inside Capacitor Android app */"
+    )
+    if target in content:
+        content = content.replace(target, replacement, 1)
+        main_js_path.write_text(content, encoding="utf-8")
+        print("[sync_web] Disabled Service Worker registration in www/js/main.js")
+    else:
+        print("[sync_web] Note: Service Worker guard string not matched in js/main.js")
+
+
+def copy_directory(src: Path, dst: Path) -> None:
+    if not src.exists():
+        print(f"[sync_web] Skipping missing directory: {src.relative_to(REPO_ROOT)}")
+        return
+    shutil.copytree(src, dst, dirs_exist_ok=True)
+
+
+def main() -> int:
+    if not (SRC_DIR / "app-bridge.js").exists() or not (SRC_DIR / "app-bridge.css").exists():
+        print("[sync_web] ERROR: Missing android-app/src/app-bridge.js or app-bridge.css", file=sys.stderr)
+        return 1
+
+    # Clean output directory
+    if WWW_DIR.exists():
+        shutil.rmtree(WWW_DIR)
+    WWW_DIR.mkdir(parents=True, exist_ok=True)
+
+    # 1. Copy public directories
+    for d in PUBLIC_DIRS:
+        copy_directory(REPO_ROOT / d, WWW_DIR / d)
+
+    # 2. Copy public static API fallbacks only
+    api_src = REPO_ROOT / "api"
+    api_dst = WWW_DIR / "api"
+    if api_src.exists():
+        api_dst.mkdir(parents=True, exist_ok=True)
+        for fname in PUBLIC_API_FILES:
+            fpath = api_src / fname
+            if fpath.exists():
+                shutil.copy2(fpath, api_dst / fname)
+
+    # 3. Copy root metadata files
+    for fname in PUBLIC_ROOT_FILES:
+        fpath = REPO_ROOT / fname
+        if fpath.exists():
+            shutil.copy2(fpath, WWW_DIR / fname)
+
+    # 4. Copy app-only bridge files
+    (WWW_DIR / "js").mkdir(parents=True, exist_ok=True)
+    (WWW_DIR / "css").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(SRC_DIR / "app-bridge.js", WWW_DIR / "js" / "app-bridge.js")
+    shutil.copy2(SRC_DIR / "app-bridge.css", WWW_DIR / "css" / "app-bridge.css")
+
+    # 5. Patch www/js/main.js (never modifies repo root js/main.js)
+    patch_main_js(WWW_DIR / "js" / "main.js")
+
+    # 6. Copy & patch top-level public HTML pages
+    copied_html = 0
+    for page in PUBLIC_HTML_PAGES:
+        src_file = REPO_ROOT / page
+        if not src_file.exists():
+            print(f"[sync_web] Skipping missing HTML page: {page}")
+            continue
+        html = src_file.read_text(encoding="utf-8")
+        patched = patch_html(html, page)
+        (WWW_DIR / page).write_text(patched, encoding="utf-8")
+        copied_html += 1
+
+    # 7. Create extensionless route copies (e.g. /events -> www/events/index.html)
+    for route in EXTENSIONLESS_ROUTES:
+        src_html = WWW_DIR / f"{route}.html"
+        if not src_html.exists():
+            continue
+        route_dir = WWW_DIR / route
+        route_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src_html, route_dir / "index.html")
+
+    # 8. Patch nested static HTML pages under event/ and islamic-events/
+    for nested_dir in ["event", "islamic-events"]:
+        target_root = WWW_DIR / nested_dir
+        if not target_root.exists():
+            continue
+        for html_file in target_root.rglob("*.html"):
+            rel = str(html_file.relative_to(WWW_DIR))
+            text = html_file.read_text(encoding="utf-8")
+            html_file.write_text(patch_html(text, rel), encoding="utf-8")
+
+    # Report summary & total size
+    total_bytes = sum(p.stat().st_size for p in WWW_DIR.rglob("*") if p.is_file())
+    print(f"[sync_web] Done: {copied_html} public pages copied to {WWW_DIR}")
+    print(f"[sync_web] Extensionless routes created: {len(EXTENSIONLESS_ROUTES)}")
+    print(f"[sync_web] Total bundle size: {total_bytes / (1024 * 1024):.2f} MB")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

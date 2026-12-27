@@ -1,0 +1,548 @@
+/* ==========================================================================
+   ASM Polimi — Capacitor Android App Bridge Styles (app-only)
+   Activated only when <html> has class "asm-native-app".
+   ========================================================================== */
+
+html.asm-native-app {
+    --asm-app-nav-height: 64px;
+    --asm-app-primary: #124a61;
+    --asm-app-primary-dark: #0d3748;
+    --asm-app-accent: #f59e0b;
+}
+
+/* Hide web-only PWA install prompts & Admin link inside the student app */
+html.asm-native-app #install-reminder-banner,
+html.asm-native-app #btn-install-app,
+html.asm-native-app #mobile-install-app-btn,
+html.asm-native-app .dropdown-content a[href*="admin.asmpolimi.it"] {
+    display: none !important;
+}
+
+/* Safe-area & bottom bar spacing */
+html.asm-native-app body {
+    padding-bottom: calc(var(--asm-app-nav-height) + env(safe-area-inset-bottom, 0px) + 12px) !important;
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html.asm-native-app .navbar {
+    padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Hide bottom nav while Study Mode fullscreen focus view is active */
+html.asm-native-app body:has(#study-mode-panel.study-fullscreen) #asm-app-bottom-nav,
+html.asm-native-app body.study-fullscreen #asm-app-bottom-nav {
+    display: none !important;
+}
+
+/* Bottom Navigation Bar */
+#asm-app-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--asm-app-nav-height) + env(safe-area-inset-bottom, 0px));
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid rgba(18, 74, 97, 0.12);
+    box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2px;
+    z-index: 9500;
+}
+
+.asm-nav-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    text-decoration: none;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.1;
+    border-radius: 12px;
+    padding: 5px 2px;
+    cursor: pointer;
+    transition: color 0.18s ease, background-color 0.18s ease, transform 0.12s ease;
+}
+
+.asm-nav-tab:active {
+    transform: scale(0.95);
+}
+
+.asm-nav-tab svg {
+    width: 22px;
+    height: 22px;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.asm-nav-tab.is-active {
+    color: var(--asm-app-primary);
+    background: rgba(18, 74, 97, 0.09);
+}
+
+.asm-nav-tab.is-active svg {
+    stroke-width: 2.3;
+}
+
+/* Native Sheet / Modal Overlay */
+.asm-app-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    z-index: 9900;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+}
+
+.asm-app-sheet-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.asm-app-sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 86vh;
+    overflow-y: auto;
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 22px 22px 0 0;
+    padding: 10px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -10px 40px rgba(15, 23, 42, 0.22);
+    transform: translateY(28px);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.asm-app-sheet-backdrop.is-open .asm-app-sheet {
+    transform: translateY(0);
+}
+
+.asm-sheet-handle {
+    width: 40px;
+    height: 4px;
+    border-radius: 99px;
+    background: #cbd5e1;
+    margin: 2px auto 14px;
+}
+
+.asm-sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.asm-sheet-header h3 {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--asm-app-primary);
+    font-family: 'Outfit', 'Inter', sans-serif;
+}
+
+.asm-sheet-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* More menu list */
+.asm-more-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.asm-more-tile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 12px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #0f172a;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.asm-more-tile:active {
+    background: #e2e8f0;
+}
+
+.asm-more-tile-icon {
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.asm-more-tile--accent {
+    background: rgba(18, 74, 97, 0.08);
+    border-color: rgba(18, 74, 97, 0.22);
+    color: var(--asm-app-primary);
+    grid-column: span 2;
+}
+
+.asm-more-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 0.78rem;
+    color: #64748b;
+}
+
+.asm-more-links a {
+    color: #475569;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+/* Prayer notification settings controls */
+.asm-notif-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 0;
+    border-bottom: 1px solid #f1f5f9;
+    gap: 12px;
+}
+
+.asm-notif-row:last-child {
+    border-bottom: none;
+}
+
+.asm-notif-label {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.asm-notif-label strong {
+    font-size: 0.93rem;
+    color: #0f172a;
+}
+
+.asm-notif-label small {
+    font-size: 0.76rem;
+    color: #64748b;
+}
+
+.asm-switch {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 26px;
+    flex-shrink: 0;
+}
+
+.asm-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.asm-switch-slider {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    background: #cbd5e1;
+    border-radius: 999px;
+    transition: background-color 0.2s ease;
+}
+
+.asm-switch-slider::before {
+    content: "";
+    position: absolute;
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    top: 3px;
+    background: #ffffff;
+    border-radius: 50%;
+    transition: transform 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.asm-switch input:checked + .asm-switch-slider {
+    background: var(--asm-app-primary);
+}
+
+.asm-switch input:checked + .asm-switch-slider::before {
+    transform: translateX(20px);
+}
+
+.asm-offset-pills {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin: 10px 0 12px;
+}
+
+.asm-offset-pill {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    border-radius: 10px;
+    padding: 8px 4px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+}
+
+.asm-offset-pill.is-active {
+    background: var(--asm-app-primary);
+    border-color: var(--asm-app-primary);
+    color: #ffffff;
+}
+
+.asm-prayer-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 10px 0 14px;
+}
+
+.asm-prayer-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+}
+
+.asm-prayer-chip.is-enabled {
+    background: rgba(18, 74, 97, 0.08);
+    border-color: var(--asm-app-primary);
+    color: var(--asm-app-primary);
+}
+
+.asm-notif-status {
+    margin: 10px 0 12px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    color: #0c4a6e;
+    font-size: 0.8rem;
+    line-height: 1.35;
+}
+
+.asm-notif-status.is-warn {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #92400e;
+}
+
+.asm-notif-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.asm-app-btn {
+    border: none;
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+}
+
+.asm-app-btn-primary {
+    background: var(--asm-app-primary);
+    color: #ffffff;
+}
+
+.asm-app-btn-secondary {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+/* Inline shortcut pill inside Prayer Times header */
+.asm-prayer-alert-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(18, 74, 97, 0.22);
+    background: rgba(18, 74, 97, 0.08);
+    color: var(--asm-app-primary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-left: 8px;
+}
+
+/* Toast notification */
+#asm-app-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--asm-app-nav-height) + env(safe-area-inset-bottom, 0px) + 18px);
+    transform: translate(-50%, 14px);
+    background: rgba(15, 23, 42, 0.92);
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 0.83rem;
+    font-weight: 500;
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+}
+
+#asm-app-toast.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* Dark mode support matching website's body.dark-mode */
+html.asm-native-app body.dark-mode #asm-app-bottom-nav {
+    background: rgba(15, 23, 42, 0.96);
+    border-top-color: rgba(148, 163, 184, 0.16);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4);
+}
+
+html.asm-native-app body.dark-mode .asm-nav-tab {
+    color: #94a3b8;
+}
+
+html.asm-native-app body.dark-mode .asm-nav-tab.is-active {
+    color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.14);
+}
+
+html.asm-native-app body.dark-mode .asm-app-sheet {
+    background: #0f172a;
+    color: #f1f5f9;
+}
+
+html.asm-native-app body.dark-mode .asm-sheet-handle {
+    background: #475569;
+}
+
+html.asm-native-app body.dark-mode .asm-sheet-header h3 {
+    color: #7dd3fc;
+}
+
+html.asm-native-app body.dark-mode .asm-sheet-close {
+    background: #1e293b;
+    color: #e2e8f0;
+}
+
+html.asm-native-app body.dark-mode .asm-more-tile {
+    background: #1e293b;
+    border-color: #334155;
+    color: #f1f5f9;
+}
+
+html.asm-native-app body.dark-mode .asm-more-tile--accent {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+}
+
+html.asm-native-app body.dark-mode .asm-more-links {
+    border-top-color: #334155;
+    color: #94a3b8;
+}
+
+html.asm-native-app body.dark-mode .asm-more-links a {
+    color: #cbd5e1;
+}
+
+html.asm-native-app body.dark-mode .asm-notif-row {
+    border-bottom-color: #1e293b;
+}
+
+html.asm-native-app body.dark-mode .asm-notif-label strong {
+    color: #f1f5f9;
+}
+
+html.asm-native-app body.dark-mode .asm-notif-label small {
+    color: #94a3b8;
+}
+
+html.asm-native-app body.dark-mode .asm-offset-pill {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+
+html.asm-native-app body.dark-mode .asm-offset-pill.is-active {
+    background: #0284c7;
+    border-color: #0284c7;
+    color: #ffffff;
+}
+
+html.asm-native-app body.dark-mode .asm-prayer-chip {
+    background: #1e293b;
+    border-color: #334155;
+    color: #cbd5e1;
+}
+
+html.asm-native-app body.dark-mode .asm-prayer-chip.is-enabled {
+    background: rgba(56, 189, 248, 0.15);
+    border-color: #38bdf8;
+    color: #7dd3fc;
+}
+
+html.asm-native-app body.dark-mode .asm-app-btn-secondary {
+    background: #1e293b;
+    color: #f1f5f9;
+}
+
+html.asm-native-app body.dark-mode .asm-prayer-alert-trigger {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+}
