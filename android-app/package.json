@@ -1,6 +1,6 @@
 {
   "name": "asm-polimi-android",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "private": true,
   "description": "ASM Polimi Android app powered by Capacitor",
   "scripts": {

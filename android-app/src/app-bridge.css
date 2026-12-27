@@ -26,10 +26,15 @@ html.asm-native-app .mobile-nav-overlay {
     display: none !important;
 }
 
-/* Safe-area & floating bottom dock spacing */
+/* Safe-area & floating bottom dock spacing
+   Use overflow-x: clip (not hidden) so Android WebView never creates dual html+body scroll containers */
+html.asm-native-app,
+html.asm-native-app body {
+    overflow-x: clip !important;
+}
+
 html.asm-native-app body {
     padding-bottom: calc(var(--asm-app-nav-height) + var(--asm-safe-bottom) + 26px) !important;
-    overscroll-behavior-y: contain;
     -webkit-tap-highlight-color: transparent;
 }
 
