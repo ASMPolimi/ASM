@@ -404,7 +404,7 @@
                             smallIcon: 'ic_stat_asm',
                             iconColor: '#124a61',
                             schedule: { at: jumuahAt, allowWhileIdle: true },
-                            extra: { route: '/jumuah' }
+                            extra: { route: '/jumuah.html' }
                         });
                     }
                 }
@@ -679,19 +679,19 @@
                         <span class="asm-more-tile-icon">🔔</span>
                         <span>${t('more_alerts')}</span>
                     </button>
-                    <a href="/adhkar" class="asm-more-tile">
+                    <a href="/adhkar.html" class="asm-more-tile">
                         <span class="asm-more-tile-icon">📿</span>
                         <span>${t('more_adhkar')}</span>
                     </a>
-                    <a href="/support" class="asm-more-tile">
+                    <a href="/support.html" class="asm-more-tile">
                         <span class="asm-more-tile-icon">💬</span>
                         <span>${t('more_imam')}</span>
                     </a>
-                    <a href="/gallery" class="asm-more-tile">
+                    <a href="/gallery.html" class="asm-more-tile">
                         <span class="asm-more-tile-icon">📸</span>
                         <span>${t('more_gallery')}</span>
                     </a>
-                    <a href="/register" class="asm-more-tile">
+                    <a href="/register.html" class="asm-more-tile">
                         <span class="asm-more-tile-icon">🤝</span>
                         <span>${t('more_join')}</span>
                     </a>
@@ -701,11 +701,11 @@
                     </button>
                 </div>
                 <div class="asm-more-links">
-                    <a href="/privacy">${t('more_privacy')}</a>
+                    <a href="/privacy.html">${t('more_privacy')}</a>
                     <span>•</span>
-                    <a href="/terms">${t('more_terms')}</a>
+                    <a href="/terms.html">${t('more_terms')}</a>
                     <span>•</span>
-                    <a href="/halal-terms">${t('more_halal_terms')}</a>
+                    <a href="/halal-terms.html">${t('more_halal_terms')}</a>
                     <span>•</span>
                     <span>v1.0.0</span>
                 </div>
@@ -927,19 +927,19 @@
         }
         const active = activeTabKey();
         nav.innerHTML = `
-            <a href="/" class="asm-nav-tab ${active === 'home' ? 'is-active' : ''}">
+            <a href="/index.html" class="asm-nav-tab ${active === 'home' ? 'is-active' : ''}">
                 <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
                 <span>${t('tab_home')}</span>
             </a>
-            <a href="/halal" class="asm-nav-tab ${active === 'halal' ? 'is-active' : ''}">
+            <a href="/halal.html" class="asm-nav-tab ${active === 'halal' ? 'is-active' : ''}">
                 <svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
                 <span>${t('tab_halal')}</span>
             </a>
-            <a href="/events" class="asm-nav-tab ${active === 'events' ? 'is-active' : ''}">
+            <a href="/events.html" class="asm-nav-tab ${active === 'events' ? 'is-active' : ''}">
                 <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
                 <span>${t('tab_events')}</span>
             </a>
-            <a href="/jumuah" class="asm-nav-tab ${active === 'jumuah' ? 'is-active' : ''}">
+            <a href="/jumuah.html" class="asm-nav-tab ${active === 'jumuah' ? 'is-active' : ''}">
                 <svg viewBox="0 0 24 24"><path d="M12 2c-1 2.2-5 4-5 8v10h10V10c0-4-4-5.8-5-8Z"/><path d="M4 20h16"/><path d="M10 20v-4a2 2 0 0 1 4 0v4"/></svg>
                 <span>${t('tab_jumuah')}</span>
             </a>
@@ -955,24 +955,96 @@
     }
 
     // ------------------------------------------------------------------
-    // Open external links cleanly via native Browser plugin
+    // Resolve extensionless routes for Capacitor's WebViewLocalServer
+    // (Capacitor falls back to index.html for paths without a file extension)
+    // ------------------------------------------------------------------
+    const KNOWN_HTML_ROUTES = new Set([
+        'events',
+        'event',
+        'event-register',
+        'event-feedback',
+        'ticket',
+        'halal',
+        'jumuah',
+        'adhkar',
+        'gallery',
+        'support',
+        'register',
+        'privacy',
+        'terms',
+        'cookies',
+        'halal-terms'
+    ]);
+
+    function resolveInternalAppUrl(rawUrl) {
+        if (!rawUrl) return null;
+        try {
+            const url = new URL(rawUrl, window.location.href);
+            if (url.hostname !== APP_HOST || (url.protocol !== 'https:' && url.protocol !== 'http:')) {
+                return null;
+            }
+            let pathname = url.pathname || '/';
+            const cleanNoTrail = pathname.replace(/\/+$/, '') || '/';
+            if (cleanNoTrail === '/') return null;
+
+            const single = cleanNoTrail.slice(1);
+            // Already points to a concrete file (e.g. .html, .png, .pdf)
+            const lastSeg = single.split('/').pop() || '';
+            if (lastSeg.includes('.')) return null;
+
+            let targetPath = null;
+            if (KNOWN_HTML_ROUTES.has(single)) {
+                targetPath = `/${single}.html`;
+            } else if (/^(event|islamic-events)\/[^/]+$/i.test(single)) {
+                targetPath = `/${single}/index.html`;
+            }
+
+            if (!targetPath || targetPath === pathname) return null;
+            return `${targetPath}${url.search}${url.hash}`;
+        } catch (err) {
+            return null;
+        }
+    }
+
+    function redirectIfExtensionlessCurrentUrl() {
+        const resolved = resolveInternalAppUrl(window.location.href);
+        if (resolved) {
+            window.location.replace(resolved);
+            return true;
+        }
+        return false;
+    }
+
+    // ------------------------------------------------------------------
+    // Open external links via Browser plugin & rewrite internal routes
     // ------------------------------------------------------------------
     function bindExternalLinks() {
-        document.addEventListener('click', (e) => {
-            const link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-            if (!link) return;
-            const href = link.getAttribute('href') || '';
-            if (!href || href.startsWith('#') || href.startsWith('/') || href.startsWith('mailto:') || href.startsWith('tel:')) {
-                return;
-            }
-            try {
-                const url = new URL(href, window.location.href);
-                if (url.hostname && url.hostname !== APP_HOST && (url.protocol === 'https:' || url.protocol === 'http:')) {
-                    e.preventDefault();
-                    openExternalUrl(url.href);
+        document.addEventListener(
+            'click',
+            (e) => {
+                const link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+                if (!link) return;
+                const href = link.getAttribute('href') || '';
+                if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:')) {
+                    return;
                 }
-            } catch (err) { }
-        });
+                const resolved = resolveInternalAppUrl(href);
+                if (resolved) {
+                    e.preventDefault();
+                    window.location.href = resolved;
+                    return;
+                }
+                if (href.startsWith('/')) return;
+                try {
+                    const url = new URL(href, window.location.href);
+                    if (url.hostname && url.hostname !== APP_HOST && (url.protocol === 'https:' || url.protocol === 'http:')) {
+                        e.preventDefault();
+                        openExternalUrl(url.href);
+                    }
+                } catch (err) { }
+            },
+            true
+        );
     }
 
     // ------------------------------------------------------------------
@@ -1040,7 +1112,7 @@
                     event.notification.extra &&
                     event.notification.extra.route;
                 if (route && typeof route === 'string') {
-                    window.location.href = route;
+                    window.location.href = resolveInternalAppUrl(route) || route;
                 }
             });
         }
@@ -1050,6 +1122,7 @@
     // Boot
     // ------------------------------------------------------------------
     function boot() {
+        if (redirectIfExtensionlessCurrentUrl()) return;
         renderBottomNav();
         updateInlinePrayerAlertButton();
         initHalalNativeScanner();

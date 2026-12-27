@@ -71,10 +71,27 @@ BRIDGE_HEAD_SNIPPET = (
 )
 
 
+_ROUTES_PATTERN = "|".join(sorted(EXTENSIONLESS_ROUTES, key=len, reverse=True))
+_EXT_HREF_RE = re.compile(rf'(href=["\'])/({_ROUTES_PATTERN})(?=[?#"\'])')
+_NESTED_HREF_RE = re.compile(r'(href=["\'])/(event|islamic-events)/([a-zA-Z0-9_-]+)/?(?=[?#"\'])')
+_LOC_REPLACE_RE = re.compile(rf'(location\.(?:replace|assign)\(\s*[`"\'])/({_ROUTES_PATTERN})(?=[?#"\'`])')
+
+
+def rewrite_internal_routes(text: str) -> str:
+    """Rewrite extensionless internal routes to concrete .html / index.html files for Capacitor WebView."""
+    text = _EXT_HREF_RE.sub(lambda m: f"{m.group(1)}/{m.group(2)}.html", text)
+    text = _NESTED_HREF_RE.sub(lambda m: f"{m.group(1)}/{m.group(2)}/{m.group(3)}/index.html", text)
+    text = _LOC_REPLACE_RE.sub(lambda m: f"{m.group(1)}/{m.group(2)}.html", text)
+    return text
+
+
 def patch_html(html: str, filename: str) -> str:
     """Normalize paths and inject the app-only bridge into a copied HTML file."""
     # Fix bare relative assets/ references (e.g., in gallery.html)
     html = re.sub(r'((?:src|href)=["\'])assets/', r'\1/assets/', html)
+
+    # Rewrite extensionless routes so Capacitor WebViewLocalServer never falls back to index.html
+    html = rewrite_internal_routes(html)
 
     # Ensure viewport-fit=cover is present for edge-to-edge / safe-area insets
     if "viewport-fit=cover" not in html:
@@ -110,10 +127,11 @@ def patch_main_js(main_js_path: Path) -> None:
     )
     if target in content:
         content = content.replace(target, replacement, 1)
-        main_js_path.write_text(content, encoding="utf-8")
         print("[sync_web] Disabled Service Worker registration in www/js/main.js")
     else:
         print("[sync_web] Note: Service Worker guard string not matched in js/main.js")
+    content = rewrite_internal_routes(content)
+    main_js_path.write_text(content, encoding="utf-8")
 
 
 def copy_directory(src: Path, dst: Path) -> None:
