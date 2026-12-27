@@ -10,11 +10,13 @@ html.asm-native-app {
     --asm-app-accent: #f59e0b;
 }
 
-/* Hide web-only PWA install prompts & Admin link inside the student app */
+/* Hide web-only PWA install prompts, Admin link, and redundant mobile hamburger menu */
 html.asm-native-app #install-reminder-banner,
 html.asm-native-app #btn-install-app,
 html.asm-native-app #mobile-install-app-btn,
-html.asm-native-app .dropdown-content a[href*="admin.asmpolimi.it"] {
+html.asm-native-app .dropdown-content a[href*="admin.asmpolimi.it"],
+html.asm-native-app .mobile-menu-btn,
+html.asm-native-app .mobile-nav-overlay {
     display: none !important;
 }
 
@@ -27,6 +29,122 @@ html.asm-native-app body {
 
 html.asm-native-app .navbar {
     padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Compact Native Top-Bar Quick Actions (shown on mobile widths where .nav-links is hidden) */
+#asm-app-top-actions {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+}
+
+@media (max-width: 992px) {
+    html.asm-native-app #asm-app-top-actions {
+        display: inline-flex;
+    }
+}
+
+.asm-top-action-btn {
+    height: 34px;
+    min-width: 34px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(18, 74, 97, 0.16);
+    background: rgba(18, 74, 97, 0.06);
+    color: var(--asm-app-primary);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.asm-top-action-btn:active {
+    transform: scale(0.93);
+}
+
+/* Offline / Back-Online Floating Status Pill */
+#asm-offline-pill {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 66px);
+    left: 50%;
+    transform: translate(-50%, -14px);
+    z-index: 9450;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: #92400e;
+    color: #fffbeb;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 0.76rem;
+    font-weight: 600;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease, background-color 0.22s ease;
+    max-width: calc(100vw - 24px);
+    white-space: nowrap;
+}
+
+#asm-offline-pill.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+#asm-offline-pill.is-online {
+    background: #065f46;
+    color: #ecfdf5;
+}
+
+/* Pull-to-Refresh Indicator */
+#asm-ptr-indicator {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 12px);
+    left: 50%;
+    width: 38px;
+    height: 38px;
+    margin-left: -19px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: var(--asm-app-primary);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18);
+    border: 1px solid rgba(18, 74, 97, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9600;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-48px) scale(0.85);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+#asm-ptr-indicator svg {
+    width: 19px;
+    height: 19px;
+    stroke: currentColor;
+    stroke-width: 2.3;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#asm-ptr-indicator.is-refreshing svg {
+    animation: asm-ptr-spin 0.75s linear infinite;
+}
+
+@keyframes asm-ptr-spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 /* Hide bottom nav while Study Mode fullscreen focus view is active */
@@ -149,7 +267,7 @@ html.asm-native-app body.study-fullscreen #asm-app-bottom-nav {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
 }
 
 .asm-sheet-header h3 {
@@ -175,12 +293,47 @@ html.asm-native-app body.study-fullscreen #asm-app-bottom-nav {
     justify-content: center;
 }
 
+/* Quick preference strip inside More sheet (Qibla, Theme, Language) */
+.asm-quick-prefs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.asm-quick-pref-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 10px 6px;
+    border-radius: 13px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.asm-quick-pref-btn:active {
+    transform: scale(0.96);
+    background: #e2e8f0;
+}
+
+.asm-quick-pref-icon {
+    font-size: 1.15rem;
+    line-height: 1;
+}
+
 /* More menu list */
 .asm-more-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
 }
 
 .asm-more-tile {
@@ -214,6 +367,37 @@ html.asm-native-app body.study-fullscreen #asm-app-bottom-nav {
     border-color: rgba(18, 74, 97, 0.22);
     color: var(--asm-app-primary);
     grid-column: span 2;
+}
+
+/* Offline sync status bar in More sheet */
+.asm-sync-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    font-size: 0.78rem;
+    color: #0c4a6e;
+}
+
+.asm-sync-btn {
+    border: none;
+    border-radius: 9px;
+    padding: 6px 11px;
+    background: var(--asm-app-primary);
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.asm-sync-btn:disabled {
+    opacity: 0.6;
 }
 
 .asm-more-links {
@@ -446,6 +630,18 @@ html.asm-native-app body.study-fullscreen #asm-app-bottom-nav {
 }
 
 /* Dark mode support matching website's body.dark-mode */
+html.asm-native-app body.dark-mode .asm-top-action-btn {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.32);
+    color: #7dd3fc;
+}
+
+html.asm-native-app body.dark-mode #asm-ptr-indicator {
+    background: #1e293b;
+    color: #7dd3fc;
+    border-color: #334155;
+}
+
 html.asm-native-app body.dark-mode #asm-app-bottom-nav {
     background: rgba(15, 23, 42, 0.96);
     border-top-color: rgba(148, 163, 184, 0.16);
@@ -479,6 +675,7 @@ html.asm-native-app body.dark-mode .asm-sheet-close {
     color: #e2e8f0;
 }
 
+html.asm-native-app body.dark-mode .asm-quick-pref-btn,
 html.asm-native-app body.dark-mode .asm-more-tile {
     background: #1e293b;
     border-color: #334155;
@@ -489,6 +686,16 @@ html.asm-native-app body.dark-mode .asm-more-tile--accent {
     background: rgba(56, 189, 248, 0.14);
     border-color: rgba(56, 189, 248, 0.35);
     color: #7dd3fc;
+}
+
+html.asm-native-app body.dark-mode .asm-sync-card {
+    background: rgba(14, 116, 144, 0.18);
+    border-color: rgba(56, 189, 248, 0.3);
+    color: #bae6fd;
+}
+
+html.asm-native-app body.dark-mode .asm-sync-btn {
+    background: #0284c7;
 }
 
 html.asm-native-app body.dark-mode .asm-more-links {

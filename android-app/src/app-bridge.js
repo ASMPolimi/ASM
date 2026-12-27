@@ -2,12 +2,15 @@
    ASM Polimi — Capacitor Android App Bridge (app-only)
    Safely no-ops when opened in a regular browser.
    Features:
-   - App-only bottom navigation bar (Home, Halal, Events, Jumu'ah, More)
+   - App-only bottom navigation bar & sleek mobile top-bar quick actions
+   - Smart offline API sync & caching (events, announcements, Halal barcodes,
+     featured products, prayer timings, tickets, and LRU scanned products)
+   - Native haptic feedback, pull-to-refresh, and offline/reconnected banner
+   - Quick Qibla Compass, Dark Mode, and EN/IT controls from any page
    - Android StatusBar, SplashScreen, hardware back button & external links
    - Milan Prayer Time & Jumu'ah local notifications (7-day rolling schedule)
    - Study Mode keep-screen-awake + background timer completion notification
    - Native ML Kit barcode scanner integration with html5-qrcode fallback
-   - Camera permission preflight for visual ingredient photo scanning
    ========================================================================== */
 (function () {
     'use strict';
@@ -25,11 +28,15 @@
     const KeepAwake = Plugins.KeepAwake;
     const BarcodeScanner = Plugins.BarcodeScanner;
     const CameraPlugin = Plugins.Camera;
+    const HapticsPlugin = Plugins.Haptics;
 
     const APP_HOST = 'app.asmpolimi.it';
     const LIVE_API_ORIGIN = 'https://admin.asmpolimi.it';
     const PRAYER_SETTINGS_KEY = 'asm_android_prayer_notif_v1';
     const PRAYER_CAL_CACHE_KEY = 'asm_android_prayer_cal_v1';
+    const API_CACHE_PREFIX = 'asm_api_cache_v1:';
+    const OFF_LRU_CACHE_KEY = 'asm_off_products_lru_v1';
+    const LAST_SYNC_TS_KEY = 'asm_offline_last_sync_ts';
     const STUDY_NOTIF_IDS = [91001, 91002];
     const PRAYER_ID_BASE = 70000;
     const TEST_NOTIF_ID = 79999;
@@ -37,33 +44,244 @@
     document.documentElement.classList.add('asm-native-app');
 
     // ------------------------------------------------------------------
-    // Proxy local /api/* calls (except static .json snapshots) to live backend
-    // Fixes pages like support.html (/api/questions) & register.html inside APK
+    // Haptic Feedback Helper
     // ------------------------------------------------------------------
-    (function installApiFetchProxy() {
+    function triggerHaptic(kind) {
+        try {
+            if (HapticsPlugin) {
+                if (kind === 'success' && typeof HapticsPlugin.notification === 'function') {
+                    HapticsPlugin.notification({ type: 'SUCCESS' }).catch(() => {});
+                    return;
+                }
+                if (kind === 'medium' && typeof HapticsPlugin.impact === 'function') {
+                    HapticsPlugin.impact({ style: 'MEDIUM' }).catch(() => {});
+                    return;
+                }
+                if (typeof HapticsPlugin.impact === 'function') {
+                    HapticsPlugin.impact({ style: 'LIGHT' }).catch(() => {});
+                    return;
+                }
+            }
+            if (navigator.vibrate) {
+                navigator.vibrate(kind === 'medium' ? 18 : 8);
+            }
+        } catch (e) { }
+    }
+
+    // ------------------------------------------------------------------
+    // Smart Offline API Sync & Caching + /api/* Live Proxy
+    // ------------------------------------------------------------------
+    function shouldCacheGetUrl(parsed) {
+        const host = parsed.hostname;
+        const p = parsed.pathname;
+        if (host === 'admin.asmpolimi.it' || host === 'asmpolimi.onrender.com') {
+            return (
+                p === '/api/content' ||
+                p === '/api/featured_products' ||
+                p === '/api/custom_barcodes' ||
+                p === '/api/settings/halal-maintenance' ||
+                p === '/api/membership/fee' ||
+                p === '/api/prayer_times' ||
+                p.startsWith('/api/events/') ||
+                (p.startsWith('/api/tickets/') && !p.endsWith('/qr.png'))
+            );
+        }
+        if (host === 'api.aladhan.com') {
+            return p.includes('/timingsByCity') || p.includes('/calendarByCity');
+        }
+        if (host.endsWith('openfoodfacts.org')) {
+            return p.startsWith('/api/v2/product/') && p.endsWith('.json');
+        }
+        return false;
+    }
+
+    function isOffProductUrl(parsed) {
+        return parsed.hostname.endsWith('openfoodfacts.org') && parsed.pathname.startsWith('/api/v2/product/');
+    }
+
+    function cacheKeyForUrl(parsed) {
+        if (parsed.hostname === 'admin.asmpolimi.it' || parsed.hostname === 'asmpolimi.onrender.com') {
+            return `${API_CACHE_PREFIX}backend:${parsed.pathname}${parsed.search}`;
+        }
+        return `${API_CACHE_PREFIX}${parsed.hostname}:${parsed.pathname}${parsed.search}`;
+    }
+
+    function readCachedJsonBody(parsed) {
+        try {
+            if (isOffProductUrl(parsed)) {
+                const map = JSON.parse(localStorage.getItem(OFF_LRU_CACHE_KEY) || '{}') || {};
+                const hit = map[parsed.pathname + parsed.search];
+                return hit && hit.body ? hit.body : null;
+            }
+            const raw = localStorage.getItem(cacheKeyForUrl(parsed));
+            if (!raw) return null;
+            const entry = JSON.parse(raw);
+            return entry && typeof entry.body === 'string' ? entry.body : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function pruneOldestApiCaches() {
+        try {
+            const entries = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k.startsWith(API_CACHE_PREFIX)) {
+                    let ts = 0;
+                    try {
+                        ts = JSON.parse(localStorage.getItem(k) || '{}').ts || 0;
+                    } catch (e) { }
+                    entries.push({ k, ts });
+                }
+            }
+            entries.sort((a, b) => a.ts - b.ts);
+            entries.slice(0, Math.max(4, Math.ceil(entries.length / 3))).forEach((item) => {
+                localStorage.removeItem(item.k);
+            });
+        } catch (e) { }
+    }
+
+    function writeCachedJsonBody(parsed, bodyText) {
+        if (!bodyText || bodyText.length > 900000) return;
+        try {
+            if (isOffProductUrl(parsed)) {
+                const map = JSON.parse(localStorage.getItem(OFF_LRU_CACHE_KEY) || '{}') || {};
+                const subKey = parsed.pathname + parsed.search;
+                map[subKey] = { ts: Date.now(), body: bodyText };
+                const sortedKeys = Object.keys(map).sort((a, b) => (map[b].ts || 0) - (map[a].ts || 0));
+                const trimmed = {};
+                sortedKeys.slice(0, 28).forEach((k) => { trimmed[k] = map[k]; });
+                localStorage.setItem(OFF_LRU_CACHE_KEY, JSON.stringify(trimmed));
+                return;
+            }
+            const payload = JSON.stringify({ ts: Date.now(), body: bodyText });
+            try {
+                localStorage.setItem(cacheKeyForUrl(parsed), payload);
+            } catch (quotaErr) {
+                pruneOldestApiCaches();
+                localStorage.setItem(cacheKeyForUrl(parsed), payload);
+            }
+            if (parsed.pathname === '/api/content' || parsed.pathname === '/api/custom_barcodes') {
+                localStorage.setItem(LAST_SYNC_TS_KEY, String(Date.now()));
+            }
+        } catch (e) { }
+    }
+
+    function makeCachedJsonResponse(bodyText) {
+        return new Response(bodyText, {
+            status: 200,
+            headers: {
+                'Content-Type': 'application/json; charset=utf-8',
+                'X-ASM-Offline-Cache': '1'
+            }
+        });
+    }
+
+    (function installApiFetchProxyAndCache() {
         if (typeof window.fetch !== 'function') return;
         const origFetch = window.fetch.bind(window);
-        window.fetch = function (input, init) {
+
+        window.fetch = async function (input, init) {
+            let method = (init && init.method) || (input && typeof input === 'object' && input.method) || 'GET';
+            method = String(method).toUpperCase();
+
+            let rawUrl = '';
             try {
-                const rawUrl = typeof input === 'string' ? input : (input && input.url ? input.url : '');
-                if (rawUrl) {
-                    const parsed = new URL(rawUrl, window.location.href);
+                rawUrl = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+            } catch (e) { }
+
+            let targetInput = input;
+            let parsed = null;
+
+            if (rawUrl) {
+                try {
+                    parsed = new URL(rawUrl, window.location.href);
+                    // Rewrite same-origin /api/* (except bundled .json files) to live admin backend
                     if (
                         parsed.hostname === APP_HOST &&
                         parsed.pathname.startsWith('/api/') &&
                         !parsed.pathname.endsWith('.json')
                     ) {
                         const rewritten = `${LIVE_API_ORIGIN}${parsed.pathname}${parsed.search}`;
-                        if (typeof input === 'string') {
-                            return origFetch(rewritten, init);
-                        }
-                        return origFetch(new Request(rewritten, input), init);
+                        parsed = new URL(rewritten);
+                        targetInput = typeof input === 'string' ? rewritten : new Request(rewritten, input);
                     }
+                } catch (e) {
+                    parsed = null;
                 }
-            } catch (e) { }
-            return origFetch(input, init);
+            }
+
+            const cacheable = method === 'GET' && parsed && shouldCacheGetUrl(parsed);
+            if (!cacheable) {
+                return origFetch(targetInput, init);
+            }
+
+            // Fast offline short-circuit when device has no connectivity
+            if (navigator.onLine === false) {
+                const cachedOffline = readCachedJsonBody(parsed);
+                if (cachedOffline) {
+                    return makeCachedJsonResponse(cachedOffline);
+                }
+            }
+
+            try {
+                const res = await origFetch(targetInput, init);
+                if (res && res.ok) {
+                    const ct = (res.headers && res.headers.get('content-type')) || '';
+                    if (ct.includes('json')) {
+                        res.clone()
+                            .text()
+                            .then((txt) => {
+                                const trimmed = typeof txt === 'string' ? txt.trim() : '';
+                                if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+                                    writeCachedJsonBody(parsed, txt);
+                                }
+                            })
+                            .catch(() => {});
+                    }
+                    return res;
+                }
+                if (res && res.status >= 500) {
+                    const cached5xx = readCachedJsonBody(parsed);
+                    if (cached5xx) return makeCachedJsonResponse(cached5xx);
+                }
+                return res;
+            } catch (networkErr) {
+                const cachedFallback = readCachedJsonBody(parsed);
+                if (cachedFallback) {
+                    return makeCachedJsonResponse(cachedFallback);
+                }
+                throw networkErr;
+            }
         };
     })();
+
+    let warmInFlight = false;
+    async function warmOfflineCaches(options) {
+        const opts = options || {};
+        if (warmInFlight || navigator.onLine === false) return false;
+        const lastSync = Number(localStorage.getItem(LAST_SYNC_TS_KEY) || '0');
+        if (!opts.force && Date.now() - lastSync < 10 * 60 * 1000) {
+            return true;
+        }
+        warmInFlight = true;
+        try {
+            const urls = [
+                `${LIVE_API_ORIGIN}/api/content`,
+                `${LIVE_API_ORIGIN}/api/featured_products`,
+                `${LIVE_API_ORIGIN}/api/custom_barcodes`,
+                'https://api.aladhan.com/v1/timingsByCity?city=Milan&country=Italy&method=2'
+            ];
+            await Promise.allSettled(urls.map((u) => window.fetch(u, { cache: 'no-cache' })));
+            localStorage.setItem(LAST_SYNC_TS_KEY, String(Date.now()));
+            return true;
+        } catch (e) {
+            return false;
+        } finally {
+            warmInFlight = false;
+        }
+    }
 
     // ------------------------------------------------------------------
     // Localization helper (mirrors website's site_lang: 'en' | 'it')
@@ -84,7 +302,7 @@
             tab_jumuah: "Jumu'ah",
             tab_more: 'More',
             more_title: 'Explore ASM Polimi',
-            more_alerts: 'Prayer & Jumu\'ah Alerts',
+            more_alerts: "Prayer & Jumu'ah Alerts",
             more_adhkar: 'Adhkar',
             more_imam: 'Ask an Imam',
             more_gallery: 'Gallery',
@@ -93,6 +311,17 @@
             more_privacy: 'Privacy',
             more_terms: 'Terms',
             more_halal_terms: 'Halal Disclaimer',
+            pref_qibla: 'Qibla',
+            pref_dark: 'Dark Mode',
+            pref_light: 'Light Mode',
+            pref_lang: 'Italiano',
+            sync_ready: (mins) => (mins === null ? 'Offline data bundled' : mins < 1 ? 'Synced just now' : `Synced ${mins}m ago`),
+            sync_offline: 'Offline — using saved data',
+            sync_btn: '↻ Sync',
+            sync_done: 'Offline data updated!',
+            offline_banner: '⚡ Offline Mode — showing saved data',
+            online_banner: '✓ Back online — synced',
+            ptr_refreshed: 'Updated!',
             notif_title: "Prayer & Jumu'ah Alerts",
             notif_master: 'Enable Prayer Notifications',
             notif_master_sub: 'Milan prayer schedule (works offline)',
@@ -123,7 +352,7 @@
                 offset > 0 ? `${name} in ${offset} minutes` : `Time for ${name}`,
             prayer_alert_body: (time) => `Milan prayer time: ${time}`,
             jumuah_alert_title: "Jumu'ah Mubarak — Friday Prayer",
-            jumuah_alert_body: "Check Bovisa & Leonardo timings and locations in the ASM Polimi app."
+            jumuah_alert_body: 'Check Bovisa & Leonardo timings and locations in the ASM Polimi app.'
         },
         it: {
             tab_home: 'Home',
@@ -141,11 +370,22 @@
             more_privacy: 'Privacy',
             more_terms: 'Termini',
             more_halal_terms: 'Note Halal',
+            pref_qibla: 'Qibla',
+            pref_dark: 'Tema Scuro',
+            pref_light: 'Tema Chiaro',
+            pref_lang: 'English',
+            sync_ready: (mins) => (mins === null ? 'Dati offline pronti' : mins < 1 ? 'Sincronizzato ora' : `Sincronizzato ${mins}m fa`),
+            sync_offline: 'Offline — uso dati salvati',
+            sync_btn: '↻ Aggiorna',
+            sync_done: 'Dati offline aggiornati!',
+            offline_banner: '⚡ Modalità Offline — dati salvati',
+            online_banner: '✓ Di nuovo online — sincronizzato',
+            ptr_refreshed: 'Aggiornato!',
             notif_title: "Avvisi Preghiere e Jumu'ah",
             notif_master: 'Attiva Notifiche Preghiere',
             notif_master_sub: 'Orari di Milano (funziona anche offline)',
             notif_timing: 'Anticipo avviso',
-            notif_at_time: 'All\'ora',
+            notif_at_time: "All'ora",
             notif_prayers: 'Preghiere giornaliere',
             notif_jumuah: "Promemoria Jumu'ah (Venerdì)",
             notif_jumuah_sub: 'Venerdì alle 12:30 (Bovisa e Leonardo)',
@@ -181,7 +421,7 @@
     }
 
     // ------------------------------------------------------------------
-    // Toast helper
+    // Toast & Offline Status Pill
     // ------------------------------------------------------------------
     let toastTimer = null;
     function showToast(msg, durationMs) {
@@ -198,6 +438,256 @@
         toastTimer = setTimeout(() => {
             el.classList.remove('is-visible');
         }, durationMs || 2600);
+    }
+
+    let onlineHideTimer = null;
+    function updateOfflinePill(justReconnected) {
+        let pill = document.getElementById('asm-offline-pill');
+        if (!pill) {
+            pill = document.createElement('div');
+            pill.id = 'asm-offline-pill';
+            pill.setAttribute('role', 'status');
+            document.body.appendChild(pill);
+        }
+        if (onlineHideTimer) {
+            clearTimeout(onlineHideTimer);
+            onlineHideTimer = null;
+        }
+        if (navigator.onLine === false) {
+            pill.textContent = t('offline_banner');
+            pill.classList.remove('is-online');
+            pill.classList.add('is-visible');
+        } else if (justReconnected) {
+            pill.textContent = t('online_banner');
+            pill.classList.add('is-online', 'is-visible');
+            onlineHideTimer = setTimeout(() => {
+                pill.classList.remove('is-visible', 'is-online');
+            }, 2400);
+        } else {
+            pill.classList.remove('is-visible', 'is-online');
+        }
+    }
+
+    function initConnectivityWatcher() {
+        updateOfflinePill(false);
+        window.addEventListener('offline', () => updateOfflinePill(false));
+        window.addEventListener('online', async () => {
+            await warmOfflineCaches({ force: true });
+            updateOfflinePill(true);
+        });
+    }
+
+    // ------------------------------------------------------------------
+    // Theme, Language, & Qibla Helpers (delegating to website controls)
+    // ------------------------------------------------------------------
+    function isDarkActive() {
+        return document.body.classList.contains('dark-mode');
+    }
+
+    function toggleAppDarkMode() {
+        triggerHaptic('light');
+        const siteBtn = document.querySelector('.nav-links .theme-toggle-btn') || document.querySelector('.theme-toggle-btn');
+        if (siteBtn) {
+            siteBtn.click();
+        } else {
+            document.body.classList.toggle('dark-mode');
+            try {
+                localStorage.setItem('darkMode', String(document.body.classList.contains('dark-mode')));
+            } catch (e) { }
+        }
+        syncTopBarActionsUI();
+    }
+
+    function toggleAppLanguage() {
+        triggerHaptic('light');
+        const nextLang = getLang() === 'it' ? 'en' : 'it';
+        const siteLangBtn = document.querySelector(`[data-lang-choice="${nextLang}"]`);
+        if (siteLangBtn) {
+            siteLangBtn.click();
+        } else {
+            try {
+                localStorage.setItem('site_lang', nextLang);
+                window.location.reload();
+            } catch (e) { }
+        }
+        syncTopBarActionsUI();
+    }
+
+    function openAppQiblaModal() {
+        triggerHaptic('light');
+        closeAllSheets();
+        const trigger = document.getElementById('asm-top-qibla-btn') || document.querySelector('.open-qibla-modal-btn');
+        if (trigger) {
+            trigger.click();
+            return;
+        }
+        const modal = document.getElementById('qibla-modal');
+        if (modal) {
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Sleek Mobile Top-Bar Quick Actions
+    // ------------------------------------------------------------------
+    function renderTopBarActions() {
+        const navContainer = document.querySelector('.navbar .nav-container');
+        if (!navContainer || document.getElementById('asm-app-top-actions')) return;
+
+        const strip = document.createElement('div');
+        strip.id = 'asm-app-top-actions';
+
+        const qiblaBtn = document.createElement('button');
+        qiblaBtn.type = 'button';
+        qiblaBtn.id = 'asm-top-qibla-btn';
+        // Include open-qibla-modal-btn so main.js wires 3D compass sensor automatically
+        qiblaBtn.className = 'asm-top-action-btn open-qibla-modal-btn';
+        qiblaBtn.setAttribute('aria-label', 'Qibla Compass');
+        qiblaBtn.textContent = '🧭';
+        qiblaBtn.addEventListener('click', () => triggerHaptic('light'));
+
+        const langBtn = document.createElement('button');
+        langBtn.type = 'button';
+        langBtn.id = 'asm-top-lang-btn';
+        langBtn.className = 'asm-top-action-btn';
+        langBtn.setAttribute('aria-label', 'Switch language');
+        langBtn.addEventListener('click', toggleAppLanguage);
+
+        const themeBtn = document.createElement('button');
+        themeBtn.type = 'button';
+        themeBtn.id = 'asm-top-theme-btn';
+        themeBtn.className = 'asm-top-action-btn';
+        themeBtn.setAttribute('aria-label', 'Toggle dark mode');
+        themeBtn.addEventListener('click', toggleAppDarkMode);
+
+        strip.appendChild(qiblaBtn);
+        strip.appendChild(langBtn);
+        strip.appendChild(themeBtn);
+        navContainer.appendChild(strip);
+        syncTopBarActionsUI();
+    }
+
+    function syncTopBarActionsUI() {
+        const langBtn = document.getElementById('asm-top-lang-btn');
+        if (langBtn) {
+            langBtn.textContent = getLang().toUpperCase();
+        }
+        const themeBtn = document.getElementById('asm-top-theme-btn');
+        if (themeBtn) {
+            themeBtn.textContent = isDarkActive() ? '☀️' : '🌙';
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Passive Pull-to-Refresh (100% passive listeners — never blocks scroll)
+    // ------------------------------------------------------------------
+    function initPullToRefresh() {
+        let indicator = document.getElementById('asm-ptr-indicator');
+        if (!indicator) {
+            indicator = document.createElement('div');
+            indicator.id = 'asm-ptr-indicator';
+            indicator.setAttribute('aria-hidden', 'true');
+            indicator.innerHTML = '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
+            document.body.appendChild(indicator);
+        }
+
+        let startY = 0;
+        let startX = 0;
+        let tracking = false;
+        let armed = false;
+        let refreshing = false;
+        const THRESHOLD = 92;
+
+        function canStartPull(target) {
+            if (refreshing || window.scrollY > 0) return false;
+            if (document.querySelector('.asm-app-sheet-backdrop.is-open')) return false;
+            if (document.querySelector('#qibla-modal.active')) return false;
+            if (document.querySelector('#study-mode-panel.study-fullscreen')) return false;
+            if (target && target.closest) {
+                if (
+                    target.closest('.leaflet-container') ||
+                    target.closest('#scanner-reader') ||
+                    target.closest('input, textarea, select, [contenteditable="true"]')
+                ) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        window.addEventListener(
+            'touchstart',
+            (e) => {
+                if (e.touches.length !== 1 || !canStartPull(e.target)) {
+                    tracking = false;
+                    return;
+                }
+                startY = e.touches[0].clientY;
+                startX = e.touches[0].clientX;
+                tracking = true;
+                armed = false;
+            },
+            { passive: true }
+        );
+
+        window.addEventListener(
+            'touchmove',
+            (e) => {
+                if (!tracking || refreshing || e.touches.length !== 1) return;
+                if (window.scrollY > 0) {
+                    tracking = false;
+                    indicator.style.opacity = '0';
+                    indicator.style.transform = 'translateY(-48px) scale(0.85)';
+                    return;
+                }
+                const dy = e.touches[0].clientY - startY;
+                const dx = e.touches[0].clientX - startX;
+                if (dy <= 16 || Math.abs(dx) * 1.5 > dy) {
+                    indicator.style.opacity = '0';
+                    return;
+                }
+                const progress = Math.min(1, (dy - 16) / THRESHOLD);
+                const translate = -44 + progress * 56;
+                const rot = Math.round(progress * 240);
+                indicator.style.opacity = String(Math.min(1, progress * 1.15));
+                indicator.style.transform = `translateY(${translate.toFixed(1)}px) rotate(${rot}deg)`;
+
+                if (progress >= 1 && !armed) {
+                    armed = true;
+                    triggerHaptic('medium');
+                } else if (progress < 1 && armed) {
+                    armed = false;
+                }
+            },
+            { passive: true }
+        );
+
+        const finishPull = async () => {
+            if (!tracking) return;
+            tracking = false;
+            if (!armed || refreshing) {
+                indicator.style.opacity = '0';
+                indicator.style.transform = 'translateY(-48px) scale(0.85)';
+                armed = false;
+                return;
+            }
+            armed = false;
+            refreshing = true;
+            indicator.classList.add('is-refreshing');
+            indicator.style.opacity = '1';
+            indicator.style.transform = 'translateY(12px)';
+
+            await warmOfflineCaches({ force: true });
+            triggerHaptic('success');
+
+            setTimeout(() => {
+                window.location.reload();
+            }, 220);
+        };
+
+        window.addEventListener('touchend', finishPull, { passive: true });
+        window.addEventListener('touchcancel', finishPull, { passive: true });
     }
 
     // ------------------------------------------------------------------
@@ -242,8 +732,8 @@
         try {
             await LocalNotifications.createChannel({
                 id: 'asm_prayers',
-                name: 'Prayer & Jumu\'ah Alerts',
-                description: 'Scheduled Milan daily prayer and Friday Jumu\'ah reminders',
+                name: "Prayer & Jumu'ah Alerts",
+                description: "Scheduled Milan daily prayer and Friday Jumu'ah reminders",
                 importance: 4,
                 visibility: 1,
                 vibration: true
@@ -289,7 +779,6 @@
 
     function saveCalendarCache(cache) {
         try {
-            // Keep only the latest 3 months
             const keys = Object.keys(cache).sort().slice(-3);
             const trimmed = {};
             keys.forEach((k) => { trimmed[k] = cache[k]; });
@@ -313,7 +802,7 @@
                     const timings = entry.timings || {};
                     const g = (entry.date && entry.date.gregorian) || {};
                     return {
-                        date: g.date || '', // DD-MM-YYYY
+                        date: g.date || '',
                         Fajr: String(timings.Fajr || '').slice(0, 5),
                         Dhuhr: String(timings.Dhuhr || '').slice(0, 5),
                         Asr: String(timings.Asr || '').slice(0, 5),
@@ -374,7 +863,6 @@
         const month1 = now.getMonth() + 1;
         const days = await fetchMonthCalendar(year, month1);
 
-        // Fetch next month when within the last 10 days of the current month
         let allDays = [...days];
         if (now.getDate() >= 20) {
             const nextMonthDate = new Date(year, month1, 1);
@@ -419,7 +907,6 @@
                 });
             }
 
-            // Friday Jumu'ah reminder
             if (settings.jumuahEnabled) {
                 const probe = new Date(dmy.year, dmy.month - 1, dmy.day, 12, 0, 0);
                 if (probe.getDay() === 5) {
@@ -485,7 +972,6 @@
         if (sig === lastStudySignature) return;
         lastStudySignature = sig;
 
-        // 1. Keep Screen Awake
         if (KeepAwake) {
             try {
                 if (running) {
@@ -496,7 +982,6 @@
             } catch (e) { }
         }
 
-        // 2. Background Timer Notification
         if (!LocalNotifications) return;
         await cancelStudyNotifications();
         if (!running) return;
@@ -548,9 +1033,13 @@
                 } else if (key === 'site_lang') {
                     setTimeout(() => {
                         renderBottomNav();
+                        syncTopBarActionsUI();
                         updateInlinePrayerAlertButton();
+                        updateOfflinePill(false);
                         syncPrayerNotifications({ requestPermission: false });
                     }, 80);
+                } else if (key === 'darkMode') {
+                    setTimeout(syncTopBarActionsUI, 40);
                 }
             };
         } catch (e) { }
@@ -583,12 +1072,12 @@
                     }
                     e.preventDefault();
                     e.stopImmediatePropagation();
+                    triggerHaptic('light');
 
                     const errorEl = document.getElementById('scanner-error');
                     if (errorEl) errorEl.classList.add('hidden');
 
                     try {
-                        // Ensure camera permission
                         const perm = await BarcodeScanner.requestPermissions();
                         if (!perm || (perm.camera !== 'granted' && perm.camera !== 'limited')) {
                             if (errorEl) {
@@ -598,7 +1087,6 @@
                             return;
                         }
 
-                        // Check Google Barcode Scanner module availability (Android)
                         if (typeof BarcodeScanner.isGoogleBarcodeScannerModuleAvailable === 'function') {
                             const mod = await BarcodeScanner.isGoogleBarcodeScannerModuleAvailable();
                             if (!mod || !mod.available) {
@@ -611,7 +1099,6 @@
                         }
 
                         const result = await BarcodeScanner.scan();
-
                         const barcode =
                             result &&
                             Array.isArray(result.barcodes) &&
@@ -619,6 +1106,7 @@
                             result.barcodes[0].rawValue;
 
                         if (barcode) {
+                            triggerHaptic('success');
                             const input = document.getElementById('barcode-input');
                             if (input) input.value = barcode;
                             if (typeof window.fetchProductByBarcode === 'function') {
@@ -629,11 +1117,9 @@
                         }
                     } catch (err) {
                         const msg = String((err && (err.message || err)) || '').toLowerCase();
-                        // User simply dismissed the scanner UI — do nothing
                         if (msg.includes('cancel') || msg.includes('dismiss')) {
                             return;
                         }
-                        // Otherwise gracefully fall back to the built-in html5-qrcode scanner
                         bypassNativeOnce = true;
                         startBtn.click();
                     }
@@ -642,7 +1128,6 @@
             );
         }
 
-        // Preflight camera permission for Visual Ingredient Scanning photo button
         const snapBtn = document.getElementById('btn-snap-photo');
         if (snapBtn && CameraPlugin && !snapBtn.dataset.nativePermHooked) {
             snapBtn.dataset.nativePermHooked = '1';
@@ -694,8 +1179,18 @@
         return el;
     }
 
+    function formatSyncLabel() {
+        if (navigator.onLine === false) return t('sync_offline');
+        const ts = Number(localStorage.getItem(LAST_SYNC_TS_KEY) || '0');
+        if (!ts) return t('sync_ready')(null);
+        const mins = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+        return t('sync_ready')(mins);
+    }
+
     function openMoreSheet() {
+        triggerHaptic('light');
         closeAllSheets();
+        const dark = isDarkActive();
         const backdrop = buildBackdrop('asm-more-sheet');
         backdrop.innerHTML = `
             <div class="asm-app-sheet" role="dialog" aria-modal="true" aria-label="${t('more_title')}">
@@ -704,6 +1199,22 @@
                     <h3>${t('more_title')}</h3>
                     <button type="button" class="asm-sheet-close" aria-label="Close">&times;</button>
                 </div>
+
+                <div class="asm-quick-prefs">
+                    <button type="button" class="asm-quick-pref-btn" data-action="open-qibla">
+                        <span class="asm-quick-pref-icon">🕋</span>
+                        <span>${t('pref_qibla')}</span>
+                    </button>
+                    <button type="button" class="asm-quick-pref-btn" data-action="toggle-theme">
+                        <span class="asm-quick-pref-icon" id="asm-more-theme-icon">${dark ? '☀️' : '🌙'}</span>
+                        <span id="asm-more-theme-label">${dark ? t('pref_light') : t('pref_dark')}</span>
+                    </button>
+                    <button type="button" class="asm-quick-pref-btn" data-action="toggle-lang">
+                        <span class="asm-quick-pref-icon">🌐</span>
+                        <span>${t('pref_lang')}</span>
+                    </button>
+                </div>
+
                 <div class="asm-more-grid">
                     <button type="button" class="asm-more-tile asm-more-tile--accent" data-action="open-alerts">
                         <span class="asm-more-tile-icon">🔔</span>
@@ -730,6 +1241,12 @@
                         <span>${t('more_quran')} ↗</span>
                     </button>
                 </div>
+
+                <div class="asm-sync-card">
+                    <span id="asm-sync-status-label">☁️ ${formatSyncLabel()}</span>
+                    <button type="button" class="asm-sync-btn" id="asm-sync-now-btn">${t('sync_btn')}</button>
+                </div>
+
                 <div class="asm-more-links">
                     <a href="/privacy.html">${t('more_privacy')}</a>
                     <span>•</span>
@@ -741,14 +1258,48 @@
                 </div>
             </div>
         `;
+
         backdrop.querySelector('.asm-sheet-close').addEventListener('click', () => backdrop.classList.remove('is-open'));
+        backdrop.querySelector('[data-action="open-qibla"]').addEventListener('click', openAppQiblaModal);
+        backdrop.querySelector('[data-action="toggle-theme"]').addEventListener('click', () => {
+            toggleAppDarkMode();
+            const nowDark = isDarkActive();
+            const iconEl = backdrop.querySelector('#asm-more-theme-icon');
+            const labelEl = backdrop.querySelector('#asm-more-theme-label');
+            if (iconEl) iconEl.textContent = nowDark ? '☀️' : '🌙';
+            if (labelEl) labelEl.textContent = nowDark ? t('pref_light') : t('pref_dark');
+        });
+        backdrop.querySelector('[data-action="toggle-lang"]').addEventListener('click', () => {
+            toggleAppLanguage();
+            backdrop.classList.remove('is-open');
+            setTimeout(openMoreSheet, 90);
+        });
         backdrop.querySelector('[data-action="open-alerts"]').addEventListener('click', () => {
+            triggerHaptic('light');
             openPrayerAlertsSheet();
         });
         backdrop.querySelector('[data-action="open-quran"]').addEventListener('click', () => {
+            triggerHaptic('light');
             backdrop.classList.remove('is-open');
             openExternalUrl('https://quran.asmpolimi.it');
         });
+
+        const syncBtn = backdrop.querySelector('#asm-sync-now-btn');
+        const syncLbl = backdrop.querySelector('#asm-sync-status-label');
+        if (syncBtn) {
+            syncBtn.addEventListener('click', async () => {
+                triggerHaptic('light');
+                syncBtn.disabled = true;
+                const ok = await warmOfflineCaches({ force: true });
+                syncBtn.disabled = false;
+                if (syncLbl) syncLbl.textContent = `☁️ ${formatSyncLabel()}`;
+                if (ok) {
+                    triggerHaptic('success');
+                    showToast(t('sync_done'), 2000);
+                }
+            });
+        }
+
         requestAnimationFrame(() => backdrop.classList.add('is-open'));
     }
 
@@ -839,15 +1390,18 @@
         backdrop.querySelector('.asm-sheet-close').addEventListener('click', () => backdrop.classList.remove('is-open'));
 
         backdrop.querySelector('#asm-notif-master').addEventListener('change', (e) => {
+            triggerHaptic('light');
             draft.enabled = !!e.target.checked;
         });
 
         backdrop.querySelector('#asm-notif-jumuah').addEventListener('change', (e) => {
+            triggerHaptic('light');
             draft.jumuahEnabled = !!e.target.checked;
         });
 
         backdrop.querySelectorAll('.asm-offset-pill').forEach((btn) => {
             btn.addEventListener('click', () => {
+                triggerHaptic('light');
                 draft.offsetMin = parseInt(btn.getAttribute('data-offset'), 10) || 0;
                 backdrop.querySelectorAll('.asm-offset-pill').forEach((b) => b.classList.remove('is-active'));
                 btn.classList.add('is-active');
@@ -856,6 +1410,7 @@
 
         backdrop.querySelectorAll('.asm-prayer-chip').forEach((btn) => {
             btn.addEventListener('click', () => {
+                triggerHaptic('light');
                 const name = btn.getAttribute('data-prayer');
                 draft.prayers[name] = !draft.prayers[name];
                 btn.classList.toggle('is-enabled', draft.prayers[name]);
@@ -864,6 +1419,7 @@
         });
 
         backdrop.querySelector('#asm-notif-test-btn').addEventListener('click', async () => {
+            triggerHaptic('light');
             if (!LocalNotifications) return;
             await ensureNotificationChannels();
             const ok = await ensureNotificationPermission(true);
@@ -897,8 +1453,10 @@
             if (result.reason === 'denied') {
                 setStatus(t('notif_denied'), true);
             } else if (result.reason === 'disabled') {
+                triggerHaptic('light');
                 setStatus(t('notif_disabled'), false);
             } else if (result.ok) {
+                triggerHaptic('success');
                 setStatus(t('notif_scheduled')(result.count), false);
             } else {
                 setStatus('Could not schedule alerts right now. Please try again online.', true);
@@ -930,6 +1488,7 @@
         btn.textContent = `🔔 ${t('notif_btn_label')}`;
         btn.addEventListener('click', (e) => {
             e.preventDefault();
+            triggerHaptic('light');
             openPrayerAlertsSheet();
         });
         host.appendChild(btn);
@@ -978,6 +1537,9 @@
                 <span>${t('tab_more')}</span>
             </button>
         `;
+        nav.querySelectorAll('a.asm-nav-tab').forEach((a) => {
+            a.addEventListener('click', () => triggerHaptic('light'));
+        });
         const moreBtn = nav.querySelector('#asm-tab-more-btn');
         if (moreBtn) {
             moreBtn.addEventListener('click', openMoreSheet);
@@ -986,7 +1548,6 @@
 
     // ------------------------------------------------------------------
     // Resolve extensionless routes for Capacitor's WebViewLocalServer
-    // (Capacitor falls back to index.html for paths without a file extension)
     // ------------------------------------------------------------------
     const KNOWN_HTML_ROUTES = new Set([
         'events',
@@ -1013,12 +1574,11 @@
             if (url.hostname !== APP_HOST || (url.protocol !== 'https:' && url.protocol !== 'http:')) {
                 return null;
             }
-            let pathname = url.pathname || '/';
+            const pathname = url.pathname || '/';
             const cleanNoTrail = pathname.replace(/\/+$/, '') || '/';
             if (cleanNoTrail === '/') return null;
 
             const single = cleanNoTrail.slice(1);
-            // Already points to a concrete file (e.g. .html, .png, .pdf)
             const lastSeg = single.split('/').pop() || '';
             if (lastSeg.includes('.')) return null;
 
@@ -1084,16 +1644,7 @@
 
         if (AppPlugin && typeof AppPlugin.addListener === 'function') {
             AppPlugin.addListener('backButton', ({ canGoBack }) => {
-                // 1. Close app bottom sheets first
                 if (closeAllSheets()) return;
-                // 2. Close mobile overlay menu or Qibla modal if open
-                const mobileNav = document.querySelector('.mobile-nav-overlay.active');
-                if (mobileNav) {
-                    const menuBtn = document.querySelector('.mobile-menu-btn');
-                    if (menuBtn) menuBtn.click();
-                    else mobileNav.classList.remove('active');
-                    return;
-                }
                 const qibla = document.getElementById('qibla-modal');
                 if (qibla && qibla.classList.contains('active')) {
                     const closeBtn = qibla.querySelector('.close-qibla-modal-btn');
@@ -1101,13 +1652,11 @@
                     else qibla.classList.remove('active');
                     return;
                 }
-                // 3. Navigate back inside WebView history
                 const isHome = activeTabKey() === 'home' && !window.location.hash;
                 if (!isHome && canGoBack && window.history.length > 1) {
                     window.history.back();
                     return;
                 }
-                // 4. Double-press to exit on Home
                 const now = Date.now();
                 if (now - lastBackPressTs < 2000) {
                     AppPlugin.exitApp();
@@ -1121,6 +1670,7 @@
                 if (isActive) {
                     syncPrayerNotifications({ requestPermission: false });
                     syncStudyNativeState();
+                    warmOfflineCaches({ force: false });
                 }
             });
         }
@@ -1143,14 +1693,21 @@
     // Boot
     // ------------------------------------------------------------------
     function boot() {
+        renderTopBarActions();
         renderBottomNav();
         updateInlinePrayerAlertButton();
+        initConnectivityWatcher();
+        initPullToRefresh();
         initHalalNativeScanner();
         bindExternalLinks();
         hookStudyStorageChanges();
         initNativeLifecycle();
         syncStudyNativeState();
         syncPrayerNotifications({ requestPermission: false });
+        // Sync top bar theme icon once main.js applies stored darkMode class
+        setTimeout(syncTopBarActionsUI, 120);
+        // Quietly warm offline caches in background
+        setTimeout(() => warmOfflineCaches({ force: false }), 1800);
     }
 
     if (document.readyState === 'loading') {
@@ -1159,10 +1716,11 @@
         boot();
     }
 
-    // Expose small API for debugging or future extensions
     window.ASMNativeApp = {
         openPrayerAlertsSheet,
         openMoreSheet,
+        openAppQiblaModal,
+        warmOfflineCaches,
         syncPrayerNotifications,
         syncStudyNativeState
     };
