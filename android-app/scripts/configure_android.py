@@ -253,40 +253,49 @@ def update_colors_and_styles() -> None:
 """
     ic_bg_path.write_text(ic_bg_xml, encoding="utf-8")
 
-    # Update strings.xml app_name and widget description safely
+    # Update strings.xml app_name and widget description safely (no unescaped apostrophes for aapt2!)
     strings_path = values_dir / "strings.xml"
     if strings_path.exists():
-        text = strings_path.read_text(encoding="utf-8")
-        text = re.sub(
-            r'(<string name="app_name">)(.*?)(</string>)',
-            r"\1ASM Polimi\3",
-            text,
-        )
-        text = re.sub(
-            r'(<string name="title_activity_main">)(.*?)(</string>)',
-            r"\1ASM Polimi\3",
-            text,
-        )
-        if 'name="widget_prayer_desc"' not in text and "</resources>" in text:
-            text = text.replace(
-                "</resources>",
-                '    <string name="widget_prayer_desc">Today\'s Milan prayer times and next prayer countdown</string>\n</resources>',
-                1,
-            )
-        strings_path.write_text(text, encoding="utf-8")
+        stree = ET.parse(strings_path)
+        sroot = stree.getroot()
+        existing_strings = {}
+        for el in sroot.findall("string"):
+            name = el.get("name")
+            if name:
+                existing_strings[name] = el
+        for key in ("app_name", "title_activity_main"):
+            if key in existing_strings:
+                existing_strings[key].text = "ASM Polimi"
+        if "widget_prayer_desc" not in existing_strings:
+            desc_el = ET.SubElement(sroot, "string", {"name": "widget_prayer_desc"})
+            desc_el.text = "Milan daily prayer times and next prayer countdown"
+        else:
+            existing_strings["widget_prayer_desc"].text = "Milan daily prayer times and next prayer countdown"
+        ET.indent(stree, space="    ")
+        stree.write(strings_path, encoding="utf-8", xml_declaration=True)
 
     # Ensure status bar / notch area is branded #124a61 with white icons from cold launch
     styles_path = values_dir / "styles.xml"
     if styles_path.exists():
-        stext = styles_path.read_text(encoding="utf-8")
-        if "android:statusBarColor" not in stext and "</style>" in stext:
-            inject_items = (
-                '        <item name="android:statusBarColor">@color/colorPrimary</item>\n'
-                '        <item name="android:navigationBarColor">#0d3748</item>\n'
-                '        <item name="android:windowLightStatusBar">false</item>\n'
-            )
-            stext = stext.replace("</style>", f"{inject_items}    </style>", 1)
-            styles_path.write_text(stext, encoding="utf-8")
+        style_tree = ET.parse(styles_path)
+        style_root = style_tree.getroot()
+        desired_items = {
+            "android:statusBarColor": "@color/colorPrimary",
+            "android:navigationBarColor": "@color/colorPrimaryDark",
+            "android:windowLightStatusBar": "false",
+        }
+        for style_el in style_root.findall("style"):
+            sname = style_el.get("name") or ""
+            if sname in ("AppTheme", "AppTheme.NoActionBar"):
+                present = {it.get("name"): it for it in style_el.findall("item")}
+                for item_name, item_val in desired_items.items():
+                    if item_name in present:
+                        present[item_name].text = item_val
+                    else:
+                        new_it = ET.SubElement(style_el, "item", {"name": item_name})
+                        new_it.text = item_val
+        ET.indent(style_tree, space="    ")
+        style_tree.write(styles_path, encoding="utf-8", xml_declaration=True)
 
     print("[configure_android] Updated colors.xml, strings.xml, and styles.xml")
 
