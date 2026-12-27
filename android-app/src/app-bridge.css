@@ -38,6 +38,72 @@ html.asm-native-app body {
     -webkit-tap-highlight-color: transparent;
 }
 
+/* Smooth page entrance fade (pure opacity so position:fixed children stay untouched) */
+@keyframes asm-page-fade-in {
+    from {
+        opacity: 0.84;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+html.asm-native-app body > section,
+html.asm-native-app body > main {
+    animation: asm-page-fade-in 0.16s ease-out;
+}
+
+/* Lift fixed bottom widgets above the floating bottom navigation dock */
+html.asm-native-app .back-to-top {
+    bottom: calc(var(--asm-app-nav-height) + var(--asm-safe-bottom) + 22px) !important;
+    right: 14px !important;
+    width: 42px !important;
+    height: 42px !important;
+    z-index: 9400 !important;
+}
+
+html.asm-native-app .cookie-banner-wrap,
+html.asm-native-app #cookie-consent-banner {
+    bottom: calc(var(--asm-app-nav-height) + var(--asm-safe-bottom) + 18px) !important;
+    left: 10px !important;
+    right: 10px !important;
+    z-index: 9550 !important;
+}
+
+html.asm-native-app .asm-toast-notification,
+html.asm-native-app .pwa-toast {
+    bottom: calc(var(--asm-app-nav-height) + var(--asm-safe-bottom) + 22px) !important;
+}
+
+/* Hide repetitive web footer on subpages; keep compact on Home */
+html.asm-native-app body:not(.asm-page-home) footer.footer {
+    display: none !important;
+}
+
+html.asm-native-app body.asm-page-home footer.footer {
+    padding: 1.5rem 0 0.75rem !important;
+}
+
+/* Compact Homepage Hero inside app so Next Prayer & Quick Dock appear above the fold */
+@media (max-width: 992px) {
+    html.asm-native-app .hero {
+        min-height: auto !important;
+        background-attachment: scroll !important;
+        padding-top: calc(var(--asm-topbar-height) + var(--asm-safe-top) + 1.15rem) !important;
+        padding-bottom: 1.65rem !important;
+    }
+
+    html.asm-native-app .hero h1 {
+        font-size: clamp(1.65rem, 6.2vw, 2.2rem) !important;
+        margin-bottom: 0.45rem !important;
+    }
+
+    html.asm-native-app .hero p {
+        font-size: 0.94rem !important;
+        margin-bottom: 1.1rem !important;
+    }
+}
+
 /* ==========================================================================
    Notch-Safe Native Top App Bar
    ========================================================================== */
@@ -67,8 +133,51 @@ html.asm-native-app .navbar {
     }
 
     html.asm-native-app .navbar .logo img {
-        height: 34px;
+        height: 32px;
         width: auto;
+    }
+
+    /* Contextual Back Button + Screen Title in Top Bar */
+    .asm-topbar-back-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid rgba(18, 74, 97, 0.14);
+        background: rgba(18, 74, 97, 0.06);
+        color: var(--asm-app-primary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        margin-right: 2px;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .asm-topbar-back-btn:active {
+        transform: scale(0.9);
+    }
+
+    .asm-topbar-back-btn svg {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+        stroke-width: 2.2;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    html.asm-native-app .navbar .logo.is-subpage img {
+        display: none;
+    }
+
+    html.asm-native-app .navbar .logo span {
+        max-width: 46vw;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     /* Keep sticky announcement banner aligned flush under the notch-aware top bar */
@@ -251,6 +360,18 @@ html.asm-native-app body.study-fullscreen #asm-app-bottom-nav {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 2px;
     z-index: 9500;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+}
+
+/* Auto-hide bottom dock when on-screen keyboard is open */
+html.asm-native-app.asm-keyboard-open #asm-app-bottom-nav {
+    transform: translateY(calc(100% + 28px));
+    opacity: 0;
+    pointer-events: none;
+}
+
+html.asm-native-app.asm-keyboard-open body {
+    padding-bottom: 16px !important;
 }
 
 .asm-nav-tab {
@@ -761,6 +882,106 @@ html.asm-native-app body.study-fullscreen #asm-app-bottom-nav {
 }
 
 /* ==========================================================================
+   Halal Scanner One-Handed CTA & Recent Scans Strip
+   ========================================================================== */
+html.asm-native-app #camera-tab #start-camera-btn {
+    width: 100%;
+    max-width: 380px;
+    min-height: 52px;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.28);
+}
+
+.asm-recent-scans-wrap {
+    margin: 14px auto 4px;
+    max-width: 560px;
+    text-align: left;
+}
+
+.asm-recent-scans-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 7px;
+    padding: 0 2px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.asm-recent-clear-btn {
+    border: none;
+    background: transparent;
+    color: #64748b;
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 6px;
+}
+
+.asm-recent-scans-list {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 2px 2px 6px;
+    scrollbar-width: none;
+}
+
+.asm-recent-scans-list::-webkit-scrollbar {
+    display: none;
+}
+
+.asm-recent-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    transition: transform 0.12s ease;
+}
+
+.asm-recent-chip:active {
+    transform: scale(0.95);
+}
+
+.asm-recent-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: #94a3b8;
+}
+
+.asm-recent-dot.is-halal {
+    background: #10b981;
+}
+
+.asm-recent-dot.is-mashbuh {
+    background: #f59e0b;
+}
+
+.asm-recent-dot.is-haram {
+    background: #ef4444;
+}
+
+/* ==========================================================================
    Dark Mode Support (matching website's body.dark-mode)
    ========================================================================== */
 html.asm-native-app body.dark-mode .navbar {
@@ -911,4 +1132,21 @@ html.asm-native-app body.dark-mode .asm-prayer-alert-trigger {
     background: rgba(56, 189, 248, 0.14);
     border-color: rgba(56, 189, 248, 0.35);
     color: #7dd3fc;
+}
+
+html.asm-native-app body.dark-mode .asm-topbar-back-btn {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.3);
+    color: #7dd3fc;
+}
+
+html.asm-native-app body.dark-mode .asm-recent-chip {
+    background: #1e293b;
+    border-color: #334155;
+    color: #f1f5f9;
+}
+
+html.asm-native-app body.dark-mode .asm-recent-scans-head,
+html.asm-native-app body.dark-mode .asm-recent-clear-btn {
+    color: #94a3b8;
 }

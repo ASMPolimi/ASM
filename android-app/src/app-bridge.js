@@ -39,6 +39,7 @@
     const PRAYER_CAL_CACHE_KEY = 'asm_android_prayer_cal_v1';
     const FCM_TOKEN_KEY = 'asm_fcm_token_v1';
     const PUSH_OPT_IN_KEY = 'asm_push_opt_in_v1';
+    const RECENT_HALAL_KEY = 'asm_recent_halal_scans_v1';
     const API_CACHE_PREFIX = 'asm_api_cache_v1:';
     const OFF_LRU_CACHE_KEY = 'asm_off_products_lru_v1';
     const LAST_SYNC_TS_KEY = 'asm_offline_last_sync_ts';
@@ -335,6 +336,23 @@
             push_sub: 'Instant updates from ASM Polimi (FCM)',
             push_on_toast: 'Push notifications enabled!',
             push_unavail_toast: 'Push setup requires Firebase config in the app build.',
+            recent_scans_title: 'Recent Scans',
+            recent_scans_clear: 'Clear',
+            title_halal: 'Halal Scanner',
+            title_events: 'Events',
+            title_event_detail: 'Event Details',
+            title_event_reg: 'Event Registration',
+            title_event_fb: 'Event Feedback',
+            title_ticket: 'My Ticket',
+            title_jumuah: "Jumu'ah Prayers",
+            title_adhkar: 'Adhkar',
+            title_support: 'Ask an Imam',
+            title_gallery: 'Gallery',
+            title_register: 'Join Us',
+            title_privacy: 'Privacy Policy',
+            title_terms: 'Terms & Conditions',
+            title_cookies: 'Cookie Policy',
+            title_halal_terms: 'Halal Disclaimer',
             notif_title: "Prayer & Jumu'ah Alerts",
             notif_master: 'Enable Prayer Notifications',
             notif_master_sub: 'Milan prayer schedule (works offline)',
@@ -402,6 +420,23 @@
             push_sub: 'Aggiornamenti istantanei da ASM Polimi (FCM)',
             push_on_toast: 'Notifiche push attivate!',
             push_unavail_toast: 'Le notifiche push richiedono Firebase nella build dell\'app.',
+            recent_scans_title: 'Scansioni Recenti',
+            recent_scans_clear: 'Cancella',
+            title_halal: 'Scanner Halal',
+            title_events: 'Eventi',
+            title_event_detail: 'Dettagli Evento',
+            title_event_reg: 'Registrazione Evento',
+            title_event_fb: 'Feedback Evento',
+            title_ticket: 'Il Mio Biglietto',
+            title_jumuah: "Preghiera Jumu'ah",
+            title_adhkar: 'Adhkar',
+            title_support: "Chiedi all'Imam",
+            title_gallery: 'Galleria',
+            title_register: 'Unisciti a Noi',
+            title_privacy: 'Privacy Policy',
+            title_terms: 'Termini e Condizioni',
+            title_cookies: 'Cookie Policy',
+            title_halal_terms: 'Note Halal',
             notif_title: "Avvisi Preghiere e Jumu'ah",
             notif_master: 'Attiva Notifiche Preghiere',
             notif_master_sub: 'Orari di Milano (funziona anche offline)',
@@ -565,7 +600,11 @@
 
     function renderTopBarActions() {
         const navContainer = document.querySelector('.navbar .nav-container');
-        if (!navContainer || document.getElementById('asm-app-top-actions')) return;
+        if (!navContainer) return;
+
+        updateContextualTopBarTitle(navContainer);
+
+        if (document.getElementById('asm-app-top-actions')) return;
 
         const strip = document.createElement('div');
         strip.id = 'asm-app-top-actions';
@@ -600,7 +639,141 @@
         syncTopBarActionsUI();
     }
 
+    function getPageHeaderMeta() {
+        const p = (window.location.pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
+        if (p === '/' || p === '/index.html') {
+            return { isHome: true, isSubpage: false, title: 'ASM POLIMI', fallbackUrl: '/index.html' };
+        }
+        if (p === '/halal' || p === '/halal.html') {
+            return { isHome: false, isSubpage: false, title: t('title_halal'), fallbackUrl: '/index.html' };
+        }
+        if (p === '/events' || p === '/events.html') {
+            return { isHome: false, isSubpage: false, title: t('title_events'), fallbackUrl: '/index.html' };
+        }
+        if (p === '/jumuah' || p === '/jumuah.html') {
+            return { isHome: false, isSubpage: false, title: t('title_jumuah'), fallbackUrl: '/index.html' };
+        }
+        if (p.startsWith('/event-register')) {
+            return { isHome: false, isSubpage: true, title: t('title_event_reg'), fallbackUrl: '/events.html' };
+        }
+        if (p.startsWith('/event-feedback')) {
+            return { isHome: false, isSubpage: true, title: t('title_event_fb'), fallbackUrl: '/events.html' };
+        }
+        if (p.startsWith('/ticket')) {
+            return { isHome: false, isSubpage: true, title: t('title_ticket'), fallbackUrl: '/events.html' };
+        }
+        if (p.startsWith('/event') || p.startsWith('/islamic-events')) {
+            return { isHome: false, isSubpage: true, title: t('title_event_detail'), fallbackUrl: '/events.html' };
+        }
+        if (p.startsWith('/adhkar')) {
+            return { isHome: false, isSubpage: true, title: t('title_adhkar'), fallbackUrl: '/index.html' };
+        }
+        if (p.startsWith('/support')) {
+            return { isHome: false, isSubpage: true, title: t('title_support'), fallbackUrl: '/index.html' };
+        }
+        if (p.startsWith('/gallery')) {
+            return { isHome: false, isSubpage: true, title: t('title_gallery'), fallbackUrl: '/index.html' };
+        }
+        if (p.startsWith('/register')) {
+            return { isHome: false, isSubpage: true, title: t('title_register'), fallbackUrl: '/index.html' };
+        }
+        if (p.startsWith('/halal-terms')) {
+            return { isHome: false, isSubpage: true, title: t('title_halal_terms'), fallbackUrl: '/halal.html' };
+        }
+        if (p.startsWith('/privacy')) {
+            return { isHome: false, isSubpage: true, title: t('title_privacy'), fallbackUrl: '/index.html' };
+        }
+        if (p.startsWith('/terms')) {
+            return { isHome: false, isSubpage: true, title: t('title_terms'), fallbackUrl: '/index.html' };
+        }
+        if (p.startsWith('/cookies')) {
+            return { isHome: false, isSubpage: true, title: t('title_cookies'), fallbackUrl: '/index.html' };
+        }
+        return { isHome: false, isSubpage: true, title: 'ASM Polimi', fallbackUrl: '/index.html' };
+    }
+
+    function updateContextualTopBarTitle(navContainerOverride) {
+        const meta = getPageHeaderMeta();
+        if (document.body) {
+            document.body.classList.toggle('asm-page-home', meta.isHome);
+        }
+        const navContainer = navContainerOverride || document.querySelector('.navbar .nav-container');
+        if (!navContainer) return;
+        const logo = navContainer.querySelector('.logo');
+        if (!logo) return;
+
+        const span = logo.querySelector('span');
+        if (span) span.textContent = meta.title;
+        logo.classList.toggle('is-subpage', meta.isSubpage);
+
+        let backBtn = document.getElementById('asm-topbar-back-btn');
+        if (meta.isSubpage) {
+            if (!backBtn) {
+                backBtn = document.createElement('button');
+                backBtn.type = 'button';
+                backBtn.id = 'asm-topbar-back-btn';
+                backBtn.className = 'asm-topbar-back-btn';
+                backBtn.setAttribute('aria-label', 'Back');
+                backBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>';
+                backBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    triggerHaptic('light');
+                    if (window.history.length > 1) {
+                        window.history.back();
+                    } else {
+                        window.location.href = meta.fallbackUrl;
+                    }
+                });
+                navContainer.insertBefore(backBtn, logo);
+            }
+        } else if (backBtn) {
+            backBtn.remove();
+        }
+    }
+
+    function initKeyboardBottomBarAutoHide() {
+        const isTextInput = (el) => {
+            if (!el || !el.tagName) return false;
+            const tag = el.tagName.toLowerCase();
+            if (tag === 'textarea') return true;
+            if (el.isContentEditable) return true;
+            if (tag === 'input') {
+                const type = (el.getAttribute('type') || 'text').toLowerCase();
+                return !['checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'file', 'hidden'].includes(type);
+            }
+            return false;
+        };
+
+        document.addEventListener('focusin', (e) => {
+            if (isTextInput(e.target)) {
+                document.documentElement.classList.add('asm-keyboard-open');
+            }
+        });
+
+        document.addEventListener('focusout', () => {
+            setTimeout(() => {
+                if (!isTextInput(document.activeElement)) {
+                    document.documentElement.classList.remove('asm-keyboard-open');
+                }
+            }, 120);
+        });
+
+        if (window.visualViewport) {
+            const baseHeight = window.innerHeight;
+            window.visualViewport.addEventListener('resize', () => {
+                const shrunk = baseHeight - window.visualViewport.height > 140;
+                if (shrunk) {
+                    document.documentElement.classList.add('asm-keyboard-open');
+                } else if (!isTextInput(document.activeElement)) {
+                    document.documentElement.classList.remove('asm-keyboard-open');
+                }
+            });
+        }
+    }
+
     function syncTopBarActionsUI() {
+        updateContextualTopBarTitle();
         const langBtn = document.getElementById('asm-top-lang-btn');
         if (langBtn) {
             langBtn.textContent = getLang().toUpperCase();
@@ -1069,6 +1242,7 @@
                         syncTopBarActionsUI();
                         updateInlinePrayerAlertButton();
                         updateOfflinePill(false);
+                        renderRecentHalalScansStrip();
                         syncPrayerNotifications({ requestPermission: false });
                     }, 80);
                 } else if (key === 'darkMode') {
@@ -1177,6 +1351,130 @@
                 true
             );
         }
+
+        initRecentHalalScansUI();
+    }
+
+    // ------------------------------------------------------------------
+    // Halal Recent Scans Strip (local history for 1-tap grocery re-checks)
+    // ------------------------------------------------------------------
+    function loadRecentHalalScans() {
+        try {
+            const arr = JSON.parse(localStorage.getItem(RECENT_HALAL_KEY) || '[]');
+            return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveRecentHalalScan(item) {
+        if (!item || !item.code) return;
+        try {
+            const list = loadRecentHalalScans().filter((x) => x && x.code !== item.code);
+            list.unshift(item);
+            localStorage.setItem(RECENT_HALAL_KEY, JSON.stringify(list.slice(0, 14)));
+        } catch (e) { }
+    }
+
+    function renderRecentHalalScansStrip() {
+        const cameraTab = document.getElementById('camera-tab');
+        if (!cameraTab) return;
+        let wrap = document.getElementById('asm-recent-scans-wrap');
+        const items = loadRecentHalalScans();
+        if (items.length === 0) {
+            if (wrap) wrap.remove();
+            return;
+        }
+        if (!wrap) {
+            wrap = document.createElement('div');
+            wrap.id = 'asm-recent-scans-wrap';
+            wrap.className = 'asm-recent-scans-wrap';
+            cameraTab.appendChild(wrap);
+        }
+        const escape = (s) =>
+            String(s || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+
+        wrap.innerHTML = `
+            <div class="asm-recent-scans-head">
+                <span>${t('recent_scans_title')}</span>
+                <button type="button" class="asm-recent-clear-btn" id="asm-recent-clear-btn">${t('recent_scans_clear')}</button>
+            </div>
+            <div class="asm-recent-scans-list">
+                ${items
+                    .map((it) => {
+                        const dotClass =
+                            it.status === 'halal'
+                                ? 'is-halal'
+                                : it.status === 'mashbuh'
+                                ? 'is-mashbuh'
+                                : it.status === 'haram'
+                                ? 'is-haram'
+                                : '';
+                        const label = escape((it.name || it.code).slice(0, 26));
+                        return `<button type="button" class="asm-recent-chip" data-barcode="${escape(it.code)}">
+                            <span class="asm-recent-dot ${dotClass}"></span>
+                            <span>${label}</span>
+                        </button>`;
+                    })
+                    .join('')}
+            </div>
+        `;
+
+        const clearBtn = wrap.querySelector('#asm-recent-clear-btn');
+        if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+                triggerHaptic('light');
+                try {
+                    localStorage.removeItem(RECENT_HALAL_KEY);
+                } catch (e) { }
+                wrap.remove();
+            });
+        }
+
+        wrap.querySelectorAll('.asm-recent-chip').forEach((chip) => {
+            chip.addEventListener('click', () => {
+                const code = chip.getAttribute('data-barcode');
+                if (!code) return;
+                triggerHaptic('light');
+                const input = document.getElementById('barcode-input');
+                if (input) input.value = code;
+                if (typeof window.fetchProductByBarcode === 'function') {
+                    window.fetchProductByBarcode(code);
+                } else if (typeof window.handleBarcodeSubmit === 'function') {
+                    window.handleBarcodeSubmit({ preventDefault() {} });
+                }
+            });
+        });
+    }
+
+    function initRecentHalalScansUI() {
+        renderRecentHalalScansStrip();
+        const resultsDiv = document.getElementById('scanner-results');
+        if (!resultsDiv || resultsDiv.dataset.recentObserved) return;
+        resultsDiv.dataset.recentObserved = '1';
+
+        const observer = new MutationObserver(() => {
+            if (resultsDiv.classList.contains('hidden')) return;
+            const last = window._lastHalalResult && window._lastHalalResult.product;
+            const code =
+                (last && (last.code || last.barcode || last._id)) ||
+                (document.getElementById('barcode-input') && document.getElementById('barcode-input').value.trim()) ||
+                '';
+            if (!code || !/^\d{4,32}$/.test(String(code))) return;
+            const name = String((last && (last.product_name || last.product_name_it || last.product_name_en)) || code).trim();
+            let status = 'unknown';
+            if (resultsDiv.querySelector('.status-halal')) status = 'halal';
+            else if (resultsDiv.querySelector('.status-mashbuh')) status = 'mashbuh';
+            else if (resultsDiv.querySelector('.status-haram')) status = 'haram';
+
+            saveRecentHalalScan({ code: String(code), name: name || String(code), status });
+            renderRecentHalalScansStrip();
+        });
+        observer.observe(resultsDiv, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     }
 
     // ------------------------------------------------------------------
@@ -1224,7 +1522,66 @@
             }
         });
         document.body.appendChild(el);
+        attachSheetSwipeToDismiss(el);
         return el;
+    }
+
+    function attachSheetSwipeToDismiss(backdrop) {
+        let startY = 0;
+        let currentDy = 0;
+        let dragging = false;
+
+        backdrop.addEventListener(
+            'touchstart',
+            (e) => {
+                const sheet = backdrop.querySelector('.asm-app-sheet');
+                if (!sheet || e.touches.length !== 1 || sheet.scrollTop > 0) {
+                    dragging = false;
+                    return;
+                }
+                startY = e.touches[0].clientY;
+                currentDy = 0;
+                dragging = true;
+                sheet.style.transition = 'none';
+            },
+            { passive: true }
+        );
+
+        backdrop.addEventListener(
+            'touchmove',
+            (e) => {
+                if (!dragging || e.touches.length !== 1) return;
+                const sheet = backdrop.querySelector('.asm-app-sheet');
+                if (!sheet) return;
+                const dy = e.touches[0].clientY - startY;
+                if (dy <= 0) {
+                    currentDy = 0;
+                    sheet.style.transform = '';
+                    return;
+                }
+                currentDy = dy;
+                sheet.style.transform = `translateY(${dy.toFixed(1)}px)`;
+            },
+            { passive: true }
+        );
+
+        const endDrag = () => {
+            if (!dragging) return;
+            dragging = false;
+            const sheet = backdrop.querySelector('.asm-app-sheet');
+            if (!sheet) return;
+            sheet.style.transition = '';
+            sheet.style.transform = '';
+            if (currentDy >= 82) {
+                triggerHaptic('light');
+                backdrop.classList.remove('is-open');
+                setBottomNavSheetState(false);
+            }
+            currentDy = 0;
+        };
+
+        backdrop.addEventListener('touchend', endDrag, { passive: true });
+        backdrop.addEventListener('touchcancel', endDrag, { passive: true });
     }
 
     function formatSyncLabel() {
@@ -1983,6 +2340,7 @@
         installNativeTicketSaver();
         renderTopBarActions();
         renderBottomNav();
+        initKeyboardBottomBarAutoHide();
         updateInlinePrayerAlertButton();
         initConnectivityWatcher();
         initPullToRefresh();
