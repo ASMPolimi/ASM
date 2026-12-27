@@ -113,11 +113,19 @@ def update_colors_and_styles() -> None:
     <color name="colorPrimary">{BRAND_PRIMARY}</color>
     <color name="colorPrimaryDark">#0d3748</color>
     <color name="colorAccent">{BRAND_ACCENT}</color>
-    <color name="ic_launcher_background">{BRAND_PRIMARY}</color>
     <color name="splash_background">{BRAND_PRIMARY}</color>
 </resources>
 """
     colors_path.write_text(colors_xml, encoding="utf-8")
+
+    # Capacitor already defines ic_launcher_background in its own file — update it instead of duplicating
+    ic_bg_path = values_dir / "ic_launcher_background.xml"
+    ic_bg_xml = f"""<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">{BRAND_PRIMARY}</color>
+</resources>
+"""
+    ic_bg_path.write_text(ic_bg_xml, encoding="utf-8")
 
     # Update strings.xml app_name safely
     strings_path = values_dir / "strings.xml"
