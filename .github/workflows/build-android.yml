@@ -88,6 +88,17 @@ jobs:
           APP_VERSION_CODE: ${{ github.event.inputs.version_code || github.run_number }}
         run: python scripts/configure_android.py
 
+      - name: Decode Firebase google-services.json (optional, enables FCM push)
+        env:
+          FIREBASE_GOOGLE_SERVICES_JSON: ${{ secrets.FIREBASE_GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$FIREBASE_GOOGLE_SERVICES_JSON" ]; then
+            echo "$FIREBASE_GOOGLE_SERVICES_JSON" > android/app/google-services.json
+            echo "Firebase google-services.json decoded — FCM push notifications enabled."
+          else
+            echo "No FIREBASE_GOOGLE_SERVICES_JSON secret set — skipping FCM config (build stays green)."
+          fi
+
       - name: Decode release keystore (if secrets are configured)
         id: keystore
         env:

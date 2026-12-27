@@ -29,11 +29,16 @@
     const BarcodeScanner = Plugins.BarcodeScanner;
     const CameraPlugin = Plugins.Camera;
     const HapticsPlugin = Plugins.Haptics;
+    const SharePlugin = Plugins.Share;
+    const FilesystemPlugin = Plugins.Filesystem;
+    const PushNotifications = Plugins.PushNotifications;
 
     const APP_HOST = 'app.asmpolimi.it';
     const LIVE_API_ORIGIN = 'https://admin.asmpolimi.it';
     const PRAYER_SETTINGS_KEY = 'asm_android_prayer_notif_v1';
     const PRAYER_CAL_CACHE_KEY = 'asm_android_prayer_cal_v1';
+    const FCM_TOKEN_KEY = 'asm_fcm_token_v1';
+    const PUSH_OPT_IN_KEY = 'asm_push_opt_in_v1';
     const API_CACHE_PREFIX = 'asm_api_cache_v1:';
     const OFF_LRU_CACHE_KEY = 'asm_off_products_lru_v1';
     const LAST_SYNC_TS_KEY = 'asm_offline_last_sync_ts';
@@ -322,6 +327,14 @@
             offline_banner: '⚡ Offline Mode — showing saved data',
             online_banner: '✓ Back online — synced',
             ptr_refreshed: 'Updated!',
+            share_app: 'Share App',
+            share_app_text: 'Check out the ASM Polimi app for Milan prayer times, Jumu\'ah, Halal Scanner & events!',
+            ticket_saved_native: 'Ticket saved! Use the share menu to save to Photos or send.',
+            ticket_save_fail: 'Could not save ticket image. Please try again online.',
+            push_label: 'Event & Announcement Alerts',
+            push_sub: 'Instant updates from ASM Polimi (FCM)',
+            push_on_toast: 'Push notifications enabled!',
+            push_unavail_toast: 'Push setup requires Firebase config in the app build.',
             notif_title: "Prayer & Jumu'ah Alerts",
             notif_master: 'Enable Prayer Notifications',
             notif_master_sub: 'Milan prayer schedule (works offline)',
@@ -381,6 +394,14 @@
             offline_banner: '⚡ Modalità Offline — dati salvati',
             online_banner: '✓ Di nuovo online — sincronizzato',
             ptr_refreshed: 'Aggiornato!',
+            share_app: 'Condividi App',
+            share_app_text: "Scopri l'app ASM Polimi: orari preghiere di Milano, Jumu'ah, Scanner Halal ed eventi!",
+            ticket_saved_native: 'Biglietto salvato! Usa Condividi per salvarlo nella Galleria.',
+            ticket_save_fail: 'Impossibile salvare il biglietto. Riprova online.',
+            push_label: 'Avvisi Eventi e Annunci',
+            push_sub: 'Aggiornamenti istantanei da ASM Polimi (FCM)',
+            push_on_toast: 'Notifiche push attivate!',
+            push_unavail_toast: 'Le notifiche push richiedono Firebase nella build dell\'app.',
             notif_title: "Avvisi Preghiere e Jumu'ah",
             notif_master: 'Attiva Notifiche Preghiere',
             notif_master_sub: 'Orari di Milano (funziona anche offline)',
@@ -529,8 +550,19 @@
     }
 
     // ------------------------------------------------------------------
-    // Sleek Mobile Top-Bar Quick Actions
+    // Sleek Mobile Top-Bar Quick Actions (SVG icons + capsule pill)
     // ------------------------------------------------------------------
+    const SVG_QIBLA = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><polygon points="15.8 8.2 13.8 13.8 8.2 15.8 10.2 10.2 15.8 8.2"/></svg>';
+    const SVG_MOON = '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    const SVG_SUN = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+
+    function syncNativeStatusBarTheme() {
+        if (!StatusBarPlugin) return;
+        const dark = isDarkActive();
+        StatusBarPlugin.setStyle({ style: 'DARK' }).catch(() => {});
+        StatusBarPlugin.setBackgroundColor({ color: dark ? '#0f172a' : '#124a61' }).catch(() => {});
+    }
+
     function renderTopBarActions() {
         const navContainer = document.querySelector('.navbar .nav-container');
         if (!navContainer || document.getElementById('asm-app-top-actions')) return;
@@ -542,15 +574,15 @@
         qiblaBtn.type = 'button';
         qiblaBtn.id = 'asm-top-qibla-btn';
         // Include open-qibla-modal-btn so main.js wires 3D compass sensor automatically
-        qiblaBtn.className = 'asm-top-action-btn open-qibla-modal-btn';
+        qiblaBtn.className = 'asm-top-action-btn asm-top-action-btn--qibla open-qibla-modal-btn';
         qiblaBtn.setAttribute('aria-label', 'Qibla Compass');
-        qiblaBtn.textContent = '🧭';
+        qiblaBtn.innerHTML = SVG_QIBLA;
         qiblaBtn.addEventListener('click', () => triggerHaptic('light'));
 
         const langBtn = document.createElement('button');
         langBtn.type = 'button';
         langBtn.id = 'asm-top-lang-btn';
-        langBtn.className = 'asm-top-action-btn';
+        langBtn.className = 'asm-top-action-btn asm-top-action-btn--lang';
         langBtn.setAttribute('aria-label', 'Switch language');
         langBtn.addEventListener('click', toggleAppLanguage);
 
@@ -575,8 +607,9 @@
         }
         const themeBtn = document.getElementById('asm-top-theme-btn');
         if (themeBtn) {
-            themeBtn.textContent = isDarkActive() ? '☀️' : '🌙';
+            themeBtn.innerHTML = isDarkActive() ? SVG_SUN : SVG_MOON;
         }
+        syncNativeStatusBarTheme();
     }
 
     // ------------------------------------------------------------------
@@ -1149,12 +1182,24 @@
     // ------------------------------------------------------------------
     // Sheets / Modals (More menu & Prayer Notification Settings)
     // ------------------------------------------------------------------
+    function setBottomNavSheetState(moreOpen) {
+        const nav = document.getElementById('asm-app-bottom-nav');
+        if (!nav) return;
+        const pageKey = activeTabKey();
+        nav.querySelectorAll('.asm-nav-tab').forEach((el) => {
+            const key = el.getAttribute('data-tab');
+            const shouldActive = moreOpen ? key === 'more' : key === pageKey;
+            el.classList.toggle('is-active', shouldActive);
+        });
+    }
+
     function closeAllSheets() {
         let closedAny = false;
         document.querySelectorAll('.asm-app-sheet-backdrop.is-open').forEach((el) => {
             el.classList.remove('is-open');
             closedAny = true;
         });
+        if (closedAny) setBottomNavSheetState(false);
         return closedAny;
     }
 
@@ -1173,7 +1218,10 @@
         el.id = id;
         el.className = 'asm-app-sheet-backdrop';
         el.addEventListener('click', (e) => {
-            if (e.target === el) el.classList.remove('is-open');
+            if (e.target === el) {
+                el.classList.remove('is-open');
+                setBottomNavSheetState(false);
+            }
         });
         document.body.appendChild(el);
         return el;
@@ -1236,9 +1284,13 @@
                         <span class="asm-more-tile-icon">🤝</span>
                         <span>${t('more_join')}</span>
                     </a>
-                    <button type="button" class="asm-more-tile" data-action="open-quran" style="grid-column: span 2;">
+                    <button type="button" class="asm-more-tile" data-action="open-quran">
                         <span class="asm-more-tile-icon">📖</span>
                         <span>${t('more_quran')} ↗</span>
+                    </button>
+                    <button type="button" class="asm-more-tile" data-action="share-app">
+                        <span class="asm-more-tile-icon">📤</span>
+                        <span>${t('share_app')}</span>
                     </button>
                 </div>
 
@@ -1259,7 +1311,10 @@
             </div>
         `;
 
-        backdrop.querySelector('.asm-sheet-close').addEventListener('click', () => backdrop.classList.remove('is-open'));
+        backdrop.querySelector('.asm-sheet-close').addEventListener('click', () => {
+            backdrop.classList.remove('is-open');
+            setBottomNavSheetState(false);
+        });
         backdrop.querySelector('[data-action="open-qibla"]').addEventListener('click', openAppQiblaModal);
         backdrop.querySelector('[data-action="toggle-theme"]').addEventListener('click', () => {
             toggleAppDarkMode();
@@ -1283,6 +1338,15 @@
             backdrop.classList.remove('is-open');
             openExternalUrl('https://quran.asmpolimi.it');
         });
+        backdrop.querySelector('[data-action="share-app"]').addEventListener('click', () => {
+            triggerHaptic('light');
+            backdrop.classList.remove('is-open');
+            nativeShare({
+                title: 'ASM Polimi',
+                text: t('share_app_text'),
+                url: 'https://asmpolimi.it'
+            });
+        });
 
         const syncBtn = backdrop.querySelector('#asm-sync-now-btn');
         const syncLbl = backdrop.querySelector('#asm-sync-status-label');
@@ -1300,7 +1364,12 @@
             });
         }
 
-        requestAnimationFrame(() => backdrop.classList.add('is-open'));
+        requestAnimationFrame(() => {
+            backdrop.classList.add('is-open');
+            if (backdrop.id === 'asm-more-sheet') {
+                setBottomNavSheetState(true);
+            }
+        });
     }
 
     function openPrayerAlertsSheet() {
@@ -1387,7 +1456,10 @@
             statusEl.style.display = 'block';
         };
 
-        backdrop.querySelector('.asm-sheet-close').addEventListener('click', () => backdrop.classList.remove('is-open'));
+        backdrop.querySelector('.asm-sheet-close').addEventListener('click', () => {
+            backdrop.classList.remove('is-open');
+            setBottomNavSheetState(false);
+        });
 
         backdrop.querySelector('#asm-notif-master').addEventListener('change', (e) => {
             triggerHaptic('light');
@@ -1463,7 +1535,12 @@
             }
         });
 
-        requestAnimationFrame(() => backdrop.classList.add('is-open'));
+        requestAnimationFrame(() => {
+            backdrop.classList.add('is-open');
+            if (backdrop.id === 'asm-more-sheet') {
+                setBottomNavSheetState(true);
+            }
+        });
     }
 
     // ------------------------------------------------------------------
@@ -1516,25 +1593,35 @@
         }
         const active = activeTabKey();
         nav.innerHTML = `
-            <a href="/index.html" class="asm-nav-tab ${active === 'home' ? 'is-active' : ''}">
-                <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
-                <span>${t('tab_home')}</span>
+            <a href="/index.html" data-tab="home" class="asm-nav-tab ${active === 'home' ? 'is-active' : ''}">
+                <span class="asm-nav-icon-pill">
+                    <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5a2 2 0 0 1 4 0v5"/></svg>
+                </span>
+                <span class="asm-nav-label">${t('tab_home')}</span>
             </a>
-            <a href="/halal.html" class="asm-nav-tab ${active === 'halal' ? 'is-active' : ''}">
-                <svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
-                <span>${t('tab_halal')}</span>
+            <a href="/halal.html" data-tab="halal" class="asm-nav-tab ${active === 'halal' ? 'is-active' : ''}">
+                <span class="asm-nav-icon-pill">
+                    <svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 8v8M12 8v8M16 8v8"/></svg>
+                </span>
+                <span class="asm-nav-label">${t('tab_halal')}</span>
             </a>
-            <a href="/events.html" class="asm-nav-tab ${active === 'events' ? 'is-active' : ''}">
-                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-                <span>${t('tab_events')}</span>
+            <a href="/events.html" data-tab="events" class="asm-nav-tab ${active === 'events' ? 'is-active' : ''}">
+                <span class="asm-nav-icon-pill">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M16 2.5v3.5M8 2.5v3.5M3 9.5h18"/><circle cx="8.5" cy="14" r="1"/><circle cx="12" cy="14" r="1"/><circle cx="15.5" cy="14" r="1"/></svg>
+                </span>
+                <span class="asm-nav-label">${t('tab_events')}</span>
             </a>
-            <a href="/jumuah.html" class="asm-nav-tab ${active === 'jumuah' ? 'is-active' : ''}">
-                <svg viewBox="0 0 24 24"><path d="M12 2c-1 2.2-5 4-5 8v10h10V10c0-4-4-5.8-5-8Z"/><path d="M4 20h16"/><path d="M10 20v-4a2 2 0 0 1 4 0v4"/></svg>
-                <span>${t('tab_jumuah')}</span>
+            <a href="/jumuah.html" data-tab="jumuah" class="asm-nav-tab ${active === 'jumuah' ? 'is-active' : ''}">
+                <span class="asm-nav-icon-pill">
+                    <svg viewBox="0 0 24 24"><path d="M12 3c-1.2 2.2-5 4-5 7.8V20h10v-9.2C17 7 13.2 5.2 12 3Z"/><path d="M3 20h18"/><path d="M10 20v-4a2 2 0 0 1 4 0v4"/><path d="M4.5 20v-7.5M19.5 20v-7.5"/></svg>
+                </span>
+                <span class="asm-nav-label">${t('tab_jumuah')}</span>
             </a>
-            <button type="button" class="asm-nav-tab ${active === 'more' ? 'is-active' : ''}" id="asm-tab-more-btn">
-                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-                <span>${t('tab_more')}</span>
+            <button type="button" data-tab="more" class="asm-nav-tab ${active === 'more' ? 'is-active' : ''}" id="asm-tab-more-btn">
+                <span class="asm-nav-icon-pill">
+                    <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><circle cx="17" cy="17" r="3.5"/></svg>
+                </span>
+                <span class="asm-nav-label">${t('tab_more')}</span>
             </button>
         `;
         nav.querySelectorAll('a.asm-nav-tab').forEach((a) => {
@@ -1542,7 +1629,14 @@
         });
         const moreBtn = nav.querySelector('#asm-tab-more-btn');
         if (moreBtn) {
-            moreBtn.addEventListener('click', openMoreSheet);
+            moreBtn.addEventListener('click', () => {
+                const existing = document.getElementById('asm-more-sheet');
+                if (existing && existing.classList.contains('is-open')) {
+                    closeAllSheets();
+                } else {
+                    openMoreSheet();
+                }
+            });
         }
     }
 
@@ -1629,7 +1723,195 @@
     }
 
     // ------------------------------------------------------------------
-    // Native Android lifecycle: StatusBar, SplashScreen, Back Button
+    // Native Share Sheet & Reliable Ticket QR Saving
+    // ------------------------------------------------------------------
+    async function nativeShare(data) {
+        try {
+            if (SharePlugin && typeof SharePlugin.share === 'function') {
+                await SharePlugin.share({
+                    title: data.title || 'ASM Polimi',
+                    text: data.text || '',
+                    url: data.url || undefined,
+                    files: data.files || undefined,
+                    dialogTitle: data.title || 'Share'
+                });
+                return true;
+            }
+        } catch (e) {
+            const msg = String((e && (e.message || e)) || '').toLowerCase();
+            if (msg.includes('cancel')) return true;
+        }
+        return false;
+    }
+
+    function installNativeSharePolyfill() {
+        if (!SharePlugin || typeof SharePlugin.share !== 'function') return;
+        try {
+            navigator.share = async function (data) {
+                const payload = data || {};
+                await SharePlugin.share({
+                    title: payload.title || document.title || 'ASM Polimi',
+                    text: payload.text || '',
+                    url: payload.url || window.location.href,
+                    dialogTitle: payload.title || 'Share'
+                });
+            };
+        } catch (e) { }
+    }
+
+    async function blobToBase64Data(blob) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                const res = String(reader.result || '');
+                const comma = res.indexOf(',');
+                resolve(comma >= 0 ? res.slice(comma + 1) : res);
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+        });
+    }
+
+    async function saveTicketImageNative(info) {
+        if (!info || !info.qrUrl) return 'error';
+        try {
+            let base64 = '';
+            const safeToken = String(info.token || 'ticket').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24) || 'ticket';
+            const filename = `ASM-Ticket-${safeToken}.png`;
+
+            const res = await fetch(info.qrUrl);
+            if (!res.ok) throw new Error('QR fetch failed');
+            const blob = await res.blob();
+            base64 = await blobToBase64Data(blob);
+
+            if (FilesystemPlugin && typeof FilesystemPlugin.writeFile === 'function') {
+                // Save permanent copy to Documents/
+                try {
+                    await FilesystemPlugin.writeFile({
+                        path: filename,
+                        data: base64,
+                        directory: 'DOCUMENTS'
+                    });
+                } catch (e) { }
+
+                // Write temp file in Cache/ and open native Share sheet so user can Save to Photos or share
+                const cacheRes = await FilesystemPlugin.writeFile({
+                    path: filename,
+                    data: base64,
+                    directory: 'CACHE'
+                });
+                triggerHaptic('success');
+                showToast(t('ticket_saved_native'), 3200);
+                if (SharePlugin && cacheRes && cacheRes.uri) {
+                    await SharePlugin.share({
+                        title: info.eventTitle || 'ASM Polimi Ticket',
+                        text: [info.eventTitle, info.eventDetails, info.personLabel].filter(Boolean).join('\n'),
+                        files: [cacheRes.uri],
+                        dialogTitle: 'Save or Share Ticket'
+                    }).catch(() => {});
+                }
+                return 'downloaded';
+            }
+        } catch (err) {
+            showToast(t('ticket_save_fail'), 2800);
+            return 'error';
+        }
+        return 'error';
+    }
+
+    function installNativeTicketSaver() {
+        const path = (window.location.pathname || '').toLowerCase();
+        if (!path.includes('ticket') && !path.includes('event-register')) return;
+        const applyOverride = () => {
+            if (window.saveEventTicketImage && window.saveEventTicketImage._asmNativeWrapped) return;
+            const wrapped = async function (info) {
+                return saveTicketImageNative(info);
+            };
+            wrapped._asmNativeWrapped = true;
+            window.saveEventTicketImage = wrapped;
+        };
+        applyOverride();
+        setTimeout(applyOverride, 300);
+        setTimeout(applyOverride, 1200);
+    }
+
+    // ------------------------------------------------------------------
+    // Push Notifications (Firebase / FCM — safely optional if unconfigured)
+    // ------------------------------------------------------------------
+    let pushListenersBound = false;
+
+    async function initPushNotifications(requestIfNeeded) {
+        if (!PushNotifications) return { ok: false, reason: 'unavailable' };
+        try {
+            if (!pushListenersBound && typeof PushNotifications.addListener === 'function') {
+                pushListenersBound = true;
+                PushNotifications.addListener('registration', (token) => {
+                    if (token && token.value) {
+                        try {
+                            localStorage.setItem(FCM_TOKEN_KEY, token.value);
+                        } catch (e) { }
+                    }
+                });
+                PushNotifications.addListener('registrationError', () => {
+                    // Safely ignore when google-services.json is not bundled yet
+                });
+                PushNotifications.addListener('pushNotificationActionPerformed', (notification) => {
+                    const data =
+                        (notification && notification.notification && notification.notification.data) || {};
+                    const target = data.route || data.url;
+                    if (target && typeof target === 'string') {
+                        handleIncomingDeepLink(target);
+                    }
+                });
+            }
+
+            let perm = await PushNotifications.checkPermissions();
+            if (perm.receive !== 'granted') {
+                if (!requestIfNeeded) return { ok: false, reason: 'prompt' };
+                perm = await PushNotifications.requestPermissions();
+            }
+            if (perm.receive !== 'granted') {
+                return { ok: false, reason: 'denied' };
+            }
+            await PushNotifications.register();
+            try {
+                localStorage.setItem(PUSH_OPT_IN_KEY, '1');
+            } catch (e) { }
+            return { ok: true };
+        } catch (err) {
+            return { ok: false, reason: 'error' };
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Android App Links / Deep Linking handler
+    // ------------------------------------------------------------------
+    function handleIncomingDeepLink(rawUrl) {
+        if (!rawUrl || typeof rawUrl !== 'string') return;
+        try {
+            const url = new URL(rawUrl, `https://${APP_HOST}`);
+            const isAsmHost =
+                url.hostname === APP_HOST ||
+                url.hostname === 'asmpolimi.it' ||
+                url.hostname === 'www.asmpolimi.it';
+            if (!isAsmHost) {
+                if (url.protocol === 'https:' || url.protocol === 'http:') {
+                    openExternalUrl(url.href);
+                }
+                return;
+            }
+            const cleanPath = (url.pathname || '/').replace(/\/+$/, '') || '/';
+            if (cleanPath === '/') {
+                window.location.href = `/index.html${url.search}${url.hash}`;
+                return;
+            }
+            const resolved = resolveInternalAppUrl(`https://${APP_HOST}${url.pathname}${url.search}${url.hash}`);
+            window.location.href = resolved || `${url.pathname}${url.search}${url.hash}`;
+        } catch (e) { }
+    }
+
+    // ------------------------------------------------------------------
+    // Native Android lifecycle: StatusBar, SplashScreen, Back Button, Deep Links
     // ------------------------------------------------------------------
     let lastBackPressTs = 0;
 
@@ -1666,6 +1948,10 @@
                 }
             });
 
+            AppPlugin.addListener('appUrlOpen', ({ url }) => {
+                if (url) handleIncomingDeepLink(url);
+            });
+
             AppPlugin.addListener('appStateChange', ({ isActive }) => {
                 if (isActive) {
                     syncPrayerNotifications({ requestPermission: false });
@@ -1693,6 +1979,8 @@
     // Boot
     // ------------------------------------------------------------------
     function boot() {
+        installNativeSharePolyfill();
+        installNativeTicketSaver();
         renderTopBarActions();
         renderBottomNav();
         updateInlinePrayerAlertButton();
@@ -1704,6 +1992,9 @@
         initNativeLifecycle();
         syncStudyNativeState();
         syncPrayerNotifications({ requestPermission: false });
+        if (localStorage.getItem(PUSH_OPT_IN_KEY) === '1') {
+            initPushNotifications(false);
+        }
         // Sync top bar theme icon once main.js applies stored darkMode class
         setTimeout(syncTopBarActionsUI, 120);
         // Quietly warm offline caches in background
@@ -1720,6 +2011,9 @@
         openPrayerAlertsSheet,
         openMoreSheet,
         openAppQiblaModal,
+        nativeShare,
+        saveTicketImageNative,
+        initPushNotifications,
         warmOfflineCaches,
         syncPrayerNotifications,
         syncStudyNativeState

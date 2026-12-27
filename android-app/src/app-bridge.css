@@ -4,10 +4,16 @@
    ========================================================================== */
 
 html.asm-native-app {
-    --asm-app-nav-height: 64px;
+    --asm-safe-top: env(safe-area-inset-top, 0px);
+    --asm-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --asm-safe-left: env(safe-area-inset-left, 0px);
+    --asm-safe-right: env(safe-area-inset-right, 0px);
+    --asm-topbar-height: 62px;
+    --asm-app-nav-height: 66px;
     --asm-app-primary: #124a61;
     --asm-app-primary-dark: #0d3748;
     --asm-app-accent: #f59e0b;
+    scroll-padding-top: calc(var(--asm-topbar-height) + var(--asm-safe-top) + 12px);
 }
 
 /* Hide web-only PWA install prompts, Admin link, and redundant mobile hamburger menu */
@@ -20,23 +26,63 @@ html.asm-native-app .mobile-nav-overlay {
     display: none !important;
 }
 
-/* Safe-area & bottom bar spacing */
+/* Safe-area & floating bottom dock spacing */
 html.asm-native-app body {
-    padding-bottom: calc(var(--asm-app-nav-height) + env(safe-area-inset-bottom, 0px) + 12px) !important;
+    padding-bottom: calc(var(--asm-app-nav-height) + var(--asm-safe-bottom) + 26px) !important;
     overscroll-behavior-y: contain;
     -webkit-tap-highlight-color: transparent;
 }
 
+/* ==========================================================================
+   Notch-Safe Native Top App Bar
+   ========================================================================== */
 html.asm-native-app .navbar {
-    padding-top: env(safe-area-inset-top, 0px);
+    padding-top: var(--asm-safe-top);
+    padding-left: var(--asm-safe-left);
+    padding-right: var(--asm-safe-right);
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    border-bottom: 1px solid rgba(18, 74, 97, 0.1);
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
 }
 
-/* Compact Native Top-Bar Quick Actions (shown on mobile widths where .nav-links is hidden) */
+@media (max-width: 992px) {
+    html.asm-native-app .navbar .nav-container {
+        height: var(--asm-topbar-height);
+        padding-left: 14px;
+        padding-right: 14px;
+        gap: 8px;
+    }
+
+    html.asm-native-app .navbar .logo {
+        gap: 9px;
+        font-size: 1.06rem;
+        letter-spacing: -0.01em;
+    }
+
+    html.asm-native-app .navbar .logo img {
+        height: 34px;
+        width: auto;
+    }
+
+    /* Keep sticky announcement banner aligned flush under the notch-aware top bar */
+    html.asm-native-app #announcement-banner {
+        top: calc(var(--asm-topbar-height) + var(--asm-safe-top));
+        margin-top: calc(var(--asm-topbar-height) + var(--asm-safe-top));
+    }
+}
+
+/* Compact Native Top-Bar Quick Actions Capsule */
 #asm-app-top-actions {
     display: none;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     margin-left: auto;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(18, 74, 97, 0.06);
+    border: 1px solid rgba(18, 74, 97, 0.11);
 }
 
 @media (max-width: 992px) {
@@ -46,33 +92,56 @@ html.asm-native-app .navbar {
 }
 
 .asm-top-action-btn {
-    height: 34px;
-    min-width: 34px;
+    height: 32px;
+    min-width: 32px;
     padding: 0 9px;
     border-radius: 999px;
-    border: 1px solid rgba(18, 74, 97, 0.16);
-    background: rgba(18, 74, 97, 0.06);
+    border: none;
+    background: transparent;
     color: var(--asm-app-primary);
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     font-weight: 700;
+    letter-spacing: 0.02em;
     line-height: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 4px;
     cursor: pointer;
-    transition: transform 0.12s ease, background-color 0.15s ease;
+    transition: transform 0.14s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.asm-top-action-btn svg {
+    width: 17px;
+    height: 17px;
+    stroke: currentColor;
+    stroke-width: 2;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.asm-top-action-btn--qibla {
+    background: rgba(245, 158, 11, 0.15);
+    color: #b45309;
+    padding: 0 8px;
+}
+
+.asm-top-action-btn--lang {
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    padding: 0 10px;
 }
 
 .asm-top-action-btn:active {
-    transform: scale(0.93);
+    transform: scale(0.91);
 }
 
 /* Offline / Back-Online Floating Status Pill */
 #asm-offline-pill {
     position: fixed;
-    top: calc(env(safe-area-inset-top, 0px) + 66px);
+    top: calc(var(--asm-safe-top) + var(--asm-topbar-height) + 10px);
     left: 50%;
     transform: translate(-50%, -14px);
     z-index: 9450;
@@ -107,7 +176,7 @@ html.asm-native-app .navbar {
 /* Pull-to-Refresh Indicator */
 #asm-ptr-indicator {
     position: fixed;
-    top: calc(env(safe-area-inset-top, 0px) + 12px);
+    top: calc(var(--asm-safe-top) + 12px);
     left: 50%;
     width: 38px;
     height: 38px;
@@ -153,26 +222,34 @@ html.asm-native-app body.study-fullscreen #asm-app-bottom-nav {
     display: none !important;
 }
 
-/* Bottom Navigation Bar */
+/* ==========================================================================
+   Floating Glassmorphic Bottom Navigation Dock
+   ========================================================================== */
 #asm-app-bottom-nav {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: calc(var(--asm-app-nav-height) + env(safe-area-inset-bottom, 0px));
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-top: 1px solid rgba(18, 74, 97, 0.12);
-    box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+    left: calc(10px + var(--asm-safe-left));
+    right: calc(10px + var(--asm-safe-right));
+    bottom: calc(8px + var(--asm-safe-bottom));
+    max-width: 500px;
+    margin: 0 auto;
+    height: var(--asm-app-nav-height);
+    padding: 6px 6px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(18, 74, 97, 0.12);
+    border-radius: 22px;
+    box-shadow:
+        0 12px 32px rgba(15, 23, 42, 0.14),
+        0 2px 8px rgba(18, 74, 97, 0.08);
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 2px;
     z-index: 9500;
 }
 
 .asm-nav-tab {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -183,39 +260,88 @@ html.asm-native-app body.study-fullscreen #asm-app-bottom-nav {
     color: #64748b;
     text-decoration: none;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 600;
+    letter-spacing: 0.01em;
     line-height: 1.1;
-    border-radius: 12px;
-    padding: 5px 2px;
+    border-radius: 16px;
+    padding: 4px 2px;
     cursor: pointer;
-    transition: color 0.18s ease, background-color 0.18s ease, transform 0.12s ease;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: color 0.2s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .asm-nav-tab:active {
-    transform: scale(0.95);
+    transform: scale(0.92);
+}
+
+/* Material-3 style pill indicator behind icon */
+.asm-nav-icon-pill {
+    position: relative;
+    width: 46px;
+    height: 28px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    transition:
+        background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.22s ease;
 }
 
 .asm-nav-tab svg {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
     stroke: currentColor;
-    stroke-width: 1.9;
+    stroke-width: 1.95;
     fill: none;
     stroke-linecap: round;
     stroke-linejoin: round;
+    transition: transform 0.2s ease, stroke-width 0.2s ease;
+}
+
+.asm-nav-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: font-weight 0.15s ease, color 0.18s ease;
 }
 
 .asm-nav-tab.is-active {
     color: var(--asm-app-primary);
-    background: rgba(18, 74, 97, 0.09);
+    font-weight: 700;
+}
+
+.asm-nav-tab.is-active .asm-nav-icon-pill {
+    background: linear-gradient(135deg, #124a61 0%, #196280 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(18, 74, 97, 0.28);
+    transform: translateY(-1px);
 }
 
 .asm-nav-tab.is-active svg {
-    stroke-width: 2.3;
+    stroke-width: 2.25;
 }
 
-/* Native Sheet / Modal Overlay */
+/* Subtle gold accent dot on Halal scanner tab when inactive to draw eye */
+.asm-nav-tab[data-tab="halal"]:not(.is-active) .asm-nav-icon-pill::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 8px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--asm-app-accent);
+}
+
+/* ==========================================================================
+   Native Sheet / Modal Overlay
+   ========================================================================== */
 .asm-app-sheet-backdrop {
     position: fixed;
     inset: 0;
@@ -243,8 +369,8 @@ html.asm-native-app body.study-fullscreen #asm-app-bottom-nav {
     overflow-y: auto;
     background: #ffffff;
     color: #0f172a;
-    border-radius: 22px 22px 0 0;
-    padding: 10px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+    border-radius: 24px 24px 0 0;
+    padding: 10px 18px calc(22px + var(--asm-safe-bottom));
     box-shadow: 0 -10px 40px rgba(15, 23, 42, 0.22);
     transform: translateY(28px);
     transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
@@ -608,7 +734,7 @@ html.asm-native-app body.study-fullscreen #asm-app-bottom-nav {
 #asm-app-toast {
     position: fixed;
     left: 50%;
-    bottom: calc(var(--asm-app-nav-height) + env(safe-area-inset-bottom, 0px) + 18px);
+    bottom: calc(var(--asm-app-nav-height) + var(--asm-safe-bottom) + 24px);
     transform: translate(-50%, 14px);
     background: rgba(15, 23, 42, 0.92);
     color: #ffffff;
@@ -629,11 +755,32 @@ html.asm-native-app body.study-fullscreen #asm-app-bottom-nav {
     transform: translate(-50%, 0);
 }
 
-/* Dark mode support matching website's body.dark-mode */
+/* ==========================================================================
+   Dark Mode Support (matching website's body.dark-mode)
+   ========================================================================== */
+html.asm-native-app body.dark-mode .navbar {
+    background: rgba(15, 23, 42, 0.94);
+    border-bottom-color: rgba(148, 163, 184, 0.14);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+
+html.asm-native-app body.dark-mode #asm-app-top-actions {
+    background: rgba(30, 41, 59, 0.85);
+    border-color: rgba(148, 163, 184, 0.18);
+}
+
 html.asm-native-app body.dark-mode .asm-top-action-btn {
-    background: rgba(56, 189, 248, 0.14);
-    border-color: rgba(56, 189, 248, 0.32);
-    color: #7dd3fc;
+    color: #e2e8f0;
+}
+
+html.asm-native-app body.dark-mode .asm-top-action-btn--qibla {
+    background: rgba(251, 191, 36, 0.16);
+    color: #fbbf24;
+}
+
+html.asm-native-app body.dark-mode .asm-top-action-btn--lang {
+    background: #334155;
+    color: #f8fafc;
 }
 
 html.asm-native-app body.dark-mode #asm-ptr-indicator {
@@ -643,9 +790,11 @@ html.asm-native-app body.dark-mode #asm-ptr-indicator {
 }
 
 html.asm-native-app body.dark-mode #asm-app-bottom-nav {
-    background: rgba(15, 23, 42, 0.96);
-    border-top-color: rgba(148, 163, 184, 0.16);
-    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.4);
+    background: rgba(15, 23, 42, 0.94);
+    border-color: rgba(148, 163, 184, 0.18);
+    box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.5),
+        0 2px 10px rgba(0, 0, 0, 0.3);
 }
 
 html.asm-native-app body.dark-mode .asm-nav-tab {
@@ -654,7 +803,12 @@ html.asm-native-app body.dark-mode .asm-nav-tab {
 
 html.asm-native-app body.dark-mode .asm-nav-tab.is-active {
     color: #7dd3fc;
-    background: rgba(56, 189, 248, 0.14);
+}
+
+html.asm-native-app body.dark-mode .asm-nav-tab.is-active .asm-nav-icon-pill {
+    background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.38);
 }
 
 html.asm-native-app body.dark-mode .asm-app-sheet {

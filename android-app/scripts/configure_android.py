@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -25,6 +26,7 @@ ANDROID_DIR = APP_DIR / "android"
 APP_MAIN_DIR = ANDROID_DIR / "app" / "src" / "main"
 RES_DIR = APP_MAIN_DIR / "res"
 ASSETS_DIR = REPO_ROOT / "assets"
+NATIVE_SRC_DIR = APP_DIR / "native-android"
 
 BRAND_PRIMARY = "#124a61"
 BRAND_ACCENT = "#f59e0b"
@@ -98,9 +100,133 @@ def update_manifest() -> None:
         # Explicitly disable cleartext HTTP traffic
         app_el.set(android_attr("usesCleartextTraffic"), "false")
 
+        # Branded Firebase / FCM default notification icon & color
+        if "com.google.firebase.messaging.default_notification_icon" not in existing_meta:
+            app_el.append(
+                ET.Element(
+                    "meta-data",
+                    {
+                        android_attr("name"): "com.google.firebase.messaging.default_notification_icon",
+                        android_attr("resource"): "@drawable/ic_stat_asm",
+                    },
+                )
+            )
+        if "com.google.firebase.messaging.default_notification_color" not in existing_meta:
+            app_el.append(
+                ET.Element(
+                    "meta-data",
+                    {
+                        android_attr("name"): "com.google.firebase.messaging.default_notification_color",
+                        android_attr("resource"): "@color/colorPrimary",
+                    },
+                )
+            )
+
+        # Register Prayer Times Home Screen Widget receiver
+        existing_receivers = {
+            el.get(android_attr("name")) for el in app_el.findall("receiver")
+        }
+        if ".PrayerTimesWidget" not in existing_receivers and "it.asmpolimi.app.PrayerTimesWidget" not in existing_receivers:
+            receiver = ET.Element(
+                "receiver",
+                {
+                    android_attr("name"): ".PrayerTimesWidget",
+                    android_attr("exported"): "true",
+                    android_attr("label"): "ASM Polimi Prayers",
+                },
+            )
+            r_intent = ET.SubElement(receiver, "intent-filter")
+            ET.SubElement(
+                r_intent,
+                "action",
+                {android_attr("name"): "android.appwidget.action.APPWIDGET_UPDATE"},
+            )
+            ET.SubElement(
+                receiver,
+                "meta-data",
+                {
+                    android_attr("name"): "android.appwidget.provider",
+                    android_attr("resource"): "@xml/prayer_times_widget_info",
+                },
+            )
+            app_el.append(receiver)
+
+        # Register Android App Links (deep linking for https://asmpolimi.it)
+        for activity in app_el.findall("activity"):
+            act_name = activity.get(android_attr("name")) or ""
+            if act_name.endswith("MainActivity"):
+                has_app_link = False
+                for intent_f in activity.findall("intent-filter"):
+                    for data_el in intent_f.findall("data"):
+                        if data_el.get(android_attr("host")) == "asmpolimi.it":
+                            has_app_link = True
+                if not has_app_link:
+                    dl_filter = ET.SubElement(
+                        activity,
+                        "intent-filter",
+                        {android_attr("autoVerify"): "true"},
+                    )
+                    ET.SubElement(
+                        dl_filter,
+                        "action",
+                        {android_attr("name"): "android.intent.action.VIEW"},
+                    )
+                    ET.SubElement(
+                        dl_filter,
+                        "category",
+                        {android_attr("name"): "android.intent.category.DEFAULT"},
+                    )
+                    ET.SubElement(
+                        dl_filter,
+                        "category",
+                        {android_attr("name"): "android.intent.category.BROWSABLE"},
+                    )
+                    for host in ("asmpolimi.it", "www.asmpolimi.it"):
+                        ET.SubElement(
+                            dl_filter,
+                            "data",
+                            {android_attr("scheme"): "https", android_attr("host"): host},
+                        )
+                    for prefix in (
+                        "/events",
+                        "/event",
+                        "/ticket",
+                        "/halal",
+                        "/jumuah",
+                        "/adhkar",
+                        "/gallery",
+                        "/support",
+                        "/register",
+                        "/islamic-events",
+                    ):
+                        ET.SubElement(
+                            dl_filter,
+                            "data",
+                            {android_attr("pathPrefix"): prefix},
+                        )
+                    ET.SubElement(
+                        dl_filter,
+                        "data",
+                        {android_attr("path"): "/"},
+                    )
+                break
+
     ET.indent(tree, space="    ")
     tree.write(manifest_path, encoding="utf-8", xml_declaration=True)
     print(f"[configure_android] Updated {manifest_path.relative_to(APP_DIR)}")
+
+
+def copy_native_sources() -> None:
+    """Copy custom native Android widget Java and XML resources into app/src/main/."""
+    if not NATIVE_SRC_DIR.exists():
+        print("[configure_android] No native-android/ directory found; skipping")
+        return
+    for sub in ("java", "res"):
+        src = NATIVE_SRC_DIR / sub
+        dst = APP_MAIN_DIR / sub
+        if src.exists():
+            shutil.copytree(src, dst, dirs_exist_ok=True)
+    print("[configure_android] Copied native widget sources and resources")
 
 
 def update_colors_and_styles() -> None:
@@ -127,7 +253,7 @@ def update_colors_and_styles() -> None:
 """
     ic_bg_path.write_text(ic_bg_xml, encoding="utf-8")
 
-    # Update strings.xml app_name safely
+    # Update strings.xml app_name and widget description safely
     strings_path = values_dir / "strings.xml"
     if strings_path.exists():
         text = strings_path.read_text(encoding="utf-8")
@@ -141,9 +267,28 @@ def update_colors_and_styles() -> None:
             r"\1ASM Polimi\3",
             text,
         )
+        if 'name="widget_prayer_desc"' not in text and "</resources>" in text:
+            text = text.replace(
+                "</resources>",
+                '    <string name="widget_prayer_desc">Today\'s Milan prayer times and next prayer countdown</string>\n</resources>',
+                1,
+            )
         strings_path.write_text(text, encoding="utf-8")
 
-    print("[configure_android] Updated colors.xml and strings.xml")
+    # Ensure status bar / notch area is branded #124a61 with white icons from cold launch
+    styles_path = values_dir / "styles.xml"
+    if styles_path.exists():
+        stext = styles_path.read_text(encoding="utf-8")
+        if "android:statusBarColor" not in stext and "</style>" in stext:
+            inject_items = (
+                '        <item name="android:statusBarColor">@color/colorPrimary</item>\n'
+                '        <item name="android:navigationBarColor">#0d3748</item>\n'
+                '        <item name="android:windowLightStatusBar">false</item>\n'
+            )
+            stext = stext.replace("</style>", f"{inject_items}    </style>", 1)
+            styles_path.write_text(stext, encoding="utf-8")
+
+    print("[configure_android] Updated colors.xml, strings.xml, and styles.xml")
 
 
 def generate_icons_and_splash() -> None:
@@ -307,6 +452,7 @@ def main() -> int:
         print("[configure_android] ERROR: android-app/android/ does not exist yet. Run 'npx cap add android' first.", file=sys.stderr)
         return 1
 
+    copy_native_sources()
     update_manifest()
     update_colors_and_styles()
     generate_icons_and_splash()

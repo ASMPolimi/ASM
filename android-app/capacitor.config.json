@@ -11,7 +11,8 @@
   },
   "android": {
     "allowMixedContent": false,
-    "backgroundColor": "#124a61"
+    "backgroundColor": "#124a61",
+    "adjustMarginsForEdgeToEdge": "force"
   },
   "plugins": {
     "SplashScreen": {
