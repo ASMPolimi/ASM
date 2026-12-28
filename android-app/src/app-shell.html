@@ -494,8 +494,13 @@
                     }
                 } catch (e) {}
 
-                // 2. Pop slide-in subpage overlay
+                // 2. Let subpage handle internal back (e.g. Adhkar previous tab/chapter or fullscreen) before closing
                 if (subpageOpen) {
+                    try {
+                        if (subpageFrame && subpageFrame.contentWindow && typeof subpageFrame.contentWindow.ASMHandleBack === 'function') {
+                            if (subpageFrame.contentWindow.ASMHandleBack()) return true;
+                        }
+                    } catch (e) {}
                     closeSubpage(false);
                     return true;
                 }
@@ -519,7 +524,14 @@
             // Bind Shell Top Bar Back button & Qibla button
             const backBtn = document.getElementById('asm-shell-back-btn');
             if (backBtn) {
-                backBtn.addEventListener('click', () => closeSubpage(false));
+                backBtn.addEventListener('click', () => {
+                    try {
+                        if (subpageFrame && subpageFrame.contentWindow && typeof subpageFrame.contentWindow.ASMHandleBack === 'function') {
+                            if (subpageFrame.contentWindow.ASMHandleBack()) return;
+                        }
+                    } catch (e) {}
+                    closeSubpage(false);
+                });
             }
             const qiblaBtn = document.getElementById('asm-top-qibla-btn');
             if (qiblaBtn) {

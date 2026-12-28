@@ -339,46 +339,150 @@
         flex-shrink: 0;
     }
 
-    /* Full Screen Mode */
+    /* Full Screen Mode — distraction-free reader with sleek sticky mini-bar */
     body.ak-fullscreen .navbar,
     body.ak-fullscreen header.navbar,
     body.ak-fullscreen footer,
     body.ak-fullscreen .site-footer,
-    body.ak-fullscreen .ak-hero {
+    body.ak-fullscreen .ak-hero,
+    body.ak-fullscreen .ak-controls-card {
         display: none !important;
     }
 
     body.ak-fullscreen .ak-main {
-        padding-top: calc(1.1rem + env(safe-area-inset-top, 0px)) !important;
+        padding: calc(0.65rem + env(safe-area-inset-top, 0px)) 0 2.5rem !important;
         min-height: 100vh;
     }
 
     body.ak-fullscreen .ak-shell {
-        max-width: 1040px;
+        max-width: 820px;
     }
 
-    .ak-fs-exit {
-        position: fixed;
-        top: calc(0.85rem + env(safe-area-inset-top, 0px));
-        right: 0.95rem;
+    body.ak-fullscreen .ak-list.ak-view-focus {
+        max-height: calc(100vh - 82px);
+    }
+
+    body.ak-fullscreen .ak-list.ak-view-focus .ak-card {
+        min-height: calc(100vh - 115px);
+        justify-content: center;
+        gap: 1.1rem;
+    }
+
+    body.ak-fullscreen .ak-list.ak-view-horizontal .ak-card {
+        min-height: calc(100vh - 170px);
+    }
+
+    .ak-fs-bar {
+        position: sticky;
+        top: calc(0.35rem + env(safe-area-inset-top, 0px));
         z-index: 9999;
         display: none;
         align-items: center;
-        gap: 0.35rem;
-        padding: 0.45rem 0.88rem;
-        border-radius: 999px;
-        border: 1px solid rgba(255, 255, 255, 0.25);
-        background: rgba(15, 23, 42, 0.86);
+        justify-content: space-between;
+        gap: 0.45rem;
+        flex-wrap: wrap;
+        padding: 0.48rem 0.72rem;
+        margin-bottom: 0.9rem;
+        border-radius: 14px;
+        background: rgba(15, 23, 42, 0.9);
         color: #ffffff;
-        font-size: 0.8rem;
-        font-weight: 700;
-        cursor: pointer;
-        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
-        backdrop-filter: blur(8px);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+        backdrop-filter: blur(10px);
     }
 
-    body.ak-fullscreen .ak-fs-exit {
+    body.ak-fullscreen .ak-fs-bar {
+        display: flex;
+    }
+
+    .ak-fs-bar-group {
         display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        flex-wrap: wrap;
+    }
+
+    .ak-fs-progress {
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: #fde68a;
+        padding: 0 0.25rem;
+    }
+
+    .ak-fs-btn {
+        padding: 0.34rem 0.65rem;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .ak-fs-btn:hover,
+    .ak-fs-btn.active {
+        background: rgba(251, 191, 36, 0.24);
+        border-color: rgba(253, 230, 138, 0.55);
+        color: #fef3c7;
+    }
+
+    .ak-fs-btn-exit {
+        background: #ef4444;
+        border-color: #ef4444;
+        color: #ffffff;
+    }
+
+    .ak-fs-btn-exit:hover {
+        background: #dc2626;
+        border-color: #dc2626;
+        color: #ffffff;
+    }
+
+    .ak-fs-menu {
+        position: absolute;
+        top: calc(100% + 0.45rem);
+        right: 0;
+        width: min(300px, 88vw);
+        background: rgba(15, 23, 42, 0.96);
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        border-radius: 16px;
+        padding: 0.85rem;
+        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.38);
+        backdrop-filter: blur(12px);
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+        z-index: 10000;
+    }
+
+    .ak-fs-menu-section {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+    }
+
+    .ak-fs-menu-label {
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #94a3b8;
+    }
+
+    .ak-fs-menu-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.38rem;
+    }
+
+    .ak-list.ak-tap-card-mode .ak-card {
+        cursor: pointer;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .ak-list.ak-tap-card-mode .ak-card:active {
+        transform: scale(0.992);
     }
 
     .ak-tasbeeh-stats-row {
@@ -517,6 +621,7 @@
     .ak-list.ak-view-horizontal {
         display: flex;
         flex-direction: row;
+        direction: rtl;
         gap: 0.9rem;
         overflow-x: auto;
         scroll-snap-type: x mandatory;
@@ -530,6 +635,7 @@
         width: 100%;
         box-sizing: border-box;
         scroll-snap-align: center;
+        direction: ltr;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -1354,6 +1460,47 @@
                         <span class="ak-en">📳 Vibration: ON</span>
                         <span class="ak-it">📳 Vibrazione: ON</span>
                     </button>
+                    <button type="button" id="ak-toggle-tap-card" class="ak-tool-btn active" aria-pressed="true">
+                        <span class="ak-en">👆 Tap Dhikr to Count: ON</span>
+                        <span class="ak-it">👆 Tocca Dhikr per Contare: ON</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="ak-fs-bar" class="ak-fs-bar" aria-label="Full screen controls">
+                <span id="ak-fs-progress" class="ak-fs-progress">✨ 0 / 0</span>
+                <div class="ak-fs-bar-group">
+                    <button type="button" id="ak-fs-menu-btn" class="ak-fs-btn" aria-expanded="false" aria-controls="ak-fs-menu">
+                        ☰ <span class="ak-en">Menu</span><span class="ak-it">Menu</span>
+                    </button>
+                    <button type="button" id="ak-fs-exit" class="ak-fs-btn ak-fs-btn-exit" aria-label="Exit full screen">
+                        ✕ <span class="ak-en">Exit</span><span class="ak-it">Esci</span>
+                    </button>
+                </div>
+                <div id="ak-fs-menu" class="ak-fs-menu hidden" role="menu">
+                    <div class="ak-fs-menu-section">
+                        <span class="ak-fs-menu-label"><span class="ak-en">Font &amp; Reading View</span><span class="ak-it">Font e Vista</span></span>
+                        <div class="ak-fs-menu-row">
+                            <button type="button" id="ak-fs-font-dec" class="ak-fs-btn" aria-label="Decrease font">A-</button>
+                            <button type="button" id="ak-fs-font-inc" class="ak-fs-btn" aria-label="Increase font">A+</button>
+                            <button type="button" id="ak-fs-view" class="ak-fs-btn" aria-label="Switch view">↕ Vertical</button>
+                        </div>
+                    </div>
+                    <div class="ak-fs-menu-section">
+                        <span class="ak-fs-menu-label"><span class="ak-en">Display &amp; Controls</span><span class="ak-it">Opzioni</span></span>
+                        <div class="ak-fs-menu-row">
+                            <button type="button" id="ak-fs-translit" class="ak-fs-btn">Transliteration</button>
+                            <button type="button" id="ak-fs-translation" class="ak-fs-btn">Translation</button>
+                            <button type="button" id="ak-fs-ref" class="ak-fs-btn">Reference</button>
+                            <button type="button" id="ak-fs-vibrate" class="ak-fs-btn active">📳 Vibration</button>
+                            <button type="button" id="ak-fs-tap-card" class="ak-fs-btn active">👆 Tap Card</button>
+                        </div>
+                    </div>
+                    <div class="ak-fs-menu-section">
+                        <div class="ak-fs-menu-row">
+                            <button type="button" id="ak-fs-reset" class="ak-fs-btn">↺ <span class="ak-en">Reset Counters</span><span class="ak-it">Azzera Contatori</span></button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -1366,16 +1513,13 @@
                 <p role="status" aria-live="polite" style="text-align: center; padding: 2rem; color: #64748b;">Loading all 132 chapters of Hisn al-Muslim...</p>
             </div>
             <div id="ak-pager-bar" class="ak-pager-bar hidden">
-                <button type="button" id="ak-pager-prev" class="ak-tool-btn">← <span class="ak-en">Prev</span><span class="ak-it">Prec</span></button>
+                <button type="button" id="ak-pager-next" class="ak-tool-btn">← <span class="ak-en">Next</span><span class="ak-it">Succ</span></button>
                 <span id="ak-pager-info" class="ak-pager-info">1 / 1</span>
-                <button type="button" id="ak-pager-next" class="ak-tool-btn"><span class="ak-en">Next</span><span class="ak-it">Succ</span> →</button>
+                <button type="button" id="ak-pager-prev" class="ak-tool-btn"><span class="ak-en">Prev</span><span class="ak-it">Prec</span> →</button>
             </div>
         </div>
     </div>
 </section>
-<button type="button" id="ak-fs-exit" class="ak-fs-exit" aria-label="Exit full screen">
-    ✕ <span class="ak-en">Exit Full Screen</span><span class="ak-it">Esci da Schermo Intero</span>
-</button>
 {% endblock %}
 
 {% block extra_scripts %}
@@ -1569,13 +1713,17 @@
             pager.classList.toggle('hidden', !showPager);
             if (showPager) updatePagerInfo();
         }
+        const fsViewBtn = document.getElementById('ak-fs-view');
         if (btn) {
             if (viewMode === 'horizontal') {
                 btn.innerHTML = '<span class="ak-en">↔ View: Horizontal</span><span class="ak-it">↔ Vista: Orizzontale</span>';
+                if (fsViewBtn) fsViewBtn.textContent = '↔ Horizontal (RTL)';
             } else if (viewMode === 'focus') {
                 btn.innerHTML = '<span class="ak-en">↕ View: Vertical Focus</span><span class="ak-it">↕ Vista: Focus Verticale</span>';
+                if (fsViewBtn) fsViewBtn.textContent = '📱 Vertical Focus';
             } else {
                 btn.innerHTML = '<span class="ak-en">↕ View: Vertical</span><span class="ak-it">↕ Vista: Verticale</span>';
+                if (fsViewBtn) fsViewBtn.textContent = '↕ Vertical';
             }
         }
     }
@@ -1585,7 +1733,7 @@
         const info = document.getElementById('ak-pager-info');
         if (!container || !info || !currentVisibleItems.length) return;
         const w = container.clientWidth || 1;
-        const idx = Math.min(currentVisibleItems.length - 1, Math.max(0, Math.round(container.scrollLeft / w)));
+        const idx = Math.min(currentVisibleItems.length - 1, Math.max(0, Math.round(Math.abs(container.scrollLeft) / w)));
         info.textContent = `${idx + 1} / ${currentVisibleItems.length}`;
     }
 
@@ -1621,17 +1769,88 @@
     function saveCustomFavs() { try { localStorage.setItem(CUSTOM_FAVS_KEY, JSON.stringify(customFavs)); } catch (e) { } }
     function saveTasbeeh() { try { localStorage.setItem(TASBEEH_KEY, JSON.stringify(tasbeeh)); } catch (e) { } }
 
+    const VALID_TABS = ['morning-evening', 'exams', 'daily', 'ramadan', 'favorites', 'tasbeeh', 'names', 'all'];
+    const LAST_TAB_KEY = 'asm_adhkar_last_tab_v1';
     const params = new URLSearchParams(window.location.search);
     const paramTab = params.get('tab');
-    let activeCat = ['morning-evening', 'exams', 'daily', 'ramadan', 'favorites', 'tasbeeh', 'names', 'all'].includes(paramTab)
+    const savedLastTab = localStorage.getItem(LAST_TAB_KEY);
+    let activeCat = VALID_TABS.includes(paramTab)
         ? paramTab
-        : (paramTab === 'morning' || paramTab === 'evening' ? 'morning-evening' : 'morning-evening');
+        : (paramTab === 'morning' || paramTab === 'evening'
+            ? 'morning-evening'
+            : (VALID_TABS.includes(savedLastTab) ? savedLastTab : 'morning-evening'));
     let selectedChapterId = null;
     let searchQuery = '';
+    const navHistory = [];
+
+    function pushNavState(nextCat, nextCh) {
+        const prev = { cat: activeCat, ch: selectedChapterId };
+        if (prev.cat === nextCat && prev.ch === nextCh) return;
+        navHistory.push(prev);
+        if (navHistory.length > 30) navHistory.shift();
+        activeCat = nextCat;
+        selectedChapterId = nextCh;
+        try { localStorage.setItem(LAST_TAB_KEY, activeCat); } catch (e) { }
+        try {
+            const url = new URL(window.location.href);
+            url.searchParams.set('tab', activeCat);
+            if (selectedChapterId) url.searchParams.set('ch', String(selectedChapterId));
+            else url.searchParams.delete('ch');
+            history.pushState({ akCat: activeCat, akCh: selectedChapterId }, '', url.toString());
+        } catch (e) { }
+    }
+
+    function stepBackNav() {
+        if (isFullScreen) {
+            setFullScreen(false);
+            return true;
+        }
+        if (searchQuery) {
+            searchQuery = '';
+            const inp = document.getElementById('ak-search-input');
+            if (inp) inp.value = '';
+            render();
+            return true;
+        }
+        if (navHistory.length > 0) {
+            const prev = navHistory.pop();
+            activeCat = prev.cat;
+            selectedChapterId = prev.ch;
+            try { localStorage.setItem(LAST_TAB_KEY, activeCat); } catch (e) { }
+            const sel = document.getElementById('ak-chapter-select');
+            if (sel) sel.value = selectedChapterId ? String(selectedChapterId) : '';
+            render();
+            return true;
+        }
+        return false;
+    }
+
+    window.ASMHandleBack = stepBackNav;
+
+    try {
+        history.replaceState({ akCat: activeCat, akCh: selectedChapterId }, '', window.location.href);
+    } catch (e) { }
+
+    window.addEventListener('popstate', (ev) => {
+        if (isFullScreen) {
+            setFullScreen(false);
+            return;
+        }
+        if (ev.state && ev.state.akCat) {
+            if (navHistory.length > 0) navHistory.pop();
+            activeCat = VALID_TABS.includes(ev.state.akCat) ? ev.state.akCat : 'morning-evening';
+            selectedChapterId = ev.state.akCh || null;
+            try { localStorage.setItem(LAST_TAB_KEY, activeCat); } catch (e) { }
+            const sel = document.getElementById('ak-chapter-select');
+            if (sel) sel.value = selectedChapterId ? String(selectedChapterId) : '';
+            render();
+        }
+    });
     let showTranslit = localStorage.getItem('asm_adhkar_show_translit_v2') === '1';
     let showTranslation = localStorage.getItem('asm_adhkar_show_translation_v2') === '1';
     let showRef = localStorage.getItem('asm_adhkar_show_ref_v2') === '1';
-    let vibrateOn = localStorage.getItem('asm_adhkar_vibrate') !== '0';
+    let vibrateOn = localStorage.getItem('asm_adhkar_vibrate_v2') !== '0';
+    let tapCardToCount = localStorage.getItem('asm_adhkar_tap_card_v1') !== '0';
     let fontScale = Math.min(1.8, Math.max(0.5, parseFloat(localStorage.getItem('asm_adhkar_font_scale')) || 1.0));
 
     function triggerVibration(kind) {
@@ -1696,6 +1915,26 @@
                 ? '<span class="ak-en">📳 Vibration: ON</span><span class="ak-it">📳 Vibrazione: ON</span>'
                 : '<span class="ak-en">📳 Vibration: OFF</span><span class="ak-it">📳 Vibrazione: OFF</span>';
         }
+        const tcBtn = document.getElementById('ak-toggle-tap-card');
+        if (tcBtn) {
+            tcBtn.classList.toggle('active', tapCardToCount);
+            tcBtn.setAttribute('aria-pressed', tapCardToCount ? 'true' : 'false');
+            tcBtn.innerHTML = tapCardToCount
+                ? '<span class="ak-en">👆 Tap Dhikr to Count: ON</span><span class="ak-it">👆 Tocca Dhikr per Contare: ON</span>'
+                : '<span class="ak-en">👆 Tap Dhikr to Count: OFF</span><span class="ak-it">👆 Tocca Dhikr per Contare: OFF</span>';
+        }
+        const fsTcBtn = document.getElementById('ak-fs-tap-card');
+        if (fsTcBtn) fsTcBtn.classList.toggle('active', tapCardToCount);
+        const fsTlBtn = document.getElementById('ak-fs-translit');
+        if (fsTlBtn) fsTlBtn.classList.toggle('active', showTranslit);
+        const fsTrBtn = document.getElementById('ak-fs-translation');
+        if (fsTrBtn) fsTrBtn.classList.toggle('active', showTranslation);
+        const fsRfBtn = document.getElementById('ak-fs-ref');
+        if (fsRfBtn) fsRfBtn.classList.toggle('active', showRef);
+        const fsVbBtn = document.getElementById('ak-fs-vibrate');
+        if (fsVbBtn) fsVbBtn.classList.toggle('active', vibrateOn);
+        const cardsCont = document.getElementById('ak-cards-container');
+        if (cardsCont) cardsCont.classList.toggle('ak-tap-card-mode', tapCardToCount);
     }
 
     function saveCounts() {
@@ -1742,11 +1981,16 @@
         });
 
         const pill = document.getElementById('ak-progress-pill');
+        const progressLabel = isIt
+            ? `✨ ${completedCount} / ${items.length} completati`
+            : `✨ ${completedCount} / ${items.length} completed`;
         if (pill) {
             pill.textContent = isIt
                 ? `✨ ${completedCount} / ${items.length} completati in questa vista`
                 : `✨ ${completedCount} / ${items.length} completed in this view`;
         }
+        const fsProg = document.getElementById('ak-fs-progress');
+        if (fsProg) fsProg.textContent = progressLabel;
 
         const container = document.getElementById('ak-cards-container');
         if (!items.length) {
@@ -2195,11 +2439,11 @@
 
     document.querySelectorAll('.ak-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            activeCat = btn.getAttribute('data-cat') || 'morning-evening';
-            selectedChapterId = null;
+            const nextCat = btn.getAttribute('data-cat') || 'morning-evening';
             searchQuery = '';
             document.getElementById('ak-search-input').value = '';
             document.getElementById('ak-chapter-select').value = '';
+            pushNavState(nextCat, null);
             render();
             scrollToFirstContent();
         });
@@ -2211,8 +2455,8 @@
     });
 
     document.getElementById('ak-chapter-select').addEventListener('change', (e) => {
-        const val = parseInt(e.target.value, 10);
-        selectedChapterId = val || null;
+        const val = parseInt(e.target.value, 10) || null;
+        pushNavState('all', val);
         render();
     });
 
@@ -2225,7 +2469,8 @@
         }
         const tile = e.target.closest('.ak-ch-tile');
         if (!tile) return;
-        selectedChapterId = parseInt(tile.getAttribute('data-open-ch'), 10) || null;
+        const nextCh = parseInt(tile.getAttribute('data-open-ch'), 10) || null;
+        pushNavState('all', nextCh);
         render();
         scrollToFirstContent();
     });
@@ -2413,6 +2658,15 @@
                 copyBtn.textContent = isIt ? '✓ Copiato!' : '✓ Copied!';
                 setTimeout(() => { copyBtn.textContent = orig; }, 1600);
             } catch (err) { }
+            return;
+        }
+        // Optional: tap anywhere on the dhikr card to count
+        if (tapCardToCount && !e.target.closest('a, button, input, textarea')) {
+            const sel = window.getSelection ? window.getSelection().toString() : '';
+            if (sel) return;
+            const cardEl = e.target.closest('.ak-card');
+            const cardCountBtn = cardEl && cardEl.querySelector('.ak-count-btn');
+            if (cardCountBtn) cardCountBtn.click();
         }
     });
 
@@ -2483,9 +2737,44 @@
 
     document.getElementById('ak-toggle-vibrate').addEventListener('click', () => {
         vibrateOn = !vibrateOn;
-        try { localStorage.setItem('asm_adhkar_vibrate', vibrateOn ? '1' : '0'); } catch (e) { }
+        try { localStorage.setItem('asm_adhkar_vibrate_v2', vibrateOn ? '1' : '0'); } catch (e) { }
         syncToggleButtons();
         if (vibrateOn) triggerVibration('complete');
+    });
+
+    const toggleTapCard = () => {
+        tapCardToCount = !tapCardToCount;
+        try { localStorage.setItem('asm_adhkar_tap_card_v1', tapCardToCount ? '1' : '0'); } catch (e) { }
+        syncToggleButtons();
+    };
+    document.getElementById('ak-toggle-tap-card').addEventListener('click', toggleTapCard);
+    document.getElementById('ak-fs-tap-card').addEventListener('click', toggleTapCard);
+    document.getElementById('ak-fs-font-inc').addEventListener('click', () => document.getElementById('ak-font-inc').click());
+    document.getElementById('ak-fs-font-dec').addEventListener('click', () => document.getElementById('ak-font-dec').click());
+    document.getElementById('ak-fs-view').addEventListener('click', () => document.getElementById('ak-toggle-view').click());
+    document.getElementById('ak-fs-translit').addEventListener('click', () => document.getElementById('ak-toggle-translit').click());
+    document.getElementById('ak-fs-translation').addEventListener('click', () => document.getElementById('ak-toggle-translation').click());
+    document.getElementById('ak-fs-ref').addEventListener('click', () => document.getElementById('ak-toggle-ref').click());
+    document.getElementById('ak-fs-vibrate').addEventListener('click', () => document.getElementById('ak-toggle-vibrate').click());
+    document.getElementById('ak-fs-reset').addEventListener('click', () => {
+        document.getElementById('ak-fs-menu')?.classList.add('hidden');
+        document.getElementById('ak-reset-cat').click();
+    });
+
+    const fsMenuBtn = document.getElementById('ak-fs-menu-btn');
+    const fsMenu = document.getElementById('ak-fs-menu');
+    fsMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = fsMenu.classList.toggle('hidden') === false;
+        fsMenuBtn.classList.toggle('active', isOpen);
+        fsMenuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+    document.addEventListener('click', (e) => {
+        if (fsMenu && !fsMenu.classList.contains('hidden') && !e.target.closest('#ak-fs-bar')) {
+            fsMenu.classList.add('hidden');
+            fsMenuBtn.classList.remove('active');
+            fsMenuBtn.setAttribute('aria-expanded', 'false');
+        }
     });
 
     function setFullScreen(enable) {
@@ -2529,12 +2818,12 @@
 
     document.getElementById('ak-pager-prev').addEventListener('click', () => {
         const c = document.getElementById('ak-cards-container');
-        if (c) c.scrollBy({ left: -(c.clientWidth || 320), behavior: 'smooth' });
+        if (c) c.scrollBy({ left: (c.clientWidth || 320), behavior: 'smooth' });
     });
 
     document.getElementById('ak-pager-next').addEventListener('click', () => {
         const c = document.getElementById('ak-cards-container');
-        if (c) c.scrollBy({ left: (c.clientWidth || 320), behavior: 'smooth' });
+        if (c) c.scrollBy({ left: -(c.clientWidth || 320), behavior: 'smooth' });
     });
 
     document.getElementById('ak-toggle-fullscreen').addEventListener('click', () => {
