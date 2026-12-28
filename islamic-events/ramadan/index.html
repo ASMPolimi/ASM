@@ -914,9 +914,119 @@
         color: #ffffff;
     }
 
+    /* Daily Ramadan Good Deeds Checklist */
+    .rm-checklist-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.65rem;
+    }
+
+    .rm-check-item {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.75rem 0.9rem;
+        min-height: 48px;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 12px;
+        background: #f8fafc;
+        color: #1f2937;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        user-select: none;
+        text-align: left;
+        width: 100%;
+        font-family: inherit;
+        font-size: 0.9rem;
+        font-weight: 500;
+        line-height: 1.35;
+    }
+
+    .rm-check-item:hover {
+        border-color: #124a61;
+    }
+
+    .rm-check-box {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        border: 2px solid #94a3b8;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 0.8rem;
+        font-weight: 800;
+        color: transparent;
+        transition: all 0.16s ease;
+    }
+
+    .rm-check-item.is-done {
+        background: rgba(4, 120, 87, 0.08);
+        border-color: #047857;
+        color: #065f46;
+    }
+
+    .rm-check-item.is-done .rm-check-box {
+        background: #047857;
+        border-color: #047857;
+        color: #ffffff;
+    }
+
+    .rm-check-item.is-done .rm-check-text {
+        text-decoration: line-through;
+        opacity: 0.82;
+    }
+
+    .rm-check-cat {
+        grid-column: 1 / -1;
+        font-size: 0.78rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #124a61;
+        margin-top: 0.65rem;
+        padding-bottom: 0.2rem;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .rm-check-cat:first-child {
+        margin-top: 0;
+    }
+
+    body.dark-mode .rm-check-item {
+        background: #0f172a;
+        border-color: #334155;
+        color: #e2e8f0;
+    }
+
+    body.dark-mode .rm-check-item:hover {
+        border-color: #38bdf8;
+    }
+
+    body.dark-mode .rm-check-item.is-done {
+        background: rgba(5, 150, 105, 0.2);
+        border-color: #10b981;
+        color: #a7f3d0;
+    }
+
+    body.dark-mode .rm-check-item.is-done .rm-check-box {
+        background: #059669;
+        border-color: #10b981;
+        color: #ffffff;
+    }
+
+    body.dark-mode .rm-check-cat {
+        color: #7dd3fc;
+        border-bottom-color: #334155;
+    }
+
     @media (max-width: 640px) {
         .rm-juz-grid {
             grid-template-columns: repeat(5, 1fr);
+        }
+        .rm-checklist-grid {
+            grid-template-columns: 1fr;
         }
     }
 
@@ -1310,6 +1420,42 @@
                     </button>
                 </div>
             </article>
+
+            <!-- Things You Can Do in Ramadan (Daily Checklist) -->
+            <article class="ie-card" id="ramadan-checklist">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                    <h2 class="ie-section-title" style="margin-bottom: 0;">
+                        <span>✅</span>
+                        <span class="ie-lang-en">Things You Can Do in Ramadan</span>
+                        <span class="ie-lang-it">Cosa Puoi Fare nel Ramadan</span>
+                    </h2>
+                    <span id="rm-checklist-status" style="font-weight: 700; color: var(--color-primary); font-size: 0.95rem;">0 / 12 (0%)</span>
+                </div>
+                <p class="ie-text ie-lang-en" style="margin-top: 0.5rem;">
+                    Practical daily acts of worship, kindness, and community service — check them off each day (resets automatically tomorrow).
+                </p>
+                <p class="ie-text ie-lang-it" style="margin-top: 0.5rem;">
+                    Piccoli gesti quotidiani di culto, gentilezza e solidarietà: spuntali ogni giorno (si azzera automaticamente domani).
+                </p>
+                <div class="rm-khatam-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" id="rm-checklist-progressbar">
+                    <div class="rm-khatam-progress-fill" id="rm-checklist-fill"></div>
+                </div>
+                <div class="rm-checklist-grid" id="rm-checklist-grid"></div>
+                <div class="rm-actions-bar" style="margin-top: 1.15rem; margin-bottom: 0;">
+                    <a href="/adhkar?tab=ramadan" class="btn btn-primary" style="text-decoration: none;">
+                        <span class="ie-lang-en">🤲 Open Ramadan Duas</span>
+                        <span class="ie-lang-it">🤲 Apri Dua del Ramadan</span>
+                    </a>
+                    <a href="/events" class="btn btn-outline-primary" style="text-decoration: none;">
+                        <span class="ie-lang-en">🍽️ Community Iftars</span>
+                        <span class="ie-lang-it">🍽️ Iftar Comunitari</span>
+                    </a>
+                    <button type="button" class="btn btn-outline-primary" id="rm-checklist-reset-btn">
+                        <span class="ie-lang-en">↺ Reset Today</span>
+                        <span class="ie-lang-it">↺ Azzera Oggi</span>
+                    </button>
+                </div>
+            </article>
             
 
             <!-- Explore Other Major Islamic Events -->
@@ -1565,18 +1711,114 @@
         }
     }
 
+    // Daily Ramadan Good Deeds Checklist (auto-resets daily)
+    const CHECKLIST_KEY = 'asm_ramadan_checklist_' + new Date().toISOString().slice(0, 10);
+    const CHECKLIST_GROUPS = [
+        {
+            catEn: '🕌 Worship & Spirituality',
+            catIt: '🕌 Culto e Spiritualità',
+            items: [
+                { id: 'salah', en: 'Pray all 5 daily prayers on time', it: 'Eseguire le 5 preghiere quotidiane in orario' },
+                { id: 'quran', en: 'Read Quran today (even 1–2 pages or a Juz)', it: 'Leggere il Corano oggi (anche 1–2 pagine o 1 Juz)' },
+                { id: 'adhkar', en: 'Recite Morning & Evening Adhkar', it: 'Recitare gli Adhkar del mattino e della sera' },
+                { id: 'taraweeh', en: 'Pray Taraweeh or extra night prayer (Qiyam)', it: 'Pregare Taraweeh o la preghiera notturna (Qiyam)' },
+                { id: 'dua_iftar', en: 'Make sincere Dua in the last minutes before Iftar', it: 'Fare un Dua sincero poco prima dell’Iftar' },
+                { id: 'istighfar', en: 'Spend 5 minutes in Dhikr & Istighfar', it: 'Dedicare 5 minuti a Dhikr e Istighfar' }
+            ]
+        },
+        {
+            catEn: '💛 Character, Kindness & Charity',
+            catIt: '💛 Carattere, Gentilezza e Carità',
+            items: [
+                { id: 'guard_tongue', en: 'Guard your tongue — avoid gossip & anger', it: 'Custodire le parole: evita pettegolezzi e rabbia' },
+                { id: 'sadaqah', en: 'Give Sadaqah (even a small amount)', it: 'Fare Sadaqah (anche un piccolo contributo)' },
+                { id: 'feed', en: 'Share dates, water, or a meal to break a fast', it: 'Condividere datteri, acqua o un pasto per l’Iftar' },
+                { id: 'family', en: 'Call or message your family & check on a friend', it: 'Chiamare la famiglia o scrivere a un amico' }
+            ]
+        },
+        {
+            catEn: '✨ Campus & Last 10 Nights',
+            catIt: '✨ Campus e Ultime 10 Notti',
+            items: [
+                { id: 'community', en: 'Join a community Iftar, halaqa, or help clean up', it: 'Partecipare a un Iftar comunitario, halaqa o aiutare' },
+                { id: 'qadr_zakat', en: 'Read Laylat al-Qadr dua & prepare Zakat al-Fitr', it: 'Recitare il dua di Laylat al-Qadr e preparare Zakat al-Fitr' }
+            ]
+        }
+    ];
+    const TOTAL_CHECKS = CHECKLIST_GROUPS.reduce((sum, g) => sum + g.items.length, 0);
+
+    function loadChecklist() {
+        try {
+            const arr = JSON.parse(localStorage.getItem(CHECKLIST_KEY) || '[]');
+            return new Set(Array.isArray(arr) ? arr : []);
+        } catch (e) {
+            return new Set();
+        }
+    }
+
+    function saveChecklist(set) {
+        try { localStorage.setItem(CHECKLIST_KEY, JSON.stringify(Array.from(set))); } catch (e) { }
+    }
+
+    function renderChecklist() {
+        const grid = document.getElementById('rm-checklist-grid');
+        const status = document.getElementById('rm-checklist-status');
+        const fill = document.getElementById('rm-checklist-fill');
+        const bar = document.getElementById('rm-checklist-progressbar');
+        if (!grid) return;
+
+        const done = loadChecklist();
+        const count = done.size;
+        const pct = Math.round((count / TOTAL_CHECKS) * 100);
+        const it = isItalian();
+        if (status) status.textContent = `${count} / ${TOTAL_CHECKS} (${pct}%)`;
+        if (fill) fill.style.width = `${pct}%`;
+        if (bar) bar.setAttribute('aria-valuenow', String(count));
+
+        grid.innerHTML = '';
+        CHECKLIST_GROUPS.forEach(group => {
+            const header = document.createElement('div');
+            header.className = 'rm-check-cat';
+            header.textContent = it ? group.catIt : group.catEn;
+            grid.appendChild(header);
+
+            group.items.forEach(item => {
+                const completed = done.has(item.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'rm-check-item' + (completed ? ' is-done' : '');
+                btn.setAttribute('aria-pressed', completed ? 'true' : 'false');
+                btn.innerHTML = `<span class="rm-check-box" aria-hidden="true">${completed ? '✓' : ''}</span><span class="rm-check-text">${it ? item.it : item.en}</span>`;
+                btn.addEventListener('click', () => {
+                    const next = loadChecklist();
+                    if (next.has(item.id)) next.delete(item.id);
+                    else next.add(item.id);
+                    saveChecklist(next);
+                    renderChecklist();
+                });
+                grid.appendChild(btn);
+            });
+        });
+    }
+
     document.getElementById('rm-export-ics-btn')?.addEventListener('click', exportIcs);
     document.getElementById('rm-print-btn')?.addEventListener('click', () => window.print());
     document.getElementById('rm-khatam-reset-btn')?.addEventListener('click', () => {
         saveKhatam(new Set());
         renderKhatam();
     });
+    document.getElementById('rm-checklist-reset-btn')?.addEventListener('click', () => {
+        saveChecklist(new Set());
+        renderChecklist();
+    });
     window.addEventListener('asmLanguageChanged', () => {
         if (calendarRows.length) renderCalendar(calendarRows);
+        renderChecklist();
     });
 
     loadRamadanCalendar();
     renderKhatam();
+    renderChecklist();
 })();
 </script>
 
