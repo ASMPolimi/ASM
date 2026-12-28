@@ -9,6 +9,18 @@
     --color-text-light: #4b5563;
     --color-bg: #ffffff;
     --color-bg-light: #f3f4f6;
+    --color-surface: #ffffff;
+    --color-surface-subtle: #f8fafc;
+    --color-border: #e2e8f0;
+
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
+    --radius-pill: 9999px;
+
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.12);
 
     --font-heading: 'Outfit', sans-serif;
     --font-body: 'Inter', sans-serif;
@@ -153,14 +165,59 @@ a {
 }
 
 .btn-secondary {
+    background-color: #f1f5f9;
+    color: #124a61;
+    border: 1.5px solid #cbd5e1;
+}
+
+.btn-secondary:hover {
+    background-color: #e2e8f0;
+    color: #0d3647;
+    border-color: #94a3b8;
+}
+
+.hero .btn-secondary {
     background-color: transparent;
     color: white;
     border: 2px solid white;
 }
 
-.btn-secondary:hover {
+.hero .btn-secondary:hover {
     background-color: white;
     color: var(--color-primary);
+}
+
+.btn-outline-primary {
+    background-color: transparent;
+    color: var(--color-primary);
+    border: 2px solid var(--color-primary);
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--color-primary);
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+body.dark-mode .btn-secondary {
+    background-color: #334155;
+    color: #f1f5f9;
+    border-color: #475569;
+}
+
+body.dark-mode .btn-secondary:hover {
+    background-color: #475569;
+    color: #ffffff;
+}
+
+body.dark-mode .btn-outline-primary {
+    color: #7dd3fc;
+    border-color: #7dd3fc;
+}
+
+body.dark-mode .btn-outline-primary:hover {
+    background-color: #7dd3fc;
+    color: #0f172a;
 }
 
 /* Sections */
@@ -269,10 +326,9 @@ body.dark-mode .announcement-link:hover {
     margin-bottom: 3rem;
 }
 
-.section-header h2 {
 .section-header h1,
 .section-header h2 {
-    font-size: 2.5rem;
+    font-size: clamp(1.85rem, 4.5vw, 2.5rem);
     margin-bottom: 0.5rem;
 }
 
@@ -3744,7 +3800,8 @@ body.dark-mode .email-send-link:hover {
 }
 
 .form-group input,
-.form-group select {
+.form-group select,
+.form-group textarea {
     width: 100%;
     padding: 0.75rem;
     border: 1px solid #d1d5db;
@@ -3754,7 +3811,8 @@ body.dark-mode .email-send-link:hover {
 }
 
 .form-group input:focus,
-.form-group select:focus {
+.form-group select:focus,
+.form-group textarea:focus {
     outline: none;
     border-color: var(--color-primary);
     box-shadow: 0 0 0 3px rgba(18, 74, 97, 0.1);
@@ -4153,6 +4211,9 @@ body.dark-mode {
     --color-text-light: #9ca3af;
     --color-bg: #111827;
     --color-bg-light: #1f2937;
+    --color-surface: #1e293b;
+    --color-surface-subtle: #0f172a;
+    --color-border: #334155;
     --color-primary: #7dd3fc;
     --color-primary-light: #38bdf8;
 }
@@ -4239,7 +4300,8 @@ body.dark-mode .contact-plain-value {
 }
 
 body.dark-mode .form-group input,
-body.dark-mode .form-group select {
+body.dark-mode .form-group select,
+body.dark-mode .form-group textarea {
     background-color: #374151;
     color: #e5e7eb;
     border-color: #4b5563;
@@ -9121,6 +9183,206 @@ body.dark-mode #scanner-error {
 
 body.dark-mode #ticket-save-status {
     color: #6ee7b7 !important;
+}
+
+/* Comprehensive Dark Mode Polish Across All Public Pages */
+body.dark-mode .qibla-calib-hint {
+    color: #94a3b8 !important;
+}
+
+/* Halal Scanner Dark Mode */
+body.dark-mode .scanner-card,
+body.dark-mode .result-card,
+body.dark-mode .maintenance-banner-card,
+body.dark-mode .featured-product-card,
+body.dark-mode .faq-item {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+body.dark-mode .tab-buttons,
+body.dark-mode .mode-buttons,
+body.dark-mode #flag-form-container,
+body.dark-mode .faq-category-header,
+body.dark-mode .result-image {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+body.dark-mode .mode-btn.active,
+body.dark-mode .featured-scroll-btn {
+    background: #334155 !important;
+    color: #f8fafc !important;
+    border-color: #475569 !important;
+}
+
+body.dark-mode .btn-flag-toggle,
+body.dark-mode #btn-retake-photo {
+    background: #334155 !important;
+    color: #e2e8f0 !important;
+    border-color: #475569 !important;
+}
+
+body.dark-mode .faq-question:hover {
+    background: #273449 !important;
+}
+
+body.dark-mode .faq-answer {
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode #visual-quota-indicator {
+    background: rgba(6, 78, 59, 0.45) !important;
+    color: #6ee7b7 !important;
+    border-color: #059669 !important;
+}
+
+/* Event Feedback Dark Mode */
+body.dark-mode .fb-section {
+    background: #0f172a !important;
+}
+
+body.dark-mode .fb-star-btn {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #475569 !important;
+}
+
+body.dark-mode .fb-star-btn.active {
+    background: rgba(251, 191, 36, 0.15) !important;
+    border-color: #fbbf24 !important;
+    color: #fbbf24 !important;
+}
+
+body.dark-mode .fb-error-banner {
+    background: rgba(185, 28, 28, 0.22) !important;
+    border-color: rgba(248, 113, 113, 0.45) !important;
+    color: #fecaca !important;
+}
+
+body.dark-mode #fb-not-found h2,
+body.dark-mode #fb-already-box h2,
+body.dark-mode #fb-success-box h2 {
+    color: #7dd3fc !important;
+}
+
+body.dark-mode #fb-not-found p,
+body.dark-mode #fb-already-box p,
+body.dark-mode #fb-success-box p {
+    color: #cbd5e1 !important;
+}
+
+/* Registration & Event-Registration Dark Mode */
+body.dark-mode #intro-fee-badge {
+    color: #0f172a !important;
+}
+
+body.dark-mode .intro-sub-card,
+body.dark-mode .keychain-card-wrap,
+body.dark-mode #keychain-choice-group,
+body.dark-mode #payment-info-box,
+body.dark-mode #success-keychain-notice,
+body.dark-mode #success-ticket,
+body.dark-mode #success-ticket-note {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+body.dark-mode .intro-sub-card p,
+body.dark-mode #keychain-choice-group label,
+body.dark-mode #keychain-choice-group span {
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode .choice-card-label {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+body.dark-mode .choice-card-label.selected {
+    background: rgba(56, 189, 248, 0.14) !important;
+    border-color: #38bdf8 !important;
+    color: #7dd3fc !important;
+}
+
+body.dark-mode .free-banner,
+body.dark-mode #free-membership-banner {
+    background: rgba(6, 78, 59, 0.35) !important;
+    border-color: #10b981 !important;
+    color: #a7f3d0 !important;
+}
+
+body.dark-mode .paid-banner,
+body.dark-mode #preview-waitlist-notice {
+    background: rgba(180, 83, 9, 0.25) !important;
+    border-color: #f59e0b !important;
+    color: #fde68a !important;
+}
+
+/* Ticket Page Dark Mode */
+body.dark-mode .ticket-message {
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode #ticket-feedback-btn {
+    background: rgba(251, 191, 36, 0.16) !important;
+    border-color: #f59e0b !important;
+    color: #fde68a !important;
+}
+
+body.dark-mode #ticket-feedback-done {
+    background: rgba(6, 78, 59, 0.35) !important;
+    border-color: #10b981 !important;
+    color: #a7f3d0 !important;
+}
+
+/* Legal & Support Dark Mode */
+body.dark-mode .legal-highlight-box,
+body.dark-mode .agree-banner-box {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+body.dark-mode .cookie-table th {
+    background: #0f172a !important;
+    color: #7dd3fc !important;
+    border-color: #334155 !important;
+}
+
+body.dark-mode .cookie-table td {
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode #btn-pref-decline {
+    background: #334155 !important;
+    color: #f1f5f9 !important;
+    border-color: #475569 !important;
+}
+
+body.dark-mode .success-message {
+    background: rgba(6, 78, 59, 0.35) !important;
+    border-color: #10b981 !important;
+    color: #a7f3d0 !important;
+}
+
+body.dark-mode .error-message {
+    background: rgba(185, 28, 28, 0.22) !important;
+    border-color: rgba(248, 113, 113, 0.45) !important;
+    color: #fecaca !important;
+}
+
+/* Events CTA Card Dark Mode */
+body.dark-mode #register-cta > div,
+body.dark-mode #dynamic-events-container > div[style*="background: white"] {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
 }
 
 /* Focus indicator for Study Mode goal select */

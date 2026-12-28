@@ -1287,8 +1287,28 @@ Association Politecnico di Milano">
 
     function showEventNotFound(isItalian) {
         const content = document.getElementById('event-detail-content');
+        const path = (window.location.pathname || '').toLowerCase();
+        const isEventRoute = path === '/event' || path === '/event.html' || path.startsWith('/event/');
+        if (!isEventRoute) {
+            document.title = isItalian ? '404 — Pagina non trovata | ASM Polimi' : '404 — Page Not Found | ASM Polimi';
+            content.innerHTML = `
+                <div style="text-align: center; padding: 2.5rem 1rem; max-width: 560px; margin: 0 auto;">
+                    <div style="font-size: 4rem; font-weight: 800; line-height: 1; color: var(--color-secondary); font-family: var(--font-heading); margin-bottom: 0.75rem;">404</div>
+                    <h1 style="color: var(--color-primary); font-size: 1.9rem; margin-bottom: 0.75rem;">${isItalian ? 'Pagina non trovata' : 'Page Not Found'}</h1>
+                    <p style="color: var(--color-text-light); margin-bottom: 1.75rem; line-height: 1.6;">
+                        ${isItalian ? 'La pagina che stai cercando non esiste o è stata spostata.' : 'The page you are looking for does not exist or may have been moved.'}
+                    </p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center;">
+                        <a class="btn btn-primary" href="/" style="text-decoration: none;">${isItalian ? '🏠 Torna alla Home' : '🏠 Back to Home'}</a>
+                        <a class="btn btn-outline-primary" href="/events" style="text-decoration: none;">${isItalian ? '📅 Eventi' : '📅 Events'}</a>
+                        <a class="btn btn-outline-primary" href="/jumuah" style="text-decoration: none;">${isItalian ? '🕌 Jumu\'ah' : '🕌 Jumu\'ah'}</a>
+                        <a class="btn btn-outline-primary" href="/halal" style="text-decoration: none;">${isItalian ? '🥗 Halal Scanner' : '🥗 Halal Scanner'}</a>
+                    </div>
+                </div>`;
+            return;
+        }
         document.title = isItalian ? 'Evento non trovato | ASM Polimi' : 'Event not found | ASM Polimi';
-        content.innerHTML = `<div style="text-align: center; padding: 1rem;"><h1 style="color: var(--color-primary);">${isItalian ? 'Evento non trovato' : 'Event not found'}</h1><p style="color: #64748b;">${isItalian ? 'Questo evento potrebbe essere stato rimosso o il link non è valido.' : 'This event may have been removed or the link is invalid.'}</p><a class="btn btn-primary" href="/events">${isItalian ? 'Visualizza tutti gli eventi' : 'Browse all events'}</a></div>`;
+        content.innerHTML = `<div style="text-align: center; padding: 1.5rem 1rem;"><h1 style="color: var(--color-primary); margin-bottom: 0.65rem;">${isItalian ? 'Evento non trovato' : 'Event not found'}</h1><p style="color: var(--color-text-light); margin-bottom: 1.5rem;">${isItalian ? 'Questo evento potrebbe essere stato rimosso o il link non è valido.' : 'This event may have been removed or the link is invalid.'}</p><a class="btn btn-primary" href="/events" style="text-decoration: none;">${isItalian ? 'Visualizza tutti gli eventi' : 'Browse all events'}</a></div>`;
     }
 
     window.shareEventPage = async function (btn) {
