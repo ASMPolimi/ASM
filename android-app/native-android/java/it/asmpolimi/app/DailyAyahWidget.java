@@ -7,6 +7,9 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Bundle;
+import android.util.TypedValue;
+import android.view.View;
 import android.widget.RemoteViews;
 
 import java.util.Calendar;
@@ -23,6 +26,11 @@ public class DailyAyahWidget extends AppWidgetProvider {
     private static final String ACTION_SHUFFLE = "it.asmpolimi.app.ACTION_SHUFFLE_DAILY_AYAH";
 
     private static final String[][] AYAHS = {
+            {
+                    "وَاصْبِرُوا إِنَّ اللَّهَ مَعَ الصَّابِرِينَ",
+                    "And be patient. Indeed, Allah is with the patient.",
+                    "Surah Al-Anfal · 8:46"
+            },
             {
                     "فَإِنَّ مَعَ الْعُسْرِ يُسْرًا",
                     "For indeed, with hardship comes ease.",
@@ -108,6 +116,11 @@ public class DailyAyahWidget extends AppWidgetProvider {
     }
 
     @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int appWidgetId, Bundle newOptions) {
+        renderWidget(context, manager, appWidgetId);
+    }
+
+    @Override
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
         if (intent != null && ACTION_SHUFFLE.equals(intent.getAction())) {
@@ -134,10 +147,32 @@ public class DailyAyahWidget extends AppWidgetProvider {
         int index = (dayOfYear + offset) % AYAHS.length;
         String[] ayah = AYAHS[index];
 
+        WidgetStyleStore.Style style = WidgetStyleStore.load(context, widgetId, WidgetStyleStore.BG_OCEAN, 96);
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_daily_ayah);
-        views.setTextViewText(R.id.ayah_arabic, ayah[0]);
+        WidgetStyleStore.applyBackground(context, views, style);
+
+        float scale = style.textScaleFactor();
+        int primary = style.primaryTextColor();
+        int secondary = style.secondaryTextColor();
+        int accent = style.accentColor();
+
+        views.setViewVisibility(R.id.ayah_header_row, style.cleanMode ? View.GONE : View.VISIBLE);
+        views.setTextViewText(R.id.ayah_header_title,
+                style.customTitle.isEmpty() ? "DAILY AYAH · ASM POLIMI" : style.customTitle);
+        views.setTextColor(R.id.ayah_header_title, accent);
+
+        views.setTextViewText(R.id.ayah_arabic, "﴿ " + ayah[0] + " ﴾");
+        views.setTextColor(R.id.ayah_arabic, primary);
+        views.setTextViewTextSize(R.id.ayah_arabic, TypedValue.COMPLEX_UNIT_SP, 21f * scale);
+
         views.setTextViewText(R.id.ayah_translation, ayah[1]);
+        views.setTextColor(R.id.ayah_translation, secondary);
+        views.setTextViewTextSize(R.id.ayah_translation, TypedValue.COMPLEX_UNIT_SP, 12.5f * scale);
+
+        views.setViewVisibility(R.id.ayah_reference, style.cleanMode ? View.GONE : View.VISIBLE);
         views.setTextViewText(R.id.ayah_reference, ayah[2]);
+        views.setTextColor(R.id.ayah_reference, accent);
+        views.setTextViewTextSize(R.id.ayah_reference, TypedValue.COMPLEX_UNIT_SP, 10f * scale);
 
         PendingIntent openPending = PrayerTimesStore.createOpenAppIntent(context, widgetId + 4000, "/adhkar");
         views.setOnClickPendingIntent(R.id.ayah_widget_root, openPending);

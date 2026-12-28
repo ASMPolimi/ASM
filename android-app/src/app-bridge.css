@@ -4,6 +4,33 @@
    Activated only when <html> has class "asm-native-app".
    ========================================================================== */
 
+@font-face {
+    font-family: 'Amiri Quran';
+    src: url('/assets/amiri_quran.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+html.asm-native-app #daily-ayah-arabic,
+html.asm-native-app .daily-ayah-arabic-text {
+    font-family: 'Amiri Quran', 'Amiri', serif !important;
+    font-weight: 400 !important;
+    line-height: 2.05 !important;
+}
+
+html.asm-native-app #daily-ayah-arabic::before,
+html.asm-native-app .daily-ayah-arabic-text::before {
+    content: "﴿ ";
+    opacity: 0.72;
+}
+
+html.asm-native-app #daily-ayah-arabic::after,
+html.asm-native-app .daily-ayah-arabic-text::after {
+    content: " ﴾";
+    opacity: 0.72;
+}
+
 html.asm-native-app {
     /* Safe-area insets */
     --asm-safe-top: env(safe-area-inset-top, 0px);
@@ -155,10 +182,12 @@ html.asm-native-app body.asm-page-home footer.footer {
    Notch-Safe Material 3 Top App Bar
    ========================================================================== */
 html.asm-native-app .navbar {
+    box-sizing: border-box !important;
     height: calc(var(--asm-topbar-height) + var(--asm-safe-top)) !important;
-    padding-top: var(--asm-safe-top);
-    padding-left: var(--asm-safe-left);
-    padding-right: var(--asm-safe-right);
+    padding-top: var(--asm-safe-top) !important;
+    padding-left: var(--asm-safe-left) !important;
+    padding-right: var(--asm-safe-right) !important;
+    padding-bottom: 0 !important;
     background: var(--asm-surface-glass);
     backdrop-filter: blur(22px) saturate(190%);
     -webkit-backdrop-filter: blur(22px) saturate(190%);

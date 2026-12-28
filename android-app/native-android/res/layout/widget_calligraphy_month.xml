@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/cmonth_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/widget_bg_image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_bg" />
+
+    <TextView
+        android:id="@+id/cmonth_bg_day"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:text="28"
+        android:textColor="#24FFFFFF"
+        android:textSize="92sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/cmonth_arabic"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fontFamily="@font/aref_ruqaa"
+        android:gravity="center"
+        android:includeFontPadding="true"
+        android:padding="10dp"
+        android:shadowColor="#66000000"
+        android:shadowDy="1"
+        android:shadowRadius="4"
+        android:text="دِيسَمْبِر"
+        android:textColor="#FFFFFF"
+        android:textSize="32sp" />
+</FrameLayout>

@@ -50,6 +50,32 @@
     document.documentElement.classList.add('asm-native-app');
 
     // ------------------------------------------------------------------
+    // Apply real Android status bar / notch / gesture-bar insets before first paint
+    // (Android WebView often reports env(safe-area-inset-top) as 0px in edge-to-edge)
+    // ------------------------------------------------------------------
+    function applyNativeSafeAreaInsets() {
+        try {
+            const root = document.documentElement.style;
+            if (window.ASMAndroidInsets && typeof window.ASMAndroidInsets.getInsets === 'function') {
+                const raw = window.ASMAndroidInsets.getInsets();
+                const parsed = JSON.parse(raw || '{}');
+                const top = Number(parsed.top) || 0;
+                const bottom = Number(parsed.bottom) || 0;
+                const left = Number(parsed.left) || 0;
+                const right = Number(parsed.right) || 0;
+                root.setProperty('--asm-safe-top', `${top > 0 ? top : 28}px`);
+                root.setProperty('--asm-safe-bottom', `${bottom}px`);
+                root.setProperty('--asm-safe-left', `${left}px`);
+                root.setProperty('--asm-safe-right', `${right}px`);
+                return;
+            }
+            // Fallback if running on an older build without MainActivity inset bridge
+            root.setProperty('--asm-safe-top', 'max(env(safe-area-inset-top, 0px), 28px)');
+        } catch (e) { }
+    }
+    applyNativeSafeAreaInsets();
+
+    // ------------------------------------------------------------------
     // Haptic Feedback Helper
     // ------------------------------------------------------------------
     function triggerHaptic(kind) {
@@ -311,6 +337,7 @@
             tab_more: 'More',
             more_title: 'Explore ASM Polimi',
             more_alerts: "Prayer & Jumu'ah Alerts",
+            more_widgets: 'Widgets',
             more_adhkar: 'Adhkar',
             more_imam: 'Ask an Imam',
             more_gallery: 'Gallery',
@@ -399,6 +426,7 @@
             tab_more: 'Altro',
             more_title: 'Esplora ASM Polimi',
             more_alerts: "Avvisi Preghiere e Jumu'ah",
+            more_widgets: 'Widget',
             more_adhkar: 'Adhkar',
             more_imam: "Chiedi all'Imam",
             more_gallery: 'Galleria',
@@ -723,6 +751,9 @@
         }
         if (p.startsWith('/cookies')) {
             return { isHome: false, isSubpage: true, title: t('title_cookies'), fallbackUrl: '/index.html' };
+        }
+        if (p.startsWith('/widgets')) {
+            return { isHome: false, isSubpage: true, title: t('more_widgets'), fallbackUrl: '/index.html' };
         }
         return { isHome: false, isSubpage: true, title: 'ASM Polimi', fallbackUrl: '/index.html' };
     }
@@ -1724,6 +1755,10 @@
                         <span class="asm-more-tile-icon">${SVG_BELL}</span>
                         <span>${t('more_alerts')}</span>
                     </button>
+                    <a href="/widgets.html" class="asm-more-tile asm-more-tile--accent">
+                        <span class="asm-more-tile-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></span>
+                        <span>${t('more_widgets')}</span>
+                    </a>
                     <a href="/adhkar.html" class="asm-more-tile">
                         <span class="asm-more-tile-icon">${SVG_ADHKAR}</span>
                         <span>${t('more_adhkar')}</span>
@@ -2158,7 +2193,8 @@
         'privacy',
         'terms',
         'cookies',
-        'halal-terms'
+        'halal-terms',
+        'widgets'
     ]);
 
     function resolveInternalAppUrl(rawUrl) {

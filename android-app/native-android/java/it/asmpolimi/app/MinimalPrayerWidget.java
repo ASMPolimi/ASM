@@ -6,11 +6,13 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Bundle;
+import android.util.TypedValue;
 import android.widget.RemoteViews;
 
 /**
- * Translucent 4x1 Glass Minimal Prayer Bar Widget designed to blend cleanly
- * over any home screen wallpaper while highlighting the upcoming prayer.
+ * Translucent 4x1 Glass Minimal Prayer Bar Widget with customizable background,
+ * opacity, corners, text color, accent, text size, and free resizing.
  */
 public class MinimalPrayerWidget extends AppWidgetProvider {
     private static final int[] CELL_VIEW_IDS = {
@@ -35,17 +37,17 @@ public class MinimalPrayerWidget extends AppWidgetProvider {
             R.id.min_isha_time
     };
 
-    private static final int COLOR_LABEL_DEFAULT = 0xCCCAE4EF;
-    private static final int COLOR_LABEL_ACTIVE = 0xFFFDE68A;
-    private static final int COLOR_TIME_DEFAULT = 0xFFFFFFFF;
-    private static final int COLOR_TIME_ACTIVE = 0xFFFBBF24;
-
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
         for (int widgetId : appWidgetIds) {
             renderWidget(context, manager, widgetId);
         }
         PrayerTimesStore.fetchAndRefreshAll(context, false);
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int appWidgetId, Bundle newOptions) {
+        renderWidget(context, manager, appWidgetId);
     }
 
     @Override
@@ -67,7 +69,15 @@ public class MinimalPrayerWidget extends AppWidgetProvider {
 
     private static void renderWidget(Context context, AppWidgetManager manager, int widgetId) {
         PrayerTimesStore.Snapshot snap = PrayerTimesStore.readSnapshot(context);
+        WidgetStyleStore.Style style = WidgetStyleStore.load(context, widgetId, WidgetStyleStore.BG_GLASS_DARK, 74);
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_minimal_prayer);
+
+        WidgetStyleStore.applyBackground(context, views, style);
+
+        float scale = style.textScaleFactor();
+        int primary = style.primaryTextColor();
+        int secondary = style.secondaryTextColor();
+        int accent = style.accentColor();
 
         for (int i = 0; i < PrayerTimesStore.PRAYER_KEYS.length; i++) {
             boolean isNext = snap.hasTimes && (i == snap.nextIndex);
@@ -75,10 +85,12 @@ public class MinimalPrayerWidget extends AppWidgetProvider {
             views.setInt(
                     CELL_VIEW_IDS[i],
                     "setBackgroundResource",
-                    isNext ? R.drawable.widget_active_cell_bg : 0
+                    (isNext && !style.cleanMode) ? R.drawable.widget_active_cell_bg : 0
             );
-            views.setTextColor(LABEL_VIEW_IDS[i], isNext ? COLOR_LABEL_ACTIVE : COLOR_LABEL_DEFAULT);
-            views.setTextColor(TIME_VIEW_IDS[i], isNext ? COLOR_TIME_ACTIVE : COLOR_TIME_DEFAULT);
+            views.setTextColor(LABEL_VIEW_IDS[i], isNext ? accent : secondary);
+            views.setTextColor(TIME_VIEW_IDS[i], isNext ? accent : primary);
+            views.setTextViewTextSize(LABEL_VIEW_IDS[i], TypedValue.COMPLEX_UNIT_SP, 9.5f * scale);
+            views.setTextViewTextSize(TIME_VIEW_IDS[i], TypedValue.COMPLEX_UNIT_SP, 13f * scale);
         }
 
         PendingIntent openPending = PrayerTimesStore.createOpenAppIntent(context, widgetId + 3000, "/");

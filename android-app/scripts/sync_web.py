@@ -58,6 +58,7 @@ EXTENSIONLESS_ROUTES = [
     "terms",
     "cookies",
     "halal-terms",
+    "widgets",
 ]
 
 PUBLIC_DIRS = ["css", "js", "assets", "data", "event", "islamic-events"]
@@ -199,11 +200,19 @@ def main() -> int:
         if fpath.exists():
             shutil.copy2(fpath, WWW_DIR / fname)
 
-    # 4. Copy app-only bridge files
+    # 4. Copy app-only bridge files, app-only pages & bundled Arabic calligraphy fonts
     (WWW_DIR / "js").mkdir(parents=True, exist_ok=True)
     (WWW_DIR / "css").mkdir(parents=True, exist_ok=True)
     shutil.copy2(SRC_DIR / "app-bridge.js", WWW_DIR / "js" / "app-bridge.js")
     shutil.copy2(SRC_DIR / "app-bridge.css", WWW_DIR / "css" / "app-bridge.css")
+    (WWW_DIR / "assets").mkdir(parents=True, exist_ok=True)
+    for font_name in ("amiri_quran.ttf", "aref_ruqaa.ttf"):
+        font_path = APP_DIR / "native-android" / "res" / "font" / font_name
+        if font_path.exists():
+            shutil.copy2(font_path, WWW_DIR / "assets" / font_name)
+    widgets_src = SRC_DIR / "widgets.html"
+    if widgets_src.exists():
+        shutil.copy2(widgets_src, WWW_DIR / "widgets.html")
 
     # 5. Patch www/js/main.js (never modifies repo root js/main.js)
     patch_main_js(WWW_DIR / "js" / "main.js")

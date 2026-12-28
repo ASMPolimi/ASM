@@ -130,6 +130,9 @@ def update_manifest() -> None:
         widget_specs = [
             (".PrayerTimesWidget", "ASM Polimi · Prayer Times", "@xml/prayer_times_widget_info"),
             (".NextPrayerWidget", "ASM Polimi · Next Prayer", "@xml/next_prayer_widget_info"),
+            (".PrayerRingWidget", "ASM Polimi · Prayer Circle", "@xml/prayer_ring_widget_info"),
+            (".CalligraphyDayWidget", "ASM Polimi · Arabic Day", "@xml/calligraphy_day_widget_info"),
+            (".CalligraphyMonthWidget", "ASM Polimi · Arabic Month", "@xml/calligraphy_month_widget_info"),
             (".DailyAyahWidget", "ASM Polimi · Daily Ayah", "@xml/daily_ayah_widget_info"),
             (".QuickActionsWidget", "ASM Polimi · Quick Actions", "@xml/quick_actions_widget_info"),
             (".MinimalPrayerWidget", "ASM Polimi · Glass Prayer Bar", "@xml/minimal_prayer_widget_info"),
@@ -160,6 +163,28 @@ def update_manifest() -> None:
                     },
                 )
                 app_el.append(receiver)
+
+        # Register WidgetConfigActivity so users can edit/customize any placed widget
+        existing_activities = {
+            el.get(android_attr("name")) for el in app_el.findall("activity")
+        }
+        if ".WidgetConfigActivity" not in existing_activities and "it.asmpolimi.app.WidgetConfigActivity" not in existing_activities:
+            cfg_act = ET.Element(
+                "activity",
+                {
+                    android_attr("name"): ".WidgetConfigActivity",
+                    android_attr("exported"): "true",
+                    android_attr("label"): "Customize ASM Widget",
+                    android_attr("theme"): "@android:style/Theme.Material.Light.NoActionBar",
+                },
+            )
+            cfg_intent = ET.SubElement(cfg_act, "intent-filter")
+            ET.SubElement(
+                cfg_intent,
+                "action",
+                {android_attr("name"): "android.appwidget.action.APPWIDGET_CONFIGURE"},
+            )
+            app_el.append(cfg_act)
 
         # Register Android App Links (deep linking for https://asmpolimi.it)
         for activity in app_el.findall("activity"):
@@ -282,6 +307,9 @@ def update_colors_and_styles() -> None:
             "widget_daily_ayah_desc": "Daily Quranic Ayah in Arabic and English with tap-to-shuffle",
             "widget_quick_actions_desc": "One-tap shortcuts for Halal Scanner, Jumuah, Adhkar, and Events",
             "widget_minimal_prayer_desc": "Translucent glass prayer bar designed for clean home screens",
+            "widget_prayer_ring_desc": "Circular progress ring with Arabic calligraphy prayer name and countdown",
+            "widget_calligraphy_day_desc": "Arabic calligraphy weekday and clean date widget",
+            "widget_calligraphy_month_desc": "Arabic calligraphy month layered over subtle day number",
         }
         for s_key, s_val in widget_strings.items():
             if s_key not in existing_strings:

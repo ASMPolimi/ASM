@@ -192,6 +192,7 @@ public final class PrayerTimesStore {
         PrayerTimesWidget.updateAllWidgets(context);
         NextPrayerWidget.updateAllWidgets(context);
         MinimalPrayerWidget.updateAllWidgets(context);
+        PrayerRingWidget.updateAllWidgets(context);
     }
 
     public static PendingIntent createOpenAppIntent(Context context, int requestCode, String path) {
