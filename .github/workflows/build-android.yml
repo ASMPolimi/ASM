@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: "App versionName (e.g. 1.0.0)"
+        description: "App versionName (leave blank to use android-app/package.json)"
         required: false
-        default: "1.0.0"
+        default: ""
       version_code:
         description: "App versionCode (integer, must increase for Play Store)"
         required: false
@@ -93,7 +93,7 @@ jobs:
 
       - name: Configure Android manifest, icons, splash & signing
         env:
-          APP_VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.0' }}
+          APP_VERSION_NAME: ${{ github.event.inputs.version_name || '' }}
           APP_VERSION_CODE: ${{ github.event.inputs.version_code || github.run_number }}
         run: python scripts/configure_android.py
 

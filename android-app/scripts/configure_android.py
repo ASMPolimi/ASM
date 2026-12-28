@@ -13,6 +13,7 @@ Idempotently applies:
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
@@ -521,13 +522,21 @@ def update_build_gradle() -> None:
 
     content = gradle_path.read_text(encoding="utf-8")
 
-    # Apply optional versionCode / versionName overrides from CI
+    # Apply versionCode / versionName overrides from CI (default versionName to package.json)
     version_code = os.environ.get("APP_VERSION_CODE")
-    version_name = os.environ.get("APP_VERSION_NAME")
+    version_name = (os.environ.get("APP_VERSION_NAME") or "").strip()
+    if not version_name:
+        pkg_json_path = APP_DIR / "package.json"
+        if pkg_json_path.exists():
+            try:
+                version_name = str(json.loads(pkg_json_path.read_text(encoding="utf-8")).get("version") or "").strip()
+            except Exception:
+                version_name = ""
     if version_code and version_code.isdigit():
         content = re.sub(r"versionCode\s+\d+", f"versionCode {version_code}", content, count=1)
     if version_name:
         content = re.sub(r'versionName\s+"[^"]+"', f'versionName "{version_name}"', content, count=1)
+        print(f"[configure_android] Set versionName={version_name}")
 
     # Ensure compileOptions match Java 21 (Capacitor 7)
     if "signingConfigs" not in content:
