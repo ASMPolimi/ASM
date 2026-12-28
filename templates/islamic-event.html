@@ -848,19 +848,231 @@
         }
     }
 
+    /* Dedicated Single-Page A4 Printable Ramadan Timetable */
+    .rm-print-sheet {
+        display: none;
+    }
+
+    @page {
+        size: A4 portrait;
+        margin: 9mm 10mm;
+    }
+
     @media print {
-        .navbar, .footer, #announcement-banner, .install-reminder-banner, .rm-actions-bar, .ie-cta-row, .ie-other-grid, #ramadan-khatam {
+        html, body {
+            background: #ffffff !important;
+            color: #0f172a !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        body > *:not(main),
+        main > *:not(.ie-main),
+        .ie-hero,
+        .ie-main .ie-card:not(#ramadan-calendar),
+        #ramadan-calendar > *:not(.rm-print-sheet),
+        .skip-link,
+        #scroll-progress-container,
+        .back-to-top,
+        .cookie-banner-wrap,
+        .qibla-modal-overlay,
+        .privacy-modal-overlay,
+        .pwa-toast,
+        #asm-app-bottom-nav,
+        #asm-app-top-actions {
             display: none !important;
         }
-        .ie-hero {
-            padding: 1.5rem 0 !important;
-            background: #124a61 !important;
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
+
+        .ie-main,
+        .ie-main .container,
+        .ie-stack,
+        #ramadan-calendar {
+            display: block !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+            background: #ffffff !important;
+            max-width: 100% !important;
+            width: 100% !important;
         }
-        .rm-table-wrap {
-            overflow: visible !important;
-            border: 1px solid #94a3b8;
+
+        .rm-print-sheet {
+            display: block !important;
+            width: 100%;
+            font-family: 'Inter', Arial, sans-serif;
+            color: #0f172a;
+        }
+
+        .rm-ps-header {
+            background: linear-gradient(135deg, #0b2c3b 0%, #124a61 65%, #165e75 100%);
+            color: #ffffff;
+            border-radius: 10px;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            border-bottom: 3.5px solid #fbbf24;
+            margin-bottom: 10px;
+        }
+
+        .rm-ps-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .rm-ps-brand img {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.12);
+            padding: 2px;
+        }
+
+        .rm-ps-title {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: -0.2px;
+            color: #ffffff;
+            line-height: 1.2;
+        }
+
+        .rm-ps-sub {
+            margin: 2px 0 0;
+            font-size: 9.5px;
+            color: rgba(255, 255, 255, 0.9);
+            letter-spacing: 0.2px;
+        }
+
+        .rm-ps-meta {
+            text-align: right;
+            font-size: 9.5px;
+            color: #fde68a;
+            line-height: 1.35;
+            white-space: nowrap;
+        }
+
+        .rm-ps-meta strong {
+            display: block;
+            font-size: 11px;
+            color: #fde68a;
+        }
+
+        .rm-ps-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9.6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .rm-ps-table thead th {
+            background: #0f3b4d;
+            color: #ffffff;
+            padding: 5.5px 6px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 9px;
+            letter-spacing: 0.25px;
+            text-transform: uppercase;
+            border-bottom: 2px solid #fbbf24;
+        }
+
+        .rm-ps-table tbody td {
+            padding: 4.3px 6px;
+            text-align: center;
+            border-bottom: 0.6px solid #e2e8f0;
+            font-variant-numeric: tabular-nums;
+            color: #1e293b;
+        }
+
+        .rm-ps-table tbody tr:nth-child(even) td {
+            background: #f8fafc;
+        }
+
+        .rm-ps-table tbody tr.rm-ps-odd td {
+            background: #fef9c3 !important;
+            color: #713f12;
+            font-weight: 600;
+        }
+
+        .rm-ps-table tbody tr.rm-ps-odd td:first-child {
+            border-left: 3px solid #d97706;
+        }
+
+        .rm-ps-col-key {
+            font-weight: 700;
+            color: #0b2c3b;
+        }
+
+        .rm-ps-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .rm-ps-duas {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 9px;
+        }
+
+        .rm-ps-dua-card {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-left: 3px solid #124a61;
+            border-radius: 7px;
+            padding: 7px 10px;
+        }
+
+        .rm-ps-dua-card.is-qadr {
+            border-left-color: #d97706;
+            background: #fffbeb;
+        }
+
+        .rm-ps-dua-label {
+            font-size: 8px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #124a61;
+            margin-bottom: 2px;
+        }
+
+        .rm-ps-dua-card.is-qadr .rm-ps-dua-label {
+            color: #92400e;
+        }
+
+        .rm-ps-dua-ar {
+            font-family: 'Amiri', serif;
+            font-size: 12px;
+            direction: rtl;
+            text-align: right;
+            color: #0f172a;
+            line-height: 1.5;
+            margin-bottom: 2px;
+        }
+
+        .rm-ps-dua-en {
+            font-size: 8px;
+            color: #475569;
+            line-height: 1.3;
+        }
+
+        .rm-ps-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 7px;
+            padding-top: 5px;
+            border-top: 1px solid #cbd5e1;
+            font-size: 8px;
+            color: #64748b;
         }
     }
 </style>
@@ -1061,6 +1273,53 @@
                         </tbody>
                     </table>
                 </div>
+
+                <!-- Dedicated Single-Page A4 Printable PDF Sheet -->
+                <div class="rm-print-sheet" id="rm-print-sheet" aria-hidden="true">
+                    <div class="rm-ps-header">
+                        <div class="rm-ps-brand">
+                            <img src="/assets/asm_logo-96.webp" alt="ASM Polimi">
+                            <div>
+                                <h2 class="rm-ps-title" id="rm-ps-title">Ramadan 1448 AH — Milan Prayer Schedule</h2>
+                                <p class="rm-ps-sub" id="rm-ps-sub">Politecnico di Milano · ISNA Method · Times in Europe/Rome</p>
+                            </div>
+                        </div>
+                        <div class="rm-ps-meta">
+                            <strong>ASM POLIMI</strong>
+                            <span>asmpolimi.it</span>
+                        </div>
+                    </div>
+                    <table class="rm-ps-table">
+                        <thead>
+                            <tr>
+                                <th id="rm-ps-th-day">Day</th>
+                                <th id="rm-ps-th-date">Date</th>
+                                <th>Fajr (Suhoor)</th>
+                                <th>Dhuhr</th>
+                                <th>Asr</th>
+                                <th>Maghrib (Iftar)</th>
+                                <th>Isha</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rm-ps-body"></tbody>
+                    </table>
+                    <div class="rm-ps-duas">
+                        <div class="rm-ps-dua-card">
+                            <div class="rm-ps-dua-label" id="rm-ps-dua1-label">Dua When Breaking the Fast (Iftar)</div>
+                            <div class="rm-ps-dua-ar">ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الأَجْرُ إِنْ شَاءَ اللَّهُ</div>
+                            <div class="rm-ps-dua-en" id="rm-ps-dua1-tr">The thirst has gone, the veins are moistened, and the reward is confirmed, if Allah wills.</div>
+                        </div>
+                        <div class="rm-ps-dua-card is-qadr">
+                            <div class="rm-ps-dua-label" id="rm-ps-dua2-label">Dua for Laylat al-Qadr (Last 10 Nights)</div>
+                            <div class="rm-ps-dua-ar">اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي</div>
+                            <div class="rm-ps-dua-en" id="rm-ps-dua2-tr">O Allah, You are Pardoning and love to pardon, so pardon me.</div>
+                        </div>
+                    </div>
+                    <div class="rm-ps-footer">
+                        <span id="rm-ps-legend">★ Highlighted rows indicate odd nights of the last 10 days (21, 23, 25, 27, 29).</span>
+                        <span>Associazione Studenti Musulmani — Politecnico di Milano · asmpolimi.it</span>
+                    </div>
+                </div>
             </article>
 
             <!-- 30-Juz Quran Khatam Tracker -->
@@ -1187,6 +1446,48 @@
         return `${dd}-${mm}-${d.getFullYear()}`;
     }
 
+    function renderPrintSheet(rows) {
+        const psBody = document.getElementById('rm-ps-body');
+        if (!psBody || !Array.isArray(rows) || !rows.length) return;
+        const it = isItalian();
+        const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+        setTxt('rm-ps-title', it ? `Ramadan ${HIJRI_YEAR} AH — Orari Preghiere Milano` : `Ramadan ${HIJRI_YEAR} AH — Milan Prayer Schedule`);
+        setTxt('rm-ps-sub', it ? 'Politecnico di Milano · Metodo ISNA · Orari Europe/Rome' : 'Politecnico di Milano · ISNA Method · Times in Europe/Rome');
+        setTxt('rm-ps-th-day', it ? 'Giorno' : 'Day');
+        setTxt('rm-ps-th-date', it ? 'Data' : 'Date');
+        setTxt('rm-ps-dua1-label', it ? 'Dua per Rompere il Digiuno (Iftar)' : 'Dua When Breaking the Fast (Iftar)');
+        setTxt('rm-ps-dua1-tr', it ? 'La sete se n’è andata, le vene sono idratate e la ricompensa è confermata, se Allah vuole.' : 'The thirst has gone, the veins are moistened, and the reward is confirmed, if Allah wills.');
+        setTxt('rm-ps-dua2-label', it ? 'Dua per Laylat al-Qadr (Ultime 10 Notti)' : 'Dua for Laylat al-Qadr (Last 10 Nights)');
+        setTxt('rm-ps-dua2-tr', it ? 'O Allah, Tu sei Colui che perdona e ami perdonare, quindi perdonami.' : 'O Allah, You are Pardoning and love to pardon, so pardon me.');
+        setTxt('rm-ps-legend', it ? '★ Le righe evidenziate indicano le notti dispari degli ultimi 10 giorni (21, 23, 25, 27, 29).' : '★ Highlighted rows indicate odd nights of the last 10 days (21, 23, 25, 27, 29).');
+
+        psBody.innerHTML = rows.map(r => {
+            const odd = ODD_NIGHTS.has(r.day);
+            return `<tr class="${odd ? 'rm-ps-odd' : ''}">
+                <td><strong>${r.day}${odd ? ' ★' : ''}</strong></td>
+                <td>${r.gregLabel}</td>
+                <td class="rm-ps-col-key">${r.Fajr}</td>
+                <td>${r.Dhuhr}</td>
+                <td>${r.Asr}</td>
+                <td class="rm-ps-col-key">${r.Maghrib}</td>
+                <td>${r.Isha}</td>
+            </tr>`;
+        }).join('');
+    }
+
+    function printRamadanPdf() {
+        if (calendarRows.length) renderPrintSheet(calendarRows);
+        const prevTitle = document.title;
+        document.title = `ASM-Polimi-Ramadan-${HIJRI_YEAR}-Milan`;
+        const restore = () => {
+            document.title = prevTitle;
+            window.removeEventListener('afterprint', restore);
+        };
+        window.addEventListener('afterprint', restore);
+        setTimeout(() => window.print(), 60);
+        setTimeout(restore, 4000);
+    }
+
     function renderCalendar(rows) {
         const tbody = document.getElementById('rm-calendar-body');
         if (!tbody) return;
@@ -1194,6 +1495,7 @@
             tbody.innerHTML = '<tr><td colspan="7" style="padding:1.5rem;color:#dc2626;">Could not load Ramadan schedule. Please try again later.</td></tr>';
             return;
         }
+        renderPrintSheet(rows);
         const todayStr = todayDDMMYYYY();
         const it = isItalian();
         tbody.innerHTML = rows.map(r => {
@@ -1444,7 +1746,7 @@
     }
 
     document.getElementById('rm-export-ics-btn')?.addEventListener('click', exportIcs);
-    document.getElementById('rm-print-btn')?.addEventListener('click', () => window.print());
+    document.getElementById('rm-print-btn')?.addEventListener('click', printRamadanPdf);
     document.getElementById('rm-khatam-reset-btn')?.addEventListener('click', () => {
         saveKhatam(new Set());
         renderKhatam();
