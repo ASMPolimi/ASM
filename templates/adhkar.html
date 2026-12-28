@@ -396,12 +396,6 @@
         top: auto;
     }
 
-    body.ak-fullscreen .ak-list.ak-view-horizontal .ak-card {
-        height: calc(100dvh - 150px);
-        max-height: none;
-        overflow: hidden;
-    }
-
     body.ak-fs-horiz {
         height: 100dvh;
         overflow: hidden !important;
@@ -411,7 +405,42 @@
         height: 100dvh;
         min-height: 0 !important;
         overflow: hidden !important;
-        padding-bottom: 0.75rem !important;
+        padding: calc(0.55rem + env(safe-area-inset-top, 0px)) 0 calc(0.65rem + env(safe-area-inset-bottom, 0px)) !important;
+        display: flex;
+        flex-direction: column;
+    }
+
+    body.ak-fs-horiz .ak-main > .container,
+    body.ak-fs-horiz .ak-shell {
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    body.ak-fs-horiz #ak-fs-bar,
+    body.ak-fs-horiz #ak-chapter-header-wrap,
+    body.ak-fs-horiz #ak-fav-form-wrap {
+        flex-shrink: 0;
+    }
+
+    body.ak-fs-horiz .ak-list.ak-view-horizontal {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding-bottom: 0;
+    }
+
+    body.ak-fs-horiz .ak-list.ak-view-horizontal .ak-card {
+        height: 100%;
+        min-height: 0;
+        max-height: none;
+        overflow: hidden;
+    }
+
+    body.ak-fs-horiz .ak-pager-bar {
+        flex-shrink: 0;
+        margin-top: 0.55rem;
     }
 
     .ak-fs-bar {
@@ -2459,6 +2488,8 @@
         const namesGrid = document.getElementById('ak-names-grid');
 
         updateFavBadge();
+        currentVisibleItems = [];
+        document.body.classList.remove('ak-fs-horiz');
         tasbeehPanel.classList.add('hidden');
         favFormWrap.classList.add('hidden');
         namesGrid.classList.add('hidden');
