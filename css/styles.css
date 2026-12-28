@@ -9483,7 +9483,7 @@ body.dark-mode #dynamic-events-container>div[style*="background: white"] {
     pointer-events: none;
 }
 
-.page-hero > .container {
+.page-hero>.container {
     position: relative;
     z-index: 1;
     max-width: 860px;
@@ -9523,7 +9523,7 @@ body.dark-mode #dynamic-events-container>div[style*="background: white"] {
     margin: 0 auto;
 }
 
-.page-hero + .section {
+.page-hero+.section {
     padding-top: 2.75rem !important;
 }
 

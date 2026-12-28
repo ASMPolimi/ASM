@@ -122,34 +122,43 @@ def update_manifest() -> None:
                 )
             )
 
-        # Register Prayer Times Home Screen Widget receiver
+        # Register all ASM Polimi Home Screen Widget receivers
         existing_receivers = {
             el.get(android_attr("name")) for el in app_el.findall("receiver")
         }
-        if ".PrayerTimesWidget" not in existing_receivers and "it.asmpolimi.app.PrayerTimesWidget" not in existing_receivers:
-            receiver = ET.Element(
-                "receiver",
-                {
-                    android_attr("name"): ".PrayerTimesWidget",
-                    android_attr("exported"): "true",
-                    android_attr("label"): "ASM Polimi Prayers",
-                },
-            )
-            r_intent = ET.SubElement(receiver, "intent-filter")
-            ET.SubElement(
-                r_intent,
-                "action",
-                {android_attr("name"): "android.appwidget.action.APPWIDGET_UPDATE"},
-            )
-            ET.SubElement(
-                receiver,
-                "meta-data",
-                {
-                    android_attr("name"): "android.appwidget.provider",
-                    android_attr("resource"): "@xml/prayer_times_widget_info",
-                },
-            )
-            app_el.append(receiver)
+        widget_specs = [
+            (".PrayerTimesWidget", "ASM Polimi · Prayer Times", "@xml/prayer_times_widget_info"),
+            (".NextPrayerWidget", "ASM Polimi · Next Prayer", "@xml/next_prayer_widget_info"),
+            (".DailyAyahWidget", "ASM Polimi · Daily Ayah", "@xml/daily_ayah_widget_info"),
+            (".QuickActionsWidget", "ASM Polimi · Quick Actions", "@xml/quick_actions_widget_info"),
+            (".MinimalPrayerWidget", "ASM Polimi · Glass Prayer Bar", "@xml/minimal_prayer_widget_info"),
+        ]
+        for cls_name, label, provider_res in widget_specs:
+            fq_name = f"it.asmpolimi.app{cls_name}"
+            if cls_name not in existing_receivers and fq_name not in existing_receivers:
+                receiver = ET.Element(
+                    "receiver",
+                    {
+                        android_attr("name"): cls_name,
+                        android_attr("exported"): "true",
+                        android_attr("label"): label,
+                    },
+                )
+                r_intent = ET.SubElement(receiver, "intent-filter")
+                ET.SubElement(
+                    r_intent,
+                    "action",
+                    {android_attr("name"): "android.appwidget.action.APPWIDGET_UPDATE"},
+                )
+                ET.SubElement(
+                    receiver,
+                    "meta-data",
+                    {
+                        android_attr("name"): "android.appwidget.provider",
+                        android_attr("resource"): provider_res,
+                    },
+                )
+                app_el.append(receiver)
 
         # Register Android App Links (deep linking for https://asmpolimi.it)
         for activity in app_el.findall("activity"):
@@ -266,11 +275,19 @@ def update_colors_and_styles() -> None:
         for key in ("app_name", "title_activity_main"):
             if key in existing_strings:
                 existing_strings[key].text = "ASM Polimi"
-        if "widget_prayer_desc" not in existing_strings:
-            desc_el = ET.SubElement(sroot, "string", {"name": "widget_prayer_desc"})
-            desc_el.text = "Milan daily prayer times and next prayer countdown"
-        else:
-            existing_strings["widget_prayer_desc"].text = "Milan daily prayer times and next prayer countdown"
+        widget_strings = {
+            "widget_prayer_desc": "Milan daily prayer times, Hijri date, and next prayer countdown",
+            "widget_next_prayer_desc": "Compact 2x2 card showing the next Milan prayer time and countdown",
+            "widget_daily_ayah_desc": "Daily Quranic Ayah in Arabic and English with tap-to-shuffle",
+            "widget_quick_actions_desc": "One-tap shortcuts for Halal Scanner, Jumuah, Adhkar, and Events",
+            "widget_minimal_prayer_desc": "Translucent glass prayer bar designed for clean home screens",
+        }
+        for s_key, s_val in widget_strings.items():
+            if s_key not in existing_strings:
+                desc_el = ET.SubElement(sroot, "string", {"name": s_key})
+                desc_el.text = s_val
+            else:
+                existing_strings[s_key].text = s_val
         ET.indent(stree, space="    ")
         stree.write(strings_path, encoding="utf-8", xml_declaration=True)
 
