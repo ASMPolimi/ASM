@@ -64,11 +64,38 @@
     }
 
     .ak-hero-stats {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.55rem;
+    }
+
+    .ak-hero-fs-bar {
         display: inline-flex;
         align-items: center;
-        flex-wrap: wrap;
         justify-content: center;
-        gap: 0.6rem;
+        gap: 0.45rem;
+        min-width: min(280px, 86vw);
+        padding: 0.6rem 1.35rem;
+        border-radius: 999px;
+        background: rgba(245, 158, 11, 0.26);
+        border: 1.5px solid rgba(253, 230, 138, 0.65);
+        color: #fef3c7;
+        font-size: 0.92rem;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+        transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .ak-hero-fs-bar:hover {
+        background: rgba(245, 158, 11, 0.38);
+        transform: translateY(-1px);
+    }
+
+    .ak-hero-fs-bar:active {
+        transform: scale(0.97);
     }
 
     .ak-stat-pill {
@@ -345,7 +372,9 @@
     body.ak-fullscreen footer,
     body.ak-fullscreen .site-footer,
     body.ak-fullscreen .ak-hero,
-    body.ak-fullscreen .ak-controls-card {
+    body.ak-fullscreen .ak-controls-card,
+    body.ak-fullscreen #back-to-top,
+    body.ak-fullscreen .back-to-top {
         display: none !important;
     }
 
@@ -359,7 +388,21 @@
     }
 
     body.ak-fullscreen .ak-list.ak-view-horizontal .ak-card {
-        min-height: calc(100vh - 170px);
+        min-height: 240px;
+        max-height: calc(100dvh - 145px);
+        overflow-y: auto;
+    }
+
+    body.ak-fs-horiz {
+        height: 100dvh;
+        overflow: hidden !important;
+    }
+
+    body.ak-fs-horiz .ak-main {
+        height: 100dvh;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        padding-bottom: 0.75rem !important;
     }
 
     .ak-fs-bar {
@@ -593,6 +636,7 @@
     .ak-list.ak-view-horizontal {
         display: flex;
         flex-direction: row;
+        align-items: flex-start;
         direction: rtl;
         gap: 0.9rem;
         overflow-x: auto;
@@ -611,7 +655,7 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        min-height: 280px;
+        min-height: 240px;
     }
 
     .ak-pager-bar {
@@ -726,15 +770,17 @@
     }
 
     /* Ring Counter inside normal Adhkar cards */
-    .ak-card-ring-btn {
+    .ak-card-ring-btn,
+    .ak-count-btn.ak-card-ring-btn {
         position: relative;
         width: 96px;
         height: 96px;
         min-width: 96px !important;
+        min-height: 96px !important;
         flex: 0 0 auto !important;
         border-radius: 50%;
-        border: none;
-        padding: 0;
+        border: none !important;
+        padding: 0 !important;
         background: radial-gradient(circle at 35% 30%, #f8fdff 0%, #e0f2fe 100%);
         box-shadow: 0 6px 18px rgba(18, 74, 97, 0.14);
         cursor: pointer;
@@ -849,17 +895,35 @@
     }
 
     .ak-count-btn {
-        min-width: 96px;
-        min-height: 40px;
-        padding: 0.45rem 0.95rem;
+        position: relative;
+        overflow: hidden;
+        min-width: 140px;
+        min-height: 44px;
+        padding: 0.45rem 1.05rem;
         border-radius: 999px;
         border: 2px solid #124a61;
         background: #ffffff;
         color: #124a61;
-        font-size: 0.88rem;
+        font-size: 0.9rem;
         font-weight: 800;
         cursor: pointer;
-        transition: all 0.15s ease;
+        transition: border-color 0.2s ease, color 0.2s ease, transform 0.12s ease;
+    }
+
+    .ak-count-btn:not(.ak-card-ring-btn)::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        width: var(--ak-fill-pct, 0%);
+        background: linear-gradient(90deg, rgba(18, 74, 97, 0.18), rgba(16, 185, 129, 0.34));
+        transition: width 0.25s ease, background 0.25s ease;
+        z-index: 0;
+        pointer-events: none;
+    }
+
+    .ak-count-btn > span {
+        position: relative;
+        z-index: 1;
     }
 
     .ak-count-btn:active {
@@ -867,9 +931,32 @@
     }
 
     .ak-count-btn.done {
-        background: #15803d;
         border-color: #15803d;
         color: #ffffff;
+    }
+
+    .ak-count-btn.done:not(.ak-card-ring-btn)::before {
+        width: 100%;
+        background: #15803d;
+    }
+
+    body.dark-mode .ak-count-btn:not(.ak-card-ring-btn) {
+        background: rgba(15, 23, 42, 0.7);
+        border-color: #38bdf8;
+        color: #e2e8f0;
+    }
+
+    body.dark-mode .ak-count-btn:not(.ak-card-ring-btn)::before {
+        background: linear-gradient(90deg, rgba(56, 189, 248, 0.25), rgba(52, 211, 153, 0.38));
+    }
+
+    body.dark-mode .ak-count-btn.done:not(.ak-card-ring-btn) {
+        border-color: #22c55e;
+        color: #ffffff;
+    }
+
+    body.dark-mode .ak-count-btn.done:not(.ak-card-ring-btn)::before {
+        background: #15803d;
     }
 
     .ak-copy-btn {
@@ -1430,14 +1517,14 @@
         }
         .ak-footer {
             flex-direction: column;
-            align-items: stretch;
+            align-items: center;
         }
         .ak-actions {
             width: 100%;
-            justify-content: space-between;
+            justify-content: center;
         }
-        .ak-count-btn {
-            flex: 1;
+        .ak-count-btn:not(.ak-card-ring-btn) {
+            min-width: 160px;
         }
     }
 </style>
@@ -1457,7 +1544,11 @@
                 <span class="ak-it">Tutti i 132 capitoli (267 Adhkar e Dua autentiche) da <em>La Fortezza del Musulmano</em> più le Dua prima degli esami — con ricerca istantanea, contatore Tasbih e link diretti a Sunnah.com.</span>
             </p>
             <div class="ak-hero-stats">
-                <span class="ak-stat-pill gold" id="ak-progress-pill">✨ Loading...</span>
+                <button type="button" id="ak-hero-fs-btn" class="ak-hero-fs-bar" aria-label="Enter full screen mode">
+                    <span aria-hidden="true">⛶</span>
+                    <span class="ak-en">Enter Full Screen Mode</span>
+                    <span class="ak-it">Modalità Schermo Intero</span>
+                </button>
                 <a href="https://sunnah.com/hisn" target="_blank" rel="noopener noreferrer" class="ak-stat-pill" style="text-decoration: none;">
                     <span>📖</span>
                     <span>sunnah.com/hisn ↗</span>
@@ -1820,6 +1911,7 @@
         if (container) {
             container.classList.toggle('ak-view-horizontal', viewMode === 'horizontal');
         }
+        document.body.classList.toggle('ak-fs-horiz', isFullScreen && viewMode === 'horizontal' && currentVisibleItems.length > 0);
         if (pager) {
             const showPager = viewMode === 'horizontal' && currentVisibleItems.length > 1;
             pager.classList.toggle('hidden', !showPager);
@@ -2151,8 +2243,8 @@
                             <span class="ak-card-ring-sub">${done && !isArmed ? (isIt ? 'Fatto' : 'Done') : `/ ${item.repeat}`}</span>
                         </span>
                    </button>`
-                : `<button type="button" class="ak-count-btn${isArmed ? ' confirm-reset' : (done ? ' done' : '')}" data-count-id="${esc(item.id)}" data-count-target="${item.repeat}">
-                        ${btnLabel}
+                : `<button type="button" class="ak-count-btn${isArmed ? ' confirm-reset' : (done ? ' done' : '')}" style="--ak-fill-pct:${pct}%" data-count-id="${esc(item.id)}" data-count-target="${item.repeat}">
+                        <span>${btnLabel}</span>
                    </button>`;
             return `
                 <article class="ak-card${done ? ' completed' : ''}" data-card-id="${esc(item.id)}">
@@ -2942,6 +3034,7 @@
     function setFullScreen(enable) {
         isFullScreen = !!enable;
         document.body.classList.toggle('ak-fullscreen', isFullScreen);
+        document.body.classList.toggle('ak-fs-horiz', isFullScreen && viewMode === 'horizontal' && currentVisibleItems.length > 0);
         const fsBtn = document.getElementById('ak-toggle-fullscreen');
         if (fsBtn) {
             fsBtn.classList.toggle('active', isFullScreen);
@@ -2989,6 +3082,10 @@
 
     document.getElementById('ak-toggle-fullscreen').addEventListener('click', () => {
         setFullScreen(!isFullScreen);
+    });
+
+    document.getElementById('ak-hero-fs-btn')?.addEventListener('click', () => {
+        setFullScreen(true);
     });
 
     document.getElementById('ak-fs-exit').addEventListener('click', () => {
