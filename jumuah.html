@@ -275,6 +275,180 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
         color: #fde68a;
         border-color: rgba(251, 191, 36, 0.4);
     }
+
+    /* Mosque Search & Feature Filters */
+    .map-feature-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin: 0.75rem auto 1.25rem;
+        max-width: 920px;
+    }
+    .map-search-input {
+        flex: 1 1 240px;
+        max-width: 320px;
+        padding: 0.54rem 0.9rem;
+        border-radius: 999px;
+        border: 1.5px solid #cbd5e1;
+        background: #ffffff;
+        color: #0f172a;
+        font: inherit;
+        font-size: 0.88rem;
+    }
+    .map-search-input:focus {
+        outline: none;
+        border-color: #124a61;
+        box-shadow: 0 0 0 3px rgba(18, 74, 97, 0.12);
+    }
+    .map-feat-pills {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.4rem;
+    }
+    .map-feat-pill {
+        padding: 0.42rem 0.78rem;
+        border-radius: 999px;
+        border: 1.5px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .map-feat-pill:hover {
+        border-color: #124a61;
+        color: #124a61;
+    }
+    .map-feat-pill.active {
+        background: #124a61;
+        border-color: #124a61;
+        color: #ffffff;
+    }
+
+    /* Mosque Detail Modal */
+    .mosque-modal-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: rgba(15, 23, 42, 0.62);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+    }
+    .mosque-modal-overlay.hidden { display: none !important; }
+    .mosque-modal-card {
+        position: relative;
+        width: 100%;
+        max-width: 500px;
+        max-height: 88vh;
+        overflow-y: auto;
+        background: #ffffff;
+        border-radius: 22px;
+        padding: 1.5rem 1.45rem 1.4rem;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+        border: 1px solid #e2e8f0;
+    }
+    .mosque-modal-close {
+        position: absolute;
+        top: 0.9rem;
+        right: 0.9rem;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        color: #475569;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .mosque-modal-close:hover {
+        background: #e2e8f0;
+        color: #0f172a;
+    }
+    .mosque-modal-title {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: #0f3b4d;
+        margin: 0 2.2rem 0.45rem 0;
+        line-height: 1.3;
+    }
+    .mosque-modal-addr {
+        font-size: 0.88rem;
+        color: #475569;
+        margin: 0.55rem 0 0.7rem;
+    }
+    .mosque-modal-desc {
+        font-size: 0.92rem;
+        line-height: 1.6;
+        color: #334155;
+        margin: 0 0 0.9rem;
+    }
+    .mosque-modal-section-title {
+        font-size: 0.74rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #64748b;
+        margin: 0.75rem 0 0.4rem;
+    }
+    .mosque-modal-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+        margin-top: 1.1rem;
+        padding-top: 0.95rem;
+        border-top: 1px dashed #e2e8f0;
+    }
+    .mosque-modal-actions .map-loc-btn {
+        flex: 1 1 140px;
+        justify-content: center;
+        text-align: center;
+        padding: 0.58rem 0.85rem;
+    }
+    .map-loc-btn.btn-showmap {
+        background: #f1f5f9;
+        color: #0f3b4d;
+        border: 1px solid #cbd5e1;
+        cursor: pointer;
+    }
+    body.dark-mode .map-search-input,
+    body.dark-mode .map-feat-pill {
+        background: #1e293b;
+        border-color: rgba(148, 163, 184, 0.25);
+        color: #e2e8f0;
+    }
+    body.dark-mode .map-feat-pill.active {
+        background: #fbbf24;
+        border-color: #fbbf24;
+        color: #0f172a;
+    }
+    body.dark-mode .mosque-modal-card {
+        background: #1e293b;
+        border-color: rgba(148, 163, 184, 0.25);
+    }
+    body.dark-mode .mosque-modal-close {
+        background: rgba(15, 23, 42, 0.7);
+        border-color: rgba(148, 163, 184, 0.25);
+        color: #e2e8f0;
+    }
+    body.dark-mode .mosque-modal-title { color: #f8fafc; }
+    body.dark-mode .mosque-modal-addr { color: #94a3b8; }
+    body.dark-mode .mosque-modal-desc { color: #e2e8f0; }
+    body.dark-mode .map-loc-btn.btn-showmap {
+        background: rgba(15, 23, 42, 0.7);
+        color: #e2e8f0;
+        border-color: rgba(148, 163, 184, 0.28);
+    }
 </style>
 
 </head>
@@ -873,6 +1047,21 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
             </button>
         </div>
 
+        <!-- Search & Mosque Feature Filters -->
+        <div class="map-feature-bar">
+            <input type="search" id="mosque-search-input" class="map-search-input"
+                aria-label="Search mosque or area"
+                placeholder="🔍 Search mosque or area (e.g. Bovisa, Padova, Segrate)...">
+            <div class="map-feat-pills" role="group" aria-label="Filter by mosque features">
+                <button type="button" class="map-feat-pill" data-feat="women" aria-pressed="false">👩 Women's Area</button>
+                <button type="button" class="map-feat-pill" data-feat="jumua" aria-pressed="false">🕌 Jumu'ah Time</button>
+                <button type="button" class="map-feat-pill" data-feat="mawaqit" aria-pressed="false">🕒 Mawaqit Live</button>
+                <button type="button" class="map-feat-pill" data-feat="iftar" aria-pressed="false">🌙 Iftar</button>
+                <button type="button" class="map-feat-pill" data-feat="eid" aria-pressed="false">✨ Eid</button>
+                <button type="button" class="map-feat-pill" data-feat="courses" aria-pressed="false">📚 Courses</button>
+            </div>
+        </div>
+
         <!-- Split Map Layout -->
         <div class="prayer-map-layout">
             <!-- Map Container -->
@@ -1431,6 +1620,29 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
     let prayerMap = null;
     let markersMap = {};
     let activeCategory = 'all';
+    let mosqueSearch = '';
+    const activeFeatures = new Set();
+
+    function getFilteredLocations() {
+        const q = mosqueSearch.trim().toLowerCase();
+        return PRAYER_LOCATIONS.filter(loc => {
+            if (activeCategory !== 'all' && loc.category !== activeCategory) return false;
+            if (q) {
+                const hay = `${loc.name} ${loc.address} ${loc.desc || ''}`.toLowerCase();
+                if (!hay.includes(q)) return false;
+            }
+            if (activeFeatures.size > 0) {
+                const mw = MAWAQIT_INFO[loc.id];
+                if (!mw) return false;
+                for (const f of activeFeatures) {
+                    if (f === 'mawaqit') continue;
+                    if (f === 'jumua' && !mw.jumua) return false;
+                    if (f !== 'jumua' && !mw[f]) return false;
+                }
+            }
+            return true;
+        });
+    }
 
     function initPrayerMap() {
         const mapContainer = document.getElementById('prayer-leaflet-map');
@@ -1827,14 +2039,70 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
             chips.push(`<span class="${cls} jumuah">🕌 Jumu'ah ${times}</span>`);
         }
         if (mw.women) chips.push(`<span class="${cls} women">👩 ${isIt ? 'Area Donne' : 'Women'}</span>`);
-        if (mw.wudu) chips.push(`<span class="${cls}">💧 ${isIt ? 'Abluzioni' : 'Wudu'}</span>`);
-        if (mw.parking) chips.push(`<span class="${cls}">🅿️ ${isIt ? 'Parcheggio' : 'Parking'}</span>`);
-        if (mw.access) chips.push(`<span class="${cls}">♿ ${isIt ? 'Accessibile' : 'Accessible'}</span>`);
         if (!compact && mw.iftar) chips.push(`<span class="${cls}">🌙 Iftar</span>`);
         if (!compact && mw.eid) chips.push(`<span class="${cls}">✨ Eid</span>`);
+        if (!compact && mw.courses) chips.push(`<span class="${cls}">📚 ${isIt ? 'Corsi' : 'Courses'}</span>`);
         if (!chips.length) return '';
         return `<div class="${compact ? 'popup-fac-row' : 'map-fac-row'}">${chips.join('')}</div>`;
     }
+
+    function openMosqueModal(loc) {
+        let overlay = document.getElementById('mosque-detail-modal');
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.id = 'mosque-detail-modal';
+            overlay.className = 'mosque-modal-overlay hidden';
+            overlay.setAttribute('role', 'dialog');
+            overlay.setAttribute('aria-modal', 'true');
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) closeMosqueModal();
+            });
+            document.body.appendChild(overlay);
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !overlay.classList.contains('hidden')) closeMosqueModal();
+            });
+        }
+        const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
+        const mw = MAWAQIT_INFO[loc.id];
+        const badgeText = isIt
+            ? (loc.category === 'campus' ? (loc.badge.includes('No Jumu') ? 'Solo Preghiere Quotidiane' : 'Jumu\'ah Disponibile') : 'Moschea e Jumu\'ah')
+            : loc.badge;
+        const facHtml = buildMawaqitFacilitiesHtml(loc.id, isIt, false);
+        overlay.innerHTML = `
+            <div class="mosque-modal-card">
+                <button type="button" class="mosque-modal-close" id="mosque-modal-close-btn" aria-label="Close">✕</button>
+                <div class="mosque-modal-title">${loc.icon} ${loc.name}</div>
+                <div class="map-loc-meta">
+                    <span class="map-loc-badge ${loc.badgeClass}">${badgeText}</span>
+                    <span class="map-loc-cat">${isIt ? (loc.category === 'campus' ? 'Spazio Universitario' : 'Moschea a Milano') : loc.categoryLabel}</span>
+                </div>
+                <p class="mosque-modal-addr">📍 ${loc.address}</p>
+                ${loc.desc ? `<p class="mosque-modal-desc">${loc.desc}</p>` : ''}
+                ${facHtml ? `<div class="mosque-modal-section-title">${isIt ? 'Servizi e Orari (Mawaqit)' : 'Features & Schedule (Mawaqit)'}</div>${facHtml}` : ''}
+                <div class="mosque-modal-actions">
+                    <a href="${loc.mapsUrl}" target="_blank" rel="noopener noreferrer" class="map-loc-btn btn-gmaps">📍 Google Maps</a>
+                    ${mw ? `<a href="${mw.url}" target="_blank" rel="noopener noreferrer" class="map-loc-btn btn-mawaqit">🕒 ${isIt ? 'Orari Mawaqit' : 'Mawaqit Live'}</a>` : ''}
+                    ${loc.videoUrl ? `<a href="${loc.videoUrl}" target="_blank" rel="noopener noreferrer" class="map-loc-btn btn-guide">▶ ${isIt ? 'Video Guida' : 'Video Guide'}</a>` : ''}
+                    <button type="button" class="map-loc-btn btn-showmap" id="mosque-modal-showmap">🗺️ ${isIt ? 'Vedi sulla Mappa' : 'Show on Map'}</button>
+                </div>
+            </div>
+        `;
+        overlay.classList.remove('hidden');
+        document.getElementById('mosque-modal-close-btn')?.addEventListener('click', closeMosqueModal);
+        document.getElementById('mosque-modal-showmap')?.addEventListener('click', () => {
+            closeMosqueModal();
+            selectLocation(loc.id, true);
+        });
+    }
+
+    function closeMosqueModal() {
+        const overlay = document.getElementById('mosque-detail-modal');
+        if (overlay) overlay.classList.add('hidden');
+    }
+    window.openMosqueModalById = (id) => {
+        const loc = PRAYER_LOCATIONS.find(l => l.id === id);
+        if (loc) openMosqueModal(loc);
+    };
 
     function renderMarkers() {
         if (!prayerMap) return;
@@ -1842,9 +2110,7 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
         Object.values(markersMap).forEach(m => prayerMap.removeLayer(m));
         markersMap = {};
 
-        const filtered = activeCategory === 'all'
-            ? PRAYER_LOCATIONS
-            : PRAYER_LOCATIONS.filter(l => l.category === activeCategory);
+        const filtered = getFilteredLocations();
 
         const isDesktop = window.innerWidth > 992;
 
@@ -1885,10 +2151,10 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                     ${mwFacPopup}
                     <div class="popup-buttons">
                         <a href="${loc.mapsUrl}" target="_blank" class="popup-btn popup-btn-gmaps">
-                            ${(loc.videoUrl || mw) ? '📍 Maps' : '📍 Google Maps'}
+                            📍 Maps
                         </a>
                         ${mw ? `<a href="${mw.url}" target="_blank" rel="noopener noreferrer" class="popup-btn popup-btn-mawaqit">🕒 Mawaqit</a>` : ''}
-                        ${loc.videoUrl ? `<a href="${loc.videoUrl}" target="_blank" class="popup-btn popup-btn-video">${videoPopupText}</a>` : ''}
+                        <button type="button" class="popup-btn popup-btn-video" onclick="window.openMosqueModalById('${loc.id}')">ℹ️ ${isIt ? 'Info' : 'Details'}</button>
                     </div>
                 </div>
             `;
@@ -1911,14 +2177,17 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
         const listContainer = document.getElementById('map-locations-list');
         if (!listContainer) return;
 
-        const filtered = activeCategory === 'all'
-            ? PRAYER_LOCATIONS
-            : PRAYER_LOCATIONS.filter(l => l.category === activeCategory);
+        const filtered = getFilteredLocations();
 
         listContainer.innerHTML = '';
 
         const currentLang = window.currentLang || localStorage.getItem('site_lang') || 'en';
         const isIt = currentLang === 'it';
+
+        if (!filtered.length) {
+            listContainer.innerHTML = `<p style="text-align:center; padding:1.5rem; color:#64748b;">${isIt ? 'Nessuna moschea trovata con questi filtri.' : 'No mosques match these filters.'}</p>`;
+            return;
+        }
 
         filtered.forEach(loc => {
             const badgeText = isIt
@@ -1958,7 +2227,7 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
             `;
 
             card.addEventListener('click', () => {
-                focusLocation(loc);
+                openMosqueModal(loc);
             });
 
             listContainer.appendChild(card);
@@ -2086,6 +2355,29 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                 renderMarkers();
                 renderSidebarList();
                 recenterMapCategory();
+            });
+        });
+
+        const searchInp = document.getElementById('mosque-search-input');
+        if (searchInp) {
+            searchInp.addEventListener('input', (e) => {
+                mosqueSearch = e.target.value || '';
+                renderMarkers();
+                renderSidebarList();
+            });
+        }
+
+        document.querySelectorAll('.map-feat-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+                const feat = pill.getAttribute('data-feat');
+                if (!feat) return;
+                if (activeFeatures.has(feat)) activeFeatures.delete(feat);
+                else activeFeatures.add(feat);
+                const isOn = activeFeatures.has(feat);
+                pill.classList.toggle('active', isOn);
+                pill.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+                renderMarkers();
+                renderSidebarList();
             });
         });
     }
