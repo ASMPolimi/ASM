@@ -3933,6 +3933,7 @@ body.dark-mode .email-send-link:hover {
 
 @media (max-width: 768px) {
     .hero {
+        background-image: url('../assets/hero_bg-mobile.webp');
         padding-top: calc(80px + 2rem);
         padding-bottom: 2.5rem;
         background-attachment: scroll;

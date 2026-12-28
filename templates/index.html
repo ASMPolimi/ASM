@@ -6,6 +6,8 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
 {% block canonical_url %}https://asmpolimi.it/{% endblock %}
 
 {% block extra_head %}
+<link rel="preload" as="image" href="/assets/hero_bg-mobile.webp" media="(max-width: 768px)" fetchpriority="high">
+<link rel="preload" as="image" href="/assets/hero_bg.webp" media="(min-width: 769px)" fetchpriority="high">
 {% endblock %}
 
 {% block content %}
@@ -256,9 +258,12 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
             <div class="about-image">
                 <!-- Placeholder for community photo -->
                 <div class="image-placeholder" style="position: relative; overflow: hidden;">
-                    <img src="/assets/community.png" alt="ASM POLIMI Community" loading="lazy" decoding="async"
-                        onerror="this.style.display='none'"
-                        style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;">
+                    <picture>
+                        <source srcset="/assets/community.webp" type="image/webp">
+                        <img src="/assets/community.png" alt="ASM POLIMI Community" width="1000" height="750" loading="lazy" decoding="async"
+                            onerror="this.style.display='none'"
+                            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;">
+                    </picture>
                     <span data-i18n="about_community_photo">Community Photo</span>
                 </div>
             </div>
@@ -855,8 +860,11 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
             {% for member in board_members %}
             <div class="team-card">
                 <div class="team-avatar">
-                    <img src="/assets/board_{{ member.role }}.png" alt="{{ member.name }}" loading="lazy"
-                        decoding="async" onerror="this.style.display='none'">
+                    <picture>
+                        <source srcset="/assets/board_{{ member.role }}.webp" type="image/webp">
+                        <img src="/assets/board_{{ member.role }}.png" alt="{{ member.name }}" width="100" height="100" loading="lazy"
+                            decoding="async" onerror="this.style.display='none'">
+                    </picture>
                     <span>{{ member.avatar }}</span>
                 </div>
                 <h3 class="team-name">{{ member.name }}</h3>
@@ -1398,7 +1406,10 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
                         const safeRole = String(member.role || '').replace(/[^a-z0-9_-]/gi, '');
                         card.innerHTML = `
                             <div class="team-avatar">
-                                <img src="/assets/board_${safeRole}.png" alt="${esc(member.name)}" loading="lazy" decoding="async" onerror="this.style.display='none'">
+                                <picture>
+                                    <source srcset="/assets/board_${safeRole}.webp" type="image/webp">
+                                    <img src="/assets/board_${safeRole}.png" alt="${esc(member.name)}" width="100" height="100" loading="lazy" decoding="async" onerror="this.style.display='none'">
+                                </picture>
                                 <span>${esc(member.avatar)}</span>
                             </div>
                             <h3 class="team-name">${esc(member.name)}</h3>

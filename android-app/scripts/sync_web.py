@@ -160,7 +160,10 @@ def copy_directory(src: Path, dst: Path) -> None:
     if not src.exists():
         print(f"[sync_web] Skipping missing directory: {src.relative_to(REPO_ROOT)}")
         return
-    shutil.copytree(src, dst, dirs_exist_ok=True)
+    excluded_assets = {"BotNormal.png", "BotSmile.png", "hero_bg.png"} if src.name == "assets" else set()
+    def _ignore(_dir: str, names: list[str]) -> set[str]:
+        return excluded_assets.intersection(names) if excluded_assets else set()
+    shutil.copytree(src, dst, dirs_exist_ok=True, ignore=_ignore)
 
 
 def main() -> int:

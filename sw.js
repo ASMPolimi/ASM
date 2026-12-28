@@ -1,4 +1,4 @@
-const CACHE_NAME = 'asm-pwa-v6';
+const CACHE_NAME = 'asm-pwa-v7';
 const MEDIA_CACHE_NAME = 'asm-media-v2';
 
 const STATIC_ASSETS = [
@@ -33,7 +33,9 @@ const STATIC_ASSETS = [
     '/data/featured_products.json',
     '/data/hisn_al_muslim.json',
     '/assets/hero_bg.webp',
+    '/assets/hero_bg-mobile.webp',
     '/assets/asm_logo.png',
+    '/assets/asm_logo-96.webp',
     '/assets/favicon-192x192.png',
     '/assets/icon-512x512.png',
     '/assets/icon-512x512-maskable.png',

@@ -73,8 +73,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap"
-        rel="stylesheet">
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Amiri:wght@400;700&display=swap"
+        rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Amiri:wght@400;700&display=swap"
+            rel="stylesheet">
+    </noscript>
     <link
         href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@600;700&family=Orbitron:wght@600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:wght@600;700&text=0123456789:&display=swap"
         rel="stylesheet" media="print" onload="this.media='all'">
@@ -126,8 +131,22 @@
 
       gtag('js', new Date());
       gtag('config', 'G-8N5B01YCZ4');
+      (function () {
+        var loaded = false;
+        function loadGtag() {
+          if (loaded) return;
+          loaded = true;
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-8N5B01YCZ4';
+          document.head.appendChild(s);
+        }
+        window.addEventListener('load', function () {
+          if ('requestIdleCallback' in window) requestIdleCallback(loadGtag, { timeout: 2500 });
+          else setTimeout(loadGtag, 1200);
+        }, { once: true });
+      })();
     </script>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-8N5B01YCZ4"></script>
     
 <style>
     .event-detail-wrap {
@@ -809,7 +828,7 @@
     <header class="navbar" >
         <div class="container nav-container">
             <a href="/" class="logo">
-                <img src="/assets/asm_logo.png" alt="ASM Logo">
+                <img src="/assets/asm_logo-96.webp" alt="ASM Logo" width="40" height="40" decoding="async">
                 <span>ASM POLIMI</span>
             </a>
 
@@ -1403,7 +1422,7 @@
         <div class="container">
             <div class="footer-content">
                 <div class="footer-brand">
-                    <img src="/assets/asm_logo.png" alt="ASM Logo" width="40" height="40" loading="lazy" decoding="async">
+                    <img src="/assets/asm_logo-96.webp" alt="ASM Logo" width="40" height="40" loading="lazy" decoding="async">
                     <span>ASM POLIMI</span>
                 </div>
                 <div class="footer-legal-links">
