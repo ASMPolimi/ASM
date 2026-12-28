@@ -1,4 +1,4 @@
-const CACHE_NAME = 'asm-pwa-v8';
+const CACHE_NAME = 'asm-pwa-v9';
 const MEDIA_CACHE_NAME = 'asm-media-v2';
 
 const STATIC_ASSETS = [
@@ -27,6 +27,7 @@ const STATIC_ASSETS = [
     '/css/styles.css',
     '/css/styles.min.css',
     '/js/main.js',
+    '/js/main.min.js',
     '/js/featured-products.js',
     '/js/otp-verify.js',
     '/data/content.json',

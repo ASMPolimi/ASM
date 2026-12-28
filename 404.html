@@ -137,10 +137,11 @@ Association Politecnico di Milano">
       @media(max-width:640px){.hero-live-pill-wrap{min-height:152px;align-content:flex-start}.hero h1{min-height:2.4em}.hero-quick-dock{gap:.55rem}.dock-card{min-height:56px;padding:.75rem .65rem;gap:.5rem;border-radius:.75rem}.dock-card-icon{font-size:1.25rem}.dock-card-title{font-size:clamp(.78rem,3.3vw,.88rem);line-height:1.22}}
       @media(max-width:600px){.hero{padding-top:calc(80px + 1.5rem);padding-bottom:2rem}.hero h1{font-size:clamp(1.95rem,8vw,2.4rem)}}
       #announcement-banner,#install-reminder-banner{position:fixed;left:0;right:0;top:80px}
+      .qibla-modal-overlay,.privacy-modal-overlay,.cookie-banner-wrap{display:none}
     </style>
     <link rel="preload" as="style" href="/css/styles.min.css" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="/css/styles.min.css"></noscript>
-    <script src="/js/main.js" defer></script>
+    <script src="/js/main.min.js" defer></script>
 
     <!-- Google tag (gtag.js) with GDPR Consent Mode v2 -->
     <script>
@@ -184,17 +185,19 @@ Association Politecnico di Milano">
       gtag('config', 'G-8N5B01YCZ4');
       (function () {
         var loaded = false;
+        var events = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
         function loadGtag() {
           if (loaded) return;
           loaded = true;
+          events.forEach(function (ev) { window.removeEventListener(ev, loadGtag, { passive: true }); });
           var s = document.createElement('script');
           s.async = true;
           s.src = 'https://www.googletagmanager.com/gtag/js?id=G-8N5B01YCZ4';
           document.head.appendChild(s);
         }
+        events.forEach(function (ev) { window.addEventListener(ev, loadGtag, { once: true, passive: true }); });
         window.addEventListener('load', function () {
-          if ('requestIdleCallback' in window) requestIdleCallback(loadGtag, { timeout: 2500 });
-          else setTimeout(loadGtag, 1200);
+          setTimeout(loadGtag, 8000);
         }, { once: true });
       })();
     </script>

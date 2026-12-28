@@ -92,6 +92,9 @@ def patch_html(html: str, filename: str) -> str:
     # Fix bare relative assets/ references (e.g., in gallery.html)
     html = re.sub(r'((?:src|href)=["\'])assets/', r'\1/assets/', html)
 
+    # Use the patched unminified main.js inside Capacitor WebView so clean-URL & SW guards apply
+    html = html.replace('/js/main.min.js', '/js/main.js')
+
     # Replace overflow-x: hidden on html/body (e.g., register.html) with clip so Android WebView scrolling never locks
     html = re.sub(r"overflow-x:\s*hidden\s*!important\s*;", "overflow-x: clip !important;", html)
 
