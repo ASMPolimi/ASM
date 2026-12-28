@@ -16,6 +16,83 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
 {% block extra_head %}
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<style>
+    .map-fac-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.32rem;
+        margin: 0.45rem 0 0.55rem;
+    }
+    .map-fac-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.22rem;
+        padding: 0.18rem 0.5rem;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        background: #f1f5f9;
+        color: #334155;
+        border: 1px solid #e2e8f0;
+        line-height: 1.3;
+    }
+    .map-fac-chip.women {
+        background: #fdf2f8;
+        color: #9d174d;
+        border-color: #fbcfe8;
+    }
+    .map-fac-chip.jumuah {
+        background: #fef3c7;
+        color: #92400e;
+        border-color: #fde68a;
+    }
+    .map-loc-btn.btn-mawaqit {
+        background: #0f766e;
+        color: #ffffff;
+        border-color: #0f766e;
+    }
+    .map-loc-btn.btn-mawaqit:hover {
+        background: #115e59;
+        color: #ffffff;
+    }
+    .popup-fac-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        margin: 0.35rem 0 0.45rem;
+    }
+    .popup-fac-chip {
+        font-size: 0.68rem;
+        font-weight: 700;
+        padding: 0.12rem 0.4rem;
+        border-radius: 999px;
+        background: #f1f5f9;
+        color: #334155;
+    }
+    .popup-fac-chip.jumuah {
+        background: #fef3c7;
+        color: #92400e;
+    }
+    .popup-btn.popup-btn-mawaqit {
+        background: #0f766e;
+        color: #ffffff !important;
+    }
+    body.dark-mode .map-fac-chip {
+        background: rgba(30, 41, 59, 0.85);
+        color: #cbd5e1;
+        border-color: rgba(148, 163, 184, 0.25);
+    }
+    body.dark-mode .map-fac-chip.women {
+        background: rgba(157, 23, 77, 0.24);
+        color: #fbcfe8;
+        border-color: rgba(244, 114, 182, 0.35);
+    }
+    body.dark-mode .map-fac-chip.jumuah {
+        background: rgba(245, 158, 11, 0.22);
+        color: #fde68a;
+        border-color: rgba(251, 191, 36, 0.4);
+    }
+</style>
 {% endblock %}
 
 {% block body_class %}class="bg-light"{% endblock %}
@@ -1321,6 +1398,42 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
         });
     }
 
+    // Verified Mawaqit.net mosque metadata (facilities, Jumu'ah times, live timetable links)
+    const MAWAQIT_INFO = {
+        'casa-cultura': { url: 'https://mawaqit.net/en/m/casa-della-cultura-islamica-onlus-milano-20132-italy', women: false, wudu: true, parking: false, access: false, iftar: true, eid: true, courses: true, jumua: null, jumua2: null },
+        'merciful': { url: 'https://mawaqit.net/en/m/lmrkz-lslmy-bmylnw-w-lwmbrdy-segrate-milano-20054-italy', women: true, wudu: true, parking: true, access: true, iftar: true, eid: true, courses: true, jumua: '13:20', jumua2: null },
+        'mariam': { url: 'https://mawaqit.net/en/m/mariam-milano', women: true, wudu: true, parking: true, access: true, iftar: true, eid: true, courses: true, jumua: '12:30', jumua2: '13:15' },
+        'jenner': { url: 'https://mawaqit.net/en/m/ici-milano', women: true, wudu: true, parking: false, access: true, iftar: true, eid: true, courses: true, jumua: '13:25', jumua2: null },
+        'fajr': { url: 'https://mawaqit.net/en/m/comunita-islamica-fajr-milano-20139-italy', women: true, wudu: true, parking: false, access: true, iftar: true, eid: true, courses: true, jumua: '11:40', jumua2: '12:20' },
+        'viale-marche': { url: 'https://mawaqit.net/en/m/moschea-viale-marche-milano-20159-italy', women: false, wudu: true, parking: true, access: true, iftar: true, eid: true, courses: true, jumua: null, jumua2: null },
+        'bangladesh-ic': { url: 'https://mawaqit.net/en/m/centro-culturale-islamico-milano-20141-italy-1', women: true, wudu: true, parking: true, access: false, iftar: true, eid: true, courses: true, jumua: null, jumua2: null },
+        'quarto-oggiaro': { url: 'https://mawaqit.net/en/m/mosquea-di-quarto-oggiaro-milano-20157-italy', women: true, wudu: true, parking: true, access: false, iftar: true, eid: false, courses: true, jumua: null, jumua2: null },
+        'san-donato': { url: 'https://mawaqit.net/en/m/giovani-per-il-bene-fondazione-ets-san-donato-milanese-20097-italy', women: true, wudu: true, parking: false, access: true, iftar: true, eid: true, courses: true, jumua: '12:30', jumua2: null },
+        'assabil-san-giuliano': { url: 'https://mawaqit.net/en/m/associazione-assabil-via-marzabotto-8-20098-san-giuliano-milanese-italy', women: true, wudu: true, parking: false, access: true, iftar: false, eid: true, courses: true, jumua: '12:45', jumua2: '13:30' },
+        'melegnano': { url: 'https://mawaqit.net/en/m/asscociazione-al-baraka-di-melegnano-melegnano-20077-italy', women: true, wudu: true, parking: true, access: true, iftar: true, eid: true, courses: true, jumua: null, jumua2: null },
+        'lodi': { url: 'https://mawaqit.net/en/m/msjd-lutrujwa-lodi-26900-italy', women: true, wudu: true, parking: true, access: true, iftar: true, eid: true, courses: true, jumua: null, jumua2: null },
+        'al-iman': { url: 'https://mawaqit.net/en/m/al-iman', women: true, wudu: true, parking: true, access: true, iftar: true, eid: true, courses: true, jumua: '12:00', jumua2: '13:00' }
+    };
+
+    function buildMawaqitFacilitiesHtml(id, isIt, compact) {
+        const mw = MAWAQIT_INFO[id];
+        if (!mw) return '';
+        const chips = [];
+        const cls = compact ? 'popup-fac-chip' : 'map-fac-chip';
+        if (mw.jumua) {
+            const times = mw.jumua2 ? `${mw.jumua} · ${mw.jumua2}` : mw.jumua;
+            chips.push(`<span class="${cls} jumuah">🕌 Jumu'ah ${times}</span>`);
+        }
+        if (mw.women) chips.push(`<span class="${cls} women">👩 ${isIt ? 'Area Donne' : 'Women'}</span>`);
+        if (mw.wudu) chips.push(`<span class="${cls}">💧 ${isIt ? 'Abluzioni' : 'Wudu'}</span>`);
+        if (mw.parking) chips.push(`<span class="${cls}">🅿️ ${isIt ? 'Parcheggio' : 'Parking'}</span>`);
+        if (mw.access) chips.push(`<span class="${cls}">♿ ${isIt ? 'Accessibile' : 'Accessible'}</span>`);
+        if (!compact && mw.iftar) chips.push(`<span class="${cls}">🌙 Iftar</span>`);
+        if (!compact && mw.eid) chips.push(`<span class="${cls}">✨ Eid</span>`);
+        if (!chips.length) return '';
+        return `<div class="${compact ? 'popup-fac-row' : 'map-fac-row'}">${chips.join('')}</div>`;
+    }
+
     function renderMarkers() {
         if (!prayerMap) return;
         // Clear existing markers
@@ -1359,23 +1472,27 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                 ? (loc.category === 'campus' ? (loc.id === 'unimi' ? 'Università degli Studi di Milano' : 'Politecnico di Milano') : 'Moschea a Milano')
                 : loc.categoryLabel;
 
+            const mw = MAWAQIT_INFO[loc.id];
+            const mwFacPopup = buildMawaqitFacilitiesHtml(loc.id, isIt, true);
             // Compact popup with clean layout and side-by-side action buttons
             let popupHtml = `
                 <div class="popup-content-box">
                     <div class="popup-title">${loc.name}</div>
                     <span class="popup-badge ${loc.badgeClass}">${badgeText}</span>
                     <div class="popup-address">${loc.address}</div>
+                    ${mwFacPopup}
                     <div class="popup-buttons">
                         <a href="${loc.mapsUrl}" target="_blank" class="popup-btn popup-btn-gmaps">
-                            ${loc.videoUrl ? '📍 Maps' : '📍 Google Maps'}
+                            ${(loc.videoUrl || mw) ? '📍 Maps' : '📍 Google Maps'}
                         </a>
+                        ${mw ? `<a href="${mw.url}" target="_blank" rel="noopener noreferrer" class="popup-btn popup-btn-mawaqit">🕒 Mawaqit</a>` : ''}
                         ${loc.videoUrl ? `<a href="${loc.videoUrl}" target="_blank" class="popup-btn popup-btn-video">${videoPopupText}</a>` : ''}
                     </div>
                 </div>
             `;
             marker.bindPopup(popupHtml, {
-                maxWidth: 220,
-                minWidth: 175,
+                maxWidth: 250,
+                minWidth: 185,
                 autoPanPadding: [15, 15],
                 className: 'compact-leaflet-popup'
             });
@@ -1411,6 +1528,8 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                 ? (loc.category === 'campus' ? (loc.id === 'unimi' ? 'Università degli Studi di Milano' : 'Politecnico di Milano') : 'Moschea a Milano')
                 : loc.categoryLabel;
 
+            const mw = MAWAQIT_INFO[loc.id];
+            const mwFacCard = buildMawaqitFacilitiesHtml(loc.id, isIt, false);
             const card = document.createElement('div');
             card.className = 'map-loc-card';
             card.id = `loc-card-${loc.id}`;
@@ -1426,10 +1545,12 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
                     <span class="map-loc-cat">${catLabel}</span>
                 </div>
                 <p class="map-loc-address">${loc.address}</p>
+                ${mwFacCard}
                 <div class="map-loc-actions" onclick="event.stopPropagation();">
                     <a href="${loc.mapsUrl}" target="_blank" class="map-loc-btn btn-gmaps" title="Open Google Maps Navigation">
                         📍 Google Maps
                     </a>
+                    ${mw ? `<a href="${mw.url}" target="_blank" rel="noopener noreferrer" class="map-loc-btn btn-mawaqit" title="${isIt ? 'Orari live su Mawaqit' : 'Live prayer & Iqama times on Mawaqit'}">🕒 Mawaqit</a>` : ''}
                     ${loc.videoUrl ? `<a href="${loc.videoUrl}" target="_blank" class="map-loc-btn btn-guide" title="${videoGuideTitle}">${videoBtnText}</a>` : ''}
                 </div>
             `;
