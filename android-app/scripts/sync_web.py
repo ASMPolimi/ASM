@@ -227,6 +227,7 @@ def main() -> int:
     patch_main_js(WWW_DIR / "js" / "main.js")
 
     # 6. Copy & patch top-level public HTML pages
+    # (index.html becomes home.html inside the persistent 4-tab native shell; app-shell.html becomes www/index.html)
     copied_html = 0
     for page in PUBLIC_HTML_PAGES:
         src_file = REPO_ROOT / page
@@ -235,8 +236,17 @@ def main() -> int:
             continue
         html = src_file.read_text(encoding="utf-8")
         patched = patch_html(html, page)
-        (WWW_DIR / page).write_text(patched, encoding="utf-8")
+        dest_name = "home.html" if page == "index.html" else page
+        (WWW_DIR / dest_name).write_text(patched, encoding="utf-8")
         copied_html += 1
+
+    shell_src = SRC_DIR / "app-shell.html"
+    if shell_src.exists():
+        shutil.copy2(shell_src, WWW_DIR / "index.html")
+        print("[sync_web] Installed persistent 4-tab Native App Shell as www/index.html")
+    else:
+        # Fallback if app-shell.html is absent
+        shutil.copy2(WWW_DIR / "home.html", WWW_DIR / "index.html")
 
     # 7. Create extensionless route copies (e.g. /events -> www/events/index.html)
     for route in EXTENSIONLESS_ROUTES:

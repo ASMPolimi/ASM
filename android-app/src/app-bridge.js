@@ -15,6 +15,25 @@
 (function () {
     'use strict';
 
+    // Inherit Capacitor & native inset bridge when running inside the persistent 4-tab shell iframe
+    const isShellRoot = document.documentElement.classList.contains('asm-shell-root');
+    const isInShell = !!(
+        !isShellRoot &&
+        window.self !== window.top &&
+        window.parent &&
+        window.parent.ASMShell
+    );
+    if (isInShell) {
+        try {
+            if (!window.Capacitor && window.parent.Capacitor) {
+                window.Capacitor = window.parent.Capacitor;
+            }
+            if (!window.ASMAndroidInsets && window.parent.ASMAndroidInsets) {
+                window.ASMAndroidInsets = window.parent.ASMAndroidInsets;
+            }
+        } catch (e) { }
+    }
+
     const Cap = window.Capacitor;
     const isNative = !!(Cap && typeof Cap.isNativePlatform === 'function' && Cap.isNativePlatform());
     if (!isNative) return;
@@ -36,7 +55,7 @@
     const APP_HOST = 'app.asmpolimi.it';
     const LIVE_API_ORIGIN = 'https://admin.asmpolimi.it';
     let appDisplayVersion = '__ASM_APP_VERSION__';
-    if (appDisplayVersion.indexOf('__ASM_') === 0) appDisplayVersion = '1.3.1';
+    if (appDisplayVersion.indexOf('__ASM_') === 0) appDisplayVersion = '2.0.0';
     const PRAYER_SETTINGS_KEY = 'asm_android_prayer_notif_v1';
     const PRAYER_CAL_CACHE_KEY = 'asm_android_prayer_cal_v1';
     const FCM_TOKEN_KEY = 'asm_fcm_token_v1';
@@ -50,6 +69,9 @@
     const TEST_NOTIF_ID = 79999;
 
     document.documentElement.classList.add('asm-native-app');
+    if (isInShell) {
+        document.documentElement.classList.add('asm-in-shell');
+    }
 
     // ------------------------------------------------------------------
     // Apply real Android status bar / notch / gesture-bar insets before first paint
@@ -592,6 +614,9 @@
             } catch (e) { }
         }
         syncTopBarActionsUI();
+        if (isShellRoot && window.ASMShell) {
+            window.ASMShell.broadcastAllFrames();
+        }
     }
 
     function toggleAppLanguage() {
@@ -603,15 +628,27 @@
         } else {
             try {
                 localStorage.setItem('site_lang', nextLang);
-                window.location.reload();
+                window.currentLang = nextLang;
+                if (!isShellRoot) {
+                    window.location.reload();
+                    return;
+                }
             } catch (e) { }
         }
+        renderBottomNav();
         syncTopBarActionsUI();
+        if (isShellRoot && window.ASMShell) {
+            window.ASMShell.broadcastAllFrames();
+        }
     }
 
     function openAppQiblaModal() {
         triggerHaptic('light');
         closeAllSheets();
+        if (isShellRoot && window.ASMShell) {
+            window.ASMShell.openQiblaInActiveFrame();
+            return;
+        }
         const trigger = document.getElementById('asm-top-qibla-btn') || document.querySelector('.open-qibla-modal-btn');
         if (trigger) {
             trigger.click();
@@ -813,16 +850,23 @@
             return false;
         };
 
+        const setKb = (open) => {
+            document.documentElement.classList.toggle('asm-keyboard-open', open);
+            if (isInShell && window.parent && window.parent.ASMShell) {
+                window.parent.ASMShell.setKeyboardOpen(open);
+            }
+        };
+
         document.addEventListener('focusin', (e) => {
             if (isTextInput(e.target)) {
-                document.documentElement.classList.add('asm-keyboard-open');
+                setKb(true);
             }
         });
 
         document.addEventListener('focusout', () => {
             setTimeout(() => {
                 if (!isTextInput(document.activeElement)) {
-                    document.documentElement.classList.remove('asm-keyboard-open');
+                    setKb(false);
                 }
             }, 120);
         });
@@ -832,9 +876,9 @@
             window.visualViewport.addEventListener('resize', () => {
                 const shrunk = baseHeight - window.visualViewport.height > 140;
                 if (shrunk) {
-                    document.documentElement.classList.add('asm-keyboard-open');
+                    setKb(true);
                 } else if (!isTextInput(document.activeElement)) {
-                    document.documentElement.classList.remove('asm-keyboard-open');
+                    setKb(false);
                 }
             });
         }
@@ -2157,6 +2201,12 @@
             a.addEventListener('click', (e) => {
                 triggerHaptic('light');
                 const tabKey = a.getAttribute('data-tab');
+                if (isShellRoot && window.ASMShell && tabKey) {
+                    e.preventDefault();
+                    closeAllSheets();
+                    window.ASMShell.switchTab(tabKey);
+                    return;
+                }
                 if (tabKey && tabKey === activeTabKey()) {
                     e.preventDefault();
                     closeAllSheets();
@@ -2252,12 +2302,25 @@
                     return;
                 }
                 const resolved = resolveInternalAppUrl(href);
+                const shellApi = isShellRoot ? window.ASMShell : (isInShell && window.parent ? window.parent.ASMShell : null);
                 if (resolved) {
                     e.preventDefault();
-                    window.location.href = resolved;
+                    closeAllSheets();
+                    if (shellApi) {
+                        shellApi.routeUrl(resolved);
+                    } else {
+                        window.location.href = resolved;
+                    }
                     return;
                 }
-                if (href.startsWith('/')) return;
+                if (href.startsWith('/')) {
+                    if (shellApi) {
+                        e.preventDefault();
+                        closeAllSheets();
+                        shellApi.routeUrl(href);
+                    }
+                    return;
+                }
                 try {
                     const url = new URL(href, window.location.href);
                     if (url.hostname && url.hostname !== APP_HOST && (url.protocol === 'https:' || url.protocol === 'http:')) {
@@ -2533,12 +2596,14 @@
                 return;
             }
             const cleanPath = (url.pathname || '/').replace(/\/+$/, '') || '/';
-            if (cleanPath === '/') {
-                window.location.href = `/index.html${url.search}${url.hash}`;
-                return;
+            const resolved = cleanPath === '/'
+                ? `/home.html${url.search}${url.hash}`
+                : (resolveInternalAppUrl(`https://${APP_HOST}${url.pathname}${url.search}${url.hash}`) || `${url.pathname}${url.search}${url.hash}`);
+            if (isShellRoot && window.ASMShell) {
+                window.ASMShell.routeUrl(resolved);
+            } else {
+                window.location.href = resolved;
             }
-            const resolved = resolveInternalAppUrl(`https://${APP_HOST}${url.pathname}${url.search}${url.hash}`);
-            window.location.href = resolved || `${url.pathname}${url.search}${url.hash}`;
         } catch (e) { }
     }
 
@@ -2568,6 +2633,9 @@
         if (AppPlugin && typeof AppPlugin.addListener === 'function') {
             AppPlugin.addListener('backButton', ({ canGoBack }) => {
                 if (closeAllSheets()) return;
+                if (isShellRoot && window.ASMShell && window.ASMShell.handleBackPress()) {
+                    return;
+                }
                 const studyPanel = document.getElementById('study-mode-panel');
                 if (studyPanel && studyPanel.classList.contains('study-fullscreen')) {
                     const fsBtn = document.getElementById('study-fullscreen-btn');
@@ -2653,7 +2721,12 @@
                     event.notification.extra &&
                     event.notification.extra.route;
                 if (route && typeof route === 'string') {
-                    window.location.href = resolveInternalAppUrl(route) || route;
+                    const resolved = resolveInternalAppUrl(route) || route;
+                    if (isShellRoot && window.ASMShell) {
+                        window.ASMShell.routeUrl(resolved);
+                    } else {
+                        window.location.href = resolved;
+                    }
                 }
             });
         }
@@ -2701,33 +2774,191 @@
     }
 
     // ------------------------------------------------------------------
+    // App-First Dashboard Home (replaces tall web hero with native dashboard)
+    // ------------------------------------------------------------------
+    function initAppDashboardHome() {
+        const p = (window.location.pathname || '/').toLowerCase();
+        if (!p.endsWith('/home.html') && p !== '/' && !p.endsWith('/index.html')) return;
+        if (isShellRoot) return;
+        const hero = document.getElementById('home');
+        const prayerSec = document.getElementById('prayer-times');
+        if (!hero || !prayerSec || document.getElementById('asm-dash-header')) return;
+
+        document.body.classList.add('asm-dashboard-home');
+        const isIt = getLang() === 'it';
+
+        const dash = document.createElement('section');
+        dash.id = 'asm-dash-header';
+        dash.className = 'asm-dash-wrap';
+        dash.innerHTML = `
+            <div class="asm-dash-card">
+                <div class="asm-dash-top">
+                    <div>
+                        <div class="asm-dash-greeting" id="asm-dash-greeting">${isIt ? 'Assalamu Alaikum' : 'Assalamu Alaikum'}</div>
+                        <div class="asm-dash-sub" id="asm-dash-hijri">Milan · Politecnico di Milano</div>
+                    </div>
+                    <button type="button" class="asm-dash-study-btn" id="asm-dash-study-btn">
+                        🍅 <span>${isIt ? 'Studio' : 'Study Mode'}</span>
+                    </button>
+                </div>
+                <div class="asm-dash-next-row">
+                    <div class="asm-dash-next-left">
+                        <span class="asm-dash-dot"></span>
+                        <span class="asm-dash-next-lbl">${isIt ? 'Prossima:' : 'Next Prayer:'}</span>
+                        <strong id="asm-dash-prayer-name">--</strong>
+                    </div>
+                    <span class="asm-dash-countdown" id="asm-dash-prayer-cd">--:--</span>
+                </div>
+            </div>
+
+            <div class="asm-dash-quick-grid">
+                <a href="/halal.html" class="asm-dash-quick-tile asm-dash-quick-tile--accent">
+                    <span class="asm-dash-q-ic">🥗</span>
+                    <span>${isIt ? 'Scanner Halal' : 'Halal Scanner'}</span>
+                </a>
+                <a href="/jumuah.html" class="asm-dash-quick-tile">
+                    <span class="asm-dash-q-ic">🕌</span>
+                    <span>Jumu'ah</span>
+                </a>
+                <a href="/adhkar.html" class="asm-dash-quick-tile">
+                    <span class="asm-dash-q-ic">📿</span>
+                    <span>Adhkar</span>
+                </a>
+                <a href="/events.html" class="asm-dash-quick-tile">
+                    <span class="asm-dash-q-ic">📅</span>
+                    <span>${isIt ? 'Eventi' : 'Events'}</span>
+                </a>
+                <a href="/support.html" class="asm-dash-quick-tile">
+                    <span class="asm-dash-q-ic">💬</span>
+                    <span>${isIt ? "Chiedi all'Imam" : 'Ask an Imam'}</span>
+                </a>
+                <a href="/register.html" class="asm-dash-quick-tile">
+                    <span class="asm-dash-q-ic">🤝</span>
+                    <span>${isIt ? 'Unisciti' : 'Join Us'}</span>
+                </a>
+            </div>
+        `;
+
+        // Place Dashboard right after hidden #home, then reorder sections for daily student utility
+        hero.insertAdjacentElement('afterend', dash);
+        const ayahSec = document.getElementById('daily-ayah-section');
+        const eventsSec = document.getElementById('events');
+        const islamicSec = document.getElementById('islamic-events');
+
+        let cursor = dash;
+        [prayerSec, ayahSec, eventsSec, islamicSec].forEach((sec) => {
+            if (sec && sec.parentNode) {
+                cursor.insertAdjacentElement('afterend', sec);
+                cursor = sec;
+            }
+        });
+
+        // Tuck static website marketing sections into a clean collapsible "About ASM Polimi" card
+        const aboutSecs = ['about', 'services', 'leadership', 'contact']
+            .map((id) => document.getElementById(id))
+            .filter(Boolean);
+        if (aboutSecs.length > 0) {
+            const accordion = document.createElement('details');
+            accordion.className = 'asm-about-accordion';
+            accordion.innerHTML = `<summary class="asm-about-summary"><span>ℹ️ ${isIt ? 'Chi Siamo · ASM Polimi' : 'About ASM Polimi & Contact'}</span><span class="asm-about-chev">▾</span></summary>`;
+            const inner = document.createElement('div');
+            inner.className = 'asm-about-body';
+            aboutSecs.forEach((sec) => inner.appendChild(sec));
+            accordion.appendChild(inner);
+            cursor.insertAdjacentElement('afterend', accordion);
+        }
+
+        // Mirror live prayer & Hijri updates from #home into the Dashboard card
+        const syncDashMirror = () => {
+            const n = document.getElementById('hero-next-prayer-name');
+            const c = document.getElementById('hero-next-prayer-countdown');
+            const h = document.getElementById('hero-hijri-short');
+            const dn = document.getElementById('asm-dash-prayer-name');
+            const dc = document.getElementById('asm-dash-prayer-cd');
+            const dh = document.getElementById('asm-dash-hijri');
+            if (n && dn && n.textContent) dn.textContent = n.textContent.trim();
+            if (c && dc && c.textContent) dc.textContent = c.textContent.trim();
+            if (h && dh && h.textContent && h.textContent.trim()) {
+                dh.textContent = `${h.textContent.trim()} · Milan`;
+            }
+        };
+        syncDashMirror();
+        const obs = new MutationObserver(syncDashMirror);
+        obs.observe(hero, { childList: true, characterData: true, subtree: true });
+
+        // Wire Study Mode pill to the real Study Mode toggle
+        const studyBtn = document.getElementById('asm-dash-study-btn');
+        if (studyBtn) {
+            studyBtn.addEventListener('click', () => {
+                triggerHaptic('light');
+                const realBtn = document.getElementById('hero-study-mode-pill') || document.getElementById('study-mode-toggle-btn');
+                if (realBtn) realBtn.click();
+            });
+        }
+
+        // Notify outer shell when Study Mode enters/exits fullscreen
+        const studyPanel = document.getElementById('study-mode-panel');
+        if (studyPanel && isInShell && window.parent && window.parent.ASMShell) {
+            const fsObs = new MutationObserver(() => {
+                window.parent.ASMShell.setFullscreen(studyPanel.classList.contains('study-fullscreen'));
+            });
+            fsObs.observe(studyPanel, { attributes: true, attributeFilter: ['class'] });
+        }
+    }
+
+    // ------------------------------------------------------------------
     // Boot
     // ------------------------------------------------------------------
     function boot() {
         installNativeSharePolyfill();
         installNativeTicketSaver();
-        renderTopBarActions();
-        initTopBarScrollElevation();
-        renderBottomNav();
+
+        if (isShellRoot) {
+            // Outer persistent 4-tab shell owns top-bar actions, bottom dock, and native lifecycle
+            const langBtn = document.getElementById('asm-top-lang-btn');
+            if (langBtn) langBtn.addEventListener('click', toggleAppLanguage);
+            const themeBtn = document.getElementById('asm-top-theme-btn');
+            if (themeBtn) themeBtn.addEventListener('click', toggleAppDarkMode);
+            syncTopBarActionsUI();
+            renderBottomNav();
+            initConnectivityWatcher();
+            bindExternalLinks();
+            initNativeLifecycle();
+            syncStudyNativeState();
+            syncPrayerNotifications({ requestPermission: false });
+            if (localStorage.getItem(PUSH_OPT_IN_KEY) === '1') {
+                initPushNotifications(false);
+            }
+            setTimeout(() => warmOfflineCaches({ force: false }), 1800);
+            return;
+        }
+
+        if (!isInShell) {
+            renderTopBarActions();
+            initTopBarScrollElevation();
+            renderBottomNav();
+            initConnectivityWatcher();
+            initNativeLifecycle();
+        }
+
+        initAppDashboardHome();
         initSkeletonLoaders();
         initKeyboardBottomBarAutoHide();
         updateInlinePrayerAlertButton();
         window.addEventListener('asmLanguageChanged', updateInlinePrayerAlertButton);
-        initConnectivityWatcher();
         initPullToRefresh();
         initHalalNativeScanner();
         bindExternalLinks();
         hookStudyStorageChanges();
-        initNativeLifecycle();
         syncStudyNativeState();
-        syncPrayerNotifications({ requestPermission: false });
-        if (localStorage.getItem(PUSH_OPT_IN_KEY) === '1') {
-            initPushNotifications(false);
+        if (!isInShell) {
+            syncPrayerNotifications({ requestPermission: false });
+            if (localStorage.getItem(PUSH_OPT_IN_KEY) === '1') {
+                initPushNotifications(false);
+            }
+            setTimeout(syncTopBarActionsUI, 120);
+            setTimeout(() => warmOfflineCaches({ force: false }), 1800);
         }
-        // Sync top bar theme icon once main.js applies stored darkMode class
-        setTimeout(syncTopBarActionsUI, 120);
-        // Quietly warm offline caches in background
-        setTimeout(() => warmOfflineCaches({ force: false }), 1800);
     }
 
     if (document.readyState === 'loading') {

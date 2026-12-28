@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en" class="asm-native-app asm-shell-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ASM Polimi</title>
+    <link rel="stylesheet" href="/css/app-bridge.css">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('darkMode') === 'true') {
+                    document.documentElement.classList.add('asm-dark-boot');
+                }
+                var r = document.documentElement.style;
+                if (window.ASMAndroidInsets && typeof window.ASMAndroidInsets.getInsets === 'function') {
+                    var parsed = JSON.parse(window.ASMAndroidInsets.getInsets() || '{}');
+                    var top = Number(parsed.top) || 0;
+                    var bottom = Number(parsed.bottom) || 0;
+                    var left = Number(parsed.left) || 0;
+                    var right = Number(parsed.right) || 0;
+                    r.setProperty('--asm-safe-top', (top > 0 ? top : 28) + 'px');
+                    r.setProperty('--asm-safe-bottom', bottom + 'px');
+                    r.setProperty('--asm-safe-left', left + 'px');
+                    r.setProperty('--asm-safe-right', right + 'px');
+                } else {
+                    r.setProperty('--asm-safe-top', 'max(env(safe-area-inset-top, 0px), 28px)');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <style>
+        html.asm-shell-root,
+        html.asm-shell-root body {
+            margin: 0;
+            padding: 0 !important;
+            width: 100%;
+            height: 100%;
+            overflow: hidden !important;
+            background: #f4f7f9;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        html.asm-dark-boot,
+        html.asm-shell-root body.dark-mode {
+            background: #0b1120;
+        }
+
+        /* Persistent Shell Top App Bar */
+        #asm-shell-topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: calc(var(--asm-topbar-height, 60px) + var(--asm-safe-top, 0px));
+            padding: var(--asm-safe-top, 0px) calc(14px + var(--asm-safe-right, 0px)) 0 calc(14px + var(--asm-safe-left, 0px));
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--asm-surface-glass, rgba(255, 255, 255, 0.92));
+            backdrop-filter: blur(22px) saturate(190%);
+            -webkit-backdrop-filter: blur(22px) saturate(190%);
+            border-bottom: 1px solid var(--asm-border-subtle, rgba(15, 23, 42, 0.08));
+            z-index: 9400;
+            transition: transform 0.22s ease, opacity 0.2s ease, background-color 0.2s ease;
+        }
+        body.dark-mode #asm-shell-topbar {
+            background: rgba(15, 23, 42, 0.92);
+            border-bottom-color: rgba(148, 163, 184, 0.14);
+        }
+
+        .asm-shell-brand {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+            flex: 1;
+            color: var(--asm-app-primary, #124a61);
+            font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: -0.015em;
+            background: none;
+            border: none;
+            padding: 0;
+            text-align: left;
+        }
+        body.dark-mode .asm-shell-brand {
+            color: #e2e8f0;
+        }
+        .asm-shell-brand img {
+            height: 30px;
+            width: 30px;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+        .asm-shell-brand span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        #asm-shell-back-btn {
+            display: none;
+        }
+        body.asm-subpage-open #asm-shell-back-btn {
+            display: inline-flex;
+        }
+        body.asm-subpage-open .asm-shell-brand img {
+            display: none;
+        }
+
+        /* Shell Viewport containing the 4 persistent tab iframes */
+        #asm-shell-viewport {
+            position: fixed;
+            top: calc(var(--asm-topbar-height, 60px) + var(--asm-safe-top, 0px));
+            left: 0;
+            right: 0;
+            bottom: 0;
+            overflow: hidden;
+            z-index: 10;
+            transition: top 0.2s ease;
+        }
+
+        .asm-tab-frame {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            background: transparent;
+            opacity: 0;
+            pointer-events: none;
+            visibility: hidden;
+            transform: translateY(6px);
+            transition: opacity 0.16s ease-out, transform 0.18s cubic-bezier(0.2, 0.9, 0.2, 1), visibility 0s linear 0.18s;
+        }
+        .asm-tab-frame.is-active {
+            opacity: 1;
+            pointer-events: auto;
+            visibility: visible;
+            transform: translateY(0);
+            transition: opacity 0.16s ease-out, transform 0.18s cubic-bezier(0.2, 0.9, 0.2, 1), visibility 0s linear 0s;
+            z-index: 2;
+        }
+
+        /* Slide-in Subpage Overlay */
+        #asm-subpage-layer {
+            position: fixed;
+            top: calc(var(--asm-topbar-height, 60px) + var(--asm-safe-top, 0px));
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #f4f7f9;
+            z-index: 9200;
+            transform: translateX(100%);
+            visibility: hidden;
+            pointer-events: none;
+            box-shadow: -10px 0 32px rgba(15, 23, 42, 0.18);
+            transition: transform 0.23s cubic-bezier(0.2, 0.9, 0.2, 1), visibility 0s linear 0.23s;
+        }
+        body.dark-mode #asm-subpage-layer {
+            background: #0b1120;
+        }
+        body.asm-subpage-open #asm-subpage-layer {
+            transform: translateX(0);
+            visibility: visible;
+            pointer-events: auto;
+            transition: transform 0.23s cubic-bezier(0.2, 0.9, 0.2, 1), visibility 0s linear 0s;
+        }
+        #asm-subpage-frame {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            background: transparent;
+        }
+        #asm-subpage-progress {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, #124a61, #f59e0b);
+            opacity: 0;
+            transition: width 0.3s ease, opacity 0.2s ease;
+            z-index: 5;
+        }
+        #asm-subpage-progress.is-loading {
+            opacity: 1;
+            width: 78%;
+        }
+
+        /* Study Mode Fullscreen hides shell chrome */
+        body.asm-shell-fullscreen #asm-shell-topbar,
+        body.asm-shell-fullscreen #asm-app-bottom-nav {
+            display: none !important;
+        }
+        body.asm-shell-fullscreen #asm-shell-viewport {
+            top: 0 !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Persistent Notch-Safe Top App Bar -->
+    <header id="asm-shell-topbar">
+        <button type="button" id="asm-shell-back-btn" class="asm-topbar-back-btn" aria-label="Back">
+            <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="asm-shell-brand">
+            <img src="/assets/asm_logo.png" alt="ASM Polimi">
+            <span id="asm-shell-title">ASM POLIMI</span>
+        </div>
+        <div id="asm-app-top-actions" style="display:inline-flex;">
+            <button type="button" id="asm-top-qibla-btn" class="asm-top-action-btn asm-top-action-btn--qibla" aria-label="Qibla Compass">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><polygon points="15.8 8.2 13.8 13.8 8.2 15.8 10.2 10.2 15.8 8.2"/></svg>
+            </button>
+            <button type="button" id="asm-top-lang-btn" class="asm-top-action-btn asm-top-action-btn--lang" aria-label="Switch language">EN</button>
+            <button type="button" id="asm-top-theme-btn" class="asm-top-action-btn" aria-label="Toggle dark mode"></button>
+        </div>
+    </header>
+
+    <!-- Persistent 4-Tab Viewport -->
+    <main id="asm-shell-viewport">
+        <iframe id="asm-tab-home" class="asm-tab-frame is-active" src="/home.html" title="Home"></iframe>
+        <iframe id="asm-tab-halal" class="asm-tab-frame" data-src="/halal.html" title="Halal Scanner"></iframe>
+        <iframe id="asm-tab-events" class="asm-tab-frame" data-src="/events.html" title="Events"></iframe>
+        <iframe id="asm-tab-jumuah" class="asm-tab-frame" data-src="/jumuah.html" title="Jumu'ah"></iframe>
+    </main>
+
+    <!-- Native Slide-In Subpage Overlay -->
+    <div id="asm-subpage-layer" aria-hidden="true">
+        <div id="asm-subpage-progress"></div>
+        <iframe id="asm-subpage-frame" src="about:blank" title="Page"></iframe>
+    </div>
+
+    <!-- App Bridge (runs shell controller in top window) -->
+    <script src="/js/app-bridge.js"></script>
+    <script>
+        (function () {
+            'use strict';
+
+            const TABS = {
+                home: { id: 'asm-tab-home', url: '/home.html', titleEn: 'ASM POLIMI', titleIt: 'ASM POLIMI' },
+                halal: { id: 'asm-tab-halal', url: '/halal.html', titleEn: 'Halal Scanner', titleIt: 'Scanner Halal' },
+                events: { id: 'asm-tab-events', url: '/events.html', titleEn: 'Events', titleIt: 'Eventi' },
+                jumuah: { id: 'asm-tab-jumuah', url: '/jumuah.html', titleEn: "Jumu'ah Prayers", titleIt: "Preghiera Jumu'ah" }
+            };
+
+            let currentTab = 'home';
+            let subpageOpen = false;
+            let subpageTitle = '';
+
+            if (localStorage.getItem('darkMode') === 'true') {
+                document.body.classList.add('dark-mode');
+            }
+
+            function getLang() {
+                return (localStorage.getItem('site_lang') || 'en') === 'it' ? 'it' : 'en';
+            }
+
+            function getFrame(key) {
+                const cfg = TABS[key];
+                return cfg ? document.getElementById(cfg.id) : null;
+            }
+
+            function ensureTabLoaded(key) {
+                const frame = getFrame(key);
+                if (!frame) return null;
+                if (!frame.getAttribute('src') && frame.dataset.src) {
+                    frame.setAttribute('src', frame.dataset.src);
+                }
+                return frame;
+            }
+
+            function updateTopTitle() {
+                const el = document.getElementById('asm-shell-title');
+                if (!el) return;
+                if (subpageOpen && subpageTitle) {
+                    el.textContent = subpageTitle;
+                    return;
+                }
+                const cfg = TABS[currentTab] || TABS.home;
+                el.textContent = getLang() === 'it' ? cfg.titleIt : cfg.titleEn;
+            }
+
+            function syncBottomNavActive() {
+                const nav = document.getElementById('asm-app-bottom-nav');
+                if (!nav) return;
+                nav.querySelectorAll('.asm-nav-tab').forEach((el) => {
+                    const key = el.getAttribute('data-tab');
+                    el.classList.toggle('is-active', !subpageOpen && key === currentTab);
+                });
+            }
+
+            function switchTab(key, options) {
+                const opts = options || {};
+                if (!TABS[key]) key = 'home';
+
+                if (subpageOpen) {
+                    closeSubpage(true);
+                }
+
+                // Re-tapping the already active tab smooth-scrolls to top
+                if (key === currentTab && !opts.force) {
+                    try {
+                        const f = getFrame(key);
+                        if (f && f.contentWindow) {
+                            f.contentWindow.scrollTo({ top: 0, behavior: 'smooth' });
+                        }
+                    } catch (e) {}
+                    return;
+                }
+
+                currentTab = key;
+                const activeFrame = ensureTabLoaded(key);
+
+                Object.keys(TABS).forEach((k) => {
+                    const f = getFrame(k);
+                    if (f) f.classList.toggle('is-active', k === key);
+                });
+
+                updateTopTitle();
+                syncBottomNavActive();
+
+                // Fix Leaflet map sizing when switching into Jumu'ah tab
+                if (key === 'jumuah' && activeFrame) {
+                    setTimeout(() => {
+                        try {
+                            if (activeFrame.contentWindow) {
+                                activeFrame.contentWindow.dispatchEvent(new Event('resize'));
+                            }
+                        } catch (e) {}
+                    }, 120);
+                }
+
+                if (opts.hash && activeFrame) {
+                    setTimeout(() => {
+                        try {
+                            const target = activeFrame.contentDocument && activeFrame.contentDocument.querySelector(opts.hash);
+                            if (target) target.scrollIntoView({ behavior: 'smooth' });
+                        } catch (e) {}
+                    }, 160);
+                }
+            }
+
+            function inferSubpageTitle(url) {
+                const p = String(url || '').toLowerCase();
+                const isIt = getLang() === 'it';
+                if (p.includes('widgets')) return isIt ? 'Widget' : 'Widgets';
+                if (p.includes('event-register')) return isIt ? 'Registrazione Evento' : 'Event Registration';
+                if (p.includes('event-feedback')) return isIt ? 'Feedback Evento' : 'Event Feedback';
+                if (p.includes('ticket')) return isIt ? 'Il Mio Biglietto' : 'My Ticket';
+                if (p.includes('event') || p.includes('islamic-events')) return isIt ? 'Dettagli Evento' : 'Event Details';
+                if (p.includes('adhkar')) return 'Adhkar';
+                if (p.includes('support')) return isIt ? "Chiedi all'Imam" : 'Ask an Imam';
+                if (p.includes('gallery')) return isIt ? 'Galleria' : 'Gallery';
+                if (p.includes('register')) return isIt ? 'Unisciti a Noi' : 'Join Us';
+                if (p.includes('halal-terms')) return isIt ? 'Note Halal' : 'Halal Disclaimer';
+                if (p.includes('privacy')) return 'Privacy Policy';
+                if (p.includes('terms')) return isIt ? 'Termini' : 'Terms';
+                if (p.includes('cookies')) return 'Cookie Policy';
+                return 'ASM Polimi';
+            }
+
+            function openSubpage(url, title) {
+                const layer = document.getElementById('asm-subpage-layer');
+                const frame = document.getElementById('asm-subpage-frame');
+                const bar = document.getElementById('asm-subpage-progress');
+                if (!layer || !frame) return;
+
+                subpageOpen = true;
+                subpageTitle = title || inferSubpageTitle(url);
+                document.body.classList.add('asm-subpage-open');
+                layer.setAttribute('aria-hidden', 'false');
+                if (bar) bar.classList.add('is-loading');
+
+                frame.onload = function () {
+                    if (bar) bar.classList.remove('is-loading');
+                    try {
+                        broadcastThemeAndLangToFrame(frame);
+                    } catch (e) {}
+                };
+                frame.setAttribute('src', url);
+                updateTopTitle();
+                syncBottomNavActive();
+            }
+
+            function closeSubpage(instant) {
+                const layer = document.getElementById('asm-subpage-layer');
+                const frame = document.getElementById('asm-subpage-frame');
+                subpageOpen = false;
+                subpageTitle = '';
+                document.body.classList.remove('asm-subpage-open');
+                if (layer) layer.setAttribute('aria-hidden', 'true');
+                updateTopTitle();
+                syncBottomNavActive();
+                if (frame) {
+                    setTimeout(() => {
+                        if (!subpageOpen) frame.setAttribute('src', 'about:blank');
+                    }, instant ? 0 : 250);
+                }
+            }
+
+            function broadcastThemeAndLangToFrame(frame) {
+                if (!frame || !frame.contentWindow || !frame.contentDocument) return;
+                const dark = document.body.classList.contains('dark-mode');
+                const lang = getLang();
+                if (frame.contentDocument.body) {
+                    frame.contentDocument.body.classList.toggle('dark-mode', dark);
+                }
+                const langBtn = frame.contentDocument.querySelector(`[data-lang-choice="${lang}"]`);
+                if (langBtn && !langBtn.classList.contains('active')) {
+                    langBtn.click();
+                }
+            }
+
+            function broadcastAllFrames() {
+                Object.keys(TABS).forEach((k) => {
+                    const f = getFrame(k);
+                    if (f && f.getAttribute('src')) {
+                        try { broadcastThemeAndLangToFrame(f); } catch (e) {}
+                    }
+                });
+                const sf = document.getElementById('asm-subpage-frame');
+                if (subpageOpen && sf) {
+                    try { broadcastThemeAndLangToFrame(sf); } catch (e) {}
+                }
+                updateTopTitle();
+            }
+
+            function getActiveContentWindow() {
+                if (subpageOpen) {
+                    const sf = document.getElementById('asm-subpage-frame');
+                    if (sf && sf.contentWindow) return sf.contentWindow;
+                }
+                const tf = getFrame(currentTab);
+                return tf && tf.contentWindow ? tf.contentWindow : null;
+            }
+
+            function openQiblaInActiveFrame() {
+                const cw = getActiveContentWindow() || (getFrame('home') && getFrame('home').contentWindow);
+                if (!cw || !cw.document) return;
+                const btn = cw.document.querySelector('.open-qibla-modal-btn');
+                if (btn) {
+                    btn.click();
+                    return;
+                }
+                const modal = cw.document.getElementById('qibla-modal');
+                if (modal) modal.classList.add('active');
+            }
+
+            function routeUrl(rawUrl) {
+                if (!rawUrl) return;
+                try {
+                    const u = new URL(rawUrl, window.location.origin);
+                    const p = (u.pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
+                    if (p === '/' || p === '/index.html' || p === '/home.html') {
+                        switchTab('home', { force: true, hash: u.hash });
+                        return;
+                    }
+                    if (p === '/halal' || p === '/halal.html') {
+                        switchTab('halal', { force: true, hash: u.hash });
+                        return;
+                    }
+                    if (p === '/events' || p === '/events.html') {
+                        switchTab('events', { force: true, hash: u.hash });
+                        return;
+                    }
+                    if (p === '/jumuah' || p === '/jumuah.html') {
+                        switchTab('jumuah', { force: true, hash: u.hash });
+                        return;
+                    }
+                    openSubpage(u.pathname + u.search + u.hash);
+                } catch (e) {}
+            }
+
+            function handleBackPress() {
+                // 1. Check active frame's Qibla modal or Study fullscreen
+                try {
+                    const cw = getActiveContentWindow();
+                    if (cw && cw.document) {
+                        const qibla = cw.document.getElementById('qibla-modal');
+                        if (qibla && qibla.classList.contains('active')) {
+                            const closeBtn = qibla.querySelector('.close-qibla-modal-btn');
+                            if (closeBtn) closeBtn.click();
+                            else qibla.classList.remove('active');
+                            return true;
+                        }
+                        const study = cw.document.getElementById('study-mode-panel');
+                        if (study && study.classList.contains('study-fullscreen')) {
+                            const exitBtn = cw.document.getElementById('study-fullscreen-btn') || cw.document.getElementById('study-mode-toggle-btn');
+                            if (exitBtn) exitBtn.click();
+                            setFullscreen(false);
+                            return true;
+                        }
+                    }
+                } catch (e) {}
+
+                // 2. Pop slide-in subpage overlay
+                if (subpageOpen) {
+                    closeSubpage(false);
+                    return true;
+                }
+
+                // 3. Return to Home tab if on another tab
+                if (currentTab !== 'home') {
+                    switchTab('home');
+                    return true;
+                }
+                return false;
+            }
+
+            function setFullscreen(on) {
+                document.body.classList.toggle('asm-shell-fullscreen', !!on);
+            }
+
+            function setKeyboardOpen(on) {
+                document.documentElement.classList.toggle('asm-keyboard-open', !!on);
+            }
+
+            // Bind Shell Top Bar Back button & Qibla button
+            const backBtn = document.getElementById('asm-shell-back-btn');
+            if (backBtn) {
+                backBtn.addEventListener('click', () => closeSubpage(false));
+            }
+            const qiblaBtn = document.getElementById('asm-top-qibla-btn');
+            if (qiblaBtn) {
+                qiblaBtn.addEventListener('click', openQiblaInActiveFrame);
+            }
+
+            // Preload secondary tabs quietly after Home settles for 0ms instant switching
+            window.addEventListener('load', () => {
+                setTimeout(() => ensureTabLoaded('halal'), 800);
+                setTimeout(() => ensureTabLoaded('events'), 1400);
+                setTimeout(() => ensureTabLoaded('jumuah'), 2000);
+            });
+
+            window.ASMShell = {
+                switchTab,
+                openSubpage,
+                closeSubpage,
+                routeUrl,
+                handleBackPress,
+                broadcastAllFrames,
+                openQiblaInActiveFrame,
+                setFullscreen,
+                setKeyboardOpen,
+                getCurrentTab: () => currentTab,
+                isSubpageOpen: () => subpageOpen
+            };
+        })();
+    </script>
+</body>
+</html>
