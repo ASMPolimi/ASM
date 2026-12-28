@@ -83,7 +83,9 @@ public class PrayerTimesWidget extends AppWidgetProvider {
 
     private static void fetchAndRefresh(Context appContext) {
         final SharedPreferences prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        final String todayKey = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+        final SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        sdf.setTimeZone( java.util.TimeZone.getTimeZone("Europe/Rome") );
+        final String todayKey = sdf.format(new Date());
         final String cachedDate = prefs.getString("date", "");
         final long lastFetch = prefs.getLong("last_fetch_ms", 0L);
 
@@ -149,8 +151,8 @@ public class PrayerTimesWidget extends AppWidgetProvider {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_prayer_times);
 
-        // Compute next prayer & countdown
-        Calendar now = Calendar.getInstance();
+        // Compute next prayer in Milan timezone (Europe/Rome)
+        Calendar now = Calendar.getInstance(java.util.TimeZone.getTimeZone("Europe/Rome"));
         int nowMinutes = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
         String nextLabel = "Fajr";
         int nextIndex = 0;
@@ -186,14 +188,7 @@ public class PrayerTimesWidget extends AppWidgetProvider {
 
         String nextBadge;
         if (nextMinutes >= 0) {
-            int diff = nextMinutes - nowMinutes;
-            int h = diff / 60;
-            int m = diff % 60;
-            if (h > 0) {
-                nextBadge = nextLabel + " in " + h + "h " + m + "m";
-            } else {
-                nextBadge = nextLabel + " in " + m + "m";
-            }
+            nextBadge = "Next: " + nextLabel + " " + nextTimeStr;
         } else if (!"--:--".equals(nextTimeStr)) {
             nextBadge = "Next: Fajr " + nextTimeStr;
         } else {

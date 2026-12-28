@@ -260,18 +260,24 @@ body.dark-mode .btn-outline-primary:hover {
 
 /* Page content spacing when announcement or install banner is active */
 #announcement-banner:not(.hidden)~.hero,
-#install-reminder-banner:not(.hidden)~.hero {
+#install-reminder-banner:not(.hidden)~.hero,
+#announcement-banner:not(.hidden)~main .hero,
+#install-reminder-banner:not(.hidden)~main .hero {
     min-height: calc(100vh - 80px - 50px);
     padding-top: 1.5rem !important;
 }
 
 #announcement-banner:not(.hidden)~.first-section,
-#install-reminder-banner:not(.hidden)~.first-section {
+#install-reminder-banner:not(.hidden)~.first-section,
+#announcement-banner:not(.hidden)~main .first-section,
+#install-reminder-banner:not(.hidden)~main .first-section {
     padding-top: 3rem !important;
 }
 
 #announcement-banner:not(.hidden)~.admin-container,
-#install-reminder-banner:not(.hidden)~.admin-container {
+#install-reminder-banner:not(.hidden)~.admin-container,
+#announcement-banner:not(.hidden)~main .admin-container,
+#install-reminder-banner:not(.hidden)~main .admin-container {
     margin-top: 2.5rem !important;
 }
 
@@ -3913,7 +3919,7 @@ body.dark-mode .email-send-link:hover {
     }
 
     .mobile-menu-btn {
-        display: flex;
+        display: block;
     }
 }
 
@@ -8833,15 +8839,6 @@ body.dark-mode .study-history-header {
 }
 
 /* Accessible 44x44 Touch Targets for Icon Controls */
-.mobile-menu-btn {
-    min-width: 44px;
-    min-height: 44px;
-    padding: 10px 7px;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-}
-
 #close-announcement-btn,
 .install-banner-dismiss,
 .qibla-modal-close {

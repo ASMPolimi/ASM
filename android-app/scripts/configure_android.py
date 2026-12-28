@@ -375,7 +375,25 @@ def generate_icons_and_splash() -> None:
         canvas.save(out_dir / "ic_launcher_foreground.png")
 
     # Small monochrome notification icon (Android status bar requires white alpha silhouette)
+    # Extract foreground emblem contrast from asm_logo.png's solid teal disc so it never renders as a blank circle
     notif_source = Image.open(logo_src if logo_src.exists() else icon_src).convert("RGBA")
+    src_w, src_h = notif_source.size
+    bg_sample = notif_source.getpixel((max(1, int(src_w * 0.18)), src_h // 2))
+    bg_r, bg_g, bg_b = bg_sample[0], bg_sample[1], bg_sample[2]
+
+    silhouette_full = Image.new("RGBA", (src_w, src_h), (255, 255, 255, 0))
+    src_px = notif_source.load()
+    dst_px = silhouette_full.load()
+    for y in range(src_h):
+        for x in range(src_w):
+            r, g, b, a = src_px[x, y]
+            if a < 24:
+                continue
+            dist = ((r - bg_r) ** 2 + (g - bg_g) ** 2 + (b - bg_b) ** 2) ** 0.5
+            if dist > 38:
+                fg_alpha = min(255, int((dist - 38) * 2.4))
+                dst_px[x, y] = (255, 255, 255, int((fg_alpha * a) / 255))
+
     notif_sizes = {
         "drawable-mdpi": 24,
         "drawable-hdpi": 36,
@@ -386,12 +404,10 @@ def generate_icons_and_splash() -> None:
     for folder, size in notif_sizes.items():
         out_dir = RES_DIR / folder
         out_dir.mkdir(parents=True, exist_ok=True)
-        resized = ImageOps.contain(notif_source, (size, size), Image.Resampling.LANCZOS)
-        alpha = resized.getchannel("A")
+        resized = ImageOps.contain(silhouette_full, (size, size), Image.Resampling.LANCZOS)
         mono = Image.new("RGBA", (size, size), (255, 255, 255, 0))
-        white_layer = Image.new("RGBA", resized.size, (255, 255, 255, 255))
         offset = ((size - resized.width) // 2, (size - resized.height) // 2)
-        mono.paste(white_layer, offset, alpha)
+        mono.paste(resized, offset, resized)
         mono.save(out_dir / "ic_stat_asm.png")
 
     # Branded Material 3 gradient splash screens with ambient glow & gold accent bar

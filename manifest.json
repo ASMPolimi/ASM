@@ -75,6 +75,19 @@
           "type": "image/png"
         }
       ]
+    },
+    {
+      "name": "Daily Adhkar & Duas",
+      "short_name": "Adhkar",
+      "description": "Morning & evening Adhkar, exam Duas, and Hisn al-Muslim",
+      "url": "/adhkar",
+      "icons": [
+        {
+          "src": "/assets/favicon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ],
   "categories": [

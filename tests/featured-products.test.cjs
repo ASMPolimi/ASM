@@ -74,7 +74,7 @@ test('offline snapshots render after failed or malformed live responses', async 
         new Error('Offline'), { success: false },
         { success: true, products: [{ barcode: '123', status: 'unexpected', image_url: 'https://example.test/p.jpg' }] }
     ]);
-    assert.equal(result.calls[2].url, 'data/featured_products.json');
+    assert.equal(result.calls[2].url, '/data/featured_products.json');
     assert.equal(result.warnings.length, 2);
     const card = result.ids['featured-products-grid'].children[0];
     assert.equal(card.children[0].tag, 'img');

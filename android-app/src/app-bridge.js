@@ -211,7 +211,9 @@
                     ) {
                         const rewritten = `${LIVE_API_ORIGIN}${parsed.pathname}${parsed.search}`;
                         parsed = new URL(rewritten);
-                        targetInput = typeof input === 'string' ? rewritten : new Request(rewritten, input);
+                        targetInput = (typeof Request !== 'undefined' && input instanceof Request)
+                            ? new Request(rewritten, input)
+                            : rewritten;
                     }
                 } catch (e) {
                     parsed = null;
@@ -822,6 +824,8 @@
             if (refreshing || window.scrollY > 0) return false;
             if (document.querySelector('.asm-app-sheet-backdrop.is-open')) return false;
             if (document.querySelector('#qibla-modal.active')) return false;
+            if (document.querySelector('#gallery-lightbox.show')) return false;
+            if (document.querySelector('#privacy-notice-modal.active, .privacy-modal-overlay.active')) return false;
             if (document.querySelector('#study-mode-panel.study-fullscreen')) return false;
             if (target && target.closest) {
                 if (
@@ -1254,6 +1258,7 @@
                         renderBottomNav();
                         syncTopBarActionsUI();
                         updateInlinePrayerAlertButton();
+        window.addEventListener('asmLanguageChanged', updateInlinePrayerAlertButton);
                         updateOfflinePill(false);
                         renderRecentHalalScansStrip();
                         syncPrayerNotifications({ requestPermission: false });
@@ -1348,22 +1353,34 @@
             );
         }
 
-        const snapBtn = document.getElementById('btn-snap-photo');
-        if (snapBtn && CameraPlugin && !snapBtn.dataset.nativePermHooked) {
-            snapBtn.dataset.nativePermHooked = '1';
-            snapBtn.addEventListener(
-                'click',
-                async function () {
-                    try {
-                        const perm = await CameraPlugin.checkPermissions();
-                        if (perm && perm.camera !== 'granted') {
-                            await CameraPlugin.requestPermissions({ permissions: ['camera'] });
-                        }
-                    } catch (e) { }
-                },
-                true
-            );
-        }
+        ['btn-snap-photo', 'btn-retake-photo'].forEach((btnId) => {
+            const camBtn = document.getElementById(btnId);
+            if (camBtn && CameraPlugin && !camBtn.dataset.nativePermHooked) {
+                camBtn.dataset.nativePermHooked = '1';
+                let permVerified = false;
+                camBtn.addEventListener(
+                    'click',
+                    async function (e) {
+                        if (permVerified) return;
+                        try {
+                            const perm = await CameraPlugin.checkPermissions();
+                            if (perm && perm.camera === 'granted') {
+                                permVerified = true;
+                                return;
+                            }
+                            e.preventDefault();
+                            e.stopImmediatePropagation();
+                            const req = await CameraPlugin.requestPermissions({ permissions: ['camera'] });
+                            if (req && req.camera === 'granted') {
+                                permVerified = true;
+                                camBtn.click();
+                            }
+                        } catch (err) { }
+                    },
+                    true
+                );
+            }
+        });
 
         initRecentHalalScansUI();
     }
@@ -1922,12 +1939,14 @@
             existing.textContent = `🔔 ${t('notif_btn_label')}`;
             return;
         }
-        const host =
-            document.querySelector('#prayer-times .section-header h2') ||
-            document.querySelector('.prayer-header h2') ||
-            document.querySelector('.jumuah-hero h1');
-        if (!host) return;
+        const sectionHeader =
+            document.querySelector('#prayer-times .section-header') ||
+            document.querySelector('#daily-prayers .section-header') ||
+            document.querySelector('.jumuah-header');
+        if (!sectionHeader) return;
 
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'margin-top: 0.65rem; display: flex; justify-content: center;';
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.id = 'asm-inline-prayer-alert-btn';
@@ -1935,10 +1954,12 @@
         btn.textContent = `🔔 ${t('notif_btn_label')}`;
         btn.addEventListener('click', (e) => {
             e.preventDefault();
+            e.stopPropagation();
             triggerHaptic('light');
             openPrayerAlertsSheet();
         });
-        host.appendChild(btn);
+        wrap.appendChild(btn);
+        sectionHeader.appendChild(wrap);
     }
 
     // ------------------------------------------------------------------
@@ -2047,9 +2068,19 @@
             if (lastSeg.includes('.')) return null;
 
             let targetPath = null;
+            let extraSearch = '';
             if (KNOWN_HTML_ROUTES.has(single)) {
                 targetPath = `/${single}.html`;
-            } else if (/^(event|islamic-events)\/[^/]+$/i.test(single)) {
+            } else if (/^event\/([^/]+)$/i.test(single)) {
+                const slugMatch = single.match(/^event\/([^/]+)$/i);
+                const slugVal = slugMatch ? slugMatch[1] : '';
+                targetPath = '/event.html';
+                const sp = new URLSearchParams(url.search);
+                if (slugVal && !sp.has('slug')) sp.set('slug', slugVal);
+                const qs = sp.toString();
+                extraSearch = qs ? `?${qs}` : '';
+                return `${targetPath}${extraSearch}${url.hash}`;
+            } else if (/^islamic-events\/[^/]+$/i.test(single)) {
                 targetPath = `/${single}/index.html`;
             }
 
@@ -2095,13 +2126,39 @@
     // ------------------------------------------------------------------
     // Native Share Sheet & Reliable Ticket QR Saving
     // ------------------------------------------------------------------
+    function toPublicShareUrl(rawUrl) {
+        if (!rawUrl) return undefined;
+        try {
+            const u = new URL(rawUrl, window.location.href);
+            if (u.hostname === APP_HOST) {
+                u.protocol = 'https:';
+                u.hostname = 'asmpolimi.it';
+                u.port = '';
+                let p = u.pathname.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '');
+                if (p === '/index') p = '/';
+                const sp = new URLSearchParams(u.search);
+                if (p === '/event' && sp.has('slug')) {
+                    const slug = sp.get('slug');
+                    sp.delete('slug');
+                    p = `/event/${encodeURIComponent(slug)}`;
+                    const rem = sp.toString();
+                    u.search = rem ? `?${rem}` : '';
+                }
+                u.pathname = p || '/';
+            }
+            return u.href;
+        } catch (e) {
+            return rawUrl;
+        }
+    }
+
     async function nativeShare(data) {
         try {
             if (SharePlugin && typeof SharePlugin.share === 'function') {
                 await SharePlugin.share({
                     title: data.title || 'ASM Polimi',
                     text: data.text || '',
-                    url: data.url || undefined,
+                    url: toPublicShareUrl(data.url),
                     files: data.files || undefined,
                     dialogTitle: data.title || 'Share'
                 });
@@ -2122,7 +2179,7 @@
                 await SharePlugin.share({
                     title: payload.title || document.title || 'ASM Polimi',
                     text: payload.text || '',
-                    url: payload.url || window.location.href,
+                    url: toPublicShareUrl(payload.url || window.location.href),
                     dialogTitle: payload.title || 'Share'
                 });
             };
@@ -2142,17 +2199,75 @@
         });
     }
 
-    async function saveTicketImageNative(info) {
-        if (!info || !info.qrUrl) return 'error';
+    async function renderTicketCardBase64(info) {
+        const img = info && info.qrImgEl && info.qrImgEl.complete && info.qrImgEl.naturalWidth > 0
+            ? info.qrImgEl
+            : null;
+        if (!img) return null;
         try {
-            let base64 = '';
+            const canvas = document.createElement('canvas');
+            canvas.width = 760;
+            canvas.height = 980;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return null;
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(0, 0, 760, 980);
+            ctx.fillStyle = '#124a61';
+            ctx.fillRect(40, 40, 680, 170);
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.fillText('ASM POLIMI • EVENT PASS', 76, 92);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 30px sans-serif';
+            ctx.fillText(String(info.eventTitle || 'ASM Event').slice(0, 38), 76, 140);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '18px sans-serif';
+            ctx.fillText(String(info.eventDetails || '').slice(0, 54), 76, 178);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(40, 210, 680, 720);
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(40, 40, 680, 890);
+
+            ctx.drawImage(img, 170, 260, 420, 420);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 28px sans-serif';
+            ctx.fillText(String(info.personLabel || info.attendeeName || '').slice(0, 40), 380, 740);
+            if (info.codeLabel || info.token) {
+                ctx.fillStyle = '#475569';
+                ctx.font = 'bold 22px monospace';
+                ctx.fillText(String(info.codeLabel || info.token), 380, 785);
+            }
+            ctx.fillStyle = '#64748b';
+            ctx.font = '17px sans-serif';
+            ctx.fillText('Present this QR code at ASM Polimi check-in', 380, 855);
+
+            const dataUrl = canvas.toDataURL('image/png');
+            const comma = dataUrl.indexOf(',');
+            return comma >= 0 ? dataUrl.slice(comma + 1) : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    async function saveTicketImageNative(info) {
+        if (!info || (!info.qrUrl && !info.qrImgEl)) return 'error';
+        try {
             const safeToken = String(info.token || 'ticket').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24) || 'ticket';
             const filename = `ASM-Ticket-${safeToken}.png`;
 
-            const res = await fetch(info.qrUrl);
-            if (!res.ok) throw new Error('QR fetch failed');
-            const blob = await res.blob();
-            base64 = await blobToBase64Data(blob);
+            let base64 = await renderTicketCardBase64(info);
+            if (!base64 && info.qrUrl) {
+                const res = await fetch(info.qrUrl);
+                if (!res.ok) throw new Error('QR fetch failed');
+                const blob = await res.blob();
+                base64 = await blobToBase64Data(blob);
+            }
+            if (!base64) throw new Error('Ticket render unavailable');
 
             if (FilesystemPlugin && typeof FilesystemPlugin.writeFile === 'function') {
                 // Save permanent copy to Documents/
@@ -2294,6 +2409,33 @@
         if (AppPlugin && typeof AppPlugin.addListener === 'function') {
             AppPlugin.addListener('backButton', ({ canGoBack }) => {
                 if (closeAllSheets()) return;
+                const studyPanel = document.getElementById('study-mode-panel');
+                if (studyPanel && studyPanel.classList.contains('study-fullscreen')) {
+                    const fsBtn = document.getElementById('study-fullscreen-btn');
+                    if (fsBtn) fsBtn.click();
+                    else studyPanel.classList.remove('study-fullscreen');
+                    return;
+                }
+                const lightbox = document.getElementById('gallery-lightbox');
+                if (lightbox && lightbox.classList.contains('show')) {
+                    const lbClose = lightbox.querySelector('.lightbox-close');
+                    if (lbClose) lbClose.click();
+                    else {
+                        lightbox.classList.remove('show');
+                        document.body.style.overflow = '';
+                    }
+                    return;
+                }
+                const privacyModal = document.getElementById('privacy-notice-modal');
+                if (privacyModal && privacyModal.classList.contains('active')) {
+                    const pmClose = privacyModal.querySelector('.close-privacy-modal-btn, .qibla-modal-close');
+                    if (pmClose) pmClose.click();
+                    else {
+                        privacyModal.classList.remove('active');
+                        document.body.style.overflow = '';
+                    }
+                    return;
+                }
                 const qibla = document.getElementById('qibla-modal');
                 if (qibla && qibla.classList.contains('active')) {
                     const closeBtn = qibla.querySelector('.close-qibla-modal-btn');
@@ -2353,6 +2495,7 @@
         renderBottomNav();
         initKeyboardBottomBarAutoHide();
         updateInlinePrayerAlertButton();
+        window.addEventListener('asmLanguageChanged', updateInlinePrayerAlertButton);
         initConnectivityWatcher();
         initPullToRefresh();
         initHalalNativeScanner();

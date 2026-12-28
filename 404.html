@@ -1102,7 +1102,13 @@ Association Politecnico di Milano">
         const urlParams = new URLSearchParams(window.location.search);
         const eventId = urlParams.get('id');
         const privateKey = urlParams.get('key') || '';
-        const eventSlug = decodeURIComponent(window.location.pathname.replace(/\/+$/, '').split('/').pop() || '');
+        const querySlug = (urlParams.get('slug') || '').trim();
+        const cleanedPath = window.location.pathname
+            .replace(/\/index\.html$/i, '')
+            .replace(/\.html$/i, '')
+            .replace(/\/+$/, '');
+        const pathLeaf = decodeURIComponent(cleanedPath.split('/').pop() || '');
+        const eventSlug = querySlug || (pathLeaf.toLowerCase() === 'event' ? '' : pathLeaf);
         if (!eventId && !eventSlug) {
             showEventNotFound(isItalian);
             return;

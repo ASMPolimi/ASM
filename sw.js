@@ -1,4 +1,4 @@
-const CACHE_NAME = 'asm-pwa-v5';
+const CACHE_NAME = 'asm-pwa-v6';
 const MEDIA_CACHE_NAME = 'asm-media-v2';
 
 const STATIC_ASSETS = [
@@ -20,6 +20,10 @@ const STATIC_ASSETS = [
     '/cookies.html',
     '/halal-terms.html',
     '/404.html',
+    '/islamic-events/ramadan/index.html',
+    '/islamic-events/eid-fitr/index.html',
+    '/islamic-events/arafah/index.html',
+    '/islamic-events/eid-adha/index.html',
     '/css/styles.css',
     '/js/main.js',
     '/js/featured-products.js',
@@ -97,7 +101,24 @@ async function matchOfflineLocalResource(request, url) {
     return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
 }
 
-// Fetch:
+// Whitelist of public, non-authenticated GET API endpoints safe to cache offline
+function isCacheablePublicApi(url) {
+    const p = url.pathname;
+    if (url.hostname.includes('openfoodfacts.org') || url.hostname.includes('aladhan.com')) {
+        return true;
+    }
+    if (url.search && url.search.includes('key=')) {
+        return false;
+    }
+    return (
+        p === '/api/content' ||
+        p === '/api/featured_products' ||
+        p === '/api/custom_barcodes' ||
+        p === '/api/settings/halal-maintenance' ||
+        p === '/api/membership/fee' ||
+        p === '/api/prayer_times'
+    );
+}
 // 1. Bypass analytics, turnstile, and non-GET requests
 // 2. Dynamic APIs -> Network-first with cache fallback
 // 3. Local /assets/ media -> Stale-while-revalidate checking both MEDIA_CACHE_NAME and precached CACHE_NAME
@@ -116,24 +137,25 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Dynamic APIs: Network-first with cache fallback
+    // Dynamic APIs: Network-first; only cache safe public read-only endpoints
     if (
         url.pathname.startsWith('/api/') ||
         url.hostname.includes('admin.asmpolimi.it') ||
         url.hostname.includes('openfoodfacts.org') ||
         url.hostname.includes('aladhan.com')
     ) {
+        const allowCache = isCacheablePublicApi(url);
         event.respondWith(
             fetch(event.request)
                 .then((networkResponse) => {
-                    if (networkResponse && networkResponse.status === 200) {
+                    if (allowCache && networkResponse && networkResponse.status === 200) {
                         const clone = networkResponse.clone();
                         caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
                     }
                     return networkResponse;
                 })
                 .catch(async () => {
-                    const cached = await caches.match(event.request);
+                    const cached = allowCache ? await caches.match(event.request) : null;
                     return cached || new Response(JSON.stringify({ success: false, offline: true, message: 'Offline' }), {
                         status: 503,
                         headers: { 'Content-Type': 'application/json' }

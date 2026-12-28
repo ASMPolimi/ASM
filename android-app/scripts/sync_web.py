@@ -72,15 +72,17 @@ BRIDGE_HEAD_SNIPPET = (
 
 
 _ROUTES_PATTERN = "|".join(sorted(EXTENSIONLESS_ROUTES, key=len, reverse=True))
-_EXT_HREF_RE = re.compile(rf'(href=["\'])/({_ROUTES_PATTERN})(?=[?#"\'])')
-_NESTED_HREF_RE = re.compile(r'(href=["\'])/(event|islamic-events)/([a-zA-Z0-9_-]+)/?(?=[?#"\'])')
-_LOC_REPLACE_RE = re.compile(rf'(location\.(?:replace|assign)\(\s*[`"\'])/({_ROUTES_PATTERN})(?=[?#"\'`])')
+_EXT_HREF_RE = re.compile(rf'(href=["\'])/({_ROUTES_PATTERN})/?(?=[?#"\'])')
+_EVENT_SLUG_HREF_RE = re.compile(r'(href=["\'])/event/([a-zA-Z0-9_-]+)/?(?=[?#"\'])')
+_ISLAMIC_HREF_RE = re.compile(r'(href=["\'])/(islamic-events)/([a-zA-Z0-9_-]+)/?(?=[?#"\'])')
+_LOC_REPLACE_RE = re.compile(rf'(location\.(?:replace|assign)\(\s*[`"\'])/({_ROUTES_PATTERN})/?(?=[?#"\'`])')
 
 
 def rewrite_internal_routes(text: str) -> str:
     """Rewrite extensionless internal routes to concrete .html / index.html files for Capacitor WebView."""
     text = _EXT_HREF_RE.sub(lambda m: f"{m.group(1)}/{m.group(2)}.html", text)
-    text = _NESTED_HREF_RE.sub(lambda m: f"{m.group(1)}/{m.group(2)}/{m.group(3)}/index.html", text)
+    text = _EVENT_SLUG_HREF_RE.sub(lambda m: f"{m.group(1)}/event.html?slug={m.group(2)}", text)
+    text = _ISLAMIC_HREF_RE.sub(lambda m: f"{m.group(1)}/{m.group(2)}/{m.group(3)}/index.html", text)
     text = _LOC_REPLACE_RE.sub(lambda m: f"{m.group(1)}/{m.group(2)}.html", text)
     return text
 
@@ -134,7 +136,8 @@ def patch_main_js(main_js_path: Path) -> None:
         content = content.replace(clean_url_target, clean_url_replacement, 1)
         print("[sync_web] Disabled .html URL stripping in www/js/main.js")
     else:
-        print("[sync_web] Note: clean-URL guard string not matched in js/main.js")
+        print("[sync_web] ERROR: clean-URL guard string not matched in js/main.js", file=sys.stderr)
+        sys.exit(1)
 
     # 2. Disable Service Worker registration inside the bundled Capacitor copy
     sw_target = "if ('serviceWorker' in navigator && window.location.protocol.startsWith('http'))"
@@ -146,7 +149,8 @@ def patch_main_js(main_js_path: Path) -> None:
         content = content.replace(sw_target, sw_replacement, 1)
         print("[sync_web] Disabled Service Worker registration in www/js/main.js")
     else:
-        print("[sync_web] Note: Service Worker guard string not matched in js/main.js")
+        print("[sync_web] ERROR: Service Worker guard string not matched in js/main.js", file=sys.stderr)
+        sys.exit(1)
 
     content = rewrite_internal_routes(content)
     main_js_path.write_text(content, encoding="utf-8")

@@ -125,6 +125,23 @@ html.asm-native-app .pwa-toast {
     bottom: calc(var(--asm-app-nav-height) + var(--asm-safe-bottom) + 22px) !important;
 }
 
+/* Lift Event Detail mobile sticky CTA bar above floating bottom nav */
+html.asm-native-app .event-mobile-sticky-bar {
+    bottom: calc(var(--asm-app-nav-height) + var(--asm-safe-bottom) + 14px) !important;
+    left: 12px !important;
+    right: 12px !important;
+    border-radius: 18px !important;
+    border: 1px solid var(--asm-border-subtle) !important;
+    box-shadow: var(--asm-shadow-md) !important;
+    z-index: 9420 !important;
+}
+
+/* Ensure Gallery Lightbox and Privacy Modal layer above floating bottom nav & back-to-top */
+html.asm-native-app .lightbox-modal,
+html.asm-native-app .privacy-modal-overlay {
+    z-index: 10050 !important;
+}
+
 /* Hide repetitive web footer on subpages; keep compact on Home */
 html.asm-native-app body:not(.asm-page-home) footer.footer {
     display: none !important;
@@ -155,7 +172,39 @@ html.asm-native-app.asm-scrolled .navbar {
     border-bottom-color: var(--asm-app-primary-border);
 }
 
-@media (max-width: 992px) {
+/* Contextual Back Button + Screen Title in Top Bar (styled at all widths) */
+.asm-topbar-back-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    border: 1px solid var(--asm-app-primary-border);
+    background: var(--asm-app-primary-container);
+    color: var(--asm-app-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    margin-right: 2px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.14s var(--asm-ease-spring), background-color 0.16s ease;
+}
+
+.asm-topbar-back-btn:active {
+    transform: scale(0.9);
+}
+
+.asm-topbar-back-btn svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    stroke-width: 2.3;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+@media (max-width: 1120px) {
     html.asm-native-app .navbar .nav-container {
         height: var(--asm-topbar-height);
         padding-left: 14px;
@@ -175,38 +224,6 @@ html.asm-native-app.asm-scrolled .navbar {
         width: auto;
     }
 
-    /* Contextual Back Button + Screen Title in Top Bar */
-    .asm-topbar-back-btn {
-        width: 36px;
-        height: 36px;
-        border-radius: 12px;
-        border: 1px solid var(--asm-app-primary-border);
-        background: var(--asm-app-primary-container);
-        color: var(--asm-app-primary);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0;
-        margin-right: 2px;
-        cursor: pointer;
-        flex-shrink: 0;
-        transition: transform 0.14s var(--asm-ease-spring), background-color 0.16s ease;
-    }
-
-    .asm-topbar-back-btn:active {
-        transform: scale(0.9);
-    }
-
-    .asm-topbar-back-btn svg {
-        width: 18px;
-        height: 18px;
-        stroke: currentColor;
-        stroke-width: 2.3;
-        fill: none;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-    }
-
     html.asm-native-app .navbar .logo.is-subpage img {
         display: none;
     }
@@ -221,7 +238,6 @@ html.asm-native-app.asm-scrolled .navbar {
     /* Keep sticky announcement banner aligned flush under the notch-aware top bar */
     html.asm-native-app #announcement-banner {
         top: calc(var(--asm-topbar-height) + var(--asm-safe-top));
-        margin-top: calc(var(--asm-topbar-height) + var(--asm-safe-top));
     }
 }
 
@@ -238,7 +254,7 @@ html.asm-native-app.asm-scrolled .navbar {
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5);
 }
 
-@media (max-width: 992px) {
+@media (max-width: 1120px) {
     html.asm-native-app #asm-app-top-actions {
         display: inline-flex;
     }
@@ -403,6 +419,13 @@ html.asm-native-app body.study-fullscreen #asm-app-bottom-nav {
     gap: 2px;
     z-index: 9500;
     transition: transform 0.24s var(--asm-ease-standard), opacity 0.18s ease;
+}
+
+@media (min-width: 1121px) {
+    #asm-app-bottom-nav,
+    .asm-topbar-back-btn {
+        display: none !important;
+    }
 }
 
 /* Auto-hide bottom dock when on-screen keyboard is open */
@@ -1005,7 +1028,7 @@ html.asm-native-app.asm-keyboard-open body {
    In-App Mobile Page Layouts & Material 3 Native Feel
    (Scoped strictly to html.asm-native-app — desktop/mobile web unaffected)
    ========================================================================== */
-@media (max-width: 992px) {
+@media (max-width: 1120px) {
     /* Consistent section rhythm & notch-safe first section */
     html.asm-native-app .section {
         padding-top: 2.2rem !important;

@@ -86,7 +86,7 @@
         const endpoints = local
             ? ['/api/featured_products', 'https://admin.asmpolimi.it/api/featured_products']
             : ['https://admin.asmpolimi.it/api/featured_products', '/api/featured_products'];
-        endpoints.push('data/featured_products.json', 'api/featured_products.json');
+        endpoints.push('/data/featured_products.json', '/api/featured_products.json');
         for (const endpoint of endpoints) {
             try {
                 const response = await fetchWithTimeout(endpoint, { cache: 'no-store' }, 6000);
