@@ -1264,7 +1264,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return clean.toLowerCase();
         };
         const current = normPath(window.location.pathname);
-        document.querySelectorAll('.nav-links a[href], .mobile-nav-links a[href], .footer-nav-links a[href]').forEach(a => {
+        document.querySelectorAll('.nav-links a[href], .mobile-nav-links a[href]').forEach(a => {
             const href = a.getAttribute('href') || '';
             if (/^https?:\/\//i.test(href)) return;
             const linkPath = normPath(href.split('#')[0].split('?')[0]);

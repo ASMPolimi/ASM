@@ -3924,6 +3924,7 @@ body.dark-mode .email-send-link:hover {
 }
 
 @media (max-width: 992px) {
+
     .about-grid,
     .contact-grid {
         grid-template-columns: 1fr;
@@ -8521,6 +8522,7 @@ body.dark-mode .dropdown-install-btn {
         width: min(76dvh, 520px);
         max-width: 76dvh;
     }
+
     .study-mode-panel.study-fullscreen.study-clock-only[data-clock-orient="horizontal"] .study-pomo-progress-track {
         display: none;
     }
@@ -8532,6 +8534,7 @@ body.dark-mode .dropdown-install-btn {
         width: min(76dvh, 420px);
         max-width: 76dvh;
     }
+
     .study-mode-panel.study-fullscreen.study-clock-only[data-clock-orient="vertical"] .study-pomo-progress-track {
         display: none;
     }
@@ -8543,30 +8546,37 @@ body.dark-mode .dropdown-install-btn {
         padding-left: calc(0.65rem + env(safe-area-inset-left, 0px));
         padding-right: calc(0.65rem + env(safe-area-inset-right, 0px));
     }
+
     .study-mode-panel.study-fullscreen .study-panel-badge {
         font-size: 0.8rem;
     }
+
     .study-mode-panel.study-fullscreen .study-panel-sessions {
         font-size: 0.68rem;
         padding: 0.24rem 0.45rem;
     }
+
     .study-mode-panel.study-fullscreen .study-panel-header .study-mini-btn {
         min-height: 32px;
         padding: 0.26rem 0.52rem;
         font-size: 0.72rem;
     }
+
     .study-mode-panel.study-fullscreen .study-pomo-main-btn {
         font-size: 0.84rem !important;
         padding: 0.5rem 0.7rem !important;
     }
+
     .study-mode-panel.study-fullscreen #study-pomo-reset-btn,
     .study-mode-panel.study-fullscreen #study-pomo-skip-btn {
         font-size: 0.76rem !important;
         padding: 0.5rem 0.62rem !important;
     }
+
     .study-mode-panel.study-fullscreen .study-prayer-chip .study-prayer-name {
         font-size: 0.6rem;
     }
+
     .study-mode-panel.study-fullscreen .study-prayer-chip .study-prayer-time {
         font-size: 0.62rem;
     }
@@ -8578,38 +8588,47 @@ body.dark-mode .dropdown-install-btn {
         padding-top: calc(0.45rem + env(safe-area-inset-top, 0px));
         padding-bottom: calc(0.45rem + env(safe-area-inset-bottom, 0px));
     }
+
     .study-mode-panel.study-fullscreen .study-panel-header {
         gap: 0.3rem;
         padding-bottom: 0;
         margin-bottom: 0;
     }
+
     .study-mode-panel.study-fullscreen .study-pomo-body {
         gap: 0.4rem;
     }
+
     .study-mode-panel.study-fullscreen .study-session-name-input,
     .study-mode-panel.study-fullscreen .study-session-goal-select {
         padding-top: 0.3rem;
         padding-bottom: 0.3rem;
     }
+
     .study-mode-panel.study-fullscreen .study-mode-preset {
         min-height: 32px;
         padding: 0.28rem 0.3rem;
         font-size: 0.78rem;
     }
+
     .study-mode-panel.study-fullscreen[data-progress-style="ring"]:not(.study-clock-only) {
         --study-ring-size: min(54vw, 27dvh, 210px);
     }
+
     .study-mode-panel.study-fullscreen:not([data-progress-style="ring"]):not(.study-clock-only) .study-pomo-clock {
         font-size: clamp(3.1rem, 16vw, 4.2rem);
     }
+
     .study-mode-panel.study-fullscreen .study-pomo-main-btn,
     .study-mode-panel.study-fullscreen #study-pomo-reset-btn,
     .study-mode-panel.study-fullscreen #study-pomo-skip-btn {
         min-height: 42px;
     }
+
     .study-mode-panel.study-fullscreen .study-prayers-minibar {
         margin-top: 0.25rem;
     }
+
     .study-mode-panel.study-fullscreen .study-panel-footer {
         padding-top: 0.2rem;
         margin-top: 0.15rem;
@@ -8639,12 +8658,15 @@ body.dark-mode .dropdown-install-btn {
     .study-mode-panel.study-fullscreen:not(.study-clock-only) .study-pomo-body {
         gap: clamp(0.95rem, 2.4dvh, 1.5rem);
     }
+
     .study-mode-panel.study-fullscreen:not(.study-clock-only):not([data-progress-style="ring"]) .study-clock-stage {
         margin: clamp(0.65rem, 2.4dvh, 1.65rem) 0;
     }
+
     .study-mode-panel.study-fullscreen:not(.study-clock-only) .study-state-row {
         margin-top: clamp(0.45rem, 1.6dvh, 1.1rem);
     }
+
     .study-mode-panel.study-fullscreen:not(.study-clock-only) .study-pomo-controls {
         margin-top: clamp(0.45rem, 1.6dvh, 1.1rem);
     }
@@ -8655,6 +8677,7 @@ body.dark-mode .dropdown-install-btn {
     .study-mode-panel.study-fullscreen:not(.study-clock-only):not([data-progress-style="ring"]) .study-clock-stage {
         margin: clamp(0.75rem, 2.6dvh, 2rem) 0;
     }
+
     .study-mode-panel.study-fullscreen[data-progress-style="ring"]:not(.study-clock-only) .study-pomo-body {
         gap: clamp(0.65rem, 1.6dvh, 1.25rem);
     }
@@ -8665,6 +8688,7 @@ body.dark-mode .dropdown-install-btn {
     .study-mode-panel.study-fullscreen:not(.study-clock-only) .study-pomo-body {
         gap: 0.4rem;
     }
+
     .study-mode-panel.study-fullscreen:not(.study-clock-only) .study-clock-stage,
     .study-mode-panel.study-fullscreen:not(.study-clock-only) .study-state-row,
     .study-mode-panel.study-fullscreen:not(.study-clock-only) .study-pomo-controls {
@@ -8805,31 +8829,6 @@ body.dark-mode .study-history-header {
 /* =====================================================================
    UX, Accessibility, Dark Mode & Touch-Target Enhancements
    ===================================================================== */
-
-/* Footer Quick Navigation */
-.footer-nav-links {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem 1.25rem;
-    margin: 0.75rem 0;
-    font-size: 0.9rem;
-}
-
-.footer-nav-links a {
-    color: rgba(255, 255, 255, 0.88);
-    text-decoration: none;
-    font-weight: 500;
-    padding: 0.2rem 0.15rem;
-    transition: color 0.2s ease;
-}
-
-.footer-nav-links a:hover,
-.footer-nav-links a[aria-current="page"] {
-    color: var(--color-secondary);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
 
 /* Mobile Nav Active Link */
 .mobile-nav-links a.active,
@@ -9375,8 +9374,8 @@ body.dark-mode .error-message {
 }
 
 /* Events CTA Card Dark Mode */
-body.dark-mode #register-cta > div,
-body.dark-mode #dynamic-events-container > div[style*="background: white"] {
+body.dark-mode #register-cta>div,
+body.dark-mode #dynamic-events-container>div[style*="background: white"] {
     background: #1e293b !important;
     border-color: #334155 !important;
     color: #e2e8f0 !important;
