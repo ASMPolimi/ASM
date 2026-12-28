@@ -595,7 +595,20 @@
         if (!StatusBarPlugin) return;
         const dark = isDarkActive();
         StatusBarPlugin.setStyle({ style: 'DARK' }).catch(() => {});
-        StatusBarPlugin.setBackgroundColor({ color: dark ? '#0f172a' : '#124a61' }).catch(() => {});
+        StatusBarPlugin.setBackgroundColor({ color: dark ? '#0b1120' : '#124a61' }).catch(() => {});
+    }
+
+    function initTopBarScrollElevation() {
+        let elevated = false;
+        const update = () => {
+            const next = window.scrollY > 12;
+            if (next !== elevated) {
+                elevated = next;
+                document.documentElement.classList.toggle('asm-scrolled', elevated);
+            }
+        };
+        update();
+        window.addEventListener('scroll', update, { passive: true });
     }
 
     function renderTopBarActions() {
@@ -1756,7 +1769,7 @@
                 </div>
 
                 <div style="margin-top: 12px;">
-                    <strong style="font-size: 0.85rem; color: #334155;">${t('notif_timing')}</strong>
+                    <span class="asm-sheet-section-label">${t('notif_timing')}</span>
                     <div class="asm-offset-pills">
                         ${offsets
                             .map(
@@ -1770,7 +1783,7 @@
                 </div>
 
                 <div>
-                    <strong style="font-size: 0.85rem; color: #334155;">${t('notif_prayers')}</strong>
+                    <span class="asm-sheet-section-label">${t('notif_prayers')}</span>
                     <div class="asm-prayer-grid">
                         ${prayerNames
                             .map(
@@ -2273,12 +2286,9 @@
     let lastBackPressTs = 0;
 
     function initNativeLifecycle() {
-        if (StatusBarPlugin) {
-            StatusBarPlugin.setStyle({ style: 'DARK' }).catch(() => {});
-            StatusBarPlugin.setBackgroundColor({ color: '#124a61' }).catch(() => {});
-        }
+        syncNativeStatusBarTheme();
         if (SplashScreenPlugin) {
-            setTimeout(() => SplashScreenPlugin.hide().catch(() => {}), 250);
+            setTimeout(() => SplashScreenPlugin.hide().catch(() => {}), 220);
         }
 
         if (AppPlugin && typeof AppPlugin.addListener === 'function') {
@@ -2339,6 +2349,7 @@
         installNativeSharePolyfill();
         installNativeTicketSaver();
         renderTopBarActions();
+        initTopBarScrollElevation();
         renderBottomNav();
         initKeyboardBottomBarAutoHide();
         updateInlinePrayerAlertButton();

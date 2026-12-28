@@ -36,6 +36,20 @@ public class PrayerTimesWidget extends AppWidgetProvider {
             "https://api.aladhan.com/v1/timingsByCity?city=Milan&country=Italy&method=2";
 
     private static final String[] PRAYER_KEYS = {"Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"};
+    private static final int[] CELL_VIEW_IDS = {
+            R.id.widget_fajr_cell,
+            R.id.widget_dhuhr_cell,
+            R.id.widget_asr_cell,
+            R.id.widget_maghrib_cell,
+            R.id.widget_isha_cell
+    };
+    private static final int[] LABEL_VIEW_IDS = {
+            R.id.widget_fajr_label,
+            R.id.widget_dhuhr_label,
+            R.id.widget_asr_label,
+            R.id.widget_maghrib_label,
+            R.id.widget_isha_label
+    };
     private static final int[] TIME_VIEW_IDS = {
             R.id.widget_fajr_time,
             R.id.widget_dhuhr_time,
@@ -43,6 +57,10 @@ public class PrayerTimesWidget extends AppWidgetProvider {
             R.id.widget_maghrib_time,
             R.id.widget_isha_time
     };
+    private static final int COLOR_LABEL_DEFAULT = 0xFFA7CBD9;
+    private static final int COLOR_LABEL_ACTIVE = 0xFFFDE68A;
+    private static final int COLOR_TIME_DEFAULT = 0xFFFFFFFF;
+    private static final int COLOR_TIME_ACTIVE = 0xFFFBBF24;
 
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
@@ -135,6 +153,7 @@ public class PrayerTimesWidget extends AppWidgetProvider {
         Calendar now = Calendar.getInstance();
         int nowMinutes = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
         String nextLabel = "Fajr";
+        int nextIndex = 0;
         int nextMinutes = -1;
         String nextTimeStr = prefs.getString("Fajr", "--:--");
 
@@ -146,9 +165,23 @@ public class PrayerTimesWidget extends AppWidgetProvider {
             int parsed = parseMinutes(timeStr);
             if (parsed >= 0 && parsed > nowMinutes && nextMinutes < 0) {
                 nextMinutes = parsed;
+                nextIndex = i;
                 nextLabel = key;
                 nextTimeStr = timeStr;
             }
+        }
+
+        // Highlight the upcoming prayer column with Material 3 warm-gold pill
+        boolean hasTimes = !"--:--".equals(nextTimeStr);
+        for (int i = 0; i < PRAYER_KEYS.length; i++) {
+            boolean isNext = hasTimes && (i == nextIndex);
+            views.setInt(
+                    CELL_VIEW_IDS[i],
+                    "setBackgroundResource",
+                    isNext ? R.drawable.widget_active_cell_bg : 0
+            );
+            views.setTextColor(LABEL_VIEW_IDS[i], isNext ? COLOR_LABEL_ACTIVE : COLOR_LABEL_DEFAULT);
+            views.setTextColor(TIME_VIEW_IDS[i], isNext ? COLOR_TIME_ACTIVE : COLOR_TIME_DEFAULT);
         }
 
         String nextBadge;

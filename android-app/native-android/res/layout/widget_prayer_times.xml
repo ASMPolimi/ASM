@@ -6,10 +6,10 @@
     android:background="@drawable/widget_bg"
     android:gravity="center_vertical"
     android:orientation="vertical"
-    android:paddingLeft="14dp"
-    android:paddingTop="12dp"
-    android:paddingRight="14dp"
-    android:paddingBottom="12dp">
+    android:paddingLeft="16dp"
+    android:paddingTop="13dp"
+    android:paddingRight="16dp"
+    android:paddingBottom="13dp">
 
     <!-- Header row -->
     <LinearLayout
@@ -25,7 +25,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:text="ASM Polimi · Milan"
-            android:textColor="#E2F1F8"
+            android:textColor="#F1F8FC"
             android:textSize="13sp"
             android:textStyle="bold" />
 
@@ -39,31 +39,43 @@
             android:paddingRight="10dp"
             android:paddingBottom="3dp"
             android:text="Loading..."
-            android:textColor="#FBBF24"
+            android:textColor="#FDE68A"
             android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
+
+    <!-- Subtle hairline divider -->
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="9dp"
+        android:layout_marginBottom="9dp"
+        android:background="#1EFFFFFF"
+        android:contentDescription="@null" />
 
     <!-- 5 daily prayers row -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
         android:orientation="horizontal"
         android:weightSum="5">
 
         <LinearLayout
+            android:id="@+id/widget_fajr_cell"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp">
 
             <TextView
+                android:id="@+id/widget_fajr_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Fajr"
-                android:textColor="#B8D4E2"
+                android:textColor="#A7CBD9"
                 android:textSize="10sp" />
 
             <TextView
@@ -78,17 +90,21 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/widget_dhuhr_cell"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp">
 
             <TextView
+                android:id="@+id/widget_dhuhr_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Dhuhr"
-                android:textColor="#B8D4E2"
+                android:textColor="#A7CBD9"
                 android:textSize="10sp" />
 
             <TextView
@@ -103,17 +119,21 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/widget_asr_cell"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp">
 
             <TextView
+                android:id="@+id/widget_asr_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Asr"
-                android:textColor="#B8D4E2"
+                android:textColor="#A7CBD9"
                 android:textSize="10sp" />
 
             <TextView
@@ -128,17 +148,21 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/widget_maghrib_cell"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp">
 
             <TextView
+                android:id="@+id/widget_maghrib_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Maghrib"
-                android:textColor="#B8D4E2"
+                android:textColor="#A7CBD9"
                 android:textSize="10sp" />
 
             <TextView
@@ -153,17 +177,21 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/widget_isha_cell"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp">
 
             <TextView
+                android:id="@+id/widget_isha_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Isha"
-                android:textColor="#B8D4E2"
+                android:textColor="#A7CBD9"
                 android:textSize="10sp" />
 
             <TextView

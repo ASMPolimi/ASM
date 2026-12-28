@@ -297,7 +297,24 @@ def update_colors_and_styles() -> None:
         ET.indent(style_tree, space="    ")
         style_tree.write(styles_path, encoding="utf-8", xml_declaration=True)
 
-    print("[configure_android] Updated colors.xml, strings.xml, and styles.xml")
+    # Android 12+ (API 31+) native splash screen background to prevent white flash on cold start
+    values_v31_dir = RES_DIR / "values-v31"
+    values_v31_dir.mkdir(parents=True, exist_ok=True)
+    v31_styles_path = values_v31_dir / "styles.xml"
+    v31_styles_xml = """<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/splash_background</item>
+        <item name="android:statusBarColor">@color/colorPrimary</item>
+        <item name="android:navigationBarColor">@color/colorPrimaryDark</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
+"""
+    v31_styles_path.write_text(v31_styles_xml, encoding="utf-8")
+
+    print("[configure_android] Updated colors.xml, strings.xml, styles.xml, and values-v31/styles.xml")
 
 
 def generate_icons_and_splash() -> None:
@@ -351,7 +368,7 @@ def generate_icons_and_splash() -> None:
         out_dir = RES_DIR / folder
         out_dir.mkdir(parents=True, exist_ok=True)
         canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-        inner = int(size * 0.68)
+        inner = int(size * 0.72)
         fg_resized = fg_source.resize((inner, inner), Image.Resampling.LANCZOS)
         offset = (size - inner) // 2
         canvas.paste(fg_resized, (offset, offset), fg_resized)
@@ -377,8 +394,9 @@ def generate_icons_and_splash() -> None:
         mono.paste(white_layer, offset, alpha)
         mono.save(out_dir / "ic_stat_asm.png")
 
-    # Branded splash screens
-    splash_bg = (18, 74, 97, 255)  # #124a61
+    # Branded Material 3 gradient splash screens with ambient glow & gold accent bar
+    from PIL import ImageDraw, ImageFilter
+
     splash_source = Image.open(logo_src if logo_src.exists() else icon_src).convert("RGBA")
     splash_specs = {
         "drawable": (480, 800),
@@ -393,15 +411,66 @@ def generate_icons_and_splash() -> None:
         "drawable-land-xxhdpi": (1600, 960),
         "drawable-land-xxxhdpi": (1920, 1280),
     }
+
+    top_rgb = (22, 90, 117)      # #165a75
+    mid_rgb = (18, 74, 97)       # #124a61
+    bot_rgb = (9, 40, 54)        # #092836
+
     for folder, (w, h) in splash_specs.items():
         out_dir = RES_DIR / folder
         out_dir.mkdir(parents=True, exist_ok=True)
-        canvas = Image.new("RGBA", (w, h), splash_bg)
-        logo_box = int(min(w, h) * 0.36)
+
+        # Build smooth 3-stop vertical gradient (1px wide strip stretched horizontally)
+        grad_strip = Image.new("RGBA", (1, h))
+        grad_pixels = grad_strip.load()
+        for y in range(h):
+            t = y / max(1, h - 1)
+            if t < 0.5:
+                k = t * 2.0
+                r = int(top_rgb[0] + (mid_rgb[0] - top_rgb[0]) * k)
+                g = int(top_rgb[1] + (mid_rgb[1] - top_rgb[1]) * k)
+                b = int(top_rgb[2] + (mid_rgb[2] - top_rgb[2]) * k)
+            else:
+                k = (t - 0.5) * 2.0
+                r = int(mid_rgb[0] + (bot_rgb[0] - mid_rgb[0]) * k)
+                g = int(mid_rgb[1] + (bot_rgb[1] - mid_rgb[1]) * k)
+                b = int(mid_rgb[2] + (bot_rgb[2] - mid_rgb[2]) * k)
+            grad_pixels[0, y] = (r, g, b, 255)
+        canvas = grad_strip.resize((w, h), Image.Resampling.BILINEAR)
+
+        # Subtle radial ambient glow behind the centered logo
+        glow_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        glow_draw = ImageDraw.Draw(glow_layer)
+        glow_r = int(min(w, h) * 0.28)
+        cx, cy = w // 2, int(h * 0.48)
+        glow_draw.ellipse(
+            (cx - glow_r, cy - glow_r, cx + glow_r, cy + glow_r),
+            fill=(56, 189, 248, 42),
+        )
+        glow_layer = glow_layer.filter(ImageFilter.GaussianBlur(radius=max(12, glow_r // 2)))
+        canvas = Image.alpha_composite(canvas, glow_layer)
+
+        # Centered ASM Polimi logo
+        logo_box = int(min(w, h) * 0.34)
         logo_resized = ImageOps.contain(splash_source, (logo_box, logo_box), Image.Resampling.LANCZOS)
         ox = (w - logo_resized.width) // 2
-        oy = (h - logo_resized.height) // 2
+        oy = cy - (logo_resized.height // 2)
         canvas.paste(logo_resized, (ox, oy), logo_resized)
+
+        # Crisp warm-gold accent pill below logo
+        bar_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        bar_draw = ImageDraw.Draw(bar_layer)
+        bar_w = max(36, int(min(w, h) * 0.14))
+        bar_h = max(3, int(min(w, h) * 0.008))
+        bar_x0 = (w - bar_w) // 2
+        bar_y0 = oy + logo_resized.height + max(14, int(min(w, h) * 0.045))
+        bar_draw.rounded_rectangle(
+            (bar_x0, bar_y0, bar_x0 + bar_w, bar_y0 + bar_h),
+            radius=bar_h // 2,
+            fill=(245, 158, 11, 225),
+        )
+        canvas = Image.alpha_composite(canvas, bar_layer)
+
         canvas.convert("RGB").save(out_dir / "splash.png", format="PNG")
 
     print("[configure_android] Generated launcher icons, notification icon, and splash screens")

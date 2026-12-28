@@ -1,19 +1,65 @@
 /* ==========================================================================
    ASM Polimi — Capacitor Android App Bridge Styles (app-only)
+   Modern Material 3 / Native Android polish.
    Activated only when <html> has class "asm-native-app".
    ========================================================================== */
 
 html.asm-native-app {
+    /* Safe-area insets */
     --asm-safe-top: env(safe-area-inset-top, 0px);
     --asm-safe-bottom: env(safe-area-inset-bottom, 0px);
     --asm-safe-left: env(safe-area-inset-left, 0px);
     --asm-safe-right: env(safe-area-inset-right, 0px);
-    --asm-topbar-height: 62px;
-    --asm-app-nav-height: 66px;
+
+    /* Layout metrics */
+    --asm-topbar-height: 60px;
+    --asm-app-nav-height: 64px;
+
+    /* Material 3 inspired brand & surface tokens (Light) */
     --asm-app-primary: #124a61;
-    --asm-app-primary-dark: #0d3748;
+    --asm-app-primary-mid: #17607d;
+    --asm-app-primary-dark: #0b2f3f;
+    --asm-app-primary-container: rgba(18, 74, 97, 0.09);
+    --asm-app-primary-border: rgba(18, 74, 97, 0.14);
     --asm-app-accent: #f59e0b;
-    scroll-padding-top: calc(var(--asm-topbar-height) + var(--asm-safe-top) + 12px);
+    --asm-app-accent-soft: rgba(245, 158, 11, 0.14);
+
+    --asm-surface: #ffffff;
+    --asm-surface-glass: rgba(255, 255, 255, 0.90);
+    --asm-surface-tonal: #f4f7f9;
+    --asm-surface-elevated: #ffffff;
+    --asm-border-subtle: rgba(15, 23, 42, 0.08);
+    --asm-text-primary: #0f172a;
+    --asm-text-secondary: #475569;
+    --asm-text-muted: #64748b;
+
+    --asm-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+    --asm-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.09);
+    --asm-shadow-dock: 0 12px 32px rgba(15, 23, 42, 0.13), 0 2px 8px rgba(18, 74, 97, 0.07);
+    --asm-radius-card: 20px;
+    --asm-radius-tile: 16px;
+    --asm-ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+    --asm-ease-standard: cubic-bezier(0.2, 0.9, 0.2, 1);
+
+    scroll-padding-top: calc(var(--asm-topbar-height) + var(--asm-safe-top) + 14px);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Dark Mode Token Overrides */
+html.asm-native-app body.dark-mode {
+    --asm-app-primary-container: rgba(56, 189, 248, 0.14);
+    --asm-app-primary-border: rgba(56, 189, 248, 0.28);
+    --asm-surface: #0b1120;
+    --asm-surface-glass: rgba(15, 23, 42, 0.88);
+    --asm-surface-tonal: #162032;
+    --asm-surface-elevated: #111b2d;
+    --asm-border-subtle: rgba(148, 163, 184, 0.14);
+    --asm-text-primary: #f1f5f9;
+    --asm-text-secondary: #cbd5e1;
+    --asm-text-muted: #94a3b8;
+    --asm-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+    --asm-shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+    --asm-shadow-dock: 0 14px 36px rgba(0, 0, 0, 0.52), 0 2px 10px rgba(0, 0, 0, 0.35);
 }
 
 /* Hide web-only PWA install prompts, Admin link, and redundant mobile hamburger menu */
@@ -31,17 +77,18 @@ html.asm-native-app .mobile-nav-overlay {
 html.asm-native-app,
 html.asm-native-app body {
     overflow-x: clip !important;
+    overscroll-behavior-x: none;
 }
 
 html.asm-native-app body {
-    padding-bottom: calc(var(--asm-app-nav-height) + var(--asm-safe-bottom) + 26px) !important;
+    padding-bottom: calc(var(--asm-app-nav-height) + var(--asm-safe-bottom) + 28px) !important;
     -webkit-tap-highlight-color: transparent;
 }
 
 /* Smooth page entrance fade (pure opacity so position:fixed children stay untouched) */
 @keyframes asm-page-fade-in {
     from {
-        opacity: 0.84;
+        opacity: 0.78;
     }
     to {
         opacity: 1;
@@ -50,15 +97,17 @@ html.asm-native-app body {
 
 html.asm-native-app body > section,
 html.asm-native-app body > main {
-    animation: asm-page-fade-in 0.16s ease-out;
+    animation: asm-page-fade-in 0.2s ease-out;
 }
 
 /* Lift fixed bottom widgets above the floating bottom navigation dock */
 html.asm-native-app .back-to-top {
     bottom: calc(var(--asm-app-nav-height) + var(--asm-safe-bottom) + 22px) !important;
     right: 14px !important;
-    width: 42px !important;
-    height: 42px !important;
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 14px !important;
+    box-shadow: var(--asm-shadow-md) !important;
     z-index: 9400 !important;
 }
 
@@ -67,6 +116,7 @@ html.asm-native-app #cookie-consent-banner {
     bottom: calc(var(--asm-app-nav-height) + var(--asm-safe-bottom) + 18px) !important;
     left: 10px !important;
     right: 10px !important;
+    border-radius: 18px !important;
     z-index: 9550 !important;
 }
 
@@ -84,38 +134,25 @@ html.asm-native-app body.asm-page-home footer.footer {
     padding: 1.5rem 0 0.75rem !important;
 }
 
-/* Compact Homepage Hero inside app so Next Prayer & Quick Dock appear above the fold */
-@media (max-width: 992px) {
-    html.asm-native-app .hero {
-        min-height: auto !important;
-        background-attachment: scroll !important;
-        padding-top: calc(var(--asm-topbar-height) + var(--asm-safe-top) + 1.15rem) !important;
-        padding-bottom: 1.65rem !important;
-    }
-
-    html.asm-native-app .hero h1 {
-        font-size: clamp(1.65rem, 6.2vw, 2.2rem) !important;
-        margin-bottom: 0.45rem !important;
-    }
-
-    html.asm-native-app .hero p {
-        font-size: 0.94rem !important;
-        margin-bottom: 1.1rem !important;
-    }
-}
-
 /* ==========================================================================
-   Notch-Safe Native Top App Bar
+   Notch-Safe Material 3 Top App Bar
    ========================================================================== */
 html.asm-native-app .navbar {
     padding-top: var(--asm-safe-top);
     padding-left: var(--asm-safe-left);
     padding-right: var(--asm-safe-right);
-    background: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(18px) saturate(180%);
-    -webkit-backdrop-filter: blur(18px) saturate(180%);
-    border-bottom: 1px solid rgba(18, 74, 97, 0.1);
-    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    background: var(--asm-surface-glass);
+    backdrop-filter: blur(22px) saturate(190%);
+    -webkit-backdrop-filter: blur(22px) saturate(190%);
+    border-bottom: 1px solid var(--asm-border-subtle);
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04);
+    transition: box-shadow 0.22s ease, background-color 0.22s ease, border-color 0.22s ease;
+}
+
+/* Elevated state when user scrolls down */
+html.asm-native-app.asm-scrolled .navbar {
+    box-shadow: 0 6px 22px rgba(15, 23, 42, 0.08);
+    border-bottom-color: var(--asm-app-primary-border);
 }
 
 @media (max-width: 992px) {
@@ -128,22 +165,23 @@ html.asm-native-app .navbar {
 
     html.asm-native-app .navbar .logo {
         gap: 9px;
-        font-size: 1.06rem;
-        letter-spacing: -0.01em;
+        font-size: 1.04rem;
+        font-weight: 700;
+        letter-spacing: -0.015em;
     }
 
     html.asm-native-app .navbar .logo img {
-        height: 32px;
+        height: 30px;
         width: auto;
     }
 
     /* Contextual Back Button + Screen Title in Top Bar */
     .asm-topbar-back-btn {
-        width: 34px;
-        height: 34px;
-        border-radius: 50%;
-        border: 1px solid rgba(18, 74, 97, 0.14);
-        background: rgba(18, 74, 97, 0.06);
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        border: 1px solid var(--asm-app-primary-border);
+        background: var(--asm-app-primary-container);
         color: var(--asm-app-primary);
         display: inline-flex;
         align-items: center;
@@ -152,7 +190,7 @@ html.asm-native-app .navbar {
         margin-right: 2px;
         cursor: pointer;
         flex-shrink: 0;
-        transition: transform 0.12s ease, background-color 0.15s ease;
+        transition: transform 0.14s var(--asm-ease-spring), background-color 0.16s ease;
     }
 
     .asm-topbar-back-btn:active {
@@ -163,7 +201,7 @@ html.asm-native-app .navbar {
         width: 18px;
         height: 18px;
         stroke: currentColor;
-        stroke-width: 2.2;
+        stroke-width: 2.3;
         fill: none;
         stroke-linecap: round;
         stroke-linejoin: round;
@@ -174,7 +212,7 @@ html.asm-native-app .navbar {
     }
 
     html.asm-native-app .navbar .logo span {
-        max-width: 46vw;
+        max-width: 48vw;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -191,12 +229,13 @@ html.asm-native-app .navbar {
 #asm-app-top-actions {
     display: none;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     margin-left: auto;
     padding: 3px;
     border-radius: 999px;
-    background: rgba(18, 74, 97, 0.06);
-    border: 1px solid rgba(18, 74, 97, 0.11);
+    background: var(--asm-surface-tonal);
+    border: 1px solid var(--asm-border-subtle);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5);
 }
 
 @media (max-width: 992px) {
@@ -214,45 +253,47 @@ html.asm-native-app .navbar {
     background: transparent;
     color: var(--asm-app-primary);
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 700;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.03em;
     line-height: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 4px;
     cursor: pointer;
-    transition: transform 0.14s ease, background-color 0.16s ease, color 0.16s ease;
+    transition: transform 0.14s var(--asm-ease-spring), background-color 0.16s ease, color 0.16s ease;
 }
 
 .asm-top-action-btn svg {
-    width: 17px;
-    height: 17px;
+    width: 16.5px;
+    height: 16.5px;
     stroke: currentColor;
-    stroke-width: 2;
+    stroke-width: 2.05;
     fill: none;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
 
 .asm-top-action-btn--qibla {
-    background: rgba(245, 158, 11, 0.15);
+    background: var(--asm-app-accent-soft);
     color: #b45309;
-    padding: 0 8px;
+    padding: 0 9px;
 }
 
 .asm-top-action-btn--lang {
-    background: #ffffff;
+    background: var(--asm-surface);
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
     padding: 0 10px;
 }
 
 .asm-top-action-btn:active {
-    transform: scale(0.91);
+    transform: scale(0.9);
 }
 
-/* Offline / Back-Online Floating Status Pill */
+/* ==========================================================================
+   Offline / Back-Online Floating Status Pill & Pull-to-Refresh
+   ========================================================================== */
 #asm-offline-pill {
     position: fixed;
     top: calc(var(--asm-safe-top) + var(--asm-topbar-height) + 10px);
@@ -262,17 +303,20 @@ html.asm-native-app .navbar {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    padding: 7px 14px;
+    padding: 7px 15px;
     border-radius: 999px;
-    background: #92400e;
+    background: rgba(146, 64, 14, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     color: #fffbeb;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     font-size: 0.76rem;
     font-weight: 600;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.22);
+    border: 1px solid rgba(254, 243, 199, 0.22);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.22s ease, transform 0.22s ease, background-color 0.22s ease;
+    transition: opacity 0.22s ease, transform 0.24s var(--asm-ease-standard), background-color 0.22s ease;
     max-width: calc(100vw - 24px);
     white-space: nowrap;
 }
@@ -283,8 +327,9 @@ html.asm-native-app .navbar {
 }
 
 #asm-offline-pill.is-online {
-    background: #065f46;
+    background: rgba(6, 95, 70, 0.94);
     color: #ecfdf5;
+    border-color: rgba(209, 250, 229, 0.22);
 }
 
 /* Pull-to-Refresh Indicator */
@@ -292,14 +337,13 @@ html.asm-native-app .navbar {
     position: fixed;
     top: calc(var(--asm-safe-top) + 12px);
     left: 50%;
-    width: 38px;
-    height: 38px;
-    margin-left: -19px;
+    width: 40px;
+    height: 40px;
+    margin-left: -20px;
     border-radius: 50%;
-    background: #ffffff;
+    background: var(--asm-surface-elevated);
     color: var(--asm-app-primary);
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18);
-    border: 1px solid rgba(18, 74, 97, 0.12);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.18), 0 0 0 1px var(--asm-border-subtle);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -321,7 +365,7 @@ html.asm-native-app .navbar {
 }
 
 #asm-ptr-indicator.is-refreshing svg {
-    animation: asm-ptr-spin 0.75s linear infinite;
+    animation: asm-ptr-spin 0.72s linear infinite;
 }
 
 @keyframes asm-ptr-spin {
@@ -337,35 +381,33 @@ html.asm-native-app body.study-fullscreen #asm-app-bottom-nav {
 }
 
 /* ==========================================================================
-   Floating Glassmorphic Bottom Navigation Dock
+   Floating Material 3 Glassmorphic Bottom Navigation Dock
    ========================================================================== */
 #asm-app-bottom-nav {
     position: fixed;
-    left: calc(10px + var(--asm-safe-left));
-    right: calc(10px + var(--asm-safe-right));
-    bottom: calc(8px + var(--asm-safe-bottom));
-    max-width: 500px;
+    left: calc(12px + var(--asm-safe-left));
+    right: calc(12px + var(--asm-safe-right));
+    bottom: calc(10px + var(--asm-safe-bottom));
+    max-width: 480px;
     margin: 0 auto;
     height: var(--asm-app-nav-height);
     padding: 6px 6px;
-    background: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid rgba(18, 74, 97, 0.12);
-    border-radius: 22px;
-    box-shadow:
-        0 12px 32px rgba(15, 23, 42, 0.14),
-        0 2px 8px rgba(18, 74, 97, 0.08);
+    background: var(--asm-surface-glass);
+    backdrop-filter: blur(24px) saturate(195%);
+    -webkit-backdrop-filter: blur(24px) saturate(195%);
+    border: 1px solid var(--asm-border-subtle);
+    border-radius: 24px;
+    box-shadow: var(--asm-shadow-dock);
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 2px;
     z-index: 9500;
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+    transition: transform 0.24s var(--asm-ease-standard), opacity 0.18s ease;
 }
 
 /* Auto-hide bottom dock when on-screen keyboard is open */
 html.asm-native-app.asm-keyboard-open #asm-app-bottom-nav {
-    transform: translateY(calc(100% + 28px));
+    transform: translateY(calc(100% + 30px));
     opacity: 0;
     pointer-events: none;
 }
@@ -383,29 +425,29 @@ html.asm-native-app.asm-keyboard-open body {
     gap: 3px;
     border: none;
     background: transparent;
-    color: #64748b;
+    color: var(--asm-text-muted);
     text-decoration: none;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     font-size: 10.5px;
     font-weight: 600;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.015em;
     line-height: 1.1;
-    border-radius: 16px;
+    border-radius: 18px;
     padding: 4px 2px;
     cursor: pointer;
     user-select: none;
     -webkit-user-select: none;
-    transition: color 0.2s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: color 0.2s ease, transform 0.15s var(--asm-ease-spring);
 }
 
 .asm-nav-tab:active {
-    transform: scale(0.92);
+    transform: scale(0.91);
 }
 
-/* Material-3 style pill indicator behind icon */
+/* Material 3 active indicator pill behind icon */
 .asm-nav-icon-pill {
     position: relative;
-    width: 46px;
+    width: 48px;
     height: 28px;
     border-radius: 999px;
     display: flex;
@@ -413,20 +455,20 @@ html.asm-native-app.asm-keyboard-open body {
     justify-content: center;
     background: transparent;
     transition:
-        background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 0.22s ease;
+        background-color 0.24s var(--asm-ease-standard),
+        transform 0.26s var(--asm-ease-spring),
+        box-shadow 0.24s ease;
 }
 
 .asm-nav-tab svg {
     width: 20px;
     height: 20px;
     stroke: currentColor;
-    stroke-width: 1.95;
+    stroke-width: 1.9;
     fill: none;
     stroke-linecap: round;
     stroke-linejoin: round;
-    transition: transform 0.2s ease, stroke-width 0.2s ease;
+    transition: transform 0.2s var(--asm-ease-spring), stroke-width 0.2s ease;
 }
 
 .asm-nav-label {
@@ -443,37 +485,40 @@ html.asm-native-app.asm-keyboard-open body {
 }
 
 .asm-nav-tab.is-active .asm-nav-icon-pill {
-    background: linear-gradient(135deg, #124a61 0%, #196280 100%);
+    background: linear-gradient(135deg, var(--asm-app-primary) 0%, var(--asm-app-primary-mid) 100%);
     color: #ffffff;
-    box-shadow: 0 4px 12px rgba(18, 74, 97, 0.28);
-    transform: translateY(-1px);
+    box-shadow:
+        0 4px 14px rgba(18, 74, 97, 0.30),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    transform: translateY(-1px) scale(1.03);
 }
 
 .asm-nav-tab.is-active svg {
-    stroke-width: 2.25;
+    stroke-width: 2.2;
 }
 
-/* Subtle gold accent dot on Halal scanner tab when inactive to draw eye */
+/* Subtle warm-gold accent dot on Halal scanner tab when inactive */
 .asm-nav-tab[data-tab="halal"]:not(.is-active) .asm-nav-icon-pill::after {
     content: "";
     position: absolute;
     top: 3px;
-    right: 8px;
+    right: 9px;
     width: 5px;
     height: 5px;
     border-radius: 50%;
     background: var(--asm-app-accent);
+    box-shadow: 0 0 0 2px var(--asm-surface);
 }
 
 /* ==========================================================================
-   Native Sheet / Modal Overlay
+   Material 3 Bottom Sheets (More Menu & Prayer Alerts)
    ========================================================================== */
 .asm-app-sheet-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.48);
-    backdrop-filter: blur(3px);
-    -webkit-backdrop-filter: blur(3px);
+    background: rgba(15, 23, 42, 0.46);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
     z-index: 9900;
     display: flex;
     align-items: flex-end;
@@ -493,13 +538,14 @@ html.asm-native-app.asm-keyboard-open body {
     max-width: 520px;
     max-height: 86vh;
     overflow-y: auto;
-    background: #ffffff;
-    color: #0f172a;
-    border-radius: 24px 24px 0 0;
+    background: var(--asm-surface);
+    color: var(--asm-text-primary);
+    border-radius: 28px 28px 0 0;
+    border-top: 1px solid var(--asm-border-subtle);
     padding: 10px 18px calc(22px + var(--asm-safe-bottom));
-    box-shadow: 0 -10px 40px rgba(15, 23, 42, 0.22);
-    transform: translateY(28px);
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 -14px 44px rgba(15, 23, 42, 0.24);
+    transform: translateY(34px);
+    transition: transform 0.28s var(--asm-ease-standard);
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
@@ -508,7 +554,7 @@ html.asm-native-app.asm-keyboard-open body {
 }
 
 .asm-sheet-handle {
-    width: 40px;
+    width: 38px;
     height: 4px;
     border-radius: 99px;
     background: #cbd5e1;
@@ -519,13 +565,14 @@ html.asm-native-app.asm-keyboard-open body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
 }
 
 .asm-sheet-header h3 {
     margin: 0;
-    font-size: 1.08rem;
+    font-size: 1.12rem;
     font-weight: 700;
+    letter-spacing: -0.015em;
     color: var(--asm-app-primary);
     font-family: 'Outfit', 'Inter', sans-serif;
 }
@@ -533,16 +580,31 @@ html.asm-native-app.asm-keyboard-open body {
 .asm-sheet-close {
     width: 34px;
     height: 34px;
-    border-radius: 50%;
-    border: none;
-    background: #f1f5f9;
-    color: #334155;
-    font-size: 1.25rem;
+    border-radius: 12px;
+    border: 1px solid var(--asm-border-subtle);
+    background: var(--asm-surface-tonal);
+    color: var(--asm-text-secondary);
+    font-size: 1.2rem;
     line-height: 1;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    transition: transform 0.14s var(--asm-ease-spring);
+}
+
+.asm-sheet-close:active {
+    transform: scale(0.9);
+}
+
+.asm-sheet-section-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--asm-text-muted);
+    margin-bottom: 6px;
 }
 
 /* Quick preference strip inside More sheet (Qibla, Theme, Language) */
@@ -550,7 +612,7 @@ html.asm-native-app.asm-keyboard-open body {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
 }
 
 .asm-quick-pref-btn {
@@ -558,67 +620,91 @@ html.asm-native-app.asm-keyboard-open body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    padding: 10px 6px;
-    border-radius: 13px;
-    border: 1px solid #e2e8f0;
-    background: #f8fafc;
-    color: #1e293b;
+    gap: 6px;
+    padding: 11px 6px;
+    border-radius: var(--asm-radius-tile);
+    border: 1px solid var(--asm-border-subtle);
+    background: var(--asm-surface-tonal);
+    color: var(--asm-text-primary);
     font-size: 0.76rem;
     font-weight: 600;
     cursor: pointer;
-    transition: transform 0.12s ease, background-color 0.15s ease;
+    transition: transform 0.14s var(--asm-ease-spring), background-color 0.16s ease, border-color 0.16s ease;
 }
 
 .asm-quick-pref-btn:active {
-    transform: scale(0.96);
-    background: #e2e8f0;
+    transform: scale(0.95);
+    border-color: var(--asm-app-primary-border);
 }
 
 .asm-quick-pref-icon {
-    font-size: 1.15rem;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--asm-surface);
+    box-shadow: var(--asm-shadow-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
     line-height: 1;
 }
 
-/* More menu list */
+/* More menu grid */
 .asm-more-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
 }
 
 .asm-more-tile {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 13px 12px;
-    border-radius: 14px;
-    border: 1px solid #e2e8f0;
-    background: #f8fafc;
-    color: #0f172a;
+    padding: 11px 12px;
+    border-radius: var(--asm-radius-tile);
+    border: 1px solid var(--asm-border-subtle);
+    background: var(--asm-surface-tonal);
+    color: var(--asm-text-primary);
     text-decoration: none;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 600;
     cursor: pointer;
     text-align: left;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition: transform 0.14s var(--asm-ease-spring), background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .asm-more-tile:active {
-    background: #e2e8f0;
+    transform: scale(0.97);
+    border-color: var(--asm-app-primary-border);
 }
 
 .asm-more-tile-icon {
-    font-size: 1.25rem;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--asm-surface);
+    box-shadow: var(--asm-shadow-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
     flex-shrink: 0;
 }
 
 .asm-more-tile--accent {
-    background: rgba(18, 74, 97, 0.08);
-    border-color: rgba(18, 74, 97, 0.22);
+    background: linear-gradient(135deg, rgba(18, 74, 97, 0.11) 0%, rgba(245, 158, 11, 0.10) 100%);
+    border-color: var(--asm-app-primary-border);
     color: var(--asm-app-primary);
     grid-column: span 2;
+    padding: 13px 14px;
+}
+
+.asm-more-tile--accent .asm-more-tile-icon {
+    background: linear-gradient(135deg, var(--asm-app-primary) 0%, var(--asm-app-primary-mid) 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(18, 74, 97, 0.25);
 }
 
 /* Offline sync status bar in More sheet */
@@ -629,23 +715,29 @@ html.asm-native-app.asm-keyboard-open body {
     gap: 10px;
     padding: 10px 12px;
     margin-bottom: 12px;
-    border-radius: 12px;
+    border-radius: 14px;
     background: #f0f9ff;
     border: 1px solid #bae6fd;
     font-size: 0.78rem;
+    font-weight: 500;
     color: #0c4a6e;
 }
 
 .asm-sync-btn {
     border: none;
-    border-radius: 9px;
-    padding: 6px 11px;
+    border-radius: 10px;
+    padding: 7px 12px;
     background: var(--asm-app-primary);
     color: #ffffff;
     font-size: 0.76rem;
     font-weight: 600;
     cursor: pointer;
     flex-shrink: 0;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.asm-sync-btn:active {
+    transform: scale(0.94);
 }
 
 .asm-sync-btn:disabled {
@@ -658,14 +750,14 @@ html.asm-native-app.asm-keyboard-open body {
     align-items: center;
     justify-content: center;
     gap: 12px;
-    padding-top: 10px;
-    border-top: 1px solid #e2e8f0;
+    padding-top: 12px;
+    border-top: 1px solid var(--asm-border-subtle);
     font-size: 0.78rem;
-    color: #64748b;
+    color: var(--asm-text-muted);
 }
 
 .asm-more-links a {
-    color: #475569;
+    color: var(--asm-text-secondary);
     text-decoration: none;
     font-weight: 500;
 }
@@ -675,8 +767,8 @@ html.asm-native-app.asm-keyboard-open body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 11px 0;
-    border-bottom: 1px solid #f1f5f9;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--asm-border-subtle);
     gap: 12px;
 }
 
@@ -692,19 +784,19 @@ html.asm-native-app.asm-keyboard-open body {
 
 .asm-notif-label strong {
     font-size: 0.93rem;
-    color: #0f172a;
+    color: var(--asm-text-primary);
 }
 
 .asm-notif-label small {
     font-size: 0.76rem;
-    color: #64748b;
+    color: var(--asm-text-muted);
 }
 
 .asm-switch {
     position: relative;
     display: inline-block;
-    width: 46px;
-    height: 26px;
+    width: 48px;
+    height: 28px;
     flex-shrink: 0;
 }
 
@@ -726,14 +818,14 @@ html.asm-native-app.asm-keyboard-open body {
 .asm-switch-slider::before {
     content: "";
     position: absolute;
-    height: 20px;
-    width: 20px;
+    height: 22px;
+    width: 22px;
     left: 3px;
     top: 3px;
     background: #ffffff;
     border-radius: 50%;
-    transition: transform 0.2s ease;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    transition: transform 0.22s var(--asm-ease-spring);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .asm-switch input:checked + .asm-switch-slider {
@@ -747,64 +839,75 @@ html.asm-native-app.asm-keyboard-open body {
 .asm-offset-pills {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-    margin: 10px 0 12px;
+    gap: 7px;
+    margin: 8px 0 14px;
 }
 
 .asm-offset-pill {
-    border: 1px solid #cbd5e1;
-    background: #ffffff;
-    color: #334155;
-    border-radius: 10px;
-    padding: 8px 4px;
+    border: 1px solid var(--asm-border-subtle);
+    background: var(--asm-surface-tonal);
+    color: var(--asm-text-secondary);
+    border-radius: 12px;
+    padding: 9px 4px;
     font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
     text-align: center;
+    transition: transform 0.12s ease, background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.asm-offset-pill:active {
+    transform: scale(0.95);
 }
 
 .asm-offset-pill.is-active {
     background: var(--asm-app-primary);
     border-color: var(--asm-app-primary);
     color: #ffffff;
+    box-shadow: 0 3px 10px rgba(18, 74, 97, 0.24);
 }
 
 .asm-prayer-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 8px;
-    margin: 10px 0 14px;
+    margin: 8px 0 14px;
 }
 
 .asm-prayer-chip {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 12px;
-    border-radius: 12px;
-    border: 1px solid #e2e8f0;
-    background: #f8fafc;
+    padding: 11px 13px;
+    border-radius: 14px;
+    border: 1px solid var(--asm-border-subtle);
+    background: var(--asm-surface-tonal);
     font-size: 0.88rem;
     font-weight: 600;
-    color: #334155;
+    color: var(--asm-text-secondary);
     cursor: pointer;
+    transition: transform 0.12s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.asm-prayer-chip:active {
+    transform: scale(0.96);
 }
 
 .asm-prayer-chip.is-enabled {
-    background: rgba(18, 74, 97, 0.08);
+    background: var(--asm-app-primary-container);
     border-color: var(--asm-app-primary);
     color: var(--asm-app-primary);
 }
 
 .asm-notif-status {
     margin: 10px 0 12px;
-    padding: 9px 12px;
-    border-radius: 10px;
+    padding: 10px 13px;
+    border-radius: 12px;
     background: #f0f9ff;
     border: 1px solid #bae6fd;
     color: #0c4a6e;
     font-size: 0.8rem;
-    line-height: 1.35;
+    line-height: 1.4;
 }
 
 .asm-notif-status.is-warn {
@@ -816,28 +919,35 @@ html.asm-native-app.asm-keyboard-open body {
 .asm-notif-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-top: 8px;
+    gap: 10px;
+    margin-top: 10px;
 }
 
 .asm-app-btn {
     border: none;
-    border-radius: 12px;
-    padding: 11px 14px;
+    border-radius: 14px;
+    padding: 12px 14px;
     font-size: 0.88rem;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     text-align: center;
+    transition: transform 0.14s var(--asm-ease-spring), opacity 0.16s ease;
+}
+
+.asm-app-btn:active {
+    transform: scale(0.96);
 }
 
 .asm-app-btn-primary {
-    background: var(--asm-app-primary);
+    background: linear-gradient(135deg, var(--asm-app-primary) 0%, var(--asm-app-primary-mid) 100%);
     color: #ffffff;
+    box-shadow: 0 6px 16px rgba(18, 74, 97, 0.26);
 }
 
 .asm-app-btn-secondary {
-    background: #f1f5f9;
-    color: #1e293b;
+    background: var(--asm-surface-tonal);
+    color: var(--asm-text-primary);
+    border: 1px solid var(--asm-border-subtle);
 }
 
 /* Inline shortcut pill inside Prayer Times header */
@@ -845,15 +955,21 @@ html.asm-native-app.asm-keyboard-open body {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 5px 11px;
+    padding: 6px 12px;
     border-radius: 999px;
-    border: 1px solid rgba(18, 74, 97, 0.22);
-    background: rgba(18, 74, 97, 0.08);
+    border: 1px solid var(--asm-app-primary-border);
+    background: var(--asm-app-primary-container);
     color: var(--asm-app-primary);
     font-size: 0.78rem;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     margin-left: 8px;
+    vertical-align: middle;
+    transition: transform 0.14s var(--asm-ease-spring);
+}
+
+.asm-prayer-alert-trigger:active {
+    transform: scale(0.93);
 }
 
 /* Toast notification */
@@ -862,16 +978,20 @@ html.asm-native-app.asm-keyboard-open body {
     left: 50%;
     bottom: calc(var(--asm-app-nav-height) + var(--asm-safe-bottom) + 24px);
     transform: translate(-50%, 14px);
-    background: rgba(15, 23, 42, 0.92);
-    color: #ffffff;
-    padding: 10px 16px;
+    background: rgba(15, 23, 42, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #f8fafc;
+    padding: 10px 18px;
     border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
     font-size: 0.83rem;
-    font-weight: 500;
+    font-weight: 600;
     z-index: 9999;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    transition: opacity 0.2s ease, transform 0.22s var(--asm-ease-standard);
     max-width: calc(100vw - 32px);
     text-align: center;
 }
@@ -882,24 +1002,185 @@ html.asm-native-app.asm-keyboard-open body {
 }
 
 /* ==========================================================================
+   In-App Mobile Page Layouts & Material 3 Native Feel
+   (Scoped strictly to html.asm-native-app — desktop/mobile web unaffected)
+   ========================================================================== */
+@media (max-width: 992px) {
+    /* Consistent section rhythm & notch-safe first section */
+    html.asm-native-app .section {
+        padding-top: 2.2rem !important;
+        padding-bottom: 2.2rem !important;
+    }
+
+    html.asm-native-app .section.first-section {
+        padding-top: calc(var(--asm-topbar-height) + var(--asm-safe-top) + 1.35rem) !important;
+    }
+
+    /* Compact, refined Home Hero */
+    html.asm-native-app .hero {
+        min-height: auto !important;
+        background-attachment: scroll !important;
+        padding-top: calc(var(--asm-topbar-height) + var(--asm-safe-top) + 1.1rem) !important;
+        padding-bottom: 1.75rem !important;
+        border-radius: 0 0 28px 28px;
+    }
+
+    html.asm-native-app .hero h1 {
+        font-size: clamp(1.6rem, 6vw, 2.15rem) !important;
+        letter-spacing: -0.02em;
+        line-height: 1.18 !important;
+        margin-bottom: 0.45rem !important;
+    }
+
+    html.asm-native-app .hero p {
+        font-size: 0.93rem !important;
+        line-height: 1.48 !important;
+        margin-bottom: 1.15rem !important;
+        opacity: 0.92;
+    }
+
+    /* Live Hero Pills — cleaner glass borders */
+    html.asm-native-app .hero-live-pill {
+        border-radius: 999px !important;
+        backdrop-filter: blur(14px) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.22) !important;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16) !important;
+        transition: transform 0.15s var(--asm-ease-spring) !important;
+    }
+
+    html.asm-native-app .hero-live-pill:active {
+        transform: scale(0.96) !important;
+    }
+
+    /* Quick-Launch Dock Cards — crisp 3-col native grid */
+    html.asm-native-app .hero-quick-dock {
+        gap: 9px !important;
+    }
+
+    html.asm-native-app .hero-quick-dock .dock-card {
+        border-radius: 16px !important;
+        border: 1px solid rgba(255, 255, 255, 0.18) !important;
+        backdrop-filter: blur(14px) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
+        padding: 12px 8px !important;
+        transition: transform 0.14s var(--asm-ease-spring), background-color 0.16s ease !important;
+    }
+
+    html.asm-native-app .hero-quick-dock .dock-card:active {
+        transform: scale(0.94) !important;
+    }
+
+    /* Daily Ayah & Spiritual Corner Card */
+    html.asm-native-app .daily-ayah-card {
+        border-radius: var(--asm-radius-card) !important;
+        border: 1px solid var(--asm-border-subtle) !important;
+        box-shadow: var(--asm-shadow-md) !important;
+        padding: 1.25rem 1.05rem !important;
+    }
+
+    html.asm-native-app .dua-corner-tabs {
+        background: var(--asm-surface-tonal);
+        padding: 4px;
+        border-radius: 14px;
+        gap: 4px;
+    }
+
+    html.asm-native-app .dua-tab-btn {
+        border-radius: 11px !important;
+        min-height: 38px;
+        transition: transform 0.14s var(--asm-ease-spring), background-color 0.18s ease !important;
+    }
+
+    html.asm-native-app .dua-tab-btn:active {
+        transform: scale(0.96);
+    }
+
+    /* Prayer Times Card & Tiles */
+    html.asm-native-app .prayer-times-card {
+        border-radius: var(--asm-radius-card) !important;
+        border: 1px solid var(--asm-border-subtle) !important;
+        box-shadow: var(--asm-shadow-md) !important;
+        padding: 1.25rem 1rem !important;
+    }
+
+    html.asm-native-app .prayer-times-card .prayer-item {
+        border-radius: 15px !important;
+        transition: transform 0.14s var(--asm-ease-spring) !important;
+    }
+
+    /* Events & Islamic Events Cards */
+    html.asm-native-app .islamic-event-card,
+    html.asm-native-app .event-card,
+    html.asm-native-app .jumuah-campus-card,
+    html.asm-native-app .scanner-card {
+        border-radius: var(--asm-radius-card) !important;
+        border: 1px solid var(--asm-border-subtle) !important;
+        box-shadow: var(--asm-shadow-md) !important;
+    }
+
+    html.asm-native-app .jumuah-campus-card {
+        padding: 1.2rem 1.05rem !important;
+    }
+
+    html.asm-native-app .scanner-card {
+        padding: 1.2rem 1rem !important;
+    }
+
+    /* Segmented Pill Tabs on Halal Scanner */
+    html.asm-native-app .scanner-card .tab-buttons {
+        background: var(--asm-surface-tonal);
+        padding: 4px;
+        border-radius: 14px;
+        border: 1px solid var(--asm-border-subtle);
+        gap: 4px;
+    }
+
+    html.asm-native-app .scanner-card .tab-btn,
+    html.asm-native-app .scanner-card .mode-btn {
+        border-radius: 11px !important;
+        min-height: 40px;
+        transition: transform 0.14s var(--asm-ease-spring), background-color 0.18s ease !important;
+    }
+
+    html.asm-native-app .scanner-card .tab-btn:active,
+    html.asm-native-app .scanner-card .mode-btn:active {
+        transform: scale(0.96);
+    }
+
+    /* Comfortable Material 3 touch targets for primary buttons */
+    html.asm-native-app .btn-primary,
+    html.asm-native-app .btn-secondary {
+        min-height: 44px;
+        border-radius: 14px !important;
+        transition: transform 0.14s var(--asm-ease-spring), box-shadow 0.18s ease !important;
+    }
+
+    html.asm-native-app .btn-primary:active,
+    html.asm-native-app .btn-secondary:active {
+        transform: scale(0.97);
+    }
+}
+
+/* ==========================================================================
    Halal Scanner One-Handed CTA & Recent Scans Strip
    ========================================================================== */
 html.asm-native-app #camera-tab #start-camera-btn {
     width: 100%;
     max-width: 380px;
-    min-height: 52px;
+    min-height: 54px;
     font-size: 1rem;
     font-weight: 700;
-    border-radius: 14px;
+    border-radius: 16px !important;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.28);
+    box-shadow: 0 8px 22px rgba(245, 158, 11, 0.30) !important;
 }
 
 .asm-recent-scans-wrap {
-    margin: 14px auto 4px;
+    margin: 16px auto 4px;
     max-width: 560px;
     text-align: left;
 }
@@ -908,28 +1189,29 @@ html.asm-native-app #camera-tab #start-camera-btn {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 7px;
+    margin-bottom: 8px;
     padding: 0 2px;
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     font-weight: 700;
-    color: #64748b;
+    color: var(--asm-text-muted);
     text-transform: uppercase;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.04em;
 }
 
 .asm-recent-clear-btn {
     border: none;
     background: transparent;
-    color: #64748b;
+    color: var(--asm-text-muted);
     font-size: 0.74rem;
     font-weight: 600;
     cursor: pointer;
-    padding: 2px 6px;
+    padding: 3px 8px;
+    border-radius: 8px;
 }
 
 .asm-recent-scans-list {
     display: flex;
-    gap: 7px;
+    gap: 8px;
     overflow-x: auto;
     padding: 2px 2px 6px;
     scrollbar-width: none;
@@ -942,23 +1224,23 @@ html.asm-native-app #camera-tab #start-camera-btn {
 .asm-recent-chip {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 7px 11px;
+    gap: 7px;
+    padding: 8px 13px;
     border-radius: 999px;
-    border: 1px solid #e2e8f0;
-    background: #ffffff;
-    color: #1e293b;
+    border: 1px solid var(--asm-border-subtle);
+    background: var(--asm-surface);
+    color: var(--asm-text-primary);
     font-size: 0.8rem;
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
     flex-shrink: 0;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-    transition: transform 0.12s ease;
+    box-shadow: var(--asm-shadow-sm);
+    transition: transform 0.14s var(--asm-ease-spring);
 }
 
 .asm-recent-chip:active {
-    transform: scale(0.95);
+    transform: scale(0.94);
 }
 
 .asm-recent-dot {
@@ -971,28 +1253,36 @@ html.asm-native-app #camera-tab #start-camera-btn {
 
 .asm-recent-dot.is-halal {
     background: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
 }
 
 .asm-recent-dot.is-mashbuh {
     background: #f59e0b;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
 }
 
 .asm-recent-dot.is-haram {
     background: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16);
 }
 
 /* ==========================================================================
-   Dark Mode Support (matching website's body.dark-mode)
+   Dark Mode Refinements (matching website's body.dark-mode)
    ========================================================================== */
 html.asm-native-app body.dark-mode .navbar {
-    background: rgba(15, 23, 42, 0.94);
-    border-bottom-color: rgba(148, 163, 184, 0.14);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    background: var(--asm-surface-glass);
+    border-bottom-color: var(--asm-border-subtle);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.32);
+}
+
+html.asm-native-app.asm-scrolled body.dark-mode .navbar {
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.48);
 }
 
 html.asm-native-app body.dark-mode #asm-app-top-actions {
-    background: rgba(30, 41, 59, 0.85);
+    background: rgba(30, 41, 59, 0.86);
     border-color: rgba(148, 163, 184, 0.18);
+    box-shadow: none;
 }
 
 html.asm-native-app body.dark-mode .asm-top-action-btn {
@@ -1012,15 +1302,14 @@ html.asm-native-app body.dark-mode .asm-top-action-btn--lang {
 html.asm-native-app body.dark-mode #asm-ptr-indicator {
     background: #1e293b;
     color: #7dd3fc;
-    border-color: #334155;
 }
 
 html.asm-native-app body.dark-mode #asm-app-bottom-nav {
-    background: rgba(15, 23, 42, 0.94);
-    border-color: rgba(148, 163, 184, 0.18);
+    background: rgba(15, 23, 42, 0.90);
+    border-color: rgba(148, 163, 184, 0.16);
     box-shadow:
-        0 14px 34px rgba(0, 0, 0, 0.5),
-        0 2px 10px rgba(0, 0, 0, 0.3);
+        var(--asm-shadow-dock),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 html.asm-native-app body.dark-mode .asm-nav-tab {
@@ -1034,12 +1323,15 @@ html.asm-native-app body.dark-mode .asm-nav-tab.is-active {
 html.asm-native-app body.dark-mode .asm-nav-tab.is-active .asm-nav-icon-pill {
     background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
     color: #ffffff;
-    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.38);
+    box-shadow:
+        0 4px 16px rgba(2, 132, 199, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 html.asm-native-app body.dark-mode .asm-app-sheet {
     background: #0f172a;
     color: #f1f5f9;
+    border-top-color: rgba(148, 163, 184, 0.16);
 }
 
 html.asm-native-app body.dark-mode .asm-sheet-handle {
@@ -1055,22 +1347,24 @@ html.asm-native-app body.dark-mode .asm-sheet-close {
     color: #e2e8f0;
 }
 
-html.asm-native-app body.dark-mode .asm-quick-pref-btn,
-html.asm-native-app body.dark-mode .asm-more-tile {
-    background: #1e293b;
-    border-color: #334155;
-    color: #f1f5f9;
+html.asm-native-app body.dark-mode .asm-quick-pref-icon,
+html.asm-native-app body.dark-mode .asm-more-tile-icon {
+    background: #0f172a;
 }
 
 html.asm-native-app body.dark-mode .asm-more-tile--accent {
-    background: rgba(56, 189, 248, 0.14);
-    border-color: rgba(56, 189, 248, 0.35);
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.15) 0%, rgba(251, 191, 36, 0.10) 100%);
+    border-color: rgba(56, 189, 248, 0.34);
     color: #7dd3fc;
 }
 
+html.asm-native-app body.dark-mode .asm-more-tile--accent .asm-more-tile-icon {
+    background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+}
+
 html.asm-native-app body.dark-mode .asm-sync-card {
-    background: rgba(14, 116, 144, 0.18);
-    border-color: rgba(56, 189, 248, 0.3);
+    background: rgba(14, 116, 144, 0.20);
+    border-color: rgba(56, 189, 248, 0.28);
     color: #bae6fd;
 }
 
@@ -1078,43 +1372,11 @@ html.asm-native-app body.dark-mode .asm-sync-btn {
     background: #0284c7;
 }
 
-html.asm-native-app body.dark-mode .asm-more-links {
-    border-top-color: #334155;
-    color: #94a3b8;
-}
-
-html.asm-native-app body.dark-mode .asm-more-links a {
-    color: #cbd5e1;
-}
-
-html.asm-native-app body.dark-mode .asm-notif-row {
-    border-bottom-color: #1e293b;
-}
-
-html.asm-native-app body.dark-mode .asm-notif-label strong {
-    color: #f1f5f9;
-}
-
-html.asm-native-app body.dark-mode .asm-notif-label small {
-    color: #94a3b8;
-}
-
-html.asm-native-app body.dark-mode .asm-offset-pill {
-    background: #1e293b;
-    border-color: #334155;
-    color: #e2e8f0;
-}
-
 html.asm-native-app body.dark-mode .asm-offset-pill.is-active {
     background: #0284c7;
     border-color: #0284c7;
     color: #ffffff;
-}
-
-html.asm-native-app body.dark-mode .asm-prayer-chip {
-    background: #1e293b;
-    border-color: #334155;
-    color: #cbd5e1;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
 }
 
 html.asm-native-app body.dark-mode .asm-prayer-chip.is-enabled {
@@ -1123,9 +1385,21 @@ html.asm-native-app body.dark-mode .asm-prayer-chip.is-enabled {
     color: #7dd3fc;
 }
 
-html.asm-native-app body.dark-mode .asm-app-btn-secondary {
-    background: #1e293b;
-    color: #f1f5f9;
+html.asm-native-app body.dark-mode .asm-app-btn-primary {
+    background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+    box-shadow: 0 6px 18px rgba(2, 132, 199, 0.34);
+}
+
+html.asm-native-app body.dark-mode .asm-notif-status {
+    background: rgba(14, 116, 144, 0.20);
+    border-color: rgba(56, 189, 248, 0.30);
+    color: #bae6fd;
+}
+
+html.asm-native-app body.dark-mode .asm-notif-status.is-warn {
+    background: rgba(180, 83, 9, 0.22);
+    border-color: rgba(251, 191, 36, 0.35);
+    color: #fde68a;
 }
 
 html.asm-native-app body.dark-mode .asm-prayer-alert-trigger {
@@ -1144,9 +1418,4 @@ html.asm-native-app body.dark-mode .asm-recent-chip {
     background: #1e293b;
     border-color: #334155;
     color: #f1f5f9;
-}
-
-html.asm-native-app body.dark-mode .asm-recent-scans-head,
-html.asm-native-app body.dark-mode .asm-recent-clear-btn {
-    color: #94a3b8;
 }
