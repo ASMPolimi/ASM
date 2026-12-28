@@ -1,5 +1,5 @@
-const CACHE_NAME = 'asm-pwa-v4';
-const MEDIA_CACHE_NAME = 'asm-media-v1';
+const CACHE_NAME = 'asm-pwa-v5';
+const MEDIA_CACHE_NAME = 'asm-media-v2';
 
 const STATIC_ASSETS = [
     '/',
@@ -23,6 +23,7 @@ const STATIC_ASSETS = [
     '/css/styles.css',
     '/js/main.js',
     '/js/featured-products.js',
+    '/js/otp-verify.js',
     '/data/content.json',
     '/data/custom_barcodes.json',
     '/data/featured_products.json',
@@ -93,7 +94,7 @@ async function matchOfflineLocalResource(request, url) {
         return caches.match('/index.html');
     }
 
-    return undefined;
+    return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
 }
 
 // Fetch:
@@ -131,16 +132,22 @@ self.addEventListener('fetch', (event) => {
                     }
                     return networkResponse;
                 })
-                .catch(() => caches.match(event.request))
+                .catch(async () => {
+                    const cached = await caches.match(event.request);
+                    return cached || new Response(JSON.stringify({ success: false, offline: true, message: 'Offline' }), {
+                        status: 503,
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+                })
         );
         return;
     }
 
-    // Local /assets/ images & icons: Stale-while-revalidate across MEDIA_CACHE_NAME and precached CACHE_NAME
+    // Local /assets/ images & icons: Stale-while-revalidate preferring precached CACHE_NAME over MEDIA_CACHE_NAME
     if (url.origin === self.location.origin && url.pathname.startsWith('/assets/')) {
         event.respondWith(
-            caches.open(MEDIA_CACHE_NAME).then(async (mediaCache) => {
-                const cachedResponse = (await mediaCache.match(event.request)) || (await caches.match(event.request));
+            Promise.all([caches.open(CACHE_NAME), caches.open(MEDIA_CACHE_NAME)]).then(async ([shellCache, mediaCache]) => {
+                const cachedResponse = (await shellCache.match(event.request)) || (await mediaCache.match(event.request));
                 const fetchPromise = fetch(event.request)
                     .then((networkResponse) => {
                         if (networkResponse && networkResponse.status === 200) {
@@ -148,7 +155,7 @@ self.addEventListener('fetch', (event) => {
                         }
                         return networkResponse;
                     })
-                    .catch(() => cachedResponse);
+                    .catch(() => cachedResponse || new Response('', { status: 503 }));
 
                 if (cachedResponse) {
                     event.waitUntil(fetchPromise);

@@ -1079,7 +1079,7 @@ student-friendly halal dining and food options around Politecnico di Milano camp
 <section class="section first-section">
     <div class="container">
         <div class="section-header text-center">
-            <h2 data-i18n="halal_page_heading">Halal Scanner AI</h2>
+            <h1 data-i18n="halal_page_heading">Halal Scanner AI</h1>
             <div class="divider"></div>
             <p id="halal-page-sub-text" data-i18n="halal_page_sub">Check products instantly via barcode scanning or
                 manual ingredients analysis.
@@ -1170,7 +1170,7 @@ student-friendly halal dining and food options around Politecnico di Milano camp
                     <div class="form-group">
                         <label for="barcode-input" data-i18n="halal_barcode_label">Product Barcode (EAN/UPC
                             Number)</label>
-                        <input type="text" id="barcode-input" placeholder="e.g. 20305062"
+                        <input type="text" id="barcode-input" inputmode="numeric" placeholder="e.g. 20305062"
                             data-i18n-placeholder="halal_barcode_ph" required>
                     </div>
                     <button type="submit" class="btn btn-primary w-100" data-i18n="halal_barcode_btn">Look Up
@@ -1256,8 +1256,8 @@ student-friendly halal dining and food options around Politecnico di Milano camp
                         <div style="position: relative; max-width: 380px; margin: 0 auto;">
                             <img id="visual-preview-img" src="" alt="Ingredients preview"
                                 style="width: 100%; max-height: 280px; object-fit: contain; border-radius: 0.5rem; border: 1px solid #cbd5e1; background: #0f172a;">
-                            <button type="button" id="btn-clear-photo"
-                                style="position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.65); color: #fff; border: none; border-radius: 50%; width: 28px; height: 28px; cursor: pointer; font-size: 14px; line-height: 28px; text-align: center;"
+                            <button type="button" id="btn-clear-photo" aria-label="Remove image"
+                                style="position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.65); color: #fff; border: none; border-radius: 50%; width: 36px; height: 36px; cursor: pointer; font-size: 15px; line-height: 36px; text-align: center;"
                                 title="Remove image">✕</button>
                         </div>
                         <div
@@ -1313,14 +1313,14 @@ student-friendly halal dining and food options around Politecnico di Milano camp
             </div>
 
             <!-- Loader -->
-            <div id="scanner-loader" class="text-center mt-4 hidden" style="margin-top: 2rem;">
+            <div id="scanner-loader" class="text-center mt-4 hidden" role="status" aria-live="polite" style="margin-top: 2rem;">
                 <div style="font-size: 1.25rem; font-weight: 600; color: var(--color-primary);"
                     data-i18n="halal_querying">Querying Database...
                 </div>
             </div>
 
             <!-- Error Box -->
-            <div id="scanner-error" class="hidden"
+            <div id="scanner-error" class="hidden" role="alert"
                 style="margin-top: 2rem; padding: 1rem; background-color: #f8d7da; color: #842029; border-radius: 0.5rem; text-align: center;">
             </div>
 

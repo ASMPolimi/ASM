@@ -302,11 +302,11 @@
                         <span class="fb-it">1. Esperienza complessiva *</span>
                     </span>
                     <div class="fb-stars" id="stars-overall" role="radiogroup" aria-label="Overall rating">
-                        <button type="button" class="fb-star-btn" data-val="1" aria-label="1 star">★</button>
-                        <button type="button" class="fb-star-btn" data-val="2" aria-label="2 stars">★</button>
-                        <button type="button" class="fb-star-btn" data-val="3" aria-label="3 stars">★</button>
-                        <button type="button" class="fb-star-btn" data-val="4" aria-label="4 stars">★</button>
-                        <button type="button" class="fb-star-btn" data-val="5" aria-label="5 stars">★</button>
+                        <button type="button" class="fb-star-btn" role="radio" aria-checked="false" data-val="1" aria-label="1 star">★</button>
+                        <button type="button" class="fb-star-btn" role="radio" aria-checked="false" data-val="2" aria-label="2 stars">★</button>
+                        <button type="button" class="fb-star-btn" role="radio" aria-checked="false" data-val="3" aria-label="3 stars">★</button>
+                        <button type="button" class="fb-star-btn" role="radio" aria-checked="false" data-val="4" aria-label="4 stars">★</button>
+                        <button type="button" class="fb-star-btn" role="radio" aria-checked="false" data-val="5" aria-label="5 stars">★</button>
                     </div>
                 </div>
 
@@ -316,11 +316,11 @@
                         <span class="fb-it">2. Organizzazione e logistica *</span>
                     </span>
                     <div class="fb-stars" id="stars-org" role="radiogroup" aria-label="Organization rating">
-                        <button type="button" class="fb-star-btn" data-val="1" aria-label="1 star">★</button>
-                        <button type="button" class="fb-star-btn" data-val="2" aria-label="2 stars">★</button>
-                        <button type="button" class="fb-star-btn" data-val="3" aria-label="3 stars">★</button>
-                        <button type="button" class="fb-star-btn" data-val="4" aria-label="4 stars">★</button>
-                        <button type="button" class="fb-star-btn" data-val="5" aria-label="5 stars">★</button>
+                        <button type="button" class="fb-star-btn" role="radio" aria-checked="false" data-val="1" aria-label="1 star">★</button>
+                        <button type="button" class="fb-star-btn" role="radio" aria-checked="false" data-val="2" aria-label="2 stars">★</button>
+                        <button type="button" class="fb-star-btn" role="radio" aria-checked="false" data-val="3" aria-label="3 stars">★</button>
+                        <button type="button" class="fb-star-btn" role="radio" aria-checked="false" data-val="4" aria-label="4 stars">★</button>
+                        <button type="button" class="fb-star-btn" role="radio" aria-checked="false" data-val="5" aria-label="5 stars">★</button>
                     </div>
                 </div>
 
@@ -329,9 +329,9 @@
                         <span class="fb-en">3. Would you recommend ASM events to a friend?</span>
                         <span class="fb-it">3. Consiglieresti gli eventi ASM a un amico?</span>
                     </span>
-                    <div class="fb-toggle-row" id="toggle-recommend">
-                        <button type="button" class="fb-toggle-btn selected" data-val="1">👍 <span class="fb-en">Yes</span><span class="fb-it">Sì</span></button>
-                        <button type="button" class="fb-toggle-btn" data-val="0">👎 <span class="fb-en">No</span><span class="fb-it">No</span></button>
+                    <div class="fb-toggle-row" id="toggle-recommend" role="group" aria-label="Recommend ASM events">
+                        <button type="button" class="fb-toggle-btn selected" aria-pressed="true" data-val="1"><span aria-hidden="true">👍</span> <span class="fb-en">Yes</span><span class="fb-it">Sì</span></button>
+                        <button type="button" class="fb-toggle-btn" aria-pressed="false" data-val="0"><span aria-hidden="true">👎</span> <span class="fb-en">No</span><span class="fb-it">No</span></button>
                     </div>
                 </div>
 
@@ -340,9 +340,9 @@
                         <span class="fb-en">4. Are you a Politecnico di Milano student?</span>
                         <span class="fb-it">4. Sei uno studente del Politecnico di Milano?</span>
                     </span>
-                    <div class="fb-toggle-row" id="toggle-polimi">
-                        <button type="button" class="fb-toggle-btn selected" data-val="1">🎓 <span class="fb-en">Yes</span><span class="fb-it">Sì</span></button>
-                        <button type="button" class="fb-toggle-btn" data-val="0">🌍 <span class="fb-en">External / Guest</span><span class="fb-it">Esterno / Ospite</span></button>
+                    <div class="fb-toggle-row" id="toggle-polimi" role="group" aria-label="Politecnico di Milano student status">
+                        <button type="button" class="fb-toggle-btn selected" aria-pressed="true" data-val="1"><span aria-hidden="true">🎓</span> <span class="fb-en">Yes</span><span class="fb-it">Sì</span></button>
+                        <button type="button" class="fb-toggle-btn" aria-pressed="false" data-val="0"><span aria-hidden="true">🌍</span> <span class="fb-en">External / Guest</span><span class="fb-it">Esterno / Ospite</span></button>
                     </div>
                 </div>
 
@@ -405,6 +405,7 @@
                 btns.forEach(b => {
                     const bv = parseInt(b.getAttribute('data-val'), 10);
                     b.classList.toggle('active', bv <= val);
+                    b.setAttribute('aria-checked', bv === val ? 'true' : 'false');
                 });
             });
         });
@@ -417,7 +418,10 @@
             btn.addEventListener('click', () => {
                 const val = parseInt(btn.getAttribute('data-val'), 10);
                 onChange(val);
-                btns.forEach(b => b.classList.toggle('selected', b === btn));
+                btns.forEach(b => {
+                    b.classList.toggle('selected', b === btn);
+                    b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+                });
             });
         });
     }

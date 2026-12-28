@@ -5,7 +5,7 @@ ASM Polimi' %}
 {% set page_desc = (event.desc | replace('\n', ' ') | trim | truncate(160, True, '...')) if event is defined and event
 and event.desc else 'Event details, schedule, location, and registration information from ASM Polimi.' %}
 {% set page_url = event_canonical_url if event_canonical_url is defined and event_canonical_url else
-'https://asmpolimi.it/event.html' %}
+'https://asmpolimi.it/event' %}
 {% set page_og_image = event_og_image if event_og_image is defined and event_og_image else
 'https://asmpolimi.it/assets/og-banner.png' %}
 {% set page_og_alt = event.title if event is defined and event and event.title else 'ASM Polimi - Muslim Student

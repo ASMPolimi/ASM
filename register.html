@@ -79,7 +79,12 @@
         rel="stylesheet">
     <link
         href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@600;700&family=Orbitron:wght@600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:wght@600;700&text=0123456789:&display=swap"
-        rel="stylesheet">
+        rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@600;700&family=Orbitron:wght@600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:wght@600;700&text=0123456789:&display=swap"
+            rel="stylesheet">
+    </noscript>
     <link rel="stylesheet" href="/css/styles.css">
     <script src="/js/main.js" defer></script>
 
@@ -956,6 +961,8 @@
 </head>
 
 <body >
+    <script>try{if(localStorage.getItem('darkMode')==='true')document.body.classList.add('dark-mode');}catch(e){}</script>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
     <div id="pwa-nav-progress" aria-hidden="true"></div>
 
     <!-- Header & Navigation -->
@@ -967,29 +974,30 @@
                 <span>ASM POLIMI</span>
             </a>
 
-            <nav class="nav-links">
+            <nav class="nav-links" aria-label="Primary Navigation">
                 <a href="/#home" data-i18n="nav_home">Home</a>
                 <a href="/events" data-i18n="nav_events">Events</a>
                 <a href="/halal" data-i18n="nav_halal">Halal Scanner</a>
                 <a href="/support" data-i18n="nav_support">Ask an Imam</a>
                 <a href="/gallery" data-i18n="nav_gallery">Gallery</a>
                 <a href="/jumuah" data-i18n="nav_jumuah">Jumu'ah</a>
+                <a href="/adhkar" data-i18n="nav_adhkar">Adhkar</a>
                 <a href="https://quran.asmpolimi.it" target="_blank" rel="noopener noreferrer" data-i18n="nav_quran">Quran Irtaqi</a>
-                <a href="/register" class="btn btn-primary" style="padding: 0.5rem 1rem; margin-left: 0.65rem; white-space: nowrap;" data-i18n="nav_join">Join Us</a>
+                <a href="/register" class="btn btn-primary nav-join-btn" style="padding: 0.5rem 1rem; margin-left: 0.5rem; white-space: nowrap;" data-i18n="nav_join">Join Us</a>
                 <div class="dropdown">
-                    <button class="dropbtn" aria-label="Settings">
+                    <button type="button" class="dropbtn" aria-label="More options" aria-expanded="false" aria-haspopup="true">
                         &#8942;
                     </button>
-                    <div class="dropdown-content">
-                        <button type="button" id="btn-install-app" class="dropdown-install-btn hidden" aria-label="Install App">
-                            <span>📲</span> <span data-i18n="pwa_install_btn">Install App</span>
+                    <div class="dropdown-content" role="menu">
+                        <button type="button" id="btn-install-app" class="dropdown-install-btn hidden" role="menuitem" aria-label="Install App">
+                            <span aria-hidden="true">📲</span> <span data-i18n="pwa_install_btn">Install App</span>
                         </button>
-                        <a href="https://admin.asmpolimi.it/admin" data-i18n="nav_admin">Admin</a>
+                        <a href="https://admin.asmpolimi.it/admin" target="_blank" rel="noopener noreferrer" role="menuitem" data-i18n="nav_admin">Admin</a>
                     </div>
                 </div>
             </nav>
 
-            <button class="mobile-menu-btn" aria-label="Toggle menu">
+            <button type="button" class="mobile-menu-btn" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobile-nav-overlay">
                 <span></span>
                 <span></span>
                 <span></span>
@@ -1018,22 +1026,24 @@
     </div>
 
     <!-- Mobile Navigation Overlay -->
-    <div class="mobile-nav-overlay">
-        <nav class="mobile-nav-links">
-            <a href="/#home"><span class="mobile-nav-icon">🏠</span><span data-i18n="nav_home">Home</span></a>
-            <a href="/events"><span class="mobile-nav-icon">📅</span><span data-i18n="nav_events">Events</span></a>
-            <a href="/halal"><span class="mobile-nav-icon">🥗</span><span data-i18n="nav_halal">Halal Scanner</span></a>
-            <a href="/support"><span class="mobile-nav-icon">💬</span><span data-i18n="nav_support">Ask an Imam</span></a>
-            <a href="/gallery"><span class="mobile-nav-icon">📸</span><span data-i18n="nav_gallery">Gallery</span></a>
-            <a href="/jumuah"><span class="mobile-nav-icon">🕌</span><span data-i18n="nav_jumuah">Jumu'ah</span></a>
-            <a href="https://quran.asmpolimi.it" target="_blank" rel="noopener noreferrer"><span class="mobile-nav-icon">📖</span><span data-i18n="nav_quran">Quran Irtaqi</span></a>
-            <a href="/register"><span class="mobile-nav-icon">🤝</span><span data-i18n="nav_join">Join Us</span></a>
+    <div id="mobile-nav-overlay" class="mobile-nav-overlay">
+        <nav class="mobile-nav-links" aria-label="Mobile Navigation">
+            <a href="/#home"><span class="mobile-nav-icon" aria-hidden="true">🏠</span><span data-i18n="nav_home">Home</span></a>
+            <a href="/events"><span class="mobile-nav-icon" aria-hidden="true">📅</span><span data-i18n="nav_events">Events</span></a>
+            <a href="/halal"><span class="mobile-nav-icon" aria-hidden="true">🥗</span><span data-i18n="nav_halal">Halal Scanner</span></a>
+            <a href="/support"><span class="mobile-nav-icon" aria-hidden="true">💬</span><span data-i18n="nav_support">Ask an Imam</span></a>
+            <a href="/gallery"><span class="mobile-nav-icon" aria-hidden="true">📸</span><span data-i18n="nav_gallery">Gallery</span></a>
+            <a href="/jumuah"><span class="mobile-nav-icon" aria-hidden="true">🕌</span><span data-i18n="nav_jumuah">Jumu'ah</span></a>
+            <a href="/adhkar"><span class="mobile-nav-icon" aria-hidden="true">🤲</span><span data-i18n="nav_adhkar">Adhkar</span></a>
+            <a href="https://quran.asmpolimi.it" target="_blank" rel="noopener noreferrer"><span class="mobile-nav-icon" aria-hidden="true">📖</span><span data-i18n="nav_quran">Quran Irtaqi</span></a>
+            <a href="/register"><span class="mobile-nav-icon" aria-hidden="true">🤝</span><span data-i18n="nav_join">Join Us</span></a>
             <button type="button" id="mobile-install-app-btn" class="mobile-install-btn hidden">
-                <span class="mobile-nav-icon">📲</span><span data-i18n="pwa_install_btn">Install App</span>
+                <span class="mobile-nav-icon" aria-hidden="true">📲</span><span data-i18n="pwa_install_btn">Install App</span>
             </button>
         </nav>
     </div>
 
+    <main id="main-content" tabindex="-1">
     
 <section class="section first-section" style="min-height: 85vh; padding-bottom: 4rem;">
     <div class="container">
@@ -1069,7 +1079,7 @@
 
             <!-- Header Titles -->
             <div class="section-header text-center" style="margin-bottom: 2rem;">
-                <h2 id="main-reg-title">New Member Application</h2>
+                <h1 id="main-reg-title">New Member Application</h1>
                 <div class="divider"></div>
                 <p id="main-reg-subtitle">Join the POLIMI Muslim Student Association and become part of our active
                     community.</p>
@@ -1094,9 +1104,8 @@
 
                     <!-- Language Choice Cards -->
                     <div class="lang-grid" style="max-width: 680px; margin: 0 auto 1.5rem auto;">
-                        <div class="lang-card" id="lang-card-en" onclick="chooseLanguage('en')" role="button"
-                            tabindex="0">
-                            <div class="lang-flag">🇬🇧</div>
+                        <div class="lang-card" id="lang-card-en" onclick="chooseLanguage('en')">
+                            <div class="lang-flag" aria-hidden="true">🇬🇧</div>
                             <h3 class="lang-title">English</h3>
                             <p class="lang-desc">Complete the membership application in English.</p>
                             <button type="button" class="btn btn-primary w-100"
@@ -1105,9 +1114,8 @@
                             </button>
                         </div>
 
-                        <div class="lang-card" id="lang-card-it" onclick="chooseLanguage('it')" role="button"
-                            tabindex="0">
-                            <div class="lang-flag">🇮🇹</div>
+                        <div class="lang-card" id="lang-card-it" onclick="chooseLanguage('it')">
+                            <div class="lang-flag" aria-hidden="true">🇮🇹</div>
                             <h3 class="lang-title">Italiano</h3>
                             <p class="lang-desc">Compila la richiesta di iscrizione in lingua italiana.</p>
                             <button type="button" class="btn btn-primary w-100"
@@ -1274,7 +1282,7 @@
                         </div>
 
                         <!-- Step 3 Error Banner -->
-                        <div id="step-3-error-banner" class="alert-banner"></div>
+                        <div id="step-3-error-banner" class="alert-banner" role="alert"></div>
 
                         <div class="form-section-title">
                             <span>👤</span> <span id="sec-personal-title">Personal & Academic Details</span>
@@ -1652,7 +1660,7 @@
                         </div>
 
                         <!-- Step 5 Error Banner -->
-                        <div id="step-5-error-banner" class="alert-banner"></div>
+                        <div id="step-5-error-banner" class="alert-banner" role="alert"></div>
 
                         <div class="form-section-title">
                             <span>💳</span> <span id="sec-payment-title">Membership Fee & Feedback</span>
@@ -1730,7 +1738,7 @@
                                     Name you want printed on the keychain:
                                 </label>
                                 <div style="display: flex; gap: 0.5rem; align-items: center; max-width: 400px;">
-                                    <input type="text" id="app-keychain-name" maxlength="25" placeholder="e.g. Samir"
+                                    <input type="text" id="app-keychain-name" maxlength="10" placeholder="e.g. Samir"
                                         style="padding: 0.55rem 0.85rem; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; width: 100%;">
                                 </div>
                                 <div style="font-size: 0.78rem; color: #64748b; margin-top: 0.35rem;"
@@ -1768,7 +1776,7 @@
                         <!-- Actions Bar -->
                         <!-- Cloudflare Turnstile Privacy-Friendly Anti-Bot Verification -->
                         <div style="margin: 1.5rem 0; display: flex; justify-content: center;">
-                            <div class="cf-turnstile" data-sitekey="0x4AAAAAAFp9eO1iyGkqFdRO" data-theme="light"></div>
+                            <div class="cf-turnstile" data-sitekey="0x4AAAAAAFp9eO1iyGkqFdRO" data-theme="auto"></div>
                         </div>
 
                         <div class="step-actions-bar">
@@ -1920,17 +1928,17 @@
                                 style="margin-bottom: 0.75rem; color: var(--color-primary); font-size: 1.05rem;">Follow
                                 Us</h4>
                             <div class="social-links" style="margin-bottom: 0.75rem; justify-content: center;">
-                                <a href="https://www.instagram.com/asm.polimi/" target="_blank" rel="noopener"
+                                <a href="https://www.instagram.com/asm.polimi/" target="_blank" rel="noopener noreferrer"
                                     class="social-icon">Instagram</a>
-                                <a href="https://www.facebook.com/ASMPolimi/" target="_blank" rel="noopener"
+                                <a href="https://www.facebook.com/ASMPolimi/" target="_blank" rel="noopener noreferrer"
                                     class="social-icon">Facebook</a>
-                                <a href="https://www.youtube.com/@asmpolimi7314" target="_blank" rel="noopener"
+                                <a href="https://www.youtube.com/@asmpolimi7314" target="_blank" rel="noopener noreferrer"
                                     class="social-icon">Youtube</a>
                             </div>
                             <div class="social-links" style="justify-content: center;">
                                 <a href="https://chat.whatsapp.com/LhULMwU6OkMCboPEpmfhy2" target="_blank"
-                                    rel="noopener" class="social-icon" style="background-color: #25D366;">Whatsapp</a>
-                                <a href="https://t.me/asmpolimi" target="_blank" rel="noopener" class="social-icon"
+                                    rel="noopener noreferrer" class="social-icon" style="background-color: #25D366;">Whatsapp</a>
+                                <a href="https://t.me/asmpolimi" target="_blank" rel="noopener noreferrer" class="social-icon"
                                     style="background-color: #0088cc;">Telegram</a>
                             </div>
                         </div>
@@ -1951,6 +1959,7 @@
     </div>
 </section>
 
+    </main>
 
     <!-- Qibla Compass Modal -->
     <div id="qibla-modal" class="qibla-modal-overlay" role="dialog" aria-modal="true"
@@ -2001,8 +2010,8 @@
                 </div>
             </div>
             <div class="qibla-modal-footer" style="display: flex; gap: 0.5rem; justify-content: space-between; align-items: center;">
-                <button type="button" id="btn-recalibrate-compass" class="btn" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; padding: 0.45rem 0.85rem; font-size: 0.82rem; border-radius: 6px; display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; font-weight: 600;">
-                    <span>🔄</span> <span data-i18n="qibla_recalibrate">Reset / Calibrate</span>
+                <button type="button" id="btn-recalibrate-compass" class="btn qibla-recalibrate-btn">
+                    <span aria-hidden="true">🔄</span> <span data-i18n="qibla_recalibrate">Reset / Calibrate</span>
                 </button>
                 <button type="button" class="btn btn-primary close-qibla-modal-btn"
                     style="padding: 0.45rem 1.15rem; font-size: 0.85rem; border-radius: 6px;" data-i18n="qibla_close_btn">
@@ -2020,6 +2029,16 @@
                     <img src="/assets/asm_logo.png" alt="ASM Logo" width="40" height="40" loading="lazy" decoding="async">
                     <span>ASM POLIMI</span>
                 </div>
+                <nav class="footer-nav-links" aria-label="Footer Navigation">
+                    <a href="/#home" data-i18n="nav_home">Home</a>
+                    <a href="/events" data-i18n="nav_events">Events</a>
+                    <a href="/jumuah" data-i18n="nav_jumuah">Jumu'ah</a>
+                    <a href="/halal" data-i18n="nav_halal">Halal Scanner</a>
+                    <a href="/adhkar" data-i18n="nav_adhkar">Adhkar</a>
+                    <a href="/support" data-i18n="nav_support">Ask an Imam</a>
+                    <a href="/gallery" data-i18n="nav_gallery">Gallery</a>
+                    <a href="/register" data-i18n="nav_join">Join Us</a>
+                </nav>
                 <div class="footer-legal-links">
                     <a href="/privacy" data-i18n="footer_privacy">Privacy Policy</a>
                     <span class="footer-separator">&bull;</span>
@@ -2036,7 +2055,7 @@
     </footer>
 
     <!-- GDPR Cookie Consent Confirmation Banner -->
-    <div id="cookie-consent-banner" class="cookie-banner-wrap" role="dialog" aria-live="polite" aria-label="Cookie consent">
+    <div id="cookie-consent-banner" class="cookie-banner-wrap" role="region" aria-label="Cookie consent">
         <div class="cookie-banner-title">
             <span>🍪</span> <span data-i18n="cookie_banner_title">Salam! Halal Cookies Only</span>
         </div>

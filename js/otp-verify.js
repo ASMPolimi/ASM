@@ -17,12 +17,15 @@
         const bases = getApiBases();
         let lastResp = null;
         for (const base of bases) {
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timer = controller ? setTimeout(() => controller.abort(), 10000) : null;
             try {
-                const res = await fetch(base + path, options);
+                const res = await fetch(base + path, Object.assign({}, options, controller ? { signal: controller.signal } : {}));
                 const data = await res.json().catch(() => null);
                 if (data) return { ok: res.ok, status: res.status, data };
                 lastResp = { ok: res.ok, status: res.status, data: null };
             } catch (e) { }
+            finally { if (timer) clearTimeout(timer); }
         }
         return lastResp || { ok: false, status: 0, data: { success: false, message: 'Network error. Please try again.' } };
     }
@@ -139,7 +142,8 @@
             const el = container.querySelector('.asm-otp-status');
             if (!el) return;
             el.textContent = msg || '';
-            el.style.color = isError ? '#b91c1c' : '#047857';
+            el.classList.toggle('is-error', Boolean(isError));
+            el.classList.toggle('is-success', !isError && Boolean(msg));
             el.style.display = msg ? 'block' : 'none';
         }
 
@@ -156,9 +160,9 @@
             if (verifiedToken) {
                 const badgeText = verifiedChannel === 'whatsapp' ? tr.verifiedWa : tr.verifiedEm;
                 container.innerHTML = `
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;flex-wrap:wrap;padding:0.75rem 1rem;background:#ecfdf5;border:1.5px solid #86efac;border-radius:10px;">
-                        <span style="font-weight:700;color:#065f46;font-size:0.9rem;">${badgeText}</span>
-                        <button type="button" class="asm-otp-reset-btn" style="background:none;border:none;color:#047857;font-size:0.8rem;font-weight:600;text-decoration:underline;cursor:pointer;">${tr.change}</button>
+                    <div class="asm-otp-verified-box">
+                        <span class="asm-otp-verified-text">${badgeText}</span>
+                        <button type="button" class="asm-otp-reset-btn">${tr.change}</button>
                     </div>
                 `;
                 container.querySelector('.asm-otp-reset-btn')?.addEventListener('click', () => resetVerification(false));
@@ -172,32 +176,32 @@
             const safeVal = currentTargetVal.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
             const contactHtml = editingContact
-                ? `<div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap;margin-bottom:0.65rem;">
-                        <input type="${activeChannel === 'whatsapp' ? 'tel' : 'email'}" class="asm-otp-edit-input" value="${safeVal}" placeholder="${activeChannel === 'whatsapp' ? '+39 340 123 4567' : 'name@mail.polimi.it'}" style="flex:1;min-width:180px;padding:0.42rem 0.65rem;border:1.5px solid #124a61;border-radius:8px;font-size:0.88rem;font-weight:600;">
-                        <button type="button" class="asm-otp-save-contact-btn btn btn-primary" style="padding:0.42rem 0.85rem;font-size:0.82rem;border-radius:8px;font-weight:700;">${tr.save}</button>
+                ? `<div class="asm-otp-edit-row">
+                        <input type="${activeChannel === 'whatsapp' ? 'tel' : 'email'}" class="asm-otp-edit-input" aria-label="${activeChannel === 'whatsapp' ? 'WhatsApp number' : 'Email address'}" value="${safeVal}" placeholder="${activeChannel === 'whatsapp' ? '+39 340 123 4567' : 'name@mail.polimi.it'}">
+                        <button type="button" class="asm-otp-save-contact-btn btn btn-primary">${tr.save}</button>
                    </div>`
-                : `<div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.65rem;padding:0.45rem 0.7rem;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">
-                        <span style="font-size:0.84rem;color:#334155;overflow-wrap:anywhere;word-break:break-word;">
-                            <span style="color:#64748b;font-weight:600;">${tr.sendingTo}</span>
-                            <strong style="color:#0f3b4d;margin-left:0.25rem;">${safeVal || tr.missingContact}</strong>
+                : `<div class="asm-otp-dest-row">
+                        <span class="asm-otp-dest-label">
+                            <span class="asm-otp-dest-prefix">${tr.sendingTo}</span>
+                            <strong class="asm-otp-dest-val">${safeVal || tr.missingContact}</strong>
                         </span>
-                        <button type="button" class="asm-otp-edit-contact-btn" style="background:none;border:none;color:#124a61;font-size:0.8rem;font-weight:700;cursor:pointer;white-space:nowrap;padding:0.15rem 0.3rem;">${tr.edit}</button>
+                        <button type="button" class="asm-otp-edit-contact-btn">${tr.edit}</button>
                    </div>`;
 
             container.innerHTML = `
-                <div style="padding:0.9rem 1rem;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:10px;">
-                    <div style="font-weight:700;color:#0f3b4d;font-size:0.9rem;margin-bottom:0.2rem;">${tr.title}</div>
-                    <div style="font-size:0.8rem;color:#64748b;margin-bottom:0.55rem;">${tr.sub}</div>
+                <div class="asm-otp-card">
+                    <div class="asm-otp-title">${tr.title}</div>
+                    <div class="asm-otp-sub">${tr.sub}</div>
                     ${contactHtml}
-                    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
-                        <button type="button" class="asm-otp-send-btn btn btn-primary" style="padding:0.48rem 0.95rem;font-size:0.84rem;border-radius:8px;font-weight:700;">${sendLabel}</button>
-                        ${altLabel ? `<button type="button" class="asm-otp-switch-btn" style="background:none;border:none;color:#0f3b4d;font-size:0.8rem;font-weight:600;text-decoration:underline;cursor:pointer;">${altLabel}</button>` : ''}
+                    <div class="asm-otp-actions">
+                        <button type="button" class="asm-otp-send-btn btn btn-primary">${sendLabel}</button>
+                        ${altLabel ? `<button type="button" class="asm-otp-switch-btn">${altLabel}</button>` : ''}
                     </div>
-                    <div class="asm-otp-code-row" style="display:none;margin-top:0.7rem;gap:0.5rem;align-items:center;flex-wrap:wrap;">
-                        <input type="text" class="asm-otp-code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="${tr.codePlaceholder}" style="width:140px;padding:0.48rem 0.7rem;border:1.5px solid #124a61;border-radius:8px;font-size:1rem;font-weight:700;letter-spacing:4px;text-align:center;">
-                        <button type="button" class="asm-otp-verify-btn btn btn-primary" style="padding:0.48rem 1rem;font-size:0.84rem;border-radius:8px;font-weight:700;background:#059669;border-color:#059669;">${tr.btnVerify}</button>
+                    <div class="asm-otp-code-row" style="display:none;">
+                        <input type="text" class="asm-otp-code-input" aria-label="${tr.codePlaceholder}" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="${tr.codePlaceholder}">
+                        <button type="button" class="asm-otp-verify-btn btn">${tr.btnVerify}</button>
                     </div>
-                    <div class="asm-otp-status" style="display:none;margin-top:0.5rem;font-size:0.82rem;font-weight:600;"></div>
+                    <div class="asm-otp-status" role="status" aria-live="polite" style="display:none;"></div>
                 </div>
             `;
 
@@ -296,14 +300,23 @@
             updateSendButtonState();
         }
 
-        // Invalidate verified token or refresh displayed destination when user edits phone/email
+        function syncDisplayedContact() {
+            if (!container || !enabled || editingContact) return;
+            const destVal = container.querySelector('.asm-otp-dest-val');
+            if (!destVal) return;
+            const targetInput = activeChannel === 'whatsapp' ? phoneEl : emailEl;
+            const val = targetInput ? targetInput.value.trim() : '';
+            destVal.textContent = val || t().missingContact;
+        }
+
+        // Invalidate verified token or refresh displayed destination without wiping open code input
         phoneEl?.addEventListener('input', () => {
             if (verifiedChannel === 'whatsapp') resetVerification(false);
-            else if (enabled && !editingContact) render();
+            else if (activeChannel === 'whatsapp') syncDisplayedContact();
         });
         emailEl?.addEventListener('input', () => {
             if (verifiedChannel === 'email') resetVerification(false);
-            else if (enabled && !editingContact) render();
+            else if (activeChannel === 'email') syncDisplayedContact();
         });
 
         async function init() {

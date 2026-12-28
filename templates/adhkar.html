@@ -560,26 +560,26 @@
         <div class="ak-shell">
             <div class="ak-controls-card">
                 <div class="ak-tabs" role="tablist" aria-label="Adhkar categories">
-                    <button type="button" class="ak-tab-btn active" role="tab" data-cat="morning-evening">
-                        <span>🌅</span>
+                    <button type="button" class="ak-tab-btn active" role="tab" aria-selected="true" data-cat="morning-evening">
+                        <span aria-hidden="true">🌅</span>
                         <span class="ak-en">Morning &amp; Evening</span><span class="ak-it">Mattina e Sera</span>
                     </button>
-                    <button type="button" class="ak-tab-btn" role="tab" data-cat="exams">
-                        <span>🎓</span>
+                    <button type="button" class="ak-tab-btn" role="tab" aria-selected="false" data-cat="exams">
+                        <span aria-hidden="true">🎓</span>
                         <span class="ak-en">Before Exams</span><span class="ak-it">Prima degli Esami</span>
                     </button>
-                    <button type="button" class="ak-tab-btn" role="tab" data-cat="daily">
-                        <span>🕌</span>
+                    <button type="button" class="ak-tab-btn" role="tab" aria-selected="false" data-cat="daily">
+                        <span aria-hidden="true">🕌</span>
                         <span class="ak-en">Prayer &amp; Sleep</span><span class="ak-it">Preghiera e Sonno</span>
                     </button>
-                    <button type="button" class="ak-tab-btn" role="tab" data-cat="all">
-                        <span>📚</span>
+                    <button type="button" class="ak-tab-btn" role="tab" aria-selected="false" data-cat="all">
+                        <span aria-hidden="true">📚</span>
                         <span class="ak-en">All 132 Chapters</span><span class="ak-it">Tutti i 132 Capitoli</span>
                     </button>
                 </div>
 
                 <div class="ak-search-row">
-                    <input type="search" id="ak-search-input" class="ak-search-input" placeholder="🔍 Search all 267 Adhkar (e.g. anxiety, travel, rain, mosque, sleep, forgiveness)...">
+                    <input type="search" id="ak-search-input" class="ak-search-input" aria-label="Search Adhkar and Duas" placeholder="🔍 Search all 267 Adhkar (e.g. anxiety, travel, rain, mosque, sleep, forgiveness)...">
                     <select id="ak-chapter-select" class="ak-chapter-select hidden" aria-label="Choose a chapter from Hisn al-Muslim">
                         <option value="">📚 Browse all 132 chapters...</option>
                     </select>
@@ -589,11 +589,11 @@
                     <div class="ak-tools-group">
                         <button type="button" id="ak-font-dec" class="ak-tool-btn" aria-label="Decrease Arabic font size">A-</button>
                         <button type="button" id="ak-font-inc" class="ak-tool-btn" aria-label="Increase Arabic font size">A+</button>
-                        <button type="button" id="ak-toggle-translit" class="ak-tool-btn active">
+                        <button type="button" id="ak-toggle-translit" class="ak-tool-btn active" aria-pressed="true">
                             <span class="ak-en">Transliteration: ON</span>
                             <span class="ak-it">Traslitterazione: ON</span>
                         </button>
-                        <button type="button" id="ak-toggle-translation" class="ak-tool-btn active">
+                        <button type="button" id="ak-toggle-translation" class="ak-tool-btn active" aria-pressed="true">
                             <span class="ak-en">Translation: ON</span>
                             <span class="ak-it">Traduzione: ON</span>
                         </button>
@@ -608,7 +608,7 @@
             <div id="ak-chapter-header-wrap" class="hidden"></div>
             <div id="ak-chapters-grid" class="ak-chapters-grid hidden"></div>
             <div id="ak-cards-container" class="ak-list">
-                <p style="text-align: center; padding: 2rem; color: #64748b;">Loading all 132 chapters of Hisn al-Muslim...</p>
+                <p role="status" aria-live="polite" style="text-align: center; padding: 2rem; color: #64748b;">Loading all 132 chapters of Hisn al-Muslim...</p>
             </div>
         </div>
     </div>

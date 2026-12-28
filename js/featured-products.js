@@ -2,17 +2,34 @@
     const section = document.getElementById('featured-products-section');
     const grid = document.getElementById('featured-products-grid');
     const message = document.getElementById('featured-products-message');
+    if (!section || !grid || !message) return;
     let products = [];
     let failed = false;
+    let loading = true;
+
+    function fetchWithTimeout(url, options, timeoutMs) {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+        return fetch(url, Object.assign({}, options, controller ? { signal: controller.signal } : {}))
+            .finally(() => { if (timer) clearTimeout(timer); });
+    }
 
     function render() {
         const isIt = (window.currentLang || localStorage.getItem('site_lang')) === 'it';
-        document.getElementById('featured-products-title').textContent = isIt ? 'Prodotti in evidenza' : 'Featured Products';
-        document.getElementById('featured-products-description').textContent = isIt
+        const titleEl = document.getElementById('featured-products-title');
+        const descEl = document.getElementById('featured-products-description');
+        if (titleEl) titleEl.textContent = isIt ? 'Prodotti in evidenza' : 'Featured Products';
+        if (descEl) descEl.textContent = isIt
             ? 'Prodotti selezionati dal team ASM. Controlla la classificazione e gli ingredienti: la presenza in questa sezione non equivale a una certificazione halal.'
             : 'Products selected by the ASM team. Check each classification and ingredients: being featured is not halal certification.';
+        if (loading) {
+            message.textContent = isIt ? 'Caricamento prodotti in evidenza...' : 'Loading featured products...';
+            grid.replaceChildren();
+            section.classList.toggle('hidden', false);
+            return;
+        }
         message.textContent = failed
-            ? (isIt ? 'Impossibile caricare i prodotti in evidenza. Riprova piu tardi.' : 'Unable to load featured products. Please try again later.')
+            ? (isIt ? 'Impossibile caricare i prodotti in evidenza. Riprova più tardi.' : 'Unable to load featured products. Please try again later.')
             : '';
         grid.replaceChildren();
         const labels = {
@@ -35,9 +52,11 @@
             const title = document.createElement('h4');
             title.textContent = product.product_name || (isIt ? 'Prodotto' : 'Product');
             card.appendChild(title);
-            const brand = document.createElement('p');
-            brand.textContent = product.brand || '';
-            card.appendChild(brand);
+            if (product.brand) {
+                const brand = document.createElement('p');
+                brand.textContent = product.brand;
+                card.appendChild(brand);
+            }
             const status = Object.hasOwn(labels, product.status) ? product.status : 'not_listed';
             const badge = document.createElement('span');
             badge.className = `status-badge status-${status.replace('_', '-')}`;
@@ -62,6 +81,7 @@
     }
 
     async function load() {
+        render();
         const local = ['localhost', '127.0.0.1'].includes(window.location.hostname);
         const endpoints = local
             ? ['/api/featured_products', 'https://admin.asmpolimi.it/api/featured_products']
@@ -69,17 +89,19 @@
         endpoints.push('data/featured_products.json', 'api/featured_products.json');
         for (const endpoint of endpoints) {
             try {
-                const response = await fetch(endpoint, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+                const response = await fetchWithTimeout(endpoint, { cache: 'no-store' }, 6000);
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
                 const data = await response.json();
                 if (!data.success || !Array.isArray(data.products)) throw new Error('Invalid featured products response');
                 products = data.products;
+                loading = false;
                 render();
                 return;
             } catch (error) {
                 console.warn(`Failed to load featured products from ${endpoint}:`, error);
             }
         }
+        loading = false;
         failed = true;
         render();
     }

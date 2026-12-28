@@ -82,7 +82,12 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
         rel="stylesheet">
     <link
         href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@600;700&family=Orbitron:wght@600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:wght@600;700&text=0123456789:&display=swap"
-        rel="stylesheet">
+        rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@600;700&family=Orbitron:wght@600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:wght@600;700&text=0123456789:&display=swap"
+            rel="stylesheet">
+    </noscript>
     <link rel="stylesheet" href="/css/styles.css">
     <script src="/js/main.js" defer></script>
 
@@ -634,6 +639,8 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
 </head>
 
 <body >
+    <script>try{if(localStorage.getItem('darkMode')==='true')document.body.classList.add('dark-mode');}catch(e){}</script>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
     <div id="pwa-nav-progress" aria-hidden="true"></div>
 
     <!-- Header & Navigation -->
@@ -644,29 +651,30 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
                 <span>ASM POLIMI</span>
             </a>
 
-            <nav class="nav-links">
+            <nav class="nav-links" aria-label="Primary Navigation">
                 <a href="/#home" data-i18n="nav_home">Home</a>
                 <a href="/events" data-i18n="nav_events">Events</a>
                 <a href="/halal" data-i18n="nav_halal">Halal Scanner</a>
                 <a href="/support" data-i18n="nav_support">Ask an Imam</a>
                 <a href="/gallery" data-i18n="nav_gallery">Gallery</a>
                 <a href="/jumuah" data-i18n="nav_jumuah">Jumu'ah</a>
+                <a href="/adhkar" data-i18n="nav_adhkar">Adhkar</a>
                 <a href="https://quran.asmpolimi.it" target="_blank" rel="noopener noreferrer" data-i18n="nav_quran">Quran Irtaqi</a>
-                <a href="/register" class="btn btn-primary" style="padding: 0.5rem 1rem; margin-left: 0.65rem; white-space: nowrap;" data-i18n="nav_join">Join Us</a>
+                <a href="/register" class="btn btn-primary nav-join-btn" style="padding: 0.5rem 1rem; margin-left: 0.5rem; white-space: nowrap;" data-i18n="nav_join">Join Us</a>
                 <div class="dropdown">
-                    <button class="dropbtn" aria-label="Settings">
+                    <button type="button" class="dropbtn" aria-label="More options" aria-expanded="false" aria-haspopup="true">
                         &#8942;
                     </button>
-                    <div class="dropdown-content">
-                        <button type="button" id="btn-install-app" class="dropdown-install-btn hidden" aria-label="Install App">
-                            <span>📲</span> <span data-i18n="pwa_install_btn">Install App</span>
+                    <div class="dropdown-content" role="menu">
+                        <button type="button" id="btn-install-app" class="dropdown-install-btn hidden" role="menuitem" aria-label="Install App">
+                            <span aria-hidden="true">📲</span> <span data-i18n="pwa_install_btn">Install App</span>
                         </button>
-                        <a href="https://admin.asmpolimi.it/admin" data-i18n="nav_admin">Admin</a>
+                        <a href="https://admin.asmpolimi.it/admin" target="_blank" rel="noopener noreferrer" role="menuitem" data-i18n="nav_admin">Admin</a>
                     </div>
                 </div>
             </nav>
 
-            <button class="mobile-menu-btn" aria-label="Toggle menu">
+            <button type="button" class="mobile-menu-btn" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobile-nav-overlay">
                 <span></span>
                 <span></span>
                 <span></span>
@@ -695,22 +703,24 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
     </div>
 
     <!-- Mobile Navigation Overlay -->
-    <div class="mobile-nav-overlay">
-        <nav class="mobile-nav-links">
-            <a href="/#home"><span class="mobile-nav-icon">🏠</span><span data-i18n="nav_home">Home</span></a>
-            <a href="/events"><span class="mobile-nav-icon">📅</span><span data-i18n="nav_events">Events</span></a>
-            <a href="/halal"><span class="mobile-nav-icon">🥗</span><span data-i18n="nav_halal">Halal Scanner</span></a>
-            <a href="/support"><span class="mobile-nav-icon">💬</span><span data-i18n="nav_support">Ask an Imam</span></a>
-            <a href="/gallery"><span class="mobile-nav-icon">📸</span><span data-i18n="nav_gallery">Gallery</span></a>
-            <a href="/jumuah"><span class="mobile-nav-icon">🕌</span><span data-i18n="nav_jumuah">Jumu'ah</span></a>
-            <a href="https://quran.asmpolimi.it" target="_blank" rel="noopener noreferrer"><span class="mobile-nav-icon">📖</span><span data-i18n="nav_quran">Quran Irtaqi</span></a>
-            <a href="/register"><span class="mobile-nav-icon">🤝</span><span data-i18n="nav_join">Join Us</span></a>
+    <div id="mobile-nav-overlay" class="mobile-nav-overlay">
+        <nav class="mobile-nav-links" aria-label="Mobile Navigation">
+            <a href="/#home"><span class="mobile-nav-icon" aria-hidden="true">🏠</span><span data-i18n="nav_home">Home</span></a>
+            <a href="/events"><span class="mobile-nav-icon" aria-hidden="true">📅</span><span data-i18n="nav_events">Events</span></a>
+            <a href="/halal"><span class="mobile-nav-icon" aria-hidden="true">🥗</span><span data-i18n="nav_halal">Halal Scanner</span></a>
+            <a href="/support"><span class="mobile-nav-icon" aria-hidden="true">💬</span><span data-i18n="nav_support">Ask an Imam</span></a>
+            <a href="/gallery"><span class="mobile-nav-icon" aria-hidden="true">📸</span><span data-i18n="nav_gallery">Gallery</span></a>
+            <a href="/jumuah"><span class="mobile-nav-icon" aria-hidden="true">🕌</span><span data-i18n="nav_jumuah">Jumu'ah</span></a>
+            <a href="/adhkar"><span class="mobile-nav-icon" aria-hidden="true">🤲</span><span data-i18n="nav_adhkar">Adhkar</span></a>
+            <a href="https://quran.asmpolimi.it" target="_blank" rel="noopener noreferrer"><span class="mobile-nav-icon" aria-hidden="true">📖</span><span data-i18n="nav_quran">Quran Irtaqi</span></a>
+            <a href="/register"><span class="mobile-nav-icon" aria-hidden="true">🤝</span><span data-i18n="nav_join">Join Us</span></a>
             <button type="button" id="mobile-install-app-btn" class="mobile-install-btn hidden">
-                <span class="mobile-nav-icon">📲</span><span data-i18n="pwa_install_btn">Install App</span>
+                <span class="mobile-nav-icon" aria-hidden="true">📲</span><span data-i18n="pwa_install_btn">Install App</span>
             </button>
         </nav>
     </div>
 
+    <main id="main-content" tabindex="-1">
     
 <section class="section" style="padding: 4rem 0 6rem 0; min-height: 85vh;">
     <div class="container reg-wrapper">
@@ -753,7 +763,7 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
         </div>
 
         <!-- Error Alert Banner -->
-        <div id="step-error-alert" class="alert-error"></div>
+        <div id="step-error-alert" class="alert-error" role="alert"></div>
 
         <!-- ============================================================ -->
         <!-- STEP 1: SELECT EVENT                                         -->
@@ -932,11 +942,11 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
                 data-i18n="event_member_question">Are you an official ASM Member for the 2025/2026 academic year?
                 *</label>
 
-            <div class="tier-cards-grid">
+            <div class="tier-cards-grid" role="radiogroup" aria-label="Membership Tier">
                 <!-- Option A: ASM Member -->
-                <div class="tier-card selected" id="tier-card-member">
+                <div class="tier-card selected" id="tier-card-member" role="radio" tabindex="0" aria-checked="true" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                     <span class="tier-check-badge">✓</span>
-                    <div style="font-size: 1.8rem; margin-bottom: 0.35rem;">🏅</div>
+                    <div style="font-size: 1.8rem; margin-bottom: 0.35rem;" aria-hidden="true">🏅</div>
                     <strong style="color: var(--color-primary); font-size: 1.15rem; display: block;"
                         data-i18n="event_tier_member_title">Yes, I am an ASM Member</strong>
                     <p style="color: #64748b; font-size: 0.85rem; margin: 0.3rem 0;" data-i18n="event_tier_member_desc">
@@ -945,9 +955,9 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
                 </div>
 
                 <!-- Option B: Non-Member / Guest -->
-                <div class="tier-card" id="tier-card-non">
+                <div class="tier-card" id="tier-card-non" role="radio" tabindex="0" aria-checked="false" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                     <span class="tier-check-badge">✓</span>
-                    <div style="font-size: 1.8rem; margin-bottom: 0.35rem;">👥</div>
+                    <div style="font-size: 1.8rem; margin-bottom: 0.35rem;" aria-hidden="true">👥</div>
                     <strong style="color: var(--color-primary); font-size: 1.15rem; display: block;"
                         data-i18n="event_tier_non_title">Non-Member / External Guest</strong>
                     <p style="color: #64748b; font-size: 0.85rem; margin: 0.3rem 0;" data-i18n="event_tier_non_desc">
@@ -1123,13 +1133,14 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
             <!-- Step 5: Inline WhatsApp / Email OTP Verification -->
             <div id="event-otp-container" class="hidden" style="margin-top: 1.25rem; margin-bottom: 1rem;"></div>
 
+            <!-- Cloudflare Turnstile Privacy-Friendly Anti-Bot Verification -->
+            <div style="margin: 1.5rem 0; display: flex; justify-content: center;">
+                <div class="cf-turnstile" data-sitekey="0x4AAAAAAFp9eO1iyGkqFdRO" data-theme="auto"></div>
+            </div>
+
             <div class="step-actions-bar">
                 <button type="button" class="btn btn-secondary btn-step-prev" id="btn-prev-step-5">&larr; Back to Step
                     4</button>
-                <!-- Cloudflare Turnstile Privacy-Friendly Anti-Bot Verification -->
-                <div style="margin: 1.5rem 0; display: flex; justify-content: center;">
-                    <div class="cf-turnstile" data-sitekey="0x4AAAAAAFp9eO1iyGkqFdRO" data-theme="light"></div>
-                </div>
                 <button type="button" class="btn btn-primary btn-step-next" id="btn-confirm-submit"
                     style="font-size: 1.1rem; padding: 0.9rem 2.2rem; box-shadow: 0 4px 15px rgba(18, 74, 97, 0.25);"
                     data-i18n="event_btn_submit">
@@ -1203,6 +1214,7 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
     </div>
 </section>
 
+    </main>
 
     <!-- Qibla Compass Modal -->
     <div id="qibla-modal" class="qibla-modal-overlay" role="dialog" aria-modal="true"
@@ -1253,8 +1265,8 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
                 </div>
             </div>
             <div class="qibla-modal-footer" style="display: flex; gap: 0.5rem; justify-content: space-between; align-items: center;">
-                <button type="button" id="btn-recalibrate-compass" class="btn" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; padding: 0.45rem 0.85rem; font-size: 0.82rem; border-radius: 6px; display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; font-weight: 600;">
-                    <span>🔄</span> <span data-i18n="qibla_recalibrate">Reset / Calibrate</span>
+                <button type="button" id="btn-recalibrate-compass" class="btn qibla-recalibrate-btn">
+                    <span aria-hidden="true">🔄</span> <span data-i18n="qibla_recalibrate">Reset / Calibrate</span>
                 </button>
                 <button type="button" class="btn btn-primary close-qibla-modal-btn"
                     style="padding: 0.45rem 1.15rem; font-size: 0.85rem; border-radius: 6px;" data-i18n="qibla_close_btn">
@@ -1272,6 +1284,16 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
                     <img src="/assets/asm_logo.png" alt="ASM Logo" width="40" height="40" loading="lazy" decoding="async">
                     <span>ASM POLIMI</span>
                 </div>
+                <nav class="footer-nav-links" aria-label="Footer Navigation">
+                    <a href="/#home" data-i18n="nav_home">Home</a>
+                    <a href="/events" data-i18n="nav_events">Events</a>
+                    <a href="/jumuah" data-i18n="nav_jumuah">Jumu'ah</a>
+                    <a href="/halal" data-i18n="nav_halal">Halal Scanner</a>
+                    <a href="/adhkar" data-i18n="nav_adhkar">Adhkar</a>
+                    <a href="/support" data-i18n="nav_support">Ask an Imam</a>
+                    <a href="/gallery" data-i18n="nav_gallery">Gallery</a>
+                    <a href="/register" data-i18n="nav_join">Join Us</a>
+                </nav>
                 <div class="footer-legal-links">
                     <a href="/privacy" data-i18n="footer_privacy">Privacy Policy</a>
                     <span class="footer-separator">&bull;</span>
@@ -1288,7 +1310,7 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
     </footer>
 
     <!-- GDPR Cookie Consent Confirmation Banner -->
-    <div id="cookie-consent-banner" class="cookie-banner-wrap" role="dialog" aria-live="polite" aria-label="Cookie consent">
+    <div id="cookie-consent-banner" class="cookie-banner-wrap" role="region" aria-label="Cookie consent">
         <div class="cookie-banner-title">
             <span>🍪</span> <span data-i18n="cookie_banner_title">Salam! Halal Cookies Only</span>
         </div>
@@ -1593,7 +1615,9 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
         cardMember.addEventListener('click', () => {
             isMemberSelected = true;
             cardMember.classList.add('selected');
+            cardMember.setAttribute('aria-checked', 'true');
             cardNon.classList.remove('selected');
+            cardNon.setAttribute('aria-checked', 'false');
             matricolaLabel.textContent = "Polimi Matricola (Student ID) *";
             matricolaInput.placeholder = "e.g. 10987654";
             matricolaInput.disabled = false;
@@ -1604,6 +1628,8 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
 
         cardNon.addEventListener('click', () => {
             isMemberSelected = false;
+            cardNon.setAttribute('aria-checked', 'true');
+            cardMember.setAttribute('aria-checked', 'false');
             cardNon.classList.add('selected');
             cardMember.classList.remove('selected');
             matricolaLabel.textContent = "Polimi Matricola (Student ID or External Guest)";

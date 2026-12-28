@@ -14,6 +14,7 @@ const ASM_I18N = {
         nav_support: "Ask an Imam",
         nav_gallery: "Gallery",
         nav_jumuah: "Jumu'ah",
+        nav_adhkar: "Adhkar",
         nav_quran: "Quran Irtaqi",
         nav_join: "Join Us",
         nav_admin: "Admin",
@@ -528,6 +529,7 @@ const ASM_I18N = {
         nav_support: "Chiedi all'Imam",
         nav_gallery: "Galleria",
         nav_jumuah: "Jumu'ah",
+        nav_adhkar: "Adhkar",
         nav_quran: "Corano Irtaqi",
         nav_join: "Unisciti a noi",
         nav_admin: "Amministrazione",
@@ -1053,13 +1055,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const toggles = document.querySelectorAll('.theme-toggle-btn');
         toggles.forEach(toggle => {
             toggle.textContent = darkEnabled ? '☀️' : '🌙';
+            toggle.setAttribute('aria-pressed', darkEnabled ? 'true' : 'false');
         });
     }
 
     function createThemeToggle(isMobile) {
         const themeToggle = document.createElement('button');
+        themeToggle.type = 'button';
         themeToggle.className = 'theme-toggle-btn';
         themeToggle.setAttribute('aria-label', 'Toggle Dark Mode');
+        themeToggle.setAttribute('aria-pressed', isDarkMode ? 'true' : 'false');
         if (isMobile) {
             themeToggle.style.cssText = 'background: none; border: none; font-size: 1.5rem; cursor: pointer; margin-top: 1.5rem; color: white; transition: color 0.2s; display: block; text-align: center; width: 100%;';
         } else {
@@ -1082,11 +1087,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Language Switcher Helper Functions
     function updateLangSwitcherButtons(lang) {
         document.querySelectorAll('[data-lang-choice]').forEach(btn => {
-            if (btn.getAttribute('data-lang-choice') === lang) {
-                btn.classList.add('active');
-            } else {
-                btn.classList.remove('active');
-            }
+            const isSelected = btn.getAttribute('data-lang-choice') === lang;
+            btn.classList.toggle('active', isSelected);
+            btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
         });
     }
 
@@ -1100,18 +1103,21 @@ document.addEventListener('DOMContentLoaded', () => {
         btnEn.type = 'button';
         btnEn.className = 'lang-pill-btn' + (currentLang === 'en' ? ' active' : '');
         btnEn.setAttribute('data-lang-choice', 'en');
+        btnEn.setAttribute('aria-pressed', currentLang === 'en' ? 'true' : 'false');
         btnEn.textContent = 'EN';
         btnEn.title = 'Switch to English';
         btnEn.addEventListener('click', () => setSiteLanguage('en'));
 
         const divider = document.createElement('span');
         divider.className = 'lang-divider';
+        divider.setAttribute('aria-hidden', 'true');
         divider.textContent = '/';
 
         const btnIt = document.createElement('button');
         btnIt.type = 'button';
         btnIt.className = 'lang-pill-btn' + (currentLang === 'it' ? ' active' : '');
         btnIt.setAttribute('data-lang-choice', 'it');
+        btnIt.setAttribute('aria-pressed', currentLang === 'it' ? 'true' : 'false');
         btnIt.textContent = 'IT';
         btnIt.title = 'Passa all\'Italiano';
         btnIt.addEventListener('click', () => setSiteLanguage('it'));
@@ -1125,11 +1131,14 @@ document.addEventListener('DOMContentLoaded', () => {
     function createMobileLangSwitcher() {
         const wrap = document.createElement('div');
         wrap.className = 'mobile-lang-switcher';
+        wrap.setAttribute('role', 'group');
+        wrap.setAttribute('aria-label', 'Language Switcher');
 
         const btnEn = document.createElement('button');
         btnEn.type = 'button';
         btnEn.className = 'mobile-lang-btn' + (currentLang === 'en' ? ' active' : '');
         btnEn.setAttribute('data-lang-choice', 'en');
+        btnEn.setAttribute('aria-pressed', currentLang === 'en' ? 'true' : 'false');
         btnEn.textContent = 'EN';
         btnEn.addEventListener('click', () => {
             setSiteLanguage('en');
@@ -1137,6 +1146,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const divider = document.createElement('span');
         divider.className = 'lang-divider';
+        divider.setAttribute('aria-hidden', 'true');
         divider.style.cssText = 'color: rgba(255, 255, 255, 0.4); font-size: 1.2rem; font-weight: 600; padding: 0 0.5rem;';
         divider.textContent = '/';
 
@@ -1144,6 +1154,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btnIt.type = 'button';
         btnIt.className = 'mobile-lang-btn' + (currentLang === 'it' ? ' active' : '');
         btnIt.setAttribute('data-lang-choice', 'it');
+        btnIt.setAttribute('aria-pressed', currentLang === 'it' ? 'true' : 'false');
         btnIt.textContent = 'IT';
         btnIt.addEventListener('click', () => {
             setSiteLanguage('it');
@@ -1245,24 +1256,87 @@ document.addEventListener('DOMContentLoaded', () => {
         navLinks.appendChild(createThemeToggle(false));
     }
 
+    // Highlight active navigation link across desktop, mobile, and footer
+    (function highlightActiveNavLink() {
+        const normPath = (p) => {
+            let clean = (p || '/').replace(/\.html$/i, '').replace(/\/+$/, '');
+            if (!clean || clean === '/index') return '/';
+            return clean.toLowerCase();
+        };
+        const current = normPath(window.location.pathname);
+        document.querySelectorAll('.nav-links a[href], .mobile-nav-links a[href], .footer-nav-links a[href]').forEach(a => {
+            const href = a.getAttribute('href') || '';
+            if (/^https?:\/\//i.test(href)) return;
+            const linkPath = normPath(href.split('#')[0].split('?')[0]);
+            if (linkPath === current) {
+                a.classList.add('active');
+                a.setAttribute('aria-current', 'page');
+            }
+        });
+    })();
+
+    // Accessible click/keyboard toggle for desktop Settings dropdown
+    const dropdownWrap = document.querySelector('.navbar .dropdown');
+    const dropBtn = dropdownWrap ? dropdownWrap.querySelector('.dropbtn') : null;
+    if (dropdownWrap && dropBtn) {
+        const setDropdownOpen = (open) => {
+            dropdownWrap.classList.toggle('open', open);
+            dropBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+        dropBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setDropdownOpen(!dropdownWrap.classList.contains('open'));
+        });
+        document.addEventListener('click', (e) => {
+            if (!dropdownWrap.contains(e.target)) setDropdownOpen(false);
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && dropdownWrap.classList.contains('open')) {
+                setDropdownOpen(false);
+                dropBtn.focus();
+            }
+        });
+    }
+
     // Mobile Menu Toggle
     const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
     const mobileNavOverlay = document.querySelector('.mobile-nav-overlay');
     const mobileNavLinks = document.querySelectorAll('.mobile-nav-links a');
 
+    function closeMobileMenu() {
+        if (!mobileMenuBtn || !mobileNavOverlay) return;
+        mobileMenuBtn.classList.remove('active');
+        mobileNavOverlay.classList.remove('active');
+        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+    }
+
     function toggleMenu() {
         if (!mobileMenuBtn || !mobileNavOverlay) return;
-        mobileMenuBtn.classList.toggle('active');
-        mobileNavOverlay.classList.toggle('active');
-        document.body.style.overflow = mobileNavOverlay.classList.contains('active') ? 'hidden' : '';
+        const willOpen = !mobileNavOverlay.classList.contains('active');
+        mobileMenuBtn.classList.toggle('active', willOpen);
+        mobileNavOverlay.classList.toggle('active', willOpen);
+        mobileMenuBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        document.body.style.overflow = willOpen ? 'hidden' : '';
     }
 
     if (mobileMenuBtn && mobileNavOverlay) {
         mobileMenuBtn.addEventListener('click', toggleMenu);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && mobileNavOverlay.classList.contains('active')) {
+                closeMobileMenu();
+                mobileMenuBtn.focus();
+            }
+        });
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 1120 && mobileNavOverlay.classList.contains('active')) {
+                closeMobileMenu();
+            }
+        });
     }
 
     mobileNavLinks.forEach(link => {
-        link.addEventListener('click', toggleMenu);
+        link.addEventListener('click', closeMobileMenu);
     });
 
     // Dynamic Admin links & controls for mobile navigation
@@ -1287,8 +1361,11 @@ document.addEventListener('DOMContentLoaded', () => {
         adminLinks.forEach(linkInfo => {
             const a = document.createElement('a');
             a.href = linkInfo.href;
-            a.innerHTML = `<span class="mobile-nav-icon">⚙️</span><span data-i18n="nav_admin">${linkInfo.text}</span>`;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.innerHTML = `<span class="mobile-nav-icon" aria-hidden="true">⚙️</span><span data-i18n="nav_admin">${linkInfo.text}</span>`;
             a.style.cssText = 'font-size: 1.15rem; opacity: 0.85;';
+            a.addEventListener('click', closeMobileMenu);
             mobileNavLinksContainer.appendChild(a);
         });
     }
@@ -1320,9 +1397,10 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.appendChild(backToTopBtn);
 
     backToTopBtn.addEventListener('click', () => {
+        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         window.scrollTo({
             top: 0,
-            behavior: 'smooth'
+            behavior: prefersReduced ? 'auto' : 'smooth'
         });
     });
 
@@ -1333,34 +1411,40 @@ document.addEventListener('DOMContentLoaded', () => {
     progressCircle.style.strokeDasharray = circumference;
     progressCircle.style.strokeDashoffset = circumference;
 
+    let scrollRafPending = false;
     window.addEventListener('scroll', () => {
-        const scrollTop = window.scrollY;
-        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-        const scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        if (scrollRafPending) return;
+        scrollRafPending = true;
+        window.requestAnimationFrame(() => {
+            scrollRafPending = false;
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
 
-        // Update top progress bar
-        progressBar.style.width = `${scrollPercent}%`;
+            // Update top progress bar
+            progressBar.style.width = `${scrollPercent}%`;
 
-        // Update circular indicator
-        if (scrollTop > 300) {
-            backToTopBtn.classList.add('show');
-        } else {
-            backToTopBtn.classList.remove('show');
-        }
-
-        const offset = circumference - (scrollPercent / 100) * circumference;
-        progressCircle.style.strokeDashoffset = offset;
-
-        // Navbar Shadow
-        if (navbar) {
-            if (scrollTop > 50) {
-                navbar.style.boxShadow = '0 4px 20px rgba(0,0,0,0.1)';
-                navbar.style.padding = '0';
+            // Update circular indicator
+            if (scrollTop > 300) {
+                backToTopBtn.classList.add('show');
             } else {
-                navbar.style.boxShadow = '0 2px 10px rgba(0,0,0,0.05)';
+                backToTopBtn.classList.remove('show');
             }
-        }
-    });
+
+            const offset = circumference - (scrollPercent / 100) * circumference;
+            progressCircle.style.strokeDashoffset = offset;
+
+            // Navbar Shadow
+            if (navbar) {
+                if (scrollTop > 50) {
+                    navbar.style.boxShadow = '0 4px 20px rgba(0,0,0,0.1)';
+                    navbar.style.padding = '0';
+                } else {
+                    navbar.style.boxShadow = '0 2px 10px rgba(0,0,0,0.05)';
+                }
+            }
+        });
+    }, { passive: true });
 
     // Set Current Date in Prayer Times
     const dateDisplay = document.getElementById('current-date');
@@ -2775,16 +2859,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const lightbox = document.createElement('div');
         lightbox.id = 'gallery-lightbox';
         lightbox.className = 'lightbox-modal';
+        lightbox.setAttribute('role', 'dialog');
+        lightbox.setAttribute('aria-modal', 'true');
+        lightbox.setAttribute('aria-label', 'Gallery Image Viewer');
         lightbox.innerHTML = `
-            <span class="lightbox-close">&times;</span>
+            <button type="button" class="lightbox-close" aria-label="Close image viewer">&times;</button>
             <div class="lightbox-content">
                 <div class="lightbox-card">
                     <img class="lightbox-img" src="" alt="Gallery Image">
                     <div class="caption"></div>
                 </div>
             </div>
-            <a class="lightbox-prev">&#10094;</a>
-            <a class="lightbox-next">&#10095;</a>
+            <button type="button" class="lightbox-prev" aria-label="Previous image">&#10094;</button>
+            <button type="button" class="lightbox-next" aria-label="Next image">&#10095;</button>
         `;
         document.body.appendChild(lightbox);
 
@@ -2793,14 +2880,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const prevBtn = lightbox.querySelector('.lightbox-prev');
         const nextBtn = lightbox.querySelector('.lightbox-next');
         let currentIndex = 0;
+        let lastTriggerEl = null;
 
-        const openLightbox = (index) => {
+        const openLightbox = (index, triggerEl) => {
             const items = Array.from(galleryGrid.querySelectorAll('.gallery-item'));
             if (index < 0 || index >= items.length) return;
             currentIndex = index;
+            if (triggerEl) lastTriggerEl = triggerEl;
             const item = items[index];
             const imgElement = item.querySelector('img');
-            const captionText = item.querySelector('.gallery-caption').textContent;
+            const capEl = item.querySelector('.gallery-caption');
+            const captionText = capEl ? capEl.textContent : '';
 
             const lightboxImg = lightbox.querySelector('.lightbox-img');
             if (imgElement && lightboxImg) {
@@ -2811,16 +2901,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
             lightbox.classList.add('show');
             document.body.style.overflow = 'hidden';
+            closeBtn.focus();
         };
 
         const closeLightbox = () => {
             lightbox.classList.remove('show');
             document.body.style.overflow = '';
+            if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
+                lastTriggerEl.focus();
+                lastTriggerEl = null;
+            }
         };
 
         const showNext = (e) => {
             e.stopPropagation();
             const items = Array.from(galleryGrid.querySelectorAll('.gallery-item'));
+            if (!items.length) return;
             currentIndex = (currentIndex + 1) % items.length;
             openLightbox(currentIndex);
         };
@@ -2828,18 +2924,30 @@ document.addEventListener('DOMContentLoaded', () => {
         const showPrev = (e) => {
             e.stopPropagation();
             const items = Array.from(galleryGrid.querySelectorAll('.gallery-item'));
+            if (!items.length) return;
             currentIndex = (currentIndex - 1 + items.length) % items.length;
             openLightbox(currentIndex);
         };
 
-        // Use event delegation for click listener on gallery items
+        // Use event delegation for click & keyboard activation on gallery items
         galleryGrid.addEventListener('click', (e) => {
             const item = e.target.closest('.gallery-item');
             if (!item) return;
             const items = Array.from(galleryGrid.querySelectorAll('.gallery-item'));
             const index = items.indexOf(item);
             if (index !== -1) {
-                openLightbox(index);
+                openLightbox(index, item);
+            }
+        });
+        galleryGrid.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            const item = e.target.closest('.gallery-item');
+            if (!item) return;
+            e.preventDefault();
+            const items = Array.from(galleryGrid.querySelectorAll('.gallery-item'));
+            const index = items.indexOf(item);
+            if (index !== -1) {
+                openLightbox(index, item);
             }
         });
 
@@ -2880,8 +2988,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Scroll Animations Observer
     const scrollObserverOptions = {
         root: null,
-        rootMargin: '0px',
-        threshold: 0.1
+        rootMargin: '0px 0px -20px 0px',
+        threshold: 0.01
     };
 
     const scrollObserver = new IntersectionObserver((entries, observer) => {
@@ -2896,9 +3004,21 @@ document.addEventListener('DOMContentLoaded', () => {
     window.scrollObserver = scrollObserver; // Expose globally for dynamic elements
 
     // Watch animation elements
-    document.querySelectorAll('.fade-in, .fade-in-up, .scale-in, .slide-in-left, .slide-in-right').forEach(el => {
+    const revealEls = document.querySelectorAll('.fade-in, .fade-in-up, .scale-in, .slide-in-left, .slide-in-right');
+    revealEls.forEach(el => {
         scrollObserver.observe(el);
     });
+
+    // Safety fallback: ensure elements already in/above viewport are never left invisible
+    setTimeout(() => {
+        document.querySelectorAll('.fade-in:not(.is-visible), .fade-in-up:not(.is-visible), .scale-in:not(.is-visible), .slide-in-left:not(.is-visible), .slide-in-right:not(.is-visible)').forEach(el => {
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight + 100) {
+                el.classList.add('is-visible');
+                scrollObserver.unobserve(el);
+            }
+        });
+    }, 1200);
 
     // Stagger layout grids automatically
     document.querySelectorAll('.stagger-children').forEach(container => {
@@ -3457,12 +3577,18 @@ function showPwaToast(message) {
 
 function openInstallModal() {
     const modal = document.getElementById('install-app-modal');
-    if (modal) modal.classList.add('active');
+    if (modal) {
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
 }
 
 function closeInstallModal() {
     const modal = document.getElementById('install-app-modal');
-    if (modal) modal.classList.remove('active');
+    if (modal) {
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
 }
 
 function updateInstallUI() {
@@ -3548,8 +3674,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('btn-install-app')?.addEventListener('click', triggerInstallFlow);
     document.getElementById('mobile-install-app-btn')?.addEventListener('click', () => {
-        document.querySelector('.mobile-nav-overlay')?.classList.remove('active');
-        document.querySelector('.mobile-menu-btn')?.classList.remove('active');
+        const overlay = document.querySelector('.mobile-nav-overlay');
+        const btn = document.querySelector('.mobile-menu-btn');
+        if (overlay) overlay.classList.remove('active');
+        if (btn) {
+            btn.classList.remove('active');
+            btn.setAttribute('aria-expanded', 'false');
+        }
+        document.body.style.overflow = '';
         triggerInstallFlow();
     });
     document.getElementById('btn-banner-install')?.addEventListener('click', triggerInstallFlow);

@@ -106,8 +106,8 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
                 <span class="dock-card-icon">🤲</span>
                 <span class="dock-card-title" data-i18n="dua_tab_adhkar">Daily Adhkar</span>
             </a>
-            <a href="https://quran.asmpolimi.it" class="dock-card">
-                <span class="dock-card-icon">📖</span>
+            <a href="https://quran.asmpolimi.it" target="_blank" rel="noopener noreferrer" class="dock-card">
+                <span class="dock-card-icon" aria-hidden="true">📖</span>
                 <span class="dock-card-title" data-i18n="dock_quran">Quran Irtaqi</span>
             </a>
             <a href="#contact" class="dock-card">
@@ -256,7 +256,7 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
             <div class="about-image">
                 <!-- Placeholder for community photo -->
                 <div class="image-placeholder" style="position: relative; overflow: hidden;">
-                    <img src="assets/community.png" alt="ASM POLIMI Community" loading="lazy" decoding="async"
+                    <img src="/assets/community.png" alt="ASM POLIMI Community" loading="lazy" decoding="async"
                         onerror="this.style.display='none'"
                         style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;">
                     <span data-i18n="about_community_photo">Community Photo</span>
@@ -855,7 +855,7 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
             {% for member in board_members %}
             <div class="team-card">
                 <div class="team-avatar">
-                    <img src="assets/board_{{ member.role }}.png" alt="{{ member.name }}" loading="lazy"
+                    <img src="/assets/board_{{ member.role }}.png" alt="{{ member.name }}" loading="lazy"
                         decoding="async" onerror="this.style.display='none'">
                     <span>{{ member.avatar }}</span>
                 </div>
@@ -1008,7 +1008,7 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
                     <div style="display: flex; flex-direction: column; gap: 0.35rem;">
                         <div style="font-size: 0.95rem;">
                             <strong data-i18n="contact_name_label">Name:</strong>
-                            <span class="copyable-iban is-iban" id="iban-copy" data-copy="Mariam abou el seod"
+                            <span class="copyable-iban is-iban" id="bank-name-copy" data-copy="Mariam abou el seod"
                                 title="Click to copy Name">
                                 Mariam abou el seod
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -1040,12 +1040,12 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
                 <h3 data-i18n="form_join_title">Join Our Mailing List</h3>
                 <form class="contact-form">
                     <div class="form-group">
-                        <label for="name" data-i18n="form_name_label">Full Name</label>
+                        <label for="name"><span data-i18n="form_name_label">Full Name</span> <span aria-hidden="true" style="color: #dc2626;">*</span></label>
                         <input type="text" id="name" data-i18n-placeholder="form_name_placeholder"
                             placeholder="e.g. Huthayfah Samir" required>
                     </div>
                     <div class="form-group">
-                        <label for="email" data-i18n="form_email_label">University Email</label>
+                        <label for="email"><span data-i18n="form_email_label">University Email</span> <span aria-hidden="true" style="color: #dc2626;">*</span></label>
                         <input type="email" id="email" data-i18n-placeholder="form_email_placeholder"
                             placeholder="name.surname@mail.polimi.it" required>
                     </div>
@@ -1091,7 +1091,7 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
                             <span class="gdpr-consent-text" id="gdpr-consent-label-text" data-i18n="gdpr_consent_text">
                                 I consent to ASM POLIMI processing my personal data to receive newsletter communications
                                 and event updates in accordance with the <a href="#privacy-notice-modal"
-                                    class="open-privacy-modal-btn"
+                                    class="open-privacy-modal-btn" onclick="event.stopPropagation();"
                                     style="color: var(--color-primary); text-decoration: underline; font-weight: 600;">Privacy
                                     Notice</a>. <span class="required-star">*</span>
                             </span>

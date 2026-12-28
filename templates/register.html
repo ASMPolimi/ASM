@@ -878,7 +878,7 @@
 
             <!-- Header Titles -->
             <div class="section-header text-center" style="margin-bottom: 2rem;">
-                <h2 id="main-reg-title">New Member Application</h2>
+                <h1 id="main-reg-title">New Member Application</h1>
                 <div class="divider"></div>
                 <p id="main-reg-subtitle">Join the POLIMI Muslim Student Association and become part of our active
                     community.</p>
@@ -903,9 +903,8 @@
 
                     <!-- Language Choice Cards -->
                     <div class="lang-grid" style="max-width: 680px; margin: 0 auto 1.5rem auto;">
-                        <div class="lang-card" id="lang-card-en" onclick="chooseLanguage('en')" role="button"
-                            tabindex="0">
-                            <div class="lang-flag">🇬🇧</div>
+                        <div class="lang-card" id="lang-card-en" onclick="chooseLanguage('en')">
+                            <div class="lang-flag" aria-hidden="true">🇬🇧</div>
                             <h3 class="lang-title">English</h3>
                             <p class="lang-desc">Complete the membership application in English.</p>
                             <button type="button" class="btn btn-primary w-100"
@@ -914,9 +913,8 @@
                             </button>
                         </div>
 
-                        <div class="lang-card" id="lang-card-it" onclick="chooseLanguage('it')" role="button"
-                            tabindex="0">
-                            <div class="lang-flag">🇮🇹</div>
+                        <div class="lang-card" id="lang-card-it" onclick="chooseLanguage('it')">
+                            <div class="lang-flag" aria-hidden="true">🇮🇹</div>
                             <h3 class="lang-title">Italiano</h3>
                             <p class="lang-desc">Compila la richiesta di iscrizione in lingua italiana.</p>
                             <button type="button" class="btn btn-primary w-100"
@@ -1083,7 +1081,7 @@
                         </div>
 
                         <!-- Step 3 Error Banner -->
-                        <div id="step-3-error-banner" class="alert-banner"></div>
+                        <div id="step-3-error-banner" class="alert-banner" role="alert"></div>
 
                         <div class="form-section-title">
                             <span>👤</span> <span id="sec-personal-title">Personal & Academic Details</span>
@@ -1461,7 +1459,7 @@
                         </div>
 
                         <!-- Step 5 Error Banner -->
-                        <div id="step-5-error-banner" class="alert-banner"></div>
+                        <div id="step-5-error-banner" class="alert-banner" role="alert"></div>
 
                         <div class="form-section-title">
                             <span>💳</span> <span id="sec-payment-title">Membership Fee & Feedback</span>
@@ -1539,7 +1537,7 @@
                                     Name you want printed on the keychain:
                                 </label>
                                 <div style="display: flex; gap: 0.5rem; align-items: center; max-width: 400px;">
-                                    <input type="text" id="app-keychain-name" maxlength="25" placeholder="e.g. Samir"
+                                    <input type="text" id="app-keychain-name" maxlength="10" placeholder="e.g. Samir"
                                         style="padding: 0.55rem 0.85rem; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; width: 100%;">
                                 </div>
                                 <div style="font-size: 0.78rem; color: #64748b; margin-top: 0.35rem;"
@@ -1577,7 +1575,7 @@
                         <!-- Actions Bar -->
                         <!-- Cloudflare Turnstile Privacy-Friendly Anti-Bot Verification -->
                         <div style="margin: 1.5rem 0; display: flex; justify-content: center;">
-                            <div class="cf-turnstile" data-sitekey="0x4AAAAAAFp9eO1iyGkqFdRO" data-theme="light"></div>
+                            <div class="cf-turnstile" data-sitekey="0x4AAAAAAFp9eO1iyGkqFdRO" data-theme="auto"></div>
                         </div>
 
                         <div class="step-actions-bar">
@@ -1729,17 +1727,17 @@
                                 style="margin-bottom: 0.75rem; color: var(--color-primary); font-size: 1.05rem;">Follow
                                 Us</h4>
                             <div class="social-links" style="margin-bottom: 0.75rem; justify-content: center;">
-                                <a href="https://www.instagram.com/asm.polimi/" target="_blank" rel="noopener"
+                                <a href="https://www.instagram.com/asm.polimi/" target="_blank" rel="noopener noreferrer"
                                     class="social-icon">Instagram</a>
-                                <a href="https://www.facebook.com/ASMPolimi/" target="_blank" rel="noopener"
+                                <a href="https://www.facebook.com/ASMPolimi/" target="_blank" rel="noopener noreferrer"
                                     class="social-icon">Facebook</a>
-                                <a href="https://www.youtube.com/@asmpolimi7314" target="_blank" rel="noopener"
+                                <a href="https://www.youtube.com/@asmpolimi7314" target="_blank" rel="noopener noreferrer"
                                     class="social-icon">Youtube</a>
                             </div>
                             <div class="social-links" style="justify-content: center;">
                                 <a href="https://chat.whatsapp.com/LhULMwU6OkMCboPEpmfhy2" target="_blank"
-                                    rel="noopener" class="social-icon" style="background-color: #25D366;">Whatsapp</a>
-                                <a href="https://t.me/asmpolimi" target="_blank" rel="noopener" class="social-icon"
+                                    rel="noopener noreferrer" class="social-icon" style="background-color: #25D366;">Whatsapp</a>
+                                <a href="https://t.me/asmpolimi" target="_blank" rel="noopener noreferrer" class="social-icon"
                                     style="background-color: #0088cc;">Telegram</a>
                             </div>
                         </div>

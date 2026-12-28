@@ -560,7 +560,7 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
         </div>
 
         <!-- Error Alert Banner -->
-        <div id="step-error-alert" class="alert-error"></div>
+        <div id="step-error-alert" class="alert-error" role="alert"></div>
 
         <!-- ============================================================ -->
         <!-- STEP 1: SELECT EVENT                                         -->
@@ -739,11 +739,11 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
                 data-i18n="event_member_question">Are you an official ASM Member for the 2025/2026 academic year?
                 *</label>
 
-            <div class="tier-cards-grid">
+            <div class="tier-cards-grid" role="radiogroup" aria-label="Membership Tier">
                 <!-- Option A: ASM Member -->
-                <div class="tier-card selected" id="tier-card-member">
+                <div class="tier-card selected" id="tier-card-member" role="radio" tabindex="0" aria-checked="true" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                     <span class="tier-check-badge">✓</span>
-                    <div style="font-size: 1.8rem; margin-bottom: 0.35rem;">🏅</div>
+                    <div style="font-size: 1.8rem; margin-bottom: 0.35rem;" aria-hidden="true">🏅</div>
                     <strong style="color: var(--color-primary); font-size: 1.15rem; display: block;"
                         data-i18n="event_tier_member_title">Yes, I am an ASM Member</strong>
                     <p style="color: #64748b; font-size: 0.85rem; margin: 0.3rem 0;" data-i18n="event_tier_member_desc">
@@ -752,9 +752,9 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
                 </div>
 
                 <!-- Option B: Non-Member / Guest -->
-                <div class="tier-card" id="tier-card-non">
+                <div class="tier-card" id="tier-card-non" role="radio" tabindex="0" aria-checked="false" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                     <span class="tier-check-badge">✓</span>
-                    <div style="font-size: 1.8rem; margin-bottom: 0.35rem;">👥</div>
+                    <div style="font-size: 1.8rem; margin-bottom: 0.35rem;" aria-hidden="true">👥</div>
                     <strong style="color: var(--color-primary); font-size: 1.15rem; display: block;"
                         data-i18n="event_tier_non_title">Non-Member / External Guest</strong>
                     <p style="color: #64748b; font-size: 0.85rem; margin: 0.3rem 0;" data-i18n="event_tier_non_desc">
@@ -930,13 +930,14 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
             <!-- Step 5: Inline WhatsApp / Email OTP Verification -->
             <div id="event-otp-container" class="hidden" style="margin-top: 1.25rem; margin-bottom: 1rem;"></div>
 
+            <!-- Cloudflare Turnstile Privacy-Friendly Anti-Bot Verification -->
+            <div style="margin: 1.5rem 0; display: flex; justify-content: center;">
+                <div class="cf-turnstile" data-sitekey="0x4AAAAAAFp9eO1iyGkqFdRO" data-theme="auto"></div>
+            </div>
+
             <div class="step-actions-bar">
                 <button type="button" class="btn btn-secondary btn-step-prev" id="btn-prev-step-5">&larr; Back to Step
                     4</button>
-                <!-- Cloudflare Turnstile Privacy-Friendly Anti-Bot Verification -->
-                <div style="margin: 1.5rem 0; display: flex; justify-content: center;">
-                    <div class="cf-turnstile" data-sitekey="0x4AAAAAAFp9eO1iyGkqFdRO" data-theme="light"></div>
-                </div>
                 <button type="button" class="btn btn-primary btn-step-next" id="btn-confirm-submit"
                     style="font-size: 1.1rem; padding: 0.9rem 2.2rem; box-shadow: 0 4px 15px rgba(18, 74, 97, 0.25);"
                     data-i18n="event_btn_submit">
@@ -1271,7 +1272,9 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
         cardMember.addEventListener('click', () => {
             isMemberSelected = true;
             cardMember.classList.add('selected');
+            cardMember.setAttribute('aria-checked', 'true');
             cardNon.classList.remove('selected');
+            cardNon.setAttribute('aria-checked', 'false');
             matricolaLabel.textContent = "Polimi Matricola (Student ID) *";
             matricolaInput.placeholder = "e.g. 10987654";
             matricolaInput.disabled = false;
@@ -1282,6 +1285,8 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
 
         cardNon.addEventListener('click', () => {
             isMemberSelected = false;
+            cardNon.setAttribute('aria-checked', 'true');
+            cardMember.setAttribute('aria-checked', 'false');
             cardNon.classList.add('selected');
             cardMember.classList.remove('selected');
             matricolaLabel.textContent = "Polimi Matricola (Student ID or External Guest)";
