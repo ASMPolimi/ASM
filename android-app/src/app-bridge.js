@@ -35,6 +35,8 @@
 
     const APP_HOST = 'app.asmpolimi.it';
     const LIVE_API_ORIGIN = 'https://admin.asmpolimi.it';
+    let appDisplayVersion = '__ASM_APP_VERSION__';
+    if (appDisplayVersion.indexOf('__ASM_') === 0) appDisplayVersion = '1.3.1';
     const PRAYER_SETTINGS_KEY = 'asm_android_prayer_notif_v1';
     const PRAYER_CAL_CACHE_KEY = 'asm_android_prayer_cal_v1';
     const FCM_TOKEN_KEY = 'asm_fcm_token_v1';
@@ -1797,7 +1799,7 @@
                     <span>•</span>
                     <a href="/halal-terms.html">${t('more_halal_terms')}</a>
                     <span>•</span>
-                    <span>v1.0.0</span>
+                    <span id="asm-more-version">v${appDisplayVersion}</span>
                 </div>
             </div>
         `;
@@ -2549,6 +2551,18 @@
         syncNativeStatusBarTheme();
         if (SplashScreenPlugin) {
             setTimeout(() => SplashScreenPlugin.hide().catch(() => {}), 220);
+        }
+
+        if (AppPlugin && typeof AppPlugin.getInfo === 'function') {
+            AppPlugin.getInfo()
+                .then((info) => {
+                    if (info && info.version) {
+                        appDisplayVersion = info.version;
+                        const verEl = document.getElementById('asm-more-version');
+                        if (verEl) verEl.textContent = `v${appDisplayVersion}`;
+                    }
+                })
+                .catch(() => {});
         }
 
         if (AppPlugin && typeof AppPlugin.addListener === 'function') {

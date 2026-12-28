@@ -1,5 +1,6 @@
 package it.asmpolimi.app;
 
+import android.appwidget.AppWidgetManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
@@ -9,13 +10,22 @@ import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import android.graphics.Typeface;
+import android.os.Bundle;
+import android.text.Layout;
+import android.text.StaticLayout;
+import android.text.TextDirectionHeuristics;
+import android.text.TextPaint;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 
+import androidx.core.content.res.ResourcesCompat;
+
 /**
  * Per-widget and global style customization store for all ASM Polimi
- * Android home screen widgets (background theme, opacity, corners, text color,
- * accent color, text scale, clean/minimal mode, and custom header title).
+ * Android home screen widgets, plus aspect-matched rounded background rendering
+ * and true custom-TTF Arabic calligraphy Bitmap rendering for RemoteViews.
  */
 public final class WidgetStyleStore {
     private static final String PREFS_NAME = "asm_widget_styles_v1";
@@ -45,11 +55,11 @@ public final class WidgetStyleStore {
 
     public static final class Style {
         public String bgTheme;
-        public int bgOpacity; // 0..100
-        public int cornerRadiusDp; // 0, 14, 24
+        public int bgOpacity;
+        public int cornerRadiusDp;
         public String textTheme;
         public String accentTheme;
-        public int textScaleIndex; // 0=small, 1=normal, 2=large
+        public int textScaleIndex;
         public boolean cleanMode;
         public String customTitle;
 
@@ -105,13 +115,13 @@ public final class WidgetStyleStore {
         }
 
         public int[] gradientColors() {
-            if (BG_MIDNIGHT.equals(bgTheme)) return new int[]{0xFF0F172A, 0xFF020617};
+            if (BG_MIDNIGHT.equals(bgTheme)) return new int[]{0xFF181B22, 0xFF111318};
             if (BG_EMERALD.equals(bgTheme)) return new int[]{0xFF065F46, 0xFF022C22};
-            if (BG_GLASS_DARK.equals(bgTheme)) return new int[]{0xFF0F172A, 0xFF1E293B};
+            if (BG_GLASS_DARK.equals(bgTheme)) return new int[]{0xFF151922, 0xFF1E2430};
             if (BG_GLASS_LIGHT.equals(bgTheme)) return new int[]{0xFFFFFFFF, 0xFFF1F5F9};
             if (BG_WHITE.equals(bgTheme)) return new int[]{0xFFFFFFFF, 0xFFF8FAFC};
             if (BG_TRANSPARENT.equals(bgTheme)) return new int[]{0x00000000, 0x00000000};
-            return new int[]{0xFF124A61, 0xFF0B2F3F}; // ocean default
+            return new int[]{0xFF124A61, 0xFF0B2F3F};
         }
     }
 
@@ -123,7 +133,6 @@ public final class WidgetStyleStore {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         String prefix = "w_" + widgetId + "_";
         if (!prefs.contains(prefix + "bg")) {
-            // Fall back to global customized default (id 0) if the user customized via Widget Studio
             prefix = "w_0_";
             if (!prefs.contains(prefix + "bg")) {
                 return defaultForWidget(defaultBg, defaultOpacity);
@@ -171,23 +180,53 @@ public final class WidgetStyleStore {
                 .apply();
     }
 
-    /**
-     * Render a crisp rounded-rect gradient background bitmap respecting theme,
-     * opacity (0..100%), and corner radius, and apply it to R.id.widget_bg_image.
-     */
     public static void applyBackground(Context context, RemoteViews views, Style style) {
+        applyBackground(context, null, AppWidgetManager.INVALID_APPWIDGET_ID, views, style, 300, 150);
+    }
+
+    /**
+     * Render an aspect-ratio-matched rounded-rect gradient background bitmap using
+     * the widget's real launcher dimensions so corners are always perfectly circular.
+     */
+    public static void applyBackground(
+            Context context,
+            AppWidgetManager manager,
+            int widgetId,
+            RemoteViews views,
+            Style style,
+            int fallbackWidthDp,
+            int fallbackHeightDp
+    ) {
         if (BG_TRANSPARENT.equals(style.bgTheme) || style.bgOpacity <= 0) {
             views.setViewVisibility(R.id.widget_bg_image, View.GONE);
             return;
         }
+        int wDp = fallbackWidthDp;
+        int hDp = fallbackHeightDp;
+        if (manager != null && widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            try {
+                Bundle opts = manager.getAppWidgetOptions(widgetId);
+                if (opts != null) {
+                    int mw = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+                    int mh = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
+                    if (mw >= 60) wDp = mw;
+                    if (mh >= 40) hDp = mh;
+                }
+            } catch (Exception ignored) {
+            }
+        }
         views.setViewVisibility(R.id.widget_bg_image, View.VISIBLE);
-        Bitmap bmp = buildBackgroundBitmap(style);
-        views.setImageViewBitmap(R.id.widget_bg_image, bmp);
+        views.setImageViewBitmap(R.id.widget_bg_image, buildBackgroundBitmap(style, wDp, hDp));
     }
 
     public static Bitmap buildBackgroundBitmap(Style style) {
-        final int w = 360;
-        final int h = 180;
+        return buildBackgroundBitmap(style, 300, 150);
+    }
+
+    public static Bitmap buildBackgroundBitmap(Style style, int widthDp, int heightDp) {
+        final float scale = 1.6f;
+        final int w = Math.max(120, Math.min(640, Math.round(widthDp * scale)));
+        final int h = Math.max(80, Math.min(640, Math.round(heightDp * scale)));
         Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bmp);
 
@@ -198,23 +237,81 @@ public final class WidgetStyleStore {
         int cStart = Color.argb(alpha, Color.red(base[0]), Color.green(base[0]), Color.blue(base[0]));
         int cEnd = Color.argb(alpha, Color.red(base[1]), Color.green(base[1]), Color.blue(base[1]));
 
-        float radius = style.cornerRadiusDp * 1.4f;
-        RectF rect = new RectF(1f, 1f, w - 1f, h - 1f);
+        float radius = style.cornerRadiusDp * scale;
+        RectF rect = new RectF(1.5f, 1.5f, w - 1.5f, h - 1.5f);
 
         Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
         fill.setShader(new LinearGradient(0f, 0f, w, h, cStart, cEnd, Shader.TileMode.CLAMP));
         canvas.drawRoundRect(rect, radius, radius, fill);
 
-        // Subtle glass border
         Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
         stroke.setStyle(Paint.Style.STROKE);
         stroke.setStrokeWidth(2f);
-        int borderAlpha = Math.min(alpha, style.isLightSurface() ? 45 : 55);
+        int borderAlpha = Math.min(alpha, style.isLightSurface() ? 45 : 42);
         stroke.setColor(style.isLightSurface()
                 ? Color.argb(borderAlpha, 15, 23, 42)
                 : Color.argb(borderAlpha, 255, 255, 255));
         canvas.drawRoundRect(rect, radius, radius, stroke);
 
+        return bmp;
+    }
+
+    /**
+     * Render Arabic calligraphy using a bundled TTF font (Amiri Quran / Aref Ruqaa)
+     * onto a crisp high-DPI transparent Bitmap so RemoteViews displays the true font
+     * on every Android launcher.
+     */
+    public static Bitmap renderCalligraphyBitmap(
+            Context context,
+            int fontResId,
+            String text,
+            float textSizeSp,
+            int textColor,
+            int maxWidthDp,
+            int maxLines,
+            boolean addShadow
+    ) {
+        Typeface tf = null;
+        try {
+            tf = ResourcesCompat.getFont(context, fontResId);
+        } catch (Exception ignored) {
+        }
+        float density = context.getResources().getDisplayMetrics().density;
+        if (density <= 0f) density = 2f;
+        // Cap render scale so bitmaps stay crisp and well within RemoteViews memory limits
+        float renderScale = Math.min(density, 2.75f);
+
+        TextPaint paint = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        paint.setColor(textColor);
+        paint.setTextSize(TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_SP, textSizeSp, context.getResources().getDisplayMetrics()
+        ) * (renderScale / density));
+        if (tf != null) {
+            paint.setTypeface(tf);
+        }
+        if (addShadow) {
+            paint.setShadowLayer(4f, 0f, 2f, 0x66000000);
+        }
+
+        int widthPx = Math.max(120, Math.round(maxWidthDp * renderScale));
+        StaticLayout layout = StaticLayout.Builder
+                .obtain(text, 0, text.length(), paint, widthPx)
+                .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                .setTextDirection(TextDirectionHeuristics.RTL)
+                .setLineSpacing(0f, 1.15f)
+                .setIncludePad(true)
+                .setMaxLines(Math.max(1, maxLines))
+                .build();
+
+        int padV = Math.round(6 * renderScale);
+        int bmpW = Math.max(1, layout.getWidth());
+        int bmpH = Math.max(1, layout.getHeight() + padV * 2);
+        Bitmap bmp = Bitmap.createBitmap(bmpW, bmpH, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bmp);
+        canvas.save();
+        canvas.translate(0f, padV);
+        layout.draw(canvas);
+        canvas.restore();
         return bmp;
     }
 

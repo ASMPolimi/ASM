@@ -23,18 +23,11 @@
         android:textSize="92sp"
         android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/cmonth_arabic"
+    <ImageView
+        android:id="@+id/cmonth_arabic_image"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fontFamily="@font/aref_ruqaa"
-        android:gravity="center"
-        android:includeFontPadding="true"
-        android:padding="10dp"
-        android:shadowColor="#66000000"
-        android:shadowDy="1"
-        android:shadowRadius="4"
-        android:text="دِيسَمْبِر"
-        android:textColor="#FFFFFF"
-        android:textSize="32sp" />
+        android:contentDescription="Month in Arabic calligraphy"
+        android:padding="14dp"
+        android:scaleType="fitCenter" />
 </FrameLayout>

@@ -122,9 +122,24 @@ jobs:
             echo "No signing keystore secrets configured — building debug APK and unsigned release AAB."
           fi
 
+      - name: Cache debug keystore (enables in-place APK updates without uninstalling)
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: asm-android-debug-keystore-v1
+
       - name: Build Debug APK (ready to install & test)
         working-directory: android-app/android
         run: ./gradlew assembleDebug --no-daemon
+
+      - name: Build Signed Release APK (when release keystore secrets are configured)
+        if: steps.keystore.outputs.configured == 'true'
+        working-directory: android-app/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon
 
       - name: Build Release AAB (Google Play Store)
         working-directory: android-app/android
@@ -139,6 +154,14 @@ jobs:
         with:
           name: asm-polimi-debug-apk
           path: android-app/android/app/build/outputs/apk/debug/*.apk
+          retention-days: 30
+
+      - name: Upload Signed Release APK artifact
+        if: steps.keystore.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: asm-polimi-release-apk
+          path: android-app/android/app/build/outputs/apk/release/*.apk
           retention-days: 30
 
       - name: Upload Release AAB artifact

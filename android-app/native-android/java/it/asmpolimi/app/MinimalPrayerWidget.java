@@ -72,7 +72,7 @@ public class MinimalPrayerWidget extends AppWidgetProvider {
         WidgetStyleStore.Style style = WidgetStyleStore.load(context, widgetId, WidgetStyleStore.BG_GLASS_DARK, 74);
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_minimal_prayer);
 
-        WidgetStyleStore.applyBackground(context, views, style);
+        WidgetStyleStore.applyBackground(context, manager, widgetId, views, style, 320, 72);
 
         float scale = style.textScaleFactor();
         int primary = style.primaryTextColor();

@@ -29,7 +29,7 @@
             android:layout_height="match_parent"
             android:gravity="center"
             android:orientation="vertical"
-            android:padding="14dp">
+            android:padding="16dp">
 
             <TextView
                 android:id="@+id/ring_countdown"
@@ -40,15 +40,14 @@
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/ring_prayer_arabic"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/aref_ruqaa"
-                android:includeFontPadding="true"
-                android:text="المَغْرِب"
-                android:textColor="#FFFFFF"
-                android:textSize="24sp" />
+            <ImageView
+                android:id="@+id/ring_prayer_arabic_image"
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:layout_marginTop="2dp"
+                android:layout_marginBottom="2dp"
+                android:contentDescription="Next Prayer"
+                android:scaleType="fitCenter" />
 
             <TextView
                 android:id="@+id/ring_prayer_time"

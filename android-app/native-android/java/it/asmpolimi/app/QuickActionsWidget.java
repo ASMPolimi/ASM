@@ -37,7 +37,7 @@ public class QuickActionsWidget extends AppWidgetProvider {
     private static void renderWidget(Context context, AppWidgetManager manager, int widgetId) {
         WidgetStyleStore.Style style = WidgetStyleStore.load(context, widgetId, WidgetStyleStore.BG_OCEAN, 96);
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_quick_actions);
-        WidgetStyleStore.applyBackground(context, views, style);
+        WidgetStyleStore.applyBackground(context, manager, widgetId, views, style, 320, 76);
 
         if (style.cleanMode) {
             views.setInt(R.id.qa_btn_halal, "setBackgroundResource", 0);

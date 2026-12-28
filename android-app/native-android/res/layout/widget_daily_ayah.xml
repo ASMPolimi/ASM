@@ -17,9 +17,9 @@
         android:layout_height="match_parent"
         android:gravity="center_vertical"
         android:orientation="vertical"
-        android:paddingLeft="16dp"
+        android:paddingLeft="14dp"
         android:paddingTop="10dp"
-        android:paddingRight="16dp"
+        android:paddingRight="14dp"
         android:paddingBottom="10dp">
 
         <!-- Header row (hidden automatically in Clean / Minimal Mode) -->
@@ -57,31 +57,22 @@
                 android:src="@drawable/ic_widget_refresh" />
         </LinearLayout>
 
-        <!-- Arabic Mushaf Calligraphy Verse with Ornate Quranic Brackets -->
-        <TextView
-            android:id="@+id/ayah_arabic"
+        <!-- True Amiri Quran Calligraphy rendered via Bitmap -->
+        <ImageView
+            android:id="@+id/ayah_arabic_image"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:ellipsize="end"
-            android:fontFamily="@font/amiri_quran"
-            android:gravity="center"
-            android:includeFontPadding="true"
-            android:lineSpacingMultiplier="1.2"
-            android:maxLines="2"
-            android:shadowColor="#66000000"
-            android:shadowDy="1"
-            android:shadowRadius="3"
-            android:text="﴿ وَاصْبِرُوا إِنَّ اللَّهَ مَعَ الصَّابِرِينَ ﴾"
-            android:textColor="#FFFFFF"
-            android:textSize="21sp" />
+            android:adjustViewBounds="true"
+            android:contentDescription="Daily Quranic Ayah"
+            android:scaleType="fitCenter" />
 
         <!-- Clean Bold English Translation -->
         <TextView
             android:id="@+id/ayah_translation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="4dp"
             android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
@@ -91,7 +82,7 @@
             android:shadowRadius="2"
             android:text="And be patient. Indeed, Allah is with the patient."
             android:textColor="#E2EDF3"
-            android:textSize="12.5sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
         <!-- Surah Reference -->

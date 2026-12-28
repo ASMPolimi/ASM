@@ -149,7 +149,7 @@ public class DailyAyahWidget extends AppWidgetProvider {
 
         WidgetStyleStore.Style style = WidgetStyleStore.load(context, widgetId, WidgetStyleStore.BG_OCEAN, 96);
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_daily_ayah);
-        WidgetStyleStore.applyBackground(context, views, style);
+        WidgetStyleStore.applyBackground(context, manager, widgetId, views, style, 320, 140);
 
         float scale = style.textScaleFactor();
         int primary = style.primaryTextColor();
@@ -161,13 +161,18 @@ public class DailyAyahWidget extends AppWidgetProvider {
                 style.customTitle.isEmpty() ? "DAILY AYAH · ASM POLIMI" : style.customTitle);
         views.setTextColor(R.id.ayah_header_title, accent);
 
-        views.setTextViewText(R.id.ayah_arabic, "﴿ " + ayah[0] + " ﴾");
-        views.setTextColor(R.id.ayah_arabic, primary);
-        views.setTextViewTextSize(R.id.ayah_arabic, TypedValue.COMPLEX_UNIT_SP, 21f * scale);
+        // Render true Amiri Quran Mushaf calligraphy with inward ornate brackets (U+FD3E on right, U+FD3F on left in RTL)
+        String framedAyah = "\uFD3E " + ayah[0] + " \uFD3F";
+        views.setImageViewBitmap(
+                R.id.ayah_arabic_image,
+                WidgetStyleStore.renderCalligraphyBitmap(
+                        context, R.font.amiri_quran, framedAyah, 21f * scale, primary, 300, 2, true
+                )
+        );
 
         views.setTextViewText(R.id.ayah_translation, ayah[1]);
         views.setTextColor(R.id.ayah_translation, secondary);
-        views.setTextViewTextSize(R.id.ayah_translation, TypedValue.COMPLEX_UNIT_SP, 12.5f * scale);
+        views.setTextViewTextSize(R.id.ayah_translation, TypedValue.COMPLEX_UNIT_SP, 13f * scale);
 
         views.setViewVisibility(R.id.ayah_reference, style.cleanMode ? View.GONE : View.VISIBLE);
         views.setTextViewText(R.id.ayah_reference, ayah[2]);

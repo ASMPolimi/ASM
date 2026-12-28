@@ -80,7 +80,7 @@ public class PrayerTimesWidget extends AppWidgetProvider {
         WidgetStyleStore.Style style = WidgetStyleStore.load(context, widgetId, WidgetStyleStore.BG_OCEAN, 96);
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_prayer_times);
 
-        WidgetStyleStore.applyBackground(context, views, style);
+        WidgetStyleStore.applyBackground(context, manager, widgetId, views, style, 320, 140);
 
         float scale = style.textScaleFactor();
         int primary = style.primaryTextColor();

@@ -19,22 +19,18 @@
         android:orientation="vertical"
         android:padding="12dp">
 
-        <TextView
-            android:id="@+id/cday_arabic"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/aref_ruqaa"
-            android:gravity="center"
-            android:includeFontPadding="true"
-            android:text="الأَحَدُ"
-            android:textColor="#FFFFFF"
-            android:textSize="34sp" />
+        <ImageView
+            android:id="@+id/cday_arabic_image"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:contentDescription="Day in Arabic calligraphy"
+            android:scaleType="fitCenter" />
 
         <TextView
             android:id="@+id/cday_date_sub"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="6dp"
             android:letterSpacing="0.18"
             android:text="DEC 28"
             android:textColor="#B8FFFFFF"

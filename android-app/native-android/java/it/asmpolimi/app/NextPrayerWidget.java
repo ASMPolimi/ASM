@@ -50,7 +50,7 @@ public class NextPrayerWidget extends AppWidgetProvider {
         WidgetStyleStore.Style style = WidgetStyleStore.load(context, widgetId, WidgetStyleStore.BG_OCEAN, 96);
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_next_prayer);
 
-        WidgetStyleStore.applyBackground(context, views, style);
+        WidgetStyleStore.applyBackground(context, manager, widgetId, views, style, 170, 170);
 
         float scale = style.textScaleFactor();
         int primary = style.primaryTextColor();

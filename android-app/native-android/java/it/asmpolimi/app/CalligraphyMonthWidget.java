@@ -56,7 +56,7 @@ public class CalligraphyMonthWidget extends AppWidgetProvider {
     private static void renderWidget(Context context, AppWidgetManager manager, int widgetId) {
         WidgetStyleStore.Style style = WidgetStyleStore.load(context, widgetId, WidgetStyleStore.BG_MIDNIGHT, 92);
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_calligraphy_month);
-        WidgetStyleStore.applyBackground(context, views, style);
+        WidgetStyleStore.applyBackground(context, manager, widgetId, views, style, 170, 170);
 
         Calendar now = Calendar.getInstance(TimeZone.getTimeZone("Europe/Rome"));
         int monthIdx = Math.max(0, Math.min(11, now.get(Calendar.MONTH)));
@@ -69,9 +69,12 @@ public class CalligraphyMonthWidget extends AppWidgetProvider {
         views.setTextViewText(R.id.cmonth_bg_day, String.valueOf(dayOfMonth));
         views.setTextColor(R.id.cmonth_bg_day, watermarkColor);
 
-        views.setTextViewText(R.id.cmonth_arabic, ARABIC_MONTHS[monthIdx]);
-        views.setTextColor(R.id.cmonth_arabic, primary);
-        views.setTextViewTextSize(R.id.cmonth_arabic, TypedValue.COMPLEX_UNIT_SP, 32f * scale);
+        views.setImageViewBitmap(
+                R.id.cmonth_arabic_image,
+                WidgetStyleStore.renderCalligraphyBitmap(
+                        context, R.font.aref_ruqaa, ARABIC_MONTHS[monthIdx], 34f * scale, primary, 160, 1, true
+                )
+        );
 
         PendingIntent openPending = PrayerTimesStore.createOpenAppIntent(context, widgetId + 6300, "/");
         views.setOnClickPendingIntent(R.id.cmonth_widget_root, openPending);

@@ -57,7 +57,7 @@ public class CalligraphyDayWidget extends AppWidgetProvider {
     private static void renderWidget(Context context, AppWidgetManager manager, int widgetId) {
         WidgetStyleStore.Style style = WidgetStyleStore.load(context, widgetId, WidgetStyleStore.BG_MIDNIGHT, 92);
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_calligraphy_day);
-        WidgetStyleStore.applyBackground(context, views, style);
+        WidgetStyleStore.applyBackground(context, manager, widgetId, views, style, 170, 170);
 
         Calendar now = Calendar.getInstance(TimeZone.getTimeZone("Europe/Rome"));
         int dow = now.get(Calendar.DAY_OF_WEEK);
@@ -71,9 +71,12 @@ public class CalligraphyDayWidget extends AppWidgetProvider {
         int primary = style.primaryTextColor();
         int secondary = style.secondaryTextColor();
 
-        views.setTextViewText(R.id.cday_arabic, dayArabic);
-        views.setTextColor(R.id.cday_arabic, primary);
-        views.setTextViewTextSize(R.id.cday_arabic, TypedValue.COMPLEX_UNIT_SP, 34f * scale);
+        views.setImageViewBitmap(
+                R.id.cday_arabic_image,
+                WidgetStyleStore.renderCalligraphyBitmap(
+                        context, R.font.aref_ruqaa, dayArabic, 36f * scale, primary, 160, 1, true
+                )
+        );
 
         views.setViewVisibility(R.id.cday_date_sub, style.cleanMode ? View.GONE : View.VISIBLE);
         views.setTextViewText(R.id.cday_date_sub, style.customTitle.isEmpty() ? shortDate : style.customTitle);

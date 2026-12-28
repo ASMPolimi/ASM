@@ -11,6 +11,7 @@ Copy the public static ASM Polimi website into android-app/www/ for Capacitor.
 
 from __future__ import annotations
 
+import json
 import re
 import shutil
 import sys
@@ -203,7 +204,15 @@ def main() -> int:
     # 4. Copy app-only bridge files, app-only pages & bundled Arabic calligraphy fonts
     (WWW_DIR / "js").mkdir(parents=True, exist_ok=True)
     (WWW_DIR / "css").mkdir(parents=True, exist_ok=True)
-    shutil.copy2(SRC_DIR / "app-bridge.js", WWW_DIR / "js" / "app-bridge.js")
+    app_version = "1.0.0"
+    pkg_json = APP_DIR / "package.json"
+    if pkg_json.exists():
+        try:
+            app_version = str(json.loads(pkg_json.read_text(encoding="utf-8")).get("version") or app_version)
+        except Exception:
+            pass
+    bridge_js_text = (SRC_DIR / "app-bridge.js").read_text(encoding="utf-8").replace("__ASM_APP_VERSION__", app_version)
+    (WWW_DIR / "js" / "app-bridge.js").write_text(bridge_js_text, encoding="utf-8")
     shutil.copy2(SRC_DIR / "app-bridge.css", WWW_DIR / "css" / "app-bridge.css")
     (WWW_DIR / "assets").mkdir(parents=True, exist_ok=True)
     for font_name in ("amiri_quran.ttf", "aref_ruqaa.ttf"):

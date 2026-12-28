@@ -66,7 +66,7 @@ public class PrayerRingWidget extends AppWidgetProvider {
         WidgetStyleStore.Style style = WidgetStyleStore.load(context, widgetId, WidgetStyleStore.BG_MIDNIGHT, 92);
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_prayer_ring);
 
-        WidgetStyleStore.applyBackground(context, views, style);
+        WidgetStyleStore.applyBackground(context, manager, widgetId, views, style, 170, 170);
 
         float scale = style.textScaleFactor();
         int primary = style.primaryTextColor();
@@ -112,9 +112,12 @@ public class PrayerRingWidget extends AppWidgetProvider {
         views.setTextColor(R.id.ring_countdown, primary);
         views.setTextViewTextSize(R.id.ring_countdown, TypedValue.COMPLEX_UNIT_SP, 12f * scale);
 
-        views.setTextViewText(R.id.ring_prayer_arabic, arabicName);
-        views.setTextColor(R.id.ring_prayer_arabic, primary);
-        views.setTextViewTextSize(R.id.ring_prayer_arabic, TypedValue.COMPLEX_UNIT_SP, 24f * scale);
+        views.setImageViewBitmap(
+                R.id.ring_prayer_arabic_image,
+                WidgetStyleStore.renderCalligraphyBitmap(
+                        context, R.font.aref_ruqaa, arabicName, 25f * scale, primary, 130, 1, false
+                )
+        );
 
         views.setTextViewText(R.id.ring_prayer_time, snap.nextTime);
         views.setTextColor(R.id.ring_prayer_time, secondary);
