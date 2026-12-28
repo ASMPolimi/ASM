@@ -632,6 +632,8 @@
     }
 
     .ak-card {
+        position: relative;
+        overflow: hidden;
         background: #ffffff;
         border: 1.5px solid #e2e8f0;
         border-radius: 18px;
@@ -639,6 +641,100 @@
         box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
         transition: border-color 0.2s ease, background 0.2s ease;
         scroll-margin-top: 92px;
+    }
+
+    .ak-card-progress {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: rgba(18, 74, 97, 0.08);
+    }
+
+    .ak-card-progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #124a61, #0ea5e9);
+        transition: width 0.22s ease;
+    }
+
+    .ak-card.completed .ak-card-progress-fill {
+        background: #15803d;
+    }
+
+    .ak-count-btn.confirm-reset {
+        background: #fef3c7;
+        border-color: #d97706;
+        color: #92400e;
+    }
+
+    /* Organized Display Options Drawer */
+    .ak-options-panel {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.7rem 0.85rem;
+        border-radius: 12px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+    }
+
+    /* Reading Modes: Vertical List (default), Vertical Focus, Horizontal Swipe */
+    .ak-list.ak-view-focus {
+        display: flex;
+        flex-direction: column;
+        gap: 1.35rem;
+        max-height: 76vh;
+        overflow-y: auto;
+        scroll-snap-type: y mandatory;
+        padding: 0.25rem 0 1.25rem;
+    }
+
+    .ak-list.ak-view-focus .ak-card {
+        scroll-snap-align: start;
+        min-height: 58vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .ak-list.ak-view-horizontal {
+        display: flex;
+        flex-direction: row;
+        gap: 0.9rem;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        padding-bottom: 0.5rem;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .ak-list.ak-view-horizontal .ak-card {
+        flex: 0 0 100%;
+        width: 100%;
+        box-sizing: border-box;
+        scroll-snap-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 280px;
+    }
+
+    .ak-pager-bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-top: 0.85rem;
+    }
+
+    .ak-pager-info {
+        font-size: 0.84rem;
+        font-weight: 800;
+        color: #475569;
+        min-width: 72px;
+        text-align: center;
     }
 
     .ak-card.completed {
@@ -1175,6 +1271,19 @@
     body.dark-mode .ak-name-ar { color: #fde68a; }
     body.dark-mode .ak-name-tr { color: #7dd3fc; }
     body.dark-mode .ak-name-meaning { color: #cbd5e1; }
+    body.dark-mode .ak-options-panel {
+        background: rgba(15, 23, 42, 0.55);
+        border-color: rgba(148, 163, 184, 0.22);
+    }
+    body.dark-mode .ak-card-progress { background: rgba(148, 163, 184, 0.16); }
+    body.dark-mode .ak-card-progress-fill { background: #fbbf24; }
+    body.dark-mode .ak-card.completed .ak-card-progress-fill { background: #4ade80; }
+    body.dark-mode .ak-count-btn.confirm-reset {
+        background: rgba(245, 158, 11, 0.22);
+        border-color: #fbbf24;
+        color: #fde68a;
+    }
+    body.dark-mode .ak-pager-info { color: #cbd5e1; }
     body.dark-mode .ak-tasbeeh-preset,
     body.dark-mode .ak-fav-btn,
     body.dark-mode .ak-del-btn,
@@ -1478,30 +1587,41 @@
                     <div class="ak-tools-group">
                         <button type="button" id="ak-font-dec" class="ak-tool-btn" aria-label="Decrease Arabic font size">A-</button>
                         <button type="button" id="ak-font-inc" class="ak-tool-btn" aria-label="Increase Arabic font size">A+</button>
-                        <button type="button" id="ak-toggle-translit" class="ak-tool-btn" aria-pressed="false">
-                            <span class="ak-en">Transliteration: OFF</span>
-                            <span class="ak-it">Traslitterazione: OFF</span>
-                        </button>
-                        <button type="button" id="ak-toggle-translation" class="ak-tool-btn" aria-pressed="false">
-                            <span class="ak-en">Translation: OFF</span>
-                            <span class="ak-it">Traduzione: OFF</span>
-                        </button>
-                        <button type="button" id="ak-toggle-ref" class="ak-tool-btn" aria-pressed="false">
-                            <span class="ak-en">Reference: OFF</span>
-                            <span class="ak-it">Riferimento: OFF</span>
-                        </button>
-                        <button type="button" id="ak-toggle-vibrate" class="ak-tool-btn active" aria-pressed="true">
-                            <span class="ak-en">📳 Vibration: ON</span>
-                            <span class="ak-it">📳 Vibrazione: ON</span>
+                        <button type="button" id="ak-toggle-view" class="ak-tool-btn active" aria-label="Switch reading layout">
+                            <span class="ak-en">↕ View: Vertical</span>
+                            <span class="ak-it">↕ Vista: Verticale</span>
                         </button>
                         <button type="button" id="ak-toggle-fullscreen" class="ak-tool-btn" aria-pressed="false">
                             <span class="ak-en">⛶ Full Screen</span>
                             <span class="ak-it">⛶ Schermo intero</span>
                         </button>
+                        <button type="button" id="ak-toggle-options" class="ak-tool-btn" aria-expanded="false">
+                            <span class="ak-en">⚙ Display Options</span>
+                            <span class="ak-it">⚙ Opzioni</span>
+                        </button>
                     </div>
                     <button type="button" id="ak-reset-cat" class="ak-tool-btn">
-                        <span class="ak-en">↺ Reset Visible Counters</span>
+                        <span class="ak-en">↺ Reset Counters</span>
                         <span class="ak-it">↺ Azzera Contatori</span>
+                    </button>
+                </div>
+
+                <div id="ak-options-panel" class="ak-options-panel hidden">
+                    <button type="button" id="ak-toggle-translit" class="ak-tool-btn" aria-pressed="false">
+                        <span class="ak-en">Transliteration: OFF</span>
+                        <span class="ak-it">Traslitterazione: OFF</span>
+                    </button>
+                    <button type="button" id="ak-toggle-translation" class="ak-tool-btn" aria-pressed="false">
+                        <span class="ak-en">Translation: OFF</span>
+                        <span class="ak-it">Traduzione: OFF</span>
+                    </button>
+                    <button type="button" id="ak-toggle-ref" class="ak-tool-btn" aria-pressed="false">
+                        <span class="ak-en">Reference: OFF</span>
+                        <span class="ak-it">Riferimento: OFF</span>
+                    </button>
+                    <button type="button" id="ak-toggle-vibrate" class="ak-tool-btn active" aria-pressed="true">
+                        <span class="ak-en">📳 Vibration: ON</span>
+                        <span class="ak-it">📳 Vibrazione: ON</span>
                     </button>
                 </div>
             </div>
@@ -1513,6 +1633,11 @@
             <div id="ak-chapters-grid" class="ak-chapters-grid hidden"></div>
             <div id="ak-cards-container" class="ak-list">
                 <p role="status" aria-live="polite" style="text-align: center; padding: 2rem; color: #64748b;">Loading all 132 chapters of Hisn al-Muslim...</p>
+            </div>
+            <div id="ak-pager-bar" class="ak-pager-bar hidden">
+                <button type="button" id="ak-pager-prev" class="ak-tool-btn">← <span class="ak-en">Prev</span><span class="ak-it">Prec</span></button>
+                <span id="ak-pager-info" class="ak-pager-info">1 / 1</span>
+                <button type="button" id="ak-pager-next" class="ak-tool-btn"><span class="ak-en">Next</span><span class="ak-it">Succ</span> →</button>
             </div>
         </div>
     </div>
@@ -1821,6 +1946,47 @@
     let currentVisibleItems = [];
     let activeChapterGroup = 'all';
     let isFullScreen = false;
+    let viewMode = localStorage.getItem('asm_adhkar_view_mode') || 'vertical';
+    if (!['vertical', 'focus', 'horizontal'].includes(viewMode)) viewMode = 'vertical';
+    let resetArmed = { id: null, timer: null };
+
+    function clearResetArmed() {
+        if (resetArmed.timer) clearTimeout(resetArmed.timer);
+        resetArmed = { id: null, timer: null };
+    }
+
+    function applyViewMode() {
+        const container = document.getElementById('ak-cards-container');
+        const pager = document.getElementById('ak-pager-bar');
+        const btn = document.getElementById('ak-toggle-view');
+        if (container) {
+            container.classList.toggle('ak-view-focus', viewMode === 'focus');
+            container.classList.toggle('ak-view-horizontal', viewMode === 'horizontal');
+        }
+        if (pager) {
+            const showPager = viewMode === 'horizontal' && currentVisibleItems.length > 1;
+            pager.classList.toggle('hidden', !showPager);
+            if (showPager) updatePagerInfo();
+        }
+        if (btn) {
+            if (viewMode === 'horizontal') {
+                btn.innerHTML = '<span class="ak-en">↔ View: Horizontal</span><span class="ak-it">↔ Vista: Orizzontale</span>';
+            } else if (viewMode === 'focus') {
+                btn.innerHTML = '<span class="ak-en">↕ View: Vertical Focus</span><span class="ak-it">↕ Vista: Focus Verticale</span>';
+            } else {
+                btn.innerHTML = '<span class="ak-en">↕ View: Vertical</span><span class="ak-it">↕ Vista: Verticale</span>';
+            }
+        }
+    }
+
+    function updatePagerInfo() {
+        const container = document.getElementById('ak-cards-container');
+        const info = document.getElementById('ak-pager-info');
+        if (!container || !info || !currentVisibleItems.length) return;
+        const w = container.clientWidth || 1;
+        const idx = Math.min(currentVisibleItems.length - 1, Math.max(0, Math.round(container.scrollLeft / w)));
+        info.textContent = `${idx + 1} / ${currentVisibleItems.length}`;
+    }
 
     const todayKey = 'asm_hisn_counts_' + new Date().toISOString().slice(0, 10);
     let counts = {};
@@ -1984,12 +2150,15 @@
         const container = document.getElementById('ak-cards-container');
         if (!items.length) {
             container.innerHTML = `<p style="text-align:center; padding: 2rem; color: #64748b;">${isIt ? 'Nessun risultato trovato.' : 'No matching Adhkar found.'}</p>`;
+            applyViewMode();
             return;
         }
 
         container.innerHTML = items.map((item, idx) => {
             const cur = Math.min(item.repeat, counts[item.id] || 0);
             const done = cur >= item.repeat;
+            const isArmed = done && resetArmed.id === item.id;
+            const pct = Math.min(100, Math.round((cur / Math.max(1, item.repeat)) * 100));
             const isFav = item.isCustom || favIds.includes(item.id);
             const titleText = item.hideTitle ? `#${idx + 1}` : ((isIt && item.titleIt) ? item.titleIt : item.title);
             const translationText = (isIt && item.it) ? item.it : (item.en || '');
@@ -1998,8 +2167,12 @@
             const refHtml = item.url
                 ? `<a class="${refCls}" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.ref)} ↗</a>`
                 : `<span class="${refCls}" style="text-decoration:none;">${esc(item.ref || (isIt ? 'Dhikr personalizzato' : 'Custom Dhikr'))}</span>`;
+            const btnLabel = isArmed
+                ? (isIt ? '↺ Tocca ancora' : '↺ Tap again')
+                : (done ? (isIt ? '✓ Completato' : '✓ Done') : `${cur} / ${item.repeat}`);
             return `
                 <article class="ak-card${done ? ' completed' : ''}" data-card-id="${esc(item.id)}">
+                    <div class="ak-card-progress" aria-hidden="true"><div class="ak-card-progress-fill" style="width:${pct}%"></div></div>
                     <div class="ak-card-head">
                         <span class="ak-card-title">${esc(titleText)}</span>
                         <span class="ak-card-virtue">${repeatBadge}</span>
@@ -2015,14 +2188,15 @@
                                 : `<button type="button" class="ak-fav-btn${isFav ? ' is-fav' : ''}" data-fav-id="${esc(item.id)}" aria-label="${isFav ? (isIt ? 'Rimuovi dai preferiti' : 'Remove from preferred') : (isIt ? 'Aggiungi ai preferiti' : 'Add to preferred')}" title="${isFav ? (isIt ? 'Rimuovi dai preferiti' : 'Remove from preferred') : (isIt ? 'Aggiungi ai preferiti' : 'Add to preferred')}">${isFav ? '★' : '☆'}</button>`
                             }
                             <button type="button" class="ak-copy-btn" data-copy-id="${esc(item.id)}">${isIt ? '📋 Copia' : '📋 Copy'}</button>
-                            <button type="button" class="ak-count-btn${done ? ' done' : ''}" data-count-id="${esc(item.id)}" data-count-target="${item.repeat}">
-                                ${done ? (isIt ? '✓ Completato' : '✓ Done') : `${cur} / ${item.repeat}`}
+                            <button type="button" class="ak-count-btn${isArmed ? ' confirm-reset' : (done ? ' done' : '')}" data-count-id="${esc(item.id)}" data-count-target="${item.repeat}">
+                                ${btnLabel}
                             </button>
                         </div>
                     </div>
                 </article>
             `;
         }).join('');
+        applyViewMode();
     }
 
     function renderTasbeeh() {
@@ -2122,6 +2296,7 @@
         tasbeehPanel.classList.add('hidden');
         favFormWrap.classList.add('hidden');
         namesGrid.classList.add('hidden');
+        document.getElementById('ak-pager-bar')?.classList.add('hidden');
 
         document.querySelectorAll('.ak-tab-btn').forEach(btn => {
             const isActive = btn.getAttribute('data-cat') === activeCat && (!searchQuery || activeCat === 'names');
@@ -2574,7 +2749,28 @@
             const id = countBtn.getAttribute('data-count-id');
             const target = parseInt(countBtn.getAttribute('data-count-target'), 10) || 1;
             const cur = counts[id] || 0;
-            const nextVal = cur >= target ? 0 : cur + 1;
+
+            // Completed dhikr requires a double press within 2.5 seconds to reset
+            if (cur >= target) {
+                if (resetArmed.id === id) {
+                    clearResetArmed();
+                    counts[id] = 0;
+                    saveCounts();
+                    render();
+                } else {
+                    clearResetArmed();
+                    resetArmed.id = id;
+                    resetArmed.timer = setTimeout(() => {
+                        clearResetArmed();
+                        render();
+                    }, 2500);
+                    render();
+                }
+                return;
+            }
+
+            clearResetArmed();
+            const nextVal = cur + 1;
             const justCompleted = (cur < target && nextVal >= target);
             counts[id] = nextVal;
             saveCounts();
@@ -2589,7 +2785,14 @@
                 if (nextItem) {
                     setTimeout(() => {
                         const nextEl = document.querySelector(`.ak-card[data-card-id="${CSS.escape(nextItem.id)}"]`);
-                        if (nextEl) nextEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        if (nextEl) {
+                            if (viewMode === 'horizontal') {
+                                nextEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                                setTimeout(updatePagerInfo, 320);
+                            } else {
+                                nextEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }
+                        }
                     }, 220);
                 }
             }
@@ -2703,6 +2906,35 @@
             }
         } catch (e) { }
     }
+
+    document.getElementById('ak-toggle-options').addEventListener('click', () => {
+        const panel = document.getElementById('ak-options-panel');
+        const btn = document.getElementById('ak-toggle-options');
+        const isOpen = panel.classList.toggle('hidden') === false;
+        btn.classList.toggle('active', isOpen);
+        btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    document.getElementById('ak-toggle-view').addEventListener('click', () => {
+        const order = ['vertical', 'focus', 'horizontal'];
+        viewMode = order[(order.indexOf(viewMode) + 1) % order.length];
+        try { localStorage.setItem('asm_adhkar_view_mode', viewMode); } catch (e) { }
+        applyViewMode();
+    });
+
+    document.getElementById('ak-cards-container').addEventListener('scroll', () => {
+        if (viewMode === 'horizontal') updatePagerInfo();
+    }, { passive: true });
+
+    document.getElementById('ak-pager-prev').addEventListener('click', () => {
+        const c = document.getElementById('ak-cards-container');
+        if (c) c.scrollBy({ left: -(c.clientWidth || 320), behavior: 'smooth' });
+    });
+
+    document.getElementById('ak-pager-next').addEventListener('click', () => {
+        const c = document.getElementById('ak-cards-container');
+        if (c) c.scrollBy({ left: (c.clientWidth || 320), behavior: 'smooth' });
+    });
 
     document.getElementById('ak-toggle-fullscreen').addEventListener('click', () => {
         setFullScreen(!isFullScreen);
