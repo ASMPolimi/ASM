@@ -751,6 +751,190 @@
             font-size: 0.82rem;
         }
     }
+
+    /* Ramadan 30-Day Calendar & Quran Khatam Tracker */
+    .rm-actions-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+        margin: 0.9rem 0 1rem;
+    }
+
+    .rm-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        background: #ffffff;
+    }
+
+    .rm-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 560px;
+        font-size: 0.92rem;
+    }
+
+    .rm-table th {
+        background: #0f3b4d;
+        color: #ffffff;
+        padding: 0.72rem 0.65rem;
+        text-align: center;
+        font-weight: 700;
+        font-size: 0.84rem;
+        white-space: nowrap;
+    }
+
+    .rm-table td {
+        padding: 0.62rem 0.55rem;
+        text-align: center;
+        border-bottom: 1px solid #f1f5f9;
+        color: #1f2937;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .rm-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .rm-table tr.rm-odd-night td {
+        background: rgba(251, 191, 36, 0.12);
+    }
+
+    .rm-table tr.rm-today td {
+        background: rgba(18, 74, 97, 0.12);
+        font-weight: 700;
+    }
+
+    .rm-day-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-weight: 700;
+        color: #124a61;
+    }
+
+    .rm-odd-pill {
+        font-size: 0.72rem;
+        color: #b45309;
+        font-weight: 700;
+    }
+
+    .rm-khatam-progress-bar {
+        width: 100%;
+        height: 10px;
+        background: #e2e8f0;
+        border-radius: 999px;
+        overflow: hidden;
+        margin: 0.75rem 0 1rem;
+    }
+
+    .rm-khatam-progress-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #124a61, #fbbf24);
+        border-radius: 999px;
+        transition: width 0.25s ease;
+    }
+
+    .rm-juz-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 0.5rem;
+    }
+
+    .rm-juz-btn {
+        border: 1.5px solid #cbd5e1;
+        background: #f8fafc;
+        color: #1f2937;
+        border-radius: 10px;
+        padding: 0.55rem 0.25rem;
+        font-weight: 700;
+        font-size: 0.88rem;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        min-height: 44px;
+    }
+
+    .rm-juz-btn:hover {
+        border-color: #124a61;
+    }
+
+    .rm-juz-btn.is-done {
+        background: #047857;
+        border-color: #047857;
+        color: #ffffff;
+    }
+
+    body.dark-mode .rm-table-wrap {
+        background: #0f172a;
+        border-color: #334155;
+    }
+
+    body.dark-mode .rm-table th {
+        background: #0b2c3b;
+        color: #fde68a;
+    }
+
+    body.dark-mode .rm-table td {
+        border-bottom-color: #1e293b;
+        color: #e2e8f0;
+    }
+
+    body.dark-mode .rm-table tr.rm-odd-night td {
+        background: rgba(251, 191, 36, 0.12);
+    }
+
+    body.dark-mode .rm-table tr.rm-today td {
+        background: rgba(56, 189, 248, 0.18);
+    }
+
+    body.dark-mode .rm-day-badge {
+        color: #7dd3fc;
+    }
+
+    body.dark-mode .rm-odd-pill {
+        color: #fde68a;
+    }
+
+    body.dark-mode .rm-khatam-progress-bar {
+        background: #334155;
+    }
+
+    body.dark-mode .rm-juz-btn {
+        background: #0f172a;
+        border-color: #334155;
+        color: #e2e8f0;
+    }
+
+    body.dark-mode .rm-juz-btn.is-done {
+        background: #059669;
+        border-color: #10b981;
+        color: #ffffff;
+    }
+
+    @media (max-width: 640px) {
+        .rm-juz-grid {
+            grid-template-columns: repeat(5, 1fr);
+        }
+    }
+
+    @media print {
+        .navbar, .footer, #announcement-banner, .install-reminder-banner, .rm-actions-bar, .ie-cta-row, .ie-other-grid, #ramadan-khatam {
+            display: none !important;
+        }
+        .ie-hero {
+            padding: 1.5rem 0 !important;
+            background: #124a61 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .rm-table-wrap {
+            overflow: visible !important;
+            border: 1px solid #94a3b8;
+        }
+    }
 </style>
 
 </head>
@@ -1037,8 +1221,96 @@
                         <span class="ie-lang-en">🕒 Daily Prayer Times</span>
                         <span class="ie-lang-it">🕒 Orari di Preghiera</span>
                     </a>
+                    
+                    <a href="/adhkar?tab=ramadan" class="btn btn-outline-primary" style="text-decoration: none;">
+                        <span class="ie-lang-en">🤲 Ramadan Duas</span>
+                        <span class="ie-lang-it">🤲 Dua del Ramadan</span>
+                    </a>
+                    
                 </div>
             </article>
+
+            
+            <!-- 30-Day Milan Ramadan Calendar (Fajr/Suhoor to Isha — no Imsak) -->
+            <article class="ie-card" id="ramadan-calendar">
+                <h2 class="ie-section-title">
+                    <span>📅</span>
+                    <span class="ie-lang-en">Milan 30-Day Ramadan Prayer Calendar (1448 AH)</span>
+                    <span class="ie-lang-it">Calendario Preghiere Ramadan Milano (1448 AH)</span>
+                </h2>
+                <p class="ie-text ie-lang-en">
+                    Daily Milan prayer timings for Ramadan (ISNA method — matching our homepage). Odd nights of the last 10 days are highlighted in gold for Laylat al-Qadr.
+                </p>
+                <p class="ie-text ie-lang-it">
+                    Orari giornalieri delle preghiere a Milano per il Ramadan (metodo ISNA, identico alla homepage). Le notti dispari degli ultimi 10 giorni sono evidenziate in oro per Laylat al-Qadr.
+                </p>
+                <div class="rm-actions-bar">
+                    <button type="button" class="btn btn-primary" id="rm-export-ics-btn">
+                        <span class="ie-lang-en">📆 Export Suhoor &amp; Iftar (.ics)</span>
+                        <span class="ie-lang-it">📆 Esporta Suhoor e Iftar (.ics)</span>
+                    </button>
+                    <button type="button" class="btn btn-outline-primary" id="rm-print-btn">
+                        <span class="ie-lang-en">🖨️ Print / Save PDF</span>
+                        <span class="ie-lang-it">🖨️ Stampa / Salva PDF</span>
+                    </button>
+                </div>
+                <div class="rm-table-wrap">
+                    <table class="rm-table" aria-label="Milan Ramadan 1448 AH Prayer Schedule">
+                        <thead>
+                            <tr>
+                                <th><span class="ie-lang-en">Day</span><span class="ie-lang-it">Giorno</span></th>
+                                <th><span class="ie-lang-en">Date</span><span class="ie-lang-it">Data</span></th>
+                                <th>Fajr (Suhoor)</th>
+                                <th>Dhuhr</th>
+                                <th>Asr</th>
+                                <th>Maghrib (Iftar)</th>
+                                <th>Isha</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rm-calendar-body">
+                            <tr>
+                                <td colspan="7" style="padding: 1.5rem; color: var(--color-text-light);">
+                                    <span class="ie-lang-en">Loading Milan Ramadan timings...</span>
+                                    <span class="ie-lang-it">Caricamento orari del Ramadan per Milano...</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <!-- 30-Juz Quran Khatam Tracker -->
+            <article class="ie-card" id="ramadan-khatam">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                    <h2 class="ie-section-title" style="margin-bottom: 0;">
+                        <span>📖</span>
+                        <span class="ie-lang-en">Quran Khatam Tracker (30 Juz)</span>
+                        <span class="ie-lang-it">Tracker Khatam del Corano (30 Juz)</span>
+                    </h2>
+                    <span id="rm-khatam-status" style="font-weight: 700; color: var(--color-primary); font-size: 0.95rem;">0 / 30 Juz (0%)</span>
+                </div>
+                <p class="ie-text ie-lang-en" style="margin-top: 0.5rem;">
+                    Tap each Juz as you complete it — progress is saved privately on your device.
+                </p>
+                <p class="ie-text ie-lang-it" style="margin-top: 0.5rem;">
+                    Tocca ogni Juz man mano che lo completi: i progressi vengono salvati in privato sul tuo dispositivo.
+                </p>
+                <div class="rm-khatam-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" id="rm-khatam-progressbar">
+                    <div class="rm-khatam-progress-fill" id="rm-khatam-fill"></div>
+                </div>
+                <div class="rm-juz-grid" id="rm-juz-grid"></div>
+                <div class="rm-actions-bar" style="margin-top: 1.15rem; margin-bottom: 0;">
+                    <a href="https://quran.asmpolimi.it" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="text-decoration: none;">
+                        <span class="ie-lang-en">📖 Open Quran Irtaqi</span>
+                        <span class="ie-lang-it">📖 Apri Quran Irtaqi</span>
+                    </a>
+                    <button type="button" class="btn btn-outline-primary" id="rm-khatam-reset-btn">
+                        <span class="ie-lang-en">↺ Reset Tracker</span>
+                        <span class="ie-lang-it">↺ Azzera Tracker</span>
+                    </button>
+                </div>
+            </article>
+            
 
             <!-- Explore Other Major Islamic Events -->
             <article class="ie-card">
@@ -1101,6 +1373,213 @@
         </div>
     </div>
 </section>
+
+<script>
+(function () {
+    'use strict';
+    const HIJRI_YEAR = 1448;
+    const CALENDAR_CACHE_KEY = 'asm_ramadan_cal_1448_milan_v1';
+    const KHATAM_KEY = 'asm_ramadan_khatam_1448_v1';
+    const ODD_NIGHTS = new Set([21, 23, 25, 27, 29]);
+
+    let calendarRows = [];
+
+    function cleanHHMM(raw) {
+        return String(raw || '--:--').slice(0, 5);
+    }
+
+    function isItalian() {
+        return (window.currentLang || localStorage.getItem('site_lang') || document.documentElement.lang || 'en') === 'it';
+    }
+
+    function todayDDMMYYYY() {
+        const d = new Date();
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        return `${dd}-${mm}-${d.getFullYear()}`;
+    }
+
+    function renderCalendar(rows) {
+        const tbody = document.getElementById('rm-calendar-body');
+        if (!tbody) return;
+        if (!Array.isArray(rows) || rows.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="padding:1.5rem;color:#dc2626;">Could not load Ramadan schedule. Please try again later.</td></tr>';
+            return;
+        }
+        const todayStr = todayDDMMYYYY();
+        const it = isItalian();
+        tbody.innerHTML = rows.map(r => {
+            const odd = ODD_NIGHTS.has(r.day);
+            const isToday = r.gregDate === todayStr;
+            const cls = [odd ? 'rm-odd-night' : '', isToday ? 'rm-today' : ''].filter(Boolean).join(' ');
+            const dayTag = odd ? ` <span class="rm-odd-pill" title="${it ? 'Notte dispari (Laylat al-Qadr)' : 'Odd Night (Laylat al-Qadr)'}">✨</span>` : '';
+            const todayTag = isToday ? ` <span class="rm-odd-pill">• ${it ? 'Oggi' : 'Today'}</span>` : '';
+            return `<tr class="${cls}">
+                <td><span class="rm-day-badge">${r.day}${dayTag}${todayTag}</span></td>
+                <td>${r.gregLabel}</td>
+                <td><strong>${r.Fajr}</strong></td>
+                <td>${r.Dhuhr}</td>
+                <td>${r.Asr}</td>
+                <td><strong>${r.Maghrib}</strong></td>
+                <td>${r.Isha}</td>
+            </tr>`;
+        }).join('');
+    }
+
+    async function loadRamadanCalendar() {
+        try {
+            const cached = JSON.parse(localStorage.getItem(CALENDAR_CACHE_KEY) || 'null');
+            if (Array.isArray(cached) && cached.length >= 29) {
+                calendarRows = cached;
+                renderCalendar(calendarRows);
+            }
+        } catch (e) { }
+
+        try {
+            const res = await fetch(`https://api.aladhan.com/v1/hijriCalendarByCity/${HIJRI_YEAR}/9?city=Milan&country=Italy&method=2`);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const json = await res.json();
+            if (!json || !Array.isArray(json.data)) throw new Error('Invalid calendar payload');
+            calendarRows = json.data.map((entry, idx) => {
+                const t = entry.timings || {};
+                const g = (entry.date && entry.date.gregorian) || {};
+                const h = (entry.date && entry.date.hijri) || {};
+                const monthShort = (g.month && g.month.en ? g.month.en.slice(0, 3) : '');
+                return {
+                    day: parseInt(h.day, 10) || (idx + 1),
+                    gregDate: g.date || '',
+                    gregLabel: `${g.weekday && g.weekday.en ? g.weekday.en.slice(0, 3) + ' ' : ''}${g.day || ''} ${monthShort}`.trim(),
+                    Fajr: cleanHHMM(t.Fajr),
+                    Dhuhr: cleanHHMM(t.Dhuhr),
+                    Asr: cleanHHMM(t.Asr),
+                    Maghrib: cleanHHMM(t.Maghrib),
+                    Isha: cleanHHMM(t.Isha)
+                };
+            });
+            try { localStorage.setItem(CALENDAR_CACHE_KEY, JSON.stringify(calendarRows)); } catch (e) { }
+            renderCalendar(calendarRows);
+        } catch (e) {
+            if (!calendarRows.length) renderCalendar([]);
+        }
+    }
+
+    function toIcsDateTime(ddmmyyyy, hhmm) {
+        const p = String(ddmmyyyy || '').split('-');
+        const t = String(hhmm || '').split(':');
+        if (p.length !== 3 || t.length !== 2) return null;
+        return `${p[2]}${p[1]}${p[0]}T${t[0].padStart(2, '0')}${t[1].padStart(2, '0')}00`;
+    }
+
+    function exportIcs() {
+        if (!calendarRows.length) return;
+        const lines = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//ASM Polimi//Ramadan 1448 AH Milan//EN',
+            'CALSCALE:GREGORIAN',
+            'X-WR-CALNAME:ASM Polimi Ramadan 1448 AH (Milan)',
+            'X-WR-TIMEZONE:Europe/Rome'
+        ];
+        calendarRows.forEach(r => {
+            const fajrStart = toIcsDateTime(r.gregDate, r.Fajr);
+            const maghribStart = toIcsDateTime(r.gregDate, r.Maghrib);
+            if (fajrStart) {
+                lines.push(
+                    'BEGIN:VEVENT',
+                    `UID:asm-ramadan-${HIJRI_YEAR}-d${r.day}-suhoor@asmpolimi.it`,
+                    `DTSTART;TZID=Europe/Rome:${fajrStart}`,
+                    `DTEND;TZID=Europe/Rome:${fajrStart}`,
+                    `SUMMARY:Ramadan Day ${r.day} - Suhoor Ends (Fajr ${r.Fajr})`,
+                    'DESCRIPTION:ASM Polimi - Milan Ramadan Schedule (ISNA method)',
+                    'END:VEVENT'
+                );
+            }
+            if (maghribStart) {
+                lines.push(
+                    'BEGIN:VEVENT',
+                    `UID:asm-ramadan-${HIJRI_YEAR}-d${r.day}-iftar@asmpolimi.it`,
+                    `DTSTART;TZID=Europe/Rome:${maghribStart}`,
+                    `DTEND;TZID=Europe/Rome:${maghribStart}`,
+                    `SUMMARY:Ramadan Day ${r.day} - Iftar (Maghrib ${r.Maghrib})${ODD_NIGHTS.has(r.day) ? ' [Odd Night]' : ''}`,
+                    'DESCRIPTION:ASM Polimi - Milan Ramadan Schedule (ISNA method)',
+                    'END:VEVENT'
+                );
+            }
+        });
+        lines.push('END:VCALENDAR');
+        const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ASM-Polimi-Ramadan-1448-Milan.ics';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // 30-Juz Quran Khatam Tracker
+    function loadKhatam() {
+        try {
+            const arr = JSON.parse(localStorage.getItem(KHATAM_KEY) || '[]');
+            return new Set(Array.isArray(arr) ? arr : []);
+        } catch (e) {
+            return new Set();
+        }
+    }
+
+    function saveKhatam(set) {
+        try { localStorage.setItem(KHATAM_KEY, JSON.stringify(Array.from(set))); } catch (e) { }
+    }
+
+    function renderKhatam() {
+        const grid = document.getElementById('rm-juz-grid');
+        const status = document.getElementById('rm-khatam-status');
+        const fill = document.getElementById('rm-khatam-fill');
+        const bar = document.getElementById('rm-khatam-progressbar');
+        if (!grid) return;
+
+        const done = loadKhatam();
+        const count = done.size;
+        const pct = Math.round((count / 30) * 100);
+        if (status) status.textContent = `${count} / 30 Juz (${pct}%)`;
+        if (fill) fill.style.width = `${pct}%`;
+        if (bar) bar.setAttribute('aria-valuenow', String(count));
+
+        grid.innerHTML = '';
+        for (let i = 1; i <= 30; i++) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            const completed = done.has(i);
+            btn.className = 'rm-juz-btn' + (completed ? ' is-done' : '');
+            btn.setAttribute('aria-pressed', completed ? 'true' : 'false');
+            btn.textContent = completed ? `✓ ${i}` : `Juz ${i}`;
+            btn.addEventListener('click', () => {
+                const next = loadKhatam();
+                if (next.has(i)) next.delete(i);
+                else next.add(i);
+                saveKhatam(next);
+                renderKhatam();
+            });
+            grid.appendChild(btn);
+        }
+    }
+
+    document.getElementById('rm-export-ics-btn')?.addEventListener('click', exportIcs);
+    document.getElementById('rm-print-btn')?.addEventListener('click', () => window.print());
+    document.getElementById('rm-khatam-reset-btn')?.addEventListener('click', () => {
+        saveKhatam(new Set());
+        renderKhatam();
+    });
+    window.addEventListener('asmLanguageChanged', () => {
+        if (calendarRows.length) renderCalendar(calendarRows);
+    });
+
+    loadRamadanCalendar();
+    renderKhatam();
+})();
+</script>
+
 
     </main>
 

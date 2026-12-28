@@ -751,6 +751,190 @@
             font-size: 0.82rem;
         }
     }
+
+    /* Ramadan 30-Day Calendar & Quran Khatam Tracker */
+    .rm-actions-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+        margin: 0.9rem 0 1rem;
+    }
+
+    .rm-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        background: #ffffff;
+    }
+
+    .rm-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 560px;
+        font-size: 0.92rem;
+    }
+
+    .rm-table th {
+        background: #0f3b4d;
+        color: #ffffff;
+        padding: 0.72rem 0.65rem;
+        text-align: center;
+        font-weight: 700;
+        font-size: 0.84rem;
+        white-space: nowrap;
+    }
+
+    .rm-table td {
+        padding: 0.62rem 0.55rem;
+        text-align: center;
+        border-bottom: 1px solid #f1f5f9;
+        color: #1f2937;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .rm-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .rm-table tr.rm-odd-night td {
+        background: rgba(251, 191, 36, 0.12);
+    }
+
+    .rm-table tr.rm-today td {
+        background: rgba(18, 74, 97, 0.12);
+        font-weight: 700;
+    }
+
+    .rm-day-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-weight: 700;
+        color: #124a61;
+    }
+
+    .rm-odd-pill {
+        font-size: 0.72rem;
+        color: #b45309;
+        font-weight: 700;
+    }
+
+    .rm-khatam-progress-bar {
+        width: 100%;
+        height: 10px;
+        background: #e2e8f0;
+        border-radius: 999px;
+        overflow: hidden;
+        margin: 0.75rem 0 1rem;
+    }
+
+    .rm-khatam-progress-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #124a61, #fbbf24);
+        border-radius: 999px;
+        transition: width 0.25s ease;
+    }
+
+    .rm-juz-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 0.5rem;
+    }
+
+    .rm-juz-btn {
+        border: 1.5px solid #cbd5e1;
+        background: #f8fafc;
+        color: #1f2937;
+        border-radius: 10px;
+        padding: 0.55rem 0.25rem;
+        font-weight: 700;
+        font-size: 0.88rem;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        min-height: 44px;
+    }
+
+    .rm-juz-btn:hover {
+        border-color: #124a61;
+    }
+
+    .rm-juz-btn.is-done {
+        background: #047857;
+        border-color: #047857;
+        color: #ffffff;
+    }
+
+    body.dark-mode .rm-table-wrap {
+        background: #0f172a;
+        border-color: #334155;
+    }
+
+    body.dark-mode .rm-table th {
+        background: #0b2c3b;
+        color: #fde68a;
+    }
+
+    body.dark-mode .rm-table td {
+        border-bottom-color: #1e293b;
+        color: #e2e8f0;
+    }
+
+    body.dark-mode .rm-table tr.rm-odd-night td {
+        background: rgba(251, 191, 36, 0.12);
+    }
+
+    body.dark-mode .rm-table tr.rm-today td {
+        background: rgba(56, 189, 248, 0.18);
+    }
+
+    body.dark-mode .rm-day-badge {
+        color: #7dd3fc;
+    }
+
+    body.dark-mode .rm-odd-pill {
+        color: #fde68a;
+    }
+
+    body.dark-mode .rm-khatam-progress-bar {
+        background: #334155;
+    }
+
+    body.dark-mode .rm-juz-btn {
+        background: #0f172a;
+        border-color: #334155;
+        color: #e2e8f0;
+    }
+
+    body.dark-mode .rm-juz-btn.is-done {
+        background: #059669;
+        border-color: #10b981;
+        color: #ffffff;
+    }
+
+    @media (max-width: 640px) {
+        .rm-juz-grid {
+            grid-template-columns: repeat(5, 1fr);
+        }
+    }
+
+    @media print {
+        .navbar, .footer, #announcement-banner, .install-reminder-banner, .rm-actions-bar, .ie-cta-row, .ie-other-grid, #ramadan-khatam {
+            display: none !important;
+        }
+        .ie-hero {
+            padding: 1.5rem 0 !important;
+            background: #124a61 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .rm-table-wrap {
+            overflow: visible !important;
+            border: 1px solid #94a3b8;
+        }
+    }
 </style>
 
 </head>
@@ -1025,8 +1209,11 @@
                         <span class="ie-lang-en">🕒 Daily Prayer Times</span>
                         <span class="ie-lang-it">🕒 Orari di Preghiera</span>
                     </a>
+                    
                 </div>
             </article>
+
+            
 
             <!-- Explore Other Major Islamic Events -->
             <article class="ie-card">
@@ -1089,6 +1276,7 @@
         </div>
     </div>
 </section>
+
 
     </main>
 

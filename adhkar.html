@@ -841,6 +841,10 @@
                         <span aria-hidden="true">🕌</span>
                         <span class="ak-en">Prayer &amp; Sleep</span><span class="ak-it">Preghiera e Sonno</span>
                     </button>
+                    <button type="button" class="ak-tab-btn" role="tab" aria-selected="false" data-cat="ramadan">
+                        <span aria-hidden="true">🌙</span>
+                        <span class="ak-en">Ramadan</span><span class="ak-it">Ramadan</span>
+                    </button>
                     <button type="button" class="ak-tab-btn" role="tab" aria-selected="false" data-cat="all">
                         <span aria-hidden="true">📚</span>
                         <span class="ak-en">All 132 Chapters</span><span class="ak-it">Tutti i 132 Capitoli</span>
@@ -1080,6 +1084,57 @@
         }
     ];
 
+    const RAMADAN_DUAS = [
+        {
+            id: 'rm-iftar-dhahaba',
+            title: 'Dua When Breaking the Fast (Iftar)',
+            titleIt: 'Dua per Rompere il Digiuno (Iftar)',
+            ar: 'ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الأَجْرُ إِنْ شَاءَ اللَّهُ',
+            tr: 'Dhahaba az-zama’u wabtallatil-‘uruqu, wa thabatal-ajru in sha’ Allah.',
+            en: 'The thirst has gone, the veins are moistened, and the reward is confirmed, if Allah wills.',
+            it: 'La sete se n’è andata, le vene sono idratate e la ricompensa è confermata, se Allah vuole.',
+            ref: 'Hisn al-Muslim #177 · Abu Dawud 2357',
+            url: 'https://sunnah.com/hisn:177',
+            repeat: 1
+        },
+        {
+            id: 'rm-iftar-guest',
+            title: 'Dua for the Host Who Provides Iftar',
+            titleIt: 'Dua per Chi Offre l’Iftar',
+            ar: 'أَفْطَرَ عِنْدَكُمُ الصَّائِمُونَ، وَأَكَلَ طَعَامَكُمُ الأَبْرَارُ، وَصَلَّتْ عَلَيْكُمُ الْمَلائِكَةُ',
+            tr: 'Aftara ‘indakumus-sa’imun, wa akala ta‘amakumul-abrar, wa sallat ‘alaykumul-mala’ikah.',
+            en: 'May the fasting break their fast with you, may the righteous eat your food, and may the angels send prayers upon you.',
+            it: 'Possano coloro che digiunano rompere il digiuno presso di voi, possano i giusti mangiare il vostro cibo e possano gli angeli invocare benedizioni su di voi.',
+            ref: 'Hisn al-Muslim #180 · Abu Dawud 3854',
+            url: 'https://sunnah.com/hisn:180',
+            repeat: 1
+        },
+        {
+            id: 'rm-laylatul-qadr',
+            title: 'Dua for Laylat al-Qadr (Last 10 Nights)',
+            titleIt: 'Dua per Laylat al-Qadr (Ultime 10 Notti)',
+            ar: 'اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي',
+            tr: 'Allahumma innaka ‘afuwwun tuhibbul-‘afwa fa‘fu ‘anni.',
+            en: 'O Allah, You are Pardoning and love to pardon, so pardon me.',
+            it: 'O Allah, Tu sei Colui che perdona e ami perdonare, quindi perdonami.',
+            ref: 'At-Tirmidhi 3513 · Ibn Majah 3850',
+            url: 'https://sunnah.com/tirmidhi:3513',
+            repeat: 3
+        },
+        {
+            id: 'rm-taraweeh-qiyam',
+            title: 'Dua of Acceptance & Steadfastness in Ramadan',
+            titleIt: 'Dua di Accettazione e Costanza nel Ramadan',
+            ar: 'اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ',
+            tr: 'Allahumma a‘inni ‘ala dhikrika, wa shukrika, wa husni ‘ibadatik.',
+            en: 'O Allah, help me to remember You, to give thanks to You, and to worship You in the best of manners.',
+            it: 'O Allah, aiutami a ricordarTi, a ringraziarTi e ad adorarTi nel modo migliore.',
+            ref: 'Abu Dawud 1522 · An-Nasa’i 1303',
+            url: 'https://sunnah.com/abudawud:1522',
+            repeat: 1
+        }
+    ];
+
     let allChapters = [];
     let allFlatItems = [];
     let currentVisibleItems = [];
@@ -1090,7 +1145,7 @@
 
     const params = new URLSearchParams(window.location.search);
     const paramTab = params.get('tab');
-    let activeCat = ['morning-evening', 'exams', 'daily', 'all'].includes(paramTab)
+    let activeCat = ['morning-evening', 'exams', 'daily', 'ramadan', 'all'].includes(paramTab)
         ? paramTab
         : (paramTab === 'morning' || paramTab === 'evening' ? 'morning-evening' : 'morning-evening');
     let selectedChapterId = null;
@@ -1243,6 +1298,17 @@
             renderCards(
                 EXAM_DUAS,
                 `<div class="ak-chapter-heading"><h2>🎓 ${isIt ? 'Dua Autentiche Prima di Studiare e degli Esami' : 'Authentic Duas for Studying & Before Exams'}</h2></div>`
+            );
+            return;
+        }
+
+        // 2b. Ramadan Duas tab
+        if (activeCat === 'ramadan') {
+            chaptersGrid.classList.add('hidden');
+            chapterSelect.classList.add('hidden');
+            renderCards(
+                RAMADAN_DUAS,
+                `<div class="ak-chapter-heading"><h2>🌙 ${isIt ? 'Dua Autentiche per il Ramadan, Iftar e Laylat al-Qadr' : 'Authentic Ramadan, Iftar & Laylat al-Qadr Duas'}</h2></div>`
             );
             return;
         }

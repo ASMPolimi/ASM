@@ -363,6 +363,10 @@
             notif_prayers: 'Daily prayers',
             notif_jumuah: "Friday Jumu'ah Reminder",
             notif_jumuah_sub: 'Fridays at 12:30 (Bovisa & Leonardo)',
+            notif_ramadan_suhoor: 'Ramadan Suhoor Alert (-30 min)',
+            notif_ramadan_suhoor_sub: '30 min before Fajr during Ramadan',
+            notif_ramadan_iftar: 'Ramadan Iftar Alert (-10 min)',
+            notif_ramadan_iftar_sub: '10 min before Maghrib during Ramadan',
             notif_save: 'Save & Sync',
             notif_test: 'Test Alert',
             notif_denied: 'Notification permission is denied. Enable it in Android Settings → Apps → ASM Polimi → Notifications.',
@@ -447,6 +451,10 @@
             notif_prayers: 'Preghiere giornaliere',
             notif_jumuah: "Promemoria Jumu'ah (Venerdì)",
             notif_jumuah_sub: 'Venerdì alle 12:30 (Bovisa e Leonardo)',
+            notif_ramadan_suhoor: 'Avviso Suhoor Ramadan (-30 min)',
+            notif_ramadan_suhoor_sub: '30 min prima di Fajr durante il Ramadan',
+            notif_ramadan_iftar: 'Avviso Iftar Ramadan (-10 min)',
+            notif_ramadan_iftar_sub: '10 min prima di Maghrib durante il Ramadan',
             notif_save: 'Salva e Sincronizza',
             notif_test: 'Prova Avviso',
             notif_denied: 'Permesso notifiche negato. Attivalo in Impostazioni Android → App → ASM Polimi → Notifiche.',
@@ -587,11 +595,20 @@
     }
 
     // ------------------------------------------------------------------
-    // Sleek Mobile Top-Bar Quick Actions (SVG icons + capsule pill)
+    // Sleek Mobile Top-Bar & Sheet SVG Icons (matching bottom nav style)
     // ------------------------------------------------------------------
     const SVG_QIBLA = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><polygon points="15.8 8.2 13.8 13.8 8.2 15.8 10.2 10.2 15.8 8.2"/></svg>';
     const SVG_MOON = '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
     const SVG_SUN = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+    const SVG_GLOBE = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19z"/></svg>';
+    const SVG_BELL = '<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+    const SVG_ADHKAR = '<svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M18.5 16.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z"/></svg>';
+    const SVG_IMAM = '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
+    const SVG_GALLERY = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>';
+    const SVG_JOIN = '<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>';
+    const SVG_QURAN = '<svg viewBox="0 0 24 24"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22.5v-17Z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5a2.5 2.5 0 0 1 2.5 2.5v-17Z"/></svg>';
+    const SVG_SHARE = '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>';
+    const SVG_CLOUD = '<svg viewBox="0 0 24 24"><path d="M17.5 19H7a4.5 4.5 0 0 1-.4-8.98A6 6 0 0 1 18.2 8.2 4 4 0 0 1 17.5 19Z"/></svg>';
 
     function syncNativeStatusBarTheme() {
         if (!StatusBarPlugin) return;
@@ -921,7 +938,9 @@
         offsetMin: 0,
         prayers: { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true },
         jumuahEnabled: true,
-        jumuahTime: '12:30'
+        jumuahTime: '12:30',
+        ramadanSuhoorEnabled: true,
+        ramadanIftarEnabled: true
     };
 
     function loadPrayerSettings() {
@@ -934,7 +953,9 @@
                 offsetMin: [0, 5, 10, 15].includes(Number(parsed.offsetMin)) ? Number(parsed.offsetMin) : 0,
                 prayers: { ...DEFAULT_PRAYER_SETTINGS.prayers, ...(parsed.prayers || {}) },
                 jumuahEnabled: parsed.jumuahEnabled !== false,
-                jumuahTime: parsed.jumuahTime || '12:30'
+                jumuahTime: parsed.jumuahTime || '12:30',
+                ramadanSuhoorEnabled: parsed.ramadanSuhoorEnabled !== false,
+                ramadanIftarEnabled: parsed.ramadanIftarEnabled !== false
             };
         } catch (e) {
             return JSON.parse(JSON.stringify(DEFAULT_PRAYER_SETTINGS));
@@ -1024,8 +1045,11 @@
                 const days = json.data.map((entry) => {
                     const timings = entry.timings || {};
                     const g = (entry.date && entry.date.gregorian) || {};
+                    const h = (entry.date && entry.date.hijri) || {};
                     return {
                         date: g.date || '',
+                        hijriMonth: h.month && h.month.number ? Number(h.month.number) : 0,
+                        hijriDay: h.day ? parseInt(h.day, 10) : 0,
                         Fajr: String(timings.Fajr || '').slice(0, 5),
                         Dhuhr: String(timings.Dhuhr || '').slice(0, 5),
                         Asr: String(timings.Asr || '').slice(0, 5),
@@ -1128,6 +1152,48 @@
                     schedule: { at: fireAt, allowWhileIdle: true },
                     extra: { route: '/index.html#prayer-times' }
                 });
+            }
+
+            if (dayEntry.hijriMonth === 9) {
+                const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
+                if (settings.ramadanSuhoorEnabled && dayEntry.Fajr && dayEntry.Fajr.includes(':')) {
+                    const [fh, fm] = dayEntry.Fajr.split(':').map((n) => parseInt(n, 10));
+                    const suhoorAt = new Date(dmy.year, dmy.month - 1, dmy.day, fh, fm, 0);
+                    suhoorAt.setMinutes(suhoorAt.getMinutes() - 30);
+                    if (suhoorAt > now && suhoorAt <= cutoff) {
+                        scheduled.push({
+                            id: idCursor++,
+                            title: isIt ? '🌙 Suhoor finisce tra 30 minuti' : '🌙 Suhoor ends in 30 minutes',
+                            body: isIt
+                                ? `Fajr a Milano alle ${dayEntry.Fajr} · Giorno ${dayEntry.hijriDay || ''} di Ramadan`
+                                : `Fajr in Milan at ${dayEntry.Fajr} · Ramadan Day ${dayEntry.hijriDay || ''}`,
+                            channelId: 'asm_prayers',
+                            smallIcon: 'ic_stat_asm',
+                            iconColor: '#124a61',
+                            schedule: { at: suhoorAt, allowWhileIdle: true },
+                            extra: { route: '/islamic-events/ramadan/index.html#ramadan-calendar' }
+                        });
+                    }
+                }
+                if (settings.ramadanIftarEnabled && dayEntry.Maghrib && dayEntry.Maghrib.includes(':')) {
+                    const [mh, mm] = dayEntry.Maghrib.split(':').map((n) => parseInt(n, 10));
+                    const iftarAt = new Date(dmy.year, dmy.month - 1, dmy.day, mh, mm, 0);
+                    iftarAt.setMinutes(iftarAt.getMinutes() - 10);
+                    if (iftarAt > now && iftarAt <= cutoff) {
+                        scheduled.push({
+                            id: idCursor++,
+                            title: isIt ? '🌇 Iftar tra 10 minuti' : '🌇 Iftar in 10 minutes',
+                            body: isIt
+                                ? `Maghrib a Milano alle ${dayEntry.Maghrib} · Prepara il tuo dua`
+                                : `Maghrib in Milan at ${dayEntry.Maghrib} · Time for Dua before breaking fast`,
+                            channelId: 'asm_prayers',
+                            smallIcon: 'ic_stat_asm',
+                            iconColor: '#124a61',
+                            schedule: { at: iftarAt, allowWhileIdle: true },
+                            extra: { route: '/adhkar.html?tab=ramadan' }
+                        });
+                    }
+                }
             }
 
             if (settings.jumuahEnabled) {
@@ -1637,52 +1703,52 @@
 
                 <div class="asm-quick-prefs">
                     <button type="button" class="asm-quick-pref-btn" data-action="open-qibla">
-                        <span class="asm-quick-pref-icon">🕋</span>
+                        <span class="asm-quick-pref-icon asm-quick-pref-icon--qibla">${SVG_QIBLA}</span>
                         <span>${t('pref_qibla')}</span>
                     </button>
                     <button type="button" class="asm-quick-pref-btn" data-action="toggle-theme">
-                        <span class="asm-quick-pref-icon" id="asm-more-theme-icon">${dark ? '☀️' : '🌙'}</span>
+                        <span class="asm-quick-pref-icon" id="asm-more-theme-icon">${dark ? SVG_SUN : SVG_MOON}</span>
                         <span id="asm-more-theme-label">${dark ? t('pref_light') : t('pref_dark')}</span>
                     </button>
                     <button type="button" class="asm-quick-pref-btn" data-action="toggle-lang">
-                        <span class="asm-quick-pref-icon">🌐</span>
+                        <span class="asm-quick-pref-icon">${SVG_GLOBE}</span>
                         <span>${t('pref_lang')}</span>
                     </button>
                 </div>
 
                 <div class="asm-more-grid">
                     <button type="button" class="asm-more-tile asm-more-tile--accent" data-action="open-alerts">
-                        <span class="asm-more-tile-icon">🔔</span>
+                        <span class="asm-more-tile-icon">${SVG_BELL}</span>
                         <span>${t('more_alerts')}</span>
                     </button>
                     <a href="/adhkar.html" class="asm-more-tile">
-                        <span class="asm-more-tile-icon">📿</span>
+                        <span class="asm-more-tile-icon">${SVG_ADHKAR}</span>
                         <span>${t('more_adhkar')}</span>
                     </a>
                     <a href="/support.html" class="asm-more-tile">
-                        <span class="asm-more-tile-icon">💬</span>
+                        <span class="asm-more-tile-icon">${SVG_IMAM}</span>
                         <span>${t('more_imam')}</span>
                     </a>
                     <a href="/gallery.html" class="asm-more-tile">
-                        <span class="asm-more-tile-icon">📸</span>
+                        <span class="asm-more-tile-icon">${SVG_GALLERY}</span>
                         <span>${t('more_gallery')}</span>
                     </a>
                     <a href="/register.html" class="asm-more-tile">
-                        <span class="asm-more-tile-icon">🤝</span>
+                        <span class="asm-more-tile-icon">${SVG_JOIN}</span>
                         <span>${t('more_join')}</span>
                     </a>
                     <button type="button" class="asm-more-tile" data-action="open-quran">
-                        <span class="asm-more-tile-icon">📖</span>
+                        <span class="asm-more-tile-icon">${SVG_QURAN}</span>
                         <span>${t('more_quran')} ↗</span>
                     </button>
                     <button type="button" class="asm-more-tile" data-action="share-app">
-                        <span class="asm-more-tile-icon">📤</span>
+                        <span class="asm-more-tile-icon">${SVG_SHARE}</span>
                         <span>${t('share_app')}</span>
                     </button>
                 </div>
 
                 <div class="asm-sync-card">
-                    <span id="asm-sync-status-label">☁️ ${formatSyncLabel()}</span>
+                    <span class="asm-sync-status-wrap" id="asm-sync-status-label">${SVG_CLOUD}<span>${formatSyncLabel()}</span></span>
                     <button type="button" class="asm-sync-btn" id="asm-sync-now-btn">${t('sync_btn')}</button>
                 </div>
 
@@ -1708,7 +1774,7 @@
             const nowDark = isDarkActive();
             const iconEl = backdrop.querySelector('#asm-more-theme-icon');
             const labelEl = backdrop.querySelector('#asm-more-theme-label');
-            if (iconEl) iconEl.textContent = nowDark ? '☀️' : '🌙';
+            if (iconEl) iconEl.innerHTML = nowDark ? SVG_SUN : SVG_MOON;
             if (labelEl) labelEl.textContent = nowDark ? t('pref_light') : t('pref_dark');
         });
         backdrop.querySelector('[data-action="toggle-lang"]').addEventListener('click', () => {
@@ -1743,7 +1809,7 @@
                 syncBtn.disabled = true;
                 const ok = await warmOfflineCaches({ force: true });
                 syncBtn.disabled = false;
-                if (syncLbl) syncLbl.textContent = `☁️ ${formatSyncLabel()}`;
+                if (syncLbl) syncLbl.innerHTML = `${SVG_CLOUD}<span>${formatSyncLabel()}</span>`;
                 if (ok) {
                     triggerHaptic('success');
                     showToast(t('sync_done'), 2000);
@@ -1770,7 +1836,7 @@
             <div class="asm-app-sheet" role="dialog" aria-modal="true" aria-label="${t('notif_title')}">
                 <div class="asm-sheet-handle"></div>
                 <div class="asm-sheet-header">
-                    <h3>🔔 ${t('notif_title')}</h3>
+                    <h3><span class="asm-sheet-title-icon">${SVG_BELL}</span><span>${t('notif_title')}</span></h3>
                     <button type="button" class="asm-sheet-close" aria-label="Close">&times;</button>
                 </div>
 
@@ -1825,6 +1891,28 @@
                     </label>
                 </div>
 
+                <div class="asm-notif-row">
+                    <div class="asm-notif-label">
+                        <strong>${t('notif_ramadan_suhoor')}</strong>
+                        <small>${t('notif_ramadan_suhoor_sub')}</small>
+                    </div>
+                    <label class="asm-switch">
+                        <input type="checkbox" id="asm-notif-rm-suhoor" ${settings.ramadanSuhoorEnabled ? 'checked' : ''}>
+                        <span class="asm-switch-slider"></span>
+                    </label>
+                </div>
+
+                <div class="asm-notif-row">
+                    <div class="asm-notif-label">
+                        <strong>${t('notif_ramadan_iftar')}</strong>
+                        <small>${t('notif_ramadan_iftar_sub')}</small>
+                    </div>
+                    <label class="asm-switch">
+                        <input type="checkbox" id="asm-notif-rm-iftar" ${settings.ramadanIftarEnabled ? 'checked' : ''}>
+                        <span class="asm-switch-slider"></span>
+                    </label>
+                </div>
+
                 <div id="asm-notif-status" class="asm-notif-status" style="display:none;"></div>
 
                 <div class="asm-notif-actions">
@@ -1856,6 +1944,16 @@
         backdrop.querySelector('#asm-notif-jumuah').addEventListener('change', (e) => {
             triggerHaptic('light');
             draft.jumuahEnabled = !!e.target.checked;
+        });
+
+        backdrop.querySelector('#asm-notif-rm-suhoor').addEventListener('change', (e) => {
+            triggerHaptic('light');
+            draft.ramadanSuhoorEnabled = !!e.target.checked;
+        });
+
+        backdrop.querySelector('#asm-notif-rm-iftar').addEventListener('change', (e) => {
+            triggerHaptic('light');
+            draft.ramadanIftarEnabled = !!e.target.checked;
         });
 
         backdrop.querySelectorAll('.asm-offset-pill').forEach((btn) => {
@@ -1936,7 +2034,7 @@
     function updateInlinePrayerAlertButton() {
         const existing = document.getElementById('asm-inline-prayer-alert-btn');
         if (existing) {
-            existing.textContent = `🔔 ${t('notif_btn_label')}`;
+            existing.innerHTML = `${SVG_BELL}<span>${t('notif_btn_label')}</span>`;
             return;
         }
         const sectionHeader =
@@ -1951,7 +2049,7 @@
         btn.type = 'button';
         btn.id = 'asm-inline-prayer-alert-btn';
         btn.className = 'asm-prayer-alert-trigger';
-        btn.textContent = `🔔 ${t('notif_btn_label')}`;
+        btn.innerHTML = `${SVG_BELL}<span>${t('notif_btn_label')}</span>`;
         btn.addEventListener('click', (e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -2016,7 +2114,15 @@
             </button>
         `;
         nav.querySelectorAll('a.asm-nav-tab').forEach((a) => {
-            a.addEventListener('click', () => triggerHaptic('light'));
+            a.addEventListener('click', (e) => {
+                triggerHaptic('light');
+                const tabKey = a.getAttribute('data-tab');
+                if (tabKey && tabKey === activeTabKey()) {
+                    e.preventDefault();
+                    closeAllSheets();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            });
         });
         const moreBtn = nav.querySelector('#asm-tab-more-btn');
         if (moreBtn) {
@@ -2485,6 +2591,47 @@
     }
 
     // ------------------------------------------------------------------
+    // Shimmer Skeleton Loaders for Async Events & Prayer Times
+    // ------------------------------------------------------------------
+    function initSkeletonLoaders() {
+        const eventsBox = document.getElementById('dynamic-events-container');
+        if (eventsBox && eventsBox.children.length === 0) {
+            eventsBox.innerHTML = `
+                <div class="asm-skeleton-card" aria-hidden="true">
+                    <div class="asm-skeleton-line asm-skeleton-pill"></div>
+                    <div class="asm-skeleton-line asm-skeleton-title"></div>
+                    <div class="asm-skeleton-line asm-skeleton-text"></div>
+                    <div class="asm-skeleton-line asm-skeleton-text short"></div>
+                </div>
+                <div class="asm-skeleton-card" aria-hidden="true">
+                    <div class="asm-skeleton-line asm-skeleton-pill"></div>
+                    <div class="asm-skeleton-line asm-skeleton-title"></div>
+                    <div class="asm-skeleton-line asm-skeleton-text"></div>
+                    <div class="asm-skeleton-line asm-skeleton-text short"></div>
+                </div>
+            `;
+        }
+
+        const prayerEls = document.querySelectorAll('.prayer-time');
+        prayerEls.forEach((el) => {
+            if ((el.textContent || '').includes('--:--')) {
+                el.classList.add('asm-time-skeleton');
+                const obs = new MutationObserver(() => {
+                    if (!(el.textContent || '').includes('--:--')) {
+                        el.classList.remove('asm-time-skeleton');
+                        obs.disconnect();
+                    }
+                });
+                obs.observe(el, { childList: true, characterData: true, subtree: true });
+                setTimeout(() => {
+                    el.classList.remove('asm-time-skeleton');
+                    obs.disconnect();
+                }, 6000);
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------
     // Boot
     // ------------------------------------------------------------------
     function boot() {
@@ -2493,6 +2640,7 @@
         renderTopBarActions();
         initTopBarScrollElevation();
         renderBottomNav();
+        initSkeletonLoaders();
         initKeyboardBottomBarAutoHide();
         updateInlinePrayerAlertButton();
         window.addEventListener('asmLanguageChanged', updateInlinePrayerAlertButton);

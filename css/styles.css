@@ -9527,6 +9527,78 @@ body.dark-mode #dynamic-events-container>div[style*="background: white"] {
     padding-top: 2.75rem !important;
 }
 
+/* Ramadan Bar Dua Strip, Quick Links & Study Mode Iftar Pill */
+.ramadan-mode-bar {
+    min-height: 112px;
+}
+
+.ramadan-dua-strip {
+    margin-top: 0.7rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid rgba(251, 191, 36, 0.32);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    text-align: center;
+}
+
+.ramadan-dua-ar {
+    font-family: 'Amiri', serif;
+    font-size: 1.15rem;
+    color: #fde68a;
+    line-height: 1.65;
+}
+
+.ramadan-dua-tr {
+    font-size: 0.8rem;
+    color: rgba(248, 250, 252, 0.88);
+    line-height: 1.4;
+}
+
+.ramadan-quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.75rem;
+}
+
+.ramadan-mini-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #f8fafc;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.ramadan-mini-link:hover {
+    background: rgba(251, 191, 36, 0.24);
+    border-color: rgba(251, 191, 36, 0.75);
+    color: #ffffff;
+}
+
+.study-ramadan-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.24rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(251, 191, 36, 0.2);
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    color: #fde68a;
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
 @media (max-width: 768px) {
     .page-hero {
         padding: 6.5rem 0 2.25rem;

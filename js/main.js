@@ -52,6 +52,9 @@ const ASM_I18N = {
         ramadan_bar_guide: "Ramadan Guide →",
         ramadan_suhoor_label: "Suhoor (Fajr):",
         ramadan_iftar_label: "Iftar (Maghrib):",
+        ramadan_link_calendar: "📅 30-Day Calendar",
+        ramadan_link_khatam: "📖 Khatam Tracker",
+        ramadan_link_duas: "🤲 Ramadan Duas",
         study_mode_off: "Study Mode",
         study_mode_on: "Study Mode: ON",
         study_panel_title: "Study Mode",
@@ -567,6 +570,9 @@ const ASM_I18N = {
         ramadan_bar_guide: "Guida al Ramadan →",
         ramadan_suhoor_label: "Suhoor (Fajr):",
         ramadan_iftar_label: "Iftar (Maghrib):",
+        ramadan_link_calendar: "📅 Calendario 30 Giorni",
+        ramadan_link_khatam: "📖 Tracker Khatam",
+        ramadan_link_duas: "🤲 Dua del Ramadan",
         study_mode_off: "Modalità Studio",
         study_mode_on: "Modalità Studio: ON",
         study_panel_title: "Modalità Studio",
@@ -1690,6 +1696,50 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (progressWrap) progressWrap.classList.remove('hidden');
                         if (progressFill) progressFill.style.width = '100%';
                     }
+
+                    // Show contextual Iftar / Laylat al-Qadr Dua inside Ramadan bar
+                    const duaStrip = document.getElementById('ramadan-dua-strip');
+                    const duaAr = document.getElementById('ramadan-dua-ar');
+                    const duaTr = document.getElementById('ramadan-dua-tr');
+                    const rmDay = window._ramadanModeState.day || 0;
+                    const nearIftar = (currentMinutes >= maghribMin - 30 && currentMinutes <= maghribMin + 45);
+                    if (duaStrip && duaAr && duaTr) {
+                        if (nearIftar) {
+                            duaAr.textContent = 'ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الأَجْرُ إِنْ شَاءَ اللَّهُ';
+                            duaTr.textContent = isItLang
+                                ? 'La sete se n’è andata, le vene sono idratate e la ricompensa è confermata, se Allah vuole.'
+                                : 'The thirst has gone, the veins are moistened, and the reward is confirmed, if Allah wills.';
+                            duaStrip.classList.remove('hidden');
+                        } else if (rmDay >= 21) {
+                            duaAr.textContent = 'اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي';
+                            duaTr.textContent = isItLang
+                                ? 'O Allah, Tu sei Colui che perdona e ami perdonare, quindi perdonami.'
+                                : 'O Allah, You are Pardoning and love to pardon, so pardon me.';
+                            duaStrip.classList.remove('hidden');
+                        } else {
+                            duaStrip.classList.add('hidden');
+                        }
+                    }
+
+                    // Update Ramadan Iftar / Suhoor pill inside Study Mode
+                    const studyRmPill = document.getElementById('study-ramadan-pill');
+                    if (studyRmPill) {
+                        if (currentMinutes < fajrMin) {
+                            studyRmPill.textContent = isItLang
+                                ? `🌅 Suhoor tra ${fmtDur(fajrMin - currentMinutes)}`
+                                : `🌅 Suhoor in ${fmtDur(fajrMin - currentMinutes)}`;
+                        } else if (currentMinutes < maghribMin) {
+                            studyRmPill.textContent = isItLang
+                                ? `🌇 Iftar tra ${fmtDur(maghribMin - currentMinutes)}`
+                                : `🌇 Iftar in ${fmtDur(maghribMin - currentMinutes)}`;
+                        } else {
+                            studyRmPill.textContent = isItLang ? '🌙 Iftar Mubarak!' : '🌙 Iftar Mubarak!';
+                        }
+                        studyRmPill.classList.remove('hidden');
+                    }
+                } else {
+                    const studyRmPill = document.getElementById('study-ramadan-pill');
+                    if (studyRmPill) studyRmPill.classList.add('hidden');
                 }
             };
 
