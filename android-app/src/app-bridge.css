@@ -1036,7 +1036,8 @@ html.asm-native-app.asm-keyboard-open body {
         padding-bottom: 2.2rem !important;
     }
 
-    html.asm-native-app .section.first-section {
+    html.asm-native-app .section.first-section,
+    html.asm-native-app .page-hero {
         padding-top: calc(var(--asm-topbar-height) + var(--asm-safe-top) + 1.35rem) !important;
     }
 

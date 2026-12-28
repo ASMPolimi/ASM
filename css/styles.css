@@ -272,21 +272,35 @@ body.dark-mode .btn-outline-primary:hover {
     display: none !important;
 }
 
-/* When only the PWA install banner is visible, clear the fixed 80px navbar */
-#announcement-banner.hidden + #install-reminder-banner:not(.hidden) {
+/* Always clear the fixed 80px navbar when install banner is shown alone (even on pages without #announcement-banner) */
+.install-reminder-banner:not(.hidden) {
     margin-top: 80px;
 }
 
+/* Stack cleanly right beneath #announcement-banner when both are visible */
+#announcement-banner:not(.hidden)+.install-reminder-banner:not(.hidden) {
+    margin-top: 0;
+}
+
 /* When either top banner is visible, remove the extra 80px navbar offset inside <main> */
-#announcement-banner:not(.hidden) ~ main .hero,
-#install-reminder-banner:not(.hidden) ~ main .hero {
+#announcement-banner:not(.hidden)~main .hero,
+#install-reminder-banner:not(.hidden)~main .hero {
     min-height: calc(100vh - 80px - 50px);
     padding-top: 1.75rem !important;
 }
 
-#announcement-banner:not(.hidden) ~ main .first-section,
-#install-reminder-banner:not(.hidden) ~ main .first-section {
+#announcement-banner:not(.hidden)~main .first-section,
+#install-reminder-banner:not(.hidden)~main .first-section {
     padding-top: 2.5rem !important;
+}
+
+#announcement-banner:not(.hidden)~main .page-hero,
+#install-reminder-banner:not(.hidden)~main .page-hero,
+#announcement-banner:not(.hidden)~main .ak-hero,
+#install-reminder-banner:not(.hidden)~main .ak-hero,
+#announcement-banner:not(.hidden)~main .ie-hero,
+#install-reminder-banner:not(.hidden)~main .ie-hero {
+    padding-top: 2.75rem !important;
 }
 
 
@@ -9446,6 +9460,76 @@ body.dark-mode #dynamic-events-container>div[style*="background: white"] {
 
     #daily-ayah-content-wrap {
         min-height: 210px;
+    }
+}
+
+/* Unified Interior Page Hero (matches adhkar.html & islamic-event.html) */
+.page-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 7.25rem 0 2.9rem;
+    background: linear-gradient(135deg, #0b2c3b 0%, #124a61 55%, #165e75 100%);
+    color: #ffffff;
+    text-align: center;
+}
+
+.page-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 20% 25%, rgba(251, 191, 36, 0.18), transparent 45%),
+        radial-gradient(circle at 82% 75%, rgba(255, 255, 255, 0.1), transparent 45%);
+    pointer-events: none;
+}
+
+.page-hero > .container {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+}
+
+.page-hero h1 {
+    font-size: clamp(1.95rem, 4.4vw, 2.9rem);
+    font-weight: 800;
+    margin: 0 0 0.7rem;
+    color: #ffffff;
+    line-height: 1.15;
+}
+
+.page-hero .divider {
+    margin: 0 auto 0.9rem auto;
+}
+
+.page-hero p {
+    font-size: 1.02rem;
+    line-height: 1.62;
+    color: rgba(255, 255, 255, 0.88);
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.page-hero .jumuah-ayah-arabic {
+    color: #fde68a;
+    font-size: clamp(1.2rem, 2.8vw, 1.55rem);
+    margin: 0.75rem auto 0.65rem;
+    max-width: 760px;
+}
+
+.page-hero .jumuah-ayah-translation {
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 0.96rem;
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.page-hero + .section {
+    padding-top: 2.75rem !important;
+}
+
+@media (max-width: 768px) {
+    .page-hero {
+        padding: 6.5rem 0 2.25rem;
     }
 }
 
