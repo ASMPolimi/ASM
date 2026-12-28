@@ -238,6 +238,7 @@ html.asm-native-app.asm-scrolled .navbar {
     /* Keep sticky announcement banner aligned flush under the notch-aware top bar */
     html.asm-native-app #announcement-banner {
         top: calc(var(--asm-topbar-height) + var(--asm-safe-top));
+        margin-top: calc(var(--asm-topbar-height) + var(--asm-safe-top));
     }
 }
 

@@ -249,13 +249,11 @@ body.dark-mode .btn-outline-primary:hover {
     transition: padding-top 0.5s ease;
 }
 
-/* Fixed Announcement Banner overlays under navbar with zero layout shift (CLS) */
+/* Sticky Announcement Banner sits cleanly in-flow below the 80px navbar without hiding content */
 #announcement-banner {
-    position: fixed;
+    position: sticky;
     top: 80px;
-    left: 0;
-    right: 0;
-    margin-top: 0;
+    margin-top: 80px;
     width: 100%;
     background-color: rgba(251, 191, 36, 0.96);
     backdrop-filter: blur(10px);
@@ -272,6 +270,23 @@ body.dark-mode .btn-outline-primary:hover {
 
 #announcement-banner.hidden {
     display: none !important;
+}
+
+/* When only the PWA install banner is visible, clear the fixed 80px navbar */
+#announcement-banner.hidden + #install-reminder-banner:not(.hidden) {
+    margin-top: 80px;
+}
+
+/* When either top banner is visible, remove the extra 80px navbar offset inside <main> */
+#announcement-banner:not(.hidden) ~ main .hero,
+#install-reminder-banner:not(.hidden) ~ main .hero {
+    min-height: calc(100vh - 80px - 50px);
+    padding-top: 1.75rem !important;
+}
+
+#announcement-banner:not(.hidden) ~ main .first-section,
+#install-reminder-banner:not(.hidden) ~ main .first-section {
+    padding-top: 2.5rem !important;
 }
 
 
@@ -7624,14 +7639,12 @@ body.dark-mode .cookie-btn-decline:hover {
 }
 
 .install-reminder-banner {
-    position: fixed;
-    left: 0;
-    right: 0;
-    top: 80px;
+    position: relative;
     z-index: 985;
+    width: 100%;
     background: linear-gradient(90deg, #eef6f9 0%, #f8fbfc 100%);
     border-bottom: 1px solid #d5e5ec;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
     padding: 0.6rem 0;
     color: var(--color-text);
 }
