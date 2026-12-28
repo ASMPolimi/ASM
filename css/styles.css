@@ -230,55 +230,29 @@ body.dark-mode .btn-outline-primary:hover {
     transition: padding-top 0.5s ease;
 }
 
-/* Sticky Announcement Banner that stays stuck at the top under the navbar while scrolling */
+/* Fixed Announcement Banner overlays under navbar with zero layout shift (CLS) */
 #announcement-banner {
-    position: sticky;
+    position: fixed;
     top: 80px;
-    margin-top: 80px;
+    left: 0;
+    right: 0;
+    margin-top: 0;
     width: 100%;
-    background-color: rgba(251, 191, 36, 0.92);
+    background-color: rgba(251, 191, 36, 0.96);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     color: var(--color-text);
     text-align: center;
-    padding: 0.75rem 2.5rem 0.75rem 1rem;
+    padding: 0.65rem 2.5rem 0.65rem 1rem;
     font-weight: 600;
     z-index: 990;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
-    border-bottom: 1px solid rgba(251, 191, 36, 0.35);
-    transition: opacity 0.5s ease, transform 0.5s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    border-bottom: 1px solid rgba(251, 191, 36, 0.45);
+    transition: opacity 0.35s ease, transform 0.35s ease;
 }
 
 #announcement-banner.hidden {
     display: none !important;
-}
-
-/* Ensure PWA install banner sits below fixed 80px navbar when announcement banner is hidden */
-#announcement-banner.hidden+#install-reminder-banner:not(.hidden) {
-    margin-top: 80px;
-}
-
-/* Page content spacing when announcement or install banner is active */
-#announcement-banner:not(.hidden)~.hero,
-#install-reminder-banner:not(.hidden)~.hero,
-#announcement-banner:not(.hidden)~main .hero,
-#install-reminder-banner:not(.hidden)~main .hero {
-    min-height: calc(100vh - 80px - 50px);
-    padding-top: 1.5rem !important;
-}
-
-#announcement-banner:not(.hidden)~.first-section,
-#install-reminder-banner:not(.hidden)~.first-section,
-#announcement-banner:not(.hidden)~main .first-section,
-#install-reminder-banner:not(.hidden)~main .first-section {
-    padding-top: 3rem !important;
-}
-
-#announcement-banner:not(.hidden)~.admin-container,
-#install-reminder-banner:not(.hidden)~.admin-container,
-#announcement-banner:not(.hidden)~main .admin-container,
-#install-reminder-banner:not(.hidden)~main .admin-container {
-    margin-top: 2.5rem !important;
 }
 
 
@@ -7631,9 +7605,15 @@ body.dark-mode .cookie-btn-decline:hover {
 }
 
 .install-reminder-banner {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 985;
     background: linear-gradient(90deg, #eef6f9 0%, #f8fbfc 100%);
-    border-bottom: 1px solid #d5e5ec;
-    padding: 0.6rem 0;
+    border-top: 1px solid #d5e5ec;
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
+    padding: 0.6rem 0 calc(0.6rem + env(safe-area-inset-bottom, 0px));
     color: var(--color-text);
 }
 
@@ -9386,6 +9366,37 @@ body.dark-mode #dynamic-events-container>div[style*="background: white"] {
 .study-session-goal-select:focus-visible {
     outline: 3px solid var(--color-secondary);
     outline-offset: 2px;
+}
+
+/* CLS stability: reserve vertical space for async-populated homepage sections */
+.hero-live-pill {
+    min-height: 36px;
+}
+
+.hero-live-pill-wrap {
+    min-height: 40px;
+}
+
+#daily-ayah-content-wrap {
+    min-height: 185px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+#dynamic-events-container {
+    min-height: 300px;
+}
+
+@media (max-width: 640px) {
+    .hero-live-pill-wrap {
+        min-height: 122px;
+        align-content: flex-start;
+    }
+
+    #daily-ayah-content-wrap {
+        min-height: 210px;
+    }
 }
 
 /* Comprehensive Reduced Motion Support */
