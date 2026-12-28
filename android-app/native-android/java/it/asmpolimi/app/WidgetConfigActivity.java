@@ -2,10 +2,14 @@ package it.asmpolimi.app;
 
 import android.app.Activity;
 import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProviderInfo;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.graphics.Typeface;
-import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.Editable;
@@ -16,35 +20,39 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.RemoteViews;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Locale;
+import java.util.TimeZone;
+
 /**
  * Native Android Widget Customizer Activity.
- * Triggered automatically when long-pressing a placed widget -> Settings/Edit
- * OR from inside the ASM Polimi app (More -> Customize Widgets).
+ * Detects the exact widget being edited and renders its ACTUAL RemoteViews
+ * layout live as you customize background, opacity, corners, text, accent,
+ * text size, clean mode, and custom title.
  */
 public class WidgetConfigActivity extends Activity {
     private int appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
     private boolean launchedFromApp = false;
+    private String activeWidgetType = "PrayerTimesWidget";
     private WidgetStyleStore.Style draft;
 
-    // Live preview views
-    private LinearLayout previewCard;
-    private TextView previewHeader;
-    private TextView previewSub;
-    private TextView previewTime;
-    private TextView previewAccent;
+    private FrameLayout previewHost;
     private TextView opacityValueLabel;
+    private SeekBar opacityBarRef;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
         setResult(RESULT_CANCELED);
 
         Intent intent = getIntent();
@@ -57,11 +65,45 @@ public class WidgetConfigActivity extends Activity {
             launchedFromApp = extras.getBoolean("from_app", false);
         }
 
+        // Detect the exact widget provider class for this widgetId
+        if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            try {
+                AppWidgetProviderInfo info = AppWidgetManager.getInstance(this).getAppWidgetInfo(appWidgetId);
+                if (info != null && info.provider != null) {
+                    String cls = info.provider.getClassName();
+                    int dot = cls.lastIndexOf('.');
+                    activeWidgetType = dot >= 0 ? cls.substring(dot + 1) : cls;
+                }
+            } catch (Exception ignored) {
+            }
+        }
+
         int storeId = (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) ? 0 : appWidgetId;
-        draft = WidgetStyleStore.load(this, storeId, WidgetStyleStore.BG_OCEAN, 96);
+        String defaultBg = isCalligraphyType(activeWidgetType)
+                ? WidgetStyleStore.BG_MIDNIGHT
+                : ("MinimalPrayerWidget".equals(activeWidgetType) ? WidgetStyleStore.BG_GLASS_DARK : WidgetStyleStore.BG_OCEAN);
+        int defaultOpacity = "MinimalPrayerWidget".equals(activeWidgetType) ? 74 : 94;
+        draft = WidgetStyleStore.load(this, storeId, defaultBg, defaultOpacity);
 
         buildUi();
         refreshPreview();
+    }
+
+    private boolean isCalligraphyType(String type) {
+        return "PrayerRingWidget".equals(type)
+                || "CalligraphyDayWidget".equals(type)
+                || "CalligraphyMonthWidget".equals(type);
+    }
+
+    private String friendlyWidgetName(String type) {
+        if ("PrayerRingWidget".equals(type)) return "Prayer Simple";
+        if ("CalligraphyDayWidget".equals(type)) return "Date Days";
+        if ("CalligraphyMonthWidget".equals(type)) return "Date Months";
+        if ("DailyAyahWidget".equals(type)) return "Daily Ayah";
+        if ("NextPrayerWidget".equals(type)) return "Next Prayer";
+        if ("MinimalPrayerWidget".equals(type)) return "Glass Prayer Bar";
+        if ("QuickActionsWidget".equals(type)) return "Quick Actions";
+        return "Prayer Times";
     }
 
     private int dp(int v) {
@@ -80,73 +122,69 @@ public class WidgetConfigActivity extends Activity {
         root.setPadding(dp(18), dp(42), dp(18), dp(28));
         scroll.addView(root);
 
-        // Title
         TextView title = new TextView(this);
-        title.setText(launchedFromApp ? "Customize Widgets" : "Edit Widget");
+        title.setText(launchedFromApp
+                ? "Widget Style Editor"
+                : "Edit " + friendlyWidgetName(activeWidgetType));
         title.setTextColor(0xFF124A61);
-        title.setTextSize(22f);
+        title.setTextSize(21f);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         root.addView(title);
 
         TextView subtitle = new TextView(this);
         subtitle.setText(launchedFromApp
-                ? "Changes apply to all ASM Polimi widgets. You can also resize any widget freely on your home screen."
-                : "Customize background, opacity, corners, text color, and minimal mode.");
+                ? "Preview any widget below and apply your style to all ASM Polimi widgets."
+                : "Live preview of your widget — changes update immediately.");
         subtitle.setTextColor(0xFF475569);
-        subtitle.setTextSize(13f);
-        subtitle.setPadding(0, dp(4), 0, dp(14));
+        subtitle.setTextSize(12.5f);
+        subtitle.setPadding(0, dp(3), 0, dp(12));
         root.addView(subtitle);
 
-        // Live Preview Wrapper (checkerboard-like backdrop so transparency is visible)
-        LinearLayout previewWrap = new LinearLayout(this);
-        previewWrap.setOrientation(LinearLayout.VERTICAL);
-        previewWrap.setPadding(dp(14), dp(14), dp(14), dp(14));
+        // When launched from inside the app, let the user switch which widget to preview
+        if (launchedFromApp || appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
+            final String[][] previewTypes = {
+                    {"PrayerTimesWidget", "Prayers"},
+                    {"PrayerRingWidget", "Circle"},
+                    {"CalligraphyDayWidget", "Day"},
+                    {"CalligraphyMonthWidget", "Month"},
+                    {"DailyAyahWidget", "Ayah"},
+                    {"NextPrayerWidget", "Next"},
+                    {"MinimalPrayerWidget", "Glass"},
+                    {"QuickActionsWidget", "Actions"}
+            };
+            root.addView(buildChoiceRow(previewTypes, () -> activeWidgetType, val -> {
+                activeWidgetType = val;
+                refreshPreview();
+            }));
+            View spacer = new View(this);
+            root.addView(spacer, new LinearLayout.LayoutParams(1, dp(10)));
+        }
+
+        // Real Widget Live Preview Backdrop
+        FrameLayout previewWrap = new FrameLayout(this);
+        previewWrap.setPadding(dp(16), dp(16), dp(16), dp(16));
         GradientDrawable wrapBg = new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFFCBD5E1, 0xFF94A3B8}
+                new int[]{0xFF334155, 0xFF0F172A}
         );
-        wrapBg.setCornerRadius(dp(18));
+        wrapBg.setCornerRadius(dp(20));
         previewWrap.setBackground(wrapBg);
 
-        previewCard = new LinearLayout(this);
-        previewCard.setOrientation(LinearLayout.VERTICAL);
-        previewCard.setPadding(dp(16), dp(14), dp(16), dp(14));
-
-        previewHeader = new TextView(this);
-        previewHeader.setTypeface(Typeface.DEFAULT_BOLD);
-        previewCard.addView(previewHeader);
-
-        previewSub = new TextView(this);
-        previewSub.setPadding(0, dp(2), 0, dp(8));
-        previewCard.addView(previewSub);
-
-        LinearLayout sampleRow = new LinearLayout(this);
-        sampleRow.setOrientation(LinearLayout.HORIZONTAL);
-        sampleRow.setGravity(Gravity.CENTER_VERTICAL);
-
-        previewTime = new TextView(this);
-        previewTime.setText("Dhuhr  12:38");
-        previewTime.setTypeface(Typeface.DEFAULT_BOLD);
-        LinearLayout.LayoutParams lpTime = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        sampleRow.addView(previewTime, lpTime);
-
-        previewAccent = new TextView(this);
-        previewAccent.setText("Next: Asr 15:14");
-        previewAccent.setTypeface(Typeface.DEFAULT_BOLD);
-        sampleRow.addView(previewAccent);
-
-        previewCard.addView(sampleRow);
-        previewWrap.addView(previewCard);
+        previewHost = new FrameLayout(this);
+        FrameLayout.LayoutParams hostLp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+        previewWrap.addView(previewHost, hostLp);
         root.addView(previewWrap);
 
-        // Background Theme Section
+        // Background Theme Section (including true Frosted Glass)
         root.addView(sectionLabel("Background Style"));
         final String[][] bgOptions = {
+                {WidgetStyleStore.BG_FROSTED, "Glass"},
+                {WidgetStyleStore.BG_GLASS_DARK, "Dark Glass"},
+                {WidgetStyleStore.BG_GLASS_LIGHT, "Light Glass"},
                 {WidgetStyleStore.BG_OCEAN, "Ocean"},
                 {WidgetStyleStore.BG_MIDNIGHT, "Midnight"},
                 {WidgetStyleStore.BG_EMERALD, "Emerald"},
-                {WidgetStyleStore.BG_GLASS_DARK, "Dark Glass"},
-                {WidgetStyleStore.BG_GLASS_LIGHT, "Light Glass"},
                 {WidgetStyleStore.BG_WHITE, "White"},
                 {WidgetStyleStore.BG_TRANSPARENT, "None"}
         };
@@ -154,11 +192,14 @@ public class WidgetConfigActivity extends Activity {
             draft.bgTheme = val;
             if (WidgetStyleStore.BG_TRANSPARENT.equals(val)) {
                 draft.bgOpacity = 0;
+            } else if (WidgetStyleStore.BG_FROSTED.equals(val)) {
+                draft.bgOpacity = 38;
             } else if (WidgetStyleStore.BG_GLASS_DARK.equals(val) || WidgetStyleStore.BG_GLASS_LIGHT.equals(val)) {
-                if (draft.bgOpacity == 0 || draft.bgOpacity > 88) draft.bgOpacity = 76;
-            } else if (draft.bgOpacity < 25) {
-                draft.bgOpacity = 96;
+                draft.bgOpacity = 68;
+            } else if (draft.bgOpacity < 40) {
+                draft.bgOpacity = 94;
             }
+            if (opacityBarRef != null) opacityBarRef.setProgress(draft.bgOpacity);
             refreshPreview();
         }));
 
@@ -181,6 +222,7 @@ public class WidgetConfigActivity extends Activity {
         root.addView(opRow);
 
         SeekBar opacityBar = new SeekBar(this);
+        opacityBarRef = opacityBar;
         opacityBar.setMax(100);
         opacityBar.setProgress(draft.bgOpacity);
         opacityBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -275,7 +317,7 @@ public class WidgetConfigActivity extends Activity {
         cleanTextCol.addView(cleanTitle);
 
         TextView cleanDesc = new TextView(this);
-        cleanDesc.setText("Hide extra headers, Hijri subtitle, and refresh buttons");
+        cleanDesc.setText("Hide extra headers, Hijri subtitle, and card boxes");
         cleanDesc.setTextColor(0xFF64748B);
         cleanDesc.setTextSize(11.5f);
         cleanTextCol.addView(cleanDesc);
@@ -333,7 +375,8 @@ public class WidgetConfigActivity extends Activity {
         resetBtn.setOnClickListener(v -> {
             int sid = (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) ? 0 : appWidgetId;
             WidgetStyleStore.reset(this, sid);
-            draft = WidgetStyleStore.defaultForWidget(WidgetStyleStore.BG_OCEAN, 96);
+            String defBg = isCalligraphyType(activeWidgetType) ? WidgetStyleStore.BG_MIDNIGHT : WidgetStyleStore.BG_OCEAN;
+            draft = WidgetStyleStore.defaultForWidget(defBg, 94);
             opacityBar.setProgress(draft.bgOpacity);
             cleanSwitch.setChecked(false);
             titleInput.setText("");
@@ -397,12 +440,12 @@ public class WidgetConfigActivity extends Activity {
             btn.setText(label);
             btn.setAllCaps(false);
             btn.setTextSize(12f);
-            btn.setPadding(dp(6), dp(6), dp(6), dp(6));
-            btn.setMinimumHeight(dp(38));
-            btn.setMinHeight(dp(38));
+            btn.setPadding(dp(4), dp(6), dp(4), dp(6));
+            btn.setMinimumHeight(dp(36));
+            btn.setMinHeight(dp(36));
             buttons[i] = btn;
 
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(38), 1f);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(36), 1f);
             if (i % perRow != perRow - 1 && i != options.length - 1) {
                 lp.rightMargin = dp(6);
             }
@@ -436,45 +479,199 @@ public class WidgetConfigActivity extends Activity {
         }
     }
 
+    /**
+     * Inflate and render the ACTUAL RemoteViews layout for activeWidgetType
+     * so the editor preview matches the Home Screen widget pixel-for-pixel.
+     */
     private void refreshPreview() {
         if (opacityValueLabel != null) {
             opacityValueLabel.setText(draft.bgOpacity + "%");
         }
-        if (previewCard == null) return;
+        if (previewHost == null) return;
+        previewHost.removeAllViews();
 
-        if (WidgetStyleStore.BG_TRANSPARENT.equals(draft.bgTheme) || draft.bgOpacity <= 0) {
-            previewCard.setBackground(null);
-        } else {
-            previewCard.setBackground(new BitmapDrawable(
-                    getResources(), WidgetStyleStore.buildBackgroundBitmap(draft)));
+        try {
+            RemoteViews rv = buildLivePreviewRemoteViews(activeWidgetType, draft);
+            View inflated = rv.apply(this, previewHost);
+            boolean isSquare = "PrayerRingWidget".equals(activeWidgetType)
+                    || "CalligraphyDayWidget".equals(activeWidgetType)
+                    || "CalligraphyMonthWidget".equals(activeWidgetType)
+                    || "NextPrayerWidget".equals(activeWidgetType);
+            int w = isSquare ? dp(170) : ViewGroup.LayoutParams.MATCH_PARENT;
+            int h = isSquare ? dp(170)
+                    : (("MinimalPrayerWidget".equals(activeWidgetType) || "QuickActionsWidget".equals(activeWidgetType))
+                        ? dp(78) : dp(148));
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(w, h, Gravity.CENTER);
+            previewHost.addView(inflated, lp);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private RemoteViews buildLivePreviewRemoteViews(String type, WidgetStyleStore.Style style) {
+        PrayerTimesStore.Snapshot snap = PrayerTimesStore.readSnapshot(this);
+        float scale = style.textScaleFactor();
+        int primary = style.primaryTextColor();
+        int secondary = style.secondaryTextColor();
+        int accent = style.accentColor();
+
+        if ("DailyAyahWidget".equals(type)) {
+            RemoteViews v = new RemoteViews(getPackageName(), R.layout.widget_daily_ayah);
+            WidgetStyleStore.applyBackground(this, null, -1, v, style, 310, 148);
+            v.setViewVisibility(R.id.ayah_header_row, style.cleanMode ? View.GONE : View.VISIBLE);
+            v.setTextViewText(R.id.ayah_header_title, style.customTitle.isEmpty() ? "DAILY AYAH · ASM POLIMI" : style.customTitle);
+            v.setTextColor(R.id.ayah_header_title, accent);
+            v.setImageViewBitmap(
+                    R.id.ayah_arabic_image,
+                    WidgetStyleStore.renderCalligraphyBitmap(
+                            this, R.font.amiri_quran, "\uFD3E وَاصْبِرُوا إِنَّ اللَّهَ مَعَ الصَّابِرِينَ \uFD3F",
+                            20f * scale, primary, 290, 2, true)
+            );
+            v.setTextViewText(R.id.ayah_translation, "And be patient. Indeed, Allah is with the patient.");
+            v.setTextColor(R.id.ayah_translation, secondary);
+            v.setTextViewTextSize(R.id.ayah_translation, TypedValue.COMPLEX_UNIT_SP, 12.5f * scale);
+            v.setViewVisibility(R.id.ayah_reference, style.cleanMode ? View.GONE : View.VISIBLE);
+            v.setTextViewText(R.id.ayah_reference, "Surah Al-Anfal · 8:46");
+            v.setTextColor(R.id.ayah_reference, accent);
+            return v;
         }
 
-        float s = draft.textScaleFactor();
-        int primary = draft.primaryTextColor();
-        int secondary = draft.secondaryTextColor();
-        int accent = draft.accentColor();
+        if ("CalligraphyDayWidget".equals(type)) {
+            RemoteViews v = new RemoteViews(getPackageName(), R.layout.widget_calligraphy_day);
+            WidgetStyleStore.applyBackground(this, null, -1, v, style, 170, 170);
+            String[] days = {"", "الأَحَدُ", "الإِثْنَيْنُ", "الثُّلَاثَاءُ", "الأَرْبِعَاءُ", "الخَمِيسُ", "الجُمُعَةُ", "السَّبْتُ"};
+            Calendar now = Calendar.getInstance(TimeZone.getTimeZone("Europe/Rome"));
+            String dayAr = days[now.get(Calendar.DAY_OF_WEEK)];
+            SimpleDateFormat fmt = new SimpleDateFormat("MMM d", Locale.ENGLISH);
+            fmt.setTimeZone(TimeZone.getTimeZone("Europe/Rome"));
+            v.setImageViewBitmap(R.id.cday_arabic_image,
+                    WidgetStyleStore.renderCalligraphyBitmap(this, R.font.aref_ruqaa, dayAr, 34f * scale, primary, 155, 1, true));
+            v.setViewVisibility(R.id.cday_date_sub, style.cleanMode ? View.GONE : View.VISIBLE);
+            v.setTextViewText(R.id.cday_date_sub, style.customTitle.isEmpty() ? fmt.format(now.getTime()).toUpperCase(Locale.ENGLISH) : style.customTitle);
+            v.setTextColor(R.id.cday_date_sub, secondary);
+            return v;
+        }
 
-        previewHeader.setVisibility(draft.cleanMode ? View.GONE : View.VISIBLE);
-        previewSub.setVisibility(draft.cleanMode ? View.GONE : View.VISIBLE);
-        previewHeader.setText(draft.customTitle.isEmpty() ? "ASM Polimi · Milan" : draft.customTitle);
-        previewHeader.setTextColor(primary);
-        previewHeader.setTextSize(13f * s);
+        if ("CalligraphyMonthWidget".equals(type)) {
+            RemoteViews v = new RemoteViews(getPackageName(), R.layout.widget_calligraphy_month);
+            WidgetStyleStore.applyBackground(this, null, -1, v, style, 170, 170);
+            String[] months = {"يَنَايِر", "فِبْرَايِر", "مَارِس", "أَبْرِيل", "مَايُو", "يُونْيُو", "يُولْيُو", "أَغُسْطُس", "سِبْتَمْبِر", "أُكْتُوبَر", "نُوفَمْبِر", "دِيسَمْبِر"};
+            Calendar now = Calendar.getInstance(TimeZone.getTimeZone("Europe/Rome"));
+            v.setTextViewText(R.id.cmonth_bg_day, String.valueOf(now.get(Calendar.DAY_OF_MONTH)));
+            v.setTextColor(R.id.cmonth_bg_day, (primary & 0x00FFFFFF) | 0x22000000);
+            v.setImageViewBitmap(R.id.cmonth_arabic_image,
+                    WidgetStyleStore.renderCalligraphyBitmap(this, R.font.aref_ruqaa, months[now.get(Calendar.MONTH)], 32f * scale, primary, 155, 1, true));
+            return v;
+        }
 
-        previewSub.setText("28 Rajab 1448 · Milan, Italy");
-        previewSub.setTextColor(secondary);
-        previewSub.setTextSize(10.5f * s);
+        if ("PrayerRingWidget".equals(type)) {
+            RemoteViews v = new RemoteViews(getPackageName(), R.layout.widget_prayer_ring);
+            WidgetStyleStore.applyBackground(this, null, -1, v, style, 170, 170);
+            int ringColor = WidgetStyleStore.ACCENT_GOLD.equals(style.accentTheme) ? primary : accent;
+            v.setImageViewBitmap(R.id.ring_progress_image, buildPreviewRing(0.68f, ringColor, secondary));
+            v.setTextViewText(R.id.ring_countdown, snap.hasTimes ? snap.countdownShort.replace("in ", "") : "1:42");
+            v.setTextColor(R.id.ring_countdown, primary);
+            String[] arNames = {"الفَجْر", "الظُّهْر", "العَصْر", "المَغْرِب", "العِشَاء"};
+            v.setImageViewBitmap(R.id.ring_prayer_arabic_image,
+                    WidgetStyleStore.renderCalligraphyBitmap(this, R.font.aref_ruqaa, arNames[snap.nextIndex], 24f * scale, primary, 125, 1, false));
+            v.setTextViewText(R.id.ring_prayer_time, snap.hasTimes ? snap.nextTime : "16:48");
+            v.setTextColor(R.id.ring_prayer_time, secondary);
+            return v;
+        }
 
-        previewTime.setTextColor(primary);
-        previewTime.setTextSize(15f * s);
+        if ("NextPrayerWidget".equals(type)) {
+            RemoteViews v = new RemoteViews(getPackageName(), R.layout.widget_next_prayer);
+            WidgetStyleStore.applyBackground(this, null, -1, v, style, 170, 170);
+            v.setViewVisibility(R.id.np_header_row, style.cleanMode ? View.GONE : View.VISIBLE);
+            v.setViewVisibility(R.id.np_hijri_date, style.cleanMode ? View.GONE : View.VISIBLE);
+            v.setTextViewText(R.id.np_eyebrow, style.customTitle.isEmpty() ? "NEXT PRAYER" : style.customTitle);
+            v.setTextColor(R.id.np_eyebrow, secondary);
+            v.setTextViewText(R.id.np_prayer_name, snap.nextName);
+            v.setTextColor(R.id.np_prayer_name, primary);
+            v.setTextViewText(R.id.np_prayer_time, snap.hasTimes ? snap.nextTime : "16:48");
+            v.setTextColor(R.id.np_prayer_time, accent);
+            v.setTextViewText(R.id.np_countdown_pill, snap.hasTimes ? snap.countdownShort : "in 1h 20m");
+            v.setTextColor(R.id.np_countdown_pill, accent);
+            v.setTextViewText(R.id.np_hijri_date, snap.hijriDate);
+            v.setTextColor(R.id.np_hijri_date, secondary);
+            return v;
+        }
 
-        previewAccent.setTextColor(accent);
-        previewAccent.setTextSize(12f * s);
+        if ("MinimalPrayerWidget".equals(type)) {
+            RemoteViews v = new RemoteViews(getPackageName(), R.layout.widget_minimal_prayer);
+            WidgetStyleStore.applyBackground(this, null, -1, v, style, 310, 78);
+            int[] labels = {R.id.min_fajr_label, R.id.min_dhuhr_label, R.id.min_asr_label, R.id.min_maghrib_label, R.id.min_isha_label};
+            int[] times = {R.id.min_fajr_time, R.id.min_dhuhr_time, R.id.min_asr_time, R.id.min_maghrib_time, R.id.min_isha_time};
+            int[] cells = {R.id.min_fajr_cell, R.id.min_dhuhr_cell, R.id.min_asr_cell, R.id.min_maghrib_cell, R.id.min_isha_cell};
+            String[] sample = {"06:12", "12:24", "14:32", "16:48", "18:24"};
+            for (int i = 0; i < 5; i++) {
+                boolean isNext = i == snap.nextIndex;
+                v.setTextViewText(times[i], snap.hasTimes ? snap.times[i] : sample[i]);
+                v.setInt(cells[i], "setBackgroundResource", (isNext && !style.cleanMode) ? R.drawable.widget_active_cell_bg : 0);
+                v.setTextColor(labels[i], isNext ? accent : secondary);
+                v.setTextColor(times[i], isNext ? accent : primary);
+            }
+            return v;
+        }
+
+        if ("QuickActionsWidget".equals(type)) {
+            RemoteViews v = new RemoteViews(getPackageName(), R.layout.widget_quick_actions);
+            WidgetStyleStore.applyBackground(this, null, -1, v, style, 310, 78);
+            int bgA = style.cleanMode ? 0 : R.drawable.widget_action_tile_accent_bg;
+            int bgB = style.cleanMode ? 0 : R.drawable.widget_action_tile_bg;
+            v.setInt(R.id.qa_btn_halal, "setBackgroundResource", bgA);
+            v.setInt(R.id.qa_btn_jumuah, "setBackgroundResource", bgB);
+            v.setInt(R.id.qa_btn_adhkar, "setBackgroundResource", bgB);
+            v.setInt(R.id.qa_btn_events, "setBackgroundResource", bgB);
+            return v;
+        }
+
+        // Default: PrayerTimesWidget
+        RemoteViews v = new RemoteViews(getPackageName(), R.layout.widget_prayer_times);
+        WidgetStyleStore.applyBackground(this, null, -1, v, style, 310, 148);
+        v.setViewVisibility(R.id.widget_header_row, style.cleanMode ? View.GONE : View.VISIBLE);
+        v.setViewVisibility(R.id.widget_divider, style.cleanMode ? View.GONE : View.VISIBLE);
+        v.setTextViewText(R.id.widget_title, style.customTitle.isEmpty() ? "ASM Polimi · Milan" : style.customTitle);
+        v.setTextColor(R.id.widget_title, primary);
+        v.setTextViewText(R.id.widget_hijri_date, snap.hijriDate);
+        v.setTextColor(R.id.widget_hijri_date, secondary);
+        v.setTextViewText(R.id.widget_next_pill, snap.hasTimes ? snap.countdownPill : "Asr in 1h 20m");
+        v.setTextColor(R.id.widget_next_pill, accent);
+        int[] labels = {R.id.widget_fajr_label, R.id.widget_dhuhr_label, R.id.widget_asr_label, R.id.widget_maghrib_label, R.id.widget_isha_label};
+        int[] times = {R.id.widget_fajr_time, R.id.widget_dhuhr_time, R.id.widget_asr_time, R.id.widget_maghrib_time, R.id.widget_isha_time};
+        int[] cells = {R.id.widget_fajr_cell, R.id.widget_dhuhr_cell, R.id.widget_asr_cell, R.id.widget_maghrib_cell, R.id.widget_isha_cell};
+        int[] dots = {R.id.widget_fajr_dot, R.id.widget_dhuhr_dot, R.id.widget_asr_dot, R.id.widget_maghrib_dot, R.id.widget_isha_dot};
+        String[] sample = {"06:12", "12:24", "14:32", "16:48", "18:24"};
+        boolean useCellBg = !style.cleanMode && !WidgetStyleStore.BG_TRANSPARENT.equals(style.bgTheme) && style.bgOpacity >= 25;
+        for (int i = 0; i < 5; i++) {
+            boolean isNext = i == snap.nextIndex;
+            v.setTextViewText(times[i], snap.hasTimes ? snap.times[i] : sample[i]);
+            v.setInt(cells[i], "setBackgroundResource", useCellBg ? (isNext ? R.drawable.widget_active_cell_bg : R.drawable.widget_cell_bg) : 0);
+            v.setTextColor(labels[i], isNext ? accent : secondary);
+            v.setTextColor(times[i], isNext ? accent : primary);
+            v.setViewVisibility(dots[i], isNext ? View.VISIBLE : View.INVISIBLE);
+        }
+        return v;
+    }
+
+    private Bitmap buildPreviewRing(float progress, int activeColor, int trackColor) {
+        int size = 240;
+        Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        RectF oval = new RectF(18f, 18f, size - 18f, size - 18f);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(13f);
+        p.setColor((trackColor & 0x00FFFFFF) | 0x33000000);
+        c.drawOval(oval, p);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        p.setColor(activeColor);
+        c.drawArc(oval, -90f, 360f * progress, false, p);
+        return bmp;
     }
 
     private void saveAndClose() {
         int storeId = (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) ? 0 : appWidgetId;
         WidgetStyleStore.save(this, storeId, draft);
-        // Also save as global default when launched from inside the app
         if (launchedFromApp || appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
             WidgetStyleStore.save(this, 0, draft);
         }

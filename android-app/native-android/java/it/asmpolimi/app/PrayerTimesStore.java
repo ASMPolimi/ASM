@@ -99,11 +99,21 @@ public final class PrayerTimesStore {
         String countdownPill;
         String countdownShort;
         if (nextMinutes >= 0) {
-            countdownPill = "Next: " + nextName + " " + nextTime;
-            countdownShort = "at " + nextTime;
+            int diff = nextMinutes - nowMinutes;
+            String remStr = formatRemaining(diff);
+            countdownPill = nextName + " in " + remStr;
+            countdownShort = "in " + remStr;
         } else if (hasTimes) {
-            countdownPill = "Next: Fajr " + nextTime;
-            countdownShort = "Tomorrow " + nextTime;
+            int fajrMin = parseMinutes(nextTime);
+            if (fajrMin >= 0) {
+                int diff = (24 * 60 - nowMinutes) + fajrMin;
+                String remStr = formatRemaining(diff);
+                countdownPill = "Fajr in " + remStr;
+                countdownShort = "in " + remStr;
+            } else {
+                countdownPill = "Fajr " + nextTime;
+                countdownShort = "at " + nextTime;
+            }
         } else {
             countdownPill = "Tap to sync";
             countdownShort = "Tap to sync";
@@ -221,6 +231,15 @@ public final class PrayerTimesStore {
                 refreshIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
+    }
+
+    private static String formatRemaining(int totalMinutes) {
+        if (totalMinutes <= 0) return "now";
+        int h = totalMinutes / 60;
+        int m = totalMinutes % 60;
+        if (h > 0 && m > 0) return h + "h " + m + "m";
+        if (h > 0) return h + "h";
+        return m + "m";
     }
 
     private static int parseMinutes(String hhmm) {

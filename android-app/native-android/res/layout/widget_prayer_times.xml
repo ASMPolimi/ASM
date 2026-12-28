@@ -17,10 +17,10 @@
         android:layout_height="match_parent"
         android:gravity="center_vertical"
         android:orientation="vertical"
-        android:paddingLeft="14dp"
-        android:paddingTop="10dp"
-        android:paddingRight="14dp"
-        android:paddingBottom="10dp">
+        android:paddingLeft="11dp"
+        android:paddingTop="9dp"
+        android:paddingRight="11dp"
+        android:paddingBottom="9dp">
 
     <!-- Header row: Brand + Hijri date on left; Next countdown pill + refresh on right -->
     <LinearLayout
@@ -65,28 +65,19 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/widget_pill_bg"
-            android:paddingLeft="10dp"
+            android:paddingLeft="11dp"
             android:paddingTop="4dp"
-            android:paddingRight="10dp"
+            android:paddingRight="11dp"
             android:paddingBottom="4dp"
-            android:text="Loading..."
+            android:text="Asr in 1h 20m"
             android:textColor="#FDE68A"
             android:textSize="11sp"
             android:textStyle="bold" />
-
-        <ImageView
-            android:id="@+id/widget_refresh_btn"
-            android:layout_width="26dp"
-            android:layout_height="26dp"
-            android:layout_marginLeft="6dp"
-            android:background="@drawable/widget_action_chip_bg"
-            android:contentDescription="Refresh prayer times"
-            android:padding="5dp"
-            android:src="@drawable/ic_widget_refresh" />
     </LinearLayout>
 
     <!-- Subtle hairline divider -->
     <ImageView
+        android:id="@+id/widget_divider"
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginTop="9dp"
@@ -94,10 +85,12 @@
         android:background="#1FFFFFFF"
         android:contentDescription="@null" />
 
-    <!-- 5 daily prayer tonal tiles -->
+    <!-- 5 daily prayer tonal tiles (expands cleanly when resized) -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
         android:weightSum="5">
 

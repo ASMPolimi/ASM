@@ -88,6 +88,7 @@ public class PrayerTimesWidget extends AppWidgetProvider {
         int accent = style.accentColor();
 
         views.setViewVisibility(R.id.widget_header_row, style.cleanMode ? View.GONE : View.VISIBLE);
+        views.setViewVisibility(R.id.widget_divider, style.cleanMode ? View.GONE : View.VISIBLE);
         views.setTextViewText(R.id.widget_title, style.customTitle.isEmpty() ? "ASM Polimi · Milan" : style.customTitle);
         views.setTextColor(R.id.widget_title, primary);
         views.setTextViewTextSize(R.id.widget_title, TypedValue.COMPLEX_UNIT_SP, 13f * scale);
@@ -109,8 +110,8 @@ public class PrayerTimesWidget extends AppWidgetProvider {
             views.setInt(CELL_VIEW_IDS[i], "setBackgroundResource", bgRes);
             views.setTextColor(LABEL_VIEW_IDS[i], isNext ? accent : secondary);
             views.setTextColor(TIME_VIEW_IDS[i], isNext ? accent : primary);
-            views.setTextViewTextSize(LABEL_VIEW_IDS[i], TypedValue.COMPLEX_UNIT_SP, 10f * scale);
-            views.setTextViewTextSize(TIME_VIEW_IDS[i], TypedValue.COMPLEX_UNIT_SP, 13f * scale);
+            views.setTextViewTextSize(LABEL_VIEW_IDS[i], TypedValue.COMPLEX_UNIT_SP, 10.5f * scale);
+            views.setTextViewTextSize(TIME_VIEW_IDS[i], TypedValue.COMPLEX_UNIT_SP, 14f * scale);
             views.setViewVisibility(DOT_VIEW_IDS[i], isNext ? View.VISIBLE : View.INVISIBLE);
         }
 
@@ -119,7 +120,6 @@ public class PrayerTimesWidget extends AppWidgetProvider {
 
         PendingIntent refreshPending = PrayerTimesStore.createRefreshIntent(context, widgetId + 1000, PrayerTimesWidget.class);
         views.setOnClickPendingIntent(R.id.widget_next_pill, refreshPending);
-        views.setOnClickPendingIntent(R.id.widget_refresh_btn, refreshPending);
 
         manager.updateAppWidget(widgetId, views);
     }

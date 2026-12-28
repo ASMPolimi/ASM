@@ -72,7 +72,7 @@ public class CalligraphyMonthWidget extends AppWidgetProvider {
         views.setImageViewBitmap(
                 R.id.cmonth_arabic_image,
                 WidgetStyleStore.renderCalligraphyBitmap(
-                        context, R.font.aref_ruqaa, ARABIC_MONTHS[monthIdx], 34f * scale, primary, 160, 1, true
+                        context, R.font.aref_ruqaa, ARABIC_MONTHS[monthIdx], 42f * scale, primary, 175, 1, true
                 )
         );
 

@@ -166,13 +166,13 @@ public class DailyAyahWidget extends AppWidgetProvider {
         views.setImageViewBitmap(
                 R.id.ayah_arabic_image,
                 WidgetStyleStore.renderCalligraphyBitmap(
-                        context, R.font.amiri_quran, framedAyah, 21f * scale, primary, 300, 2, true
+                        context, R.font.amiri_quran, framedAyah, 24f * scale, primary, 320, 2, true
                 )
         );
 
         views.setTextViewText(R.id.ayah_translation, ayah[1]);
         views.setTextColor(R.id.ayah_translation, secondary);
-        views.setTextViewTextSize(R.id.ayah_translation, TypedValue.COMPLEX_UNIT_SP, 13f * scale);
+        views.setTextViewTextSize(R.id.ayah_translation, TypedValue.COMPLEX_UNIT_SP, 14f * scale);
 
         views.setViewVisibility(R.id.ayah_reference, style.cleanMode ? View.GONE : View.VISIBLE);
         views.setTextViewText(R.id.ayah_reference, ayah[2]);

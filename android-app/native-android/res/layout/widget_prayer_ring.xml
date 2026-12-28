@@ -15,7 +15,7 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:padding="10dp">
+        android:padding="6dp">
 
         <ImageView
             android:id="@+id/ring_progress_image"
@@ -29,7 +29,7 @@
             android:layout_height="match_parent"
             android:gravity="center"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="12dp">
 
             <TextView
                 android:id="@+id/ring_countdown"
@@ -37,15 +37,15 @@
                 android:layout_height="wrap_content"
                 android:text="1:42"
                 android:textColor="#FFFFFF"
-                android:textSize="12sp"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <ImageView
                 android:id="@+id/ring_prayer_arabic_image"
                 android:layout_width="match_parent"
-                android:layout_height="36dp"
-                android:layout_marginTop="2dp"
-                android:layout_marginBottom="2dp"
+                android:layout_height="44dp"
+                android:layout_marginTop="1dp"
+                android:layout_marginBottom="1dp"
                 android:contentDescription="Next Prayer"
                 android:scaleType="fitCenter" />
 
@@ -55,7 +55,8 @@
                 android:layout_height="wrap_content"
                 android:text="18:42"
                 android:textColor="#CCFFFFFF"
-                android:textSize="12sp" />
+                android:textSize="13sp"
+                android:textStyle="bold" />
         </LinearLayout>
     </FrameLayout>
 </FrameLayout>

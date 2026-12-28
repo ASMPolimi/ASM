@@ -17,12 +17,13 @@
         android:layout_height="match_parent"
         android:gravity="center"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:padding="8dp">
 
         <ImageView
             android:id="@+id/cday_arabic_image"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:contentDescription="Day in Arabic calligraphy"
             android:scaleType="fitCenter" />
 
@@ -30,11 +31,11 @@
             android:id="@+id/cday_date_sub"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:letterSpacing="0.18"
+            android:layout_marginTop="2dp"
+            android:letterSpacing="0.2"
             android:text="DEC 28"
-            android:textColor="#B8FFFFFF"
-            android:textSize="12sp"
+            android:textColor="#CCFFFFFF"
+            android:textSize="13sp"
             android:textStyle="bold" />
     </LinearLayout>
 </FrameLayout>

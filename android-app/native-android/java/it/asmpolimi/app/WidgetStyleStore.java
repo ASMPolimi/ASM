@@ -33,6 +33,7 @@ public final class WidgetStyleStore {
     public static final String BG_OCEAN = "ocean";
     public static final String BG_MIDNIGHT = "midnight";
     public static final String BG_EMERALD = "emerald";
+    public static final String BG_FROSTED = "frosted";
     public static final String BG_GLASS_DARK = "glass_dark";
     public static final String BG_GLASS_LIGHT = "glass_light";
     public static final String BG_WHITE = "white";
@@ -117,11 +118,16 @@ public final class WidgetStyleStore {
         public int[] gradientColors() {
             if (BG_MIDNIGHT.equals(bgTheme)) return new int[]{0xFF181B22, 0xFF111318};
             if (BG_EMERALD.equals(bgTheme)) return new int[]{0xFF065F46, 0xFF022C22};
+            if (BG_FROSTED.equals(bgTheme)) return new int[]{0xFFCBD5E1, 0xFF334155};
             if (BG_GLASS_DARK.equals(bgTheme)) return new int[]{0xFF151922, 0xFF1E2430};
             if (BG_GLASS_LIGHT.equals(bgTheme)) return new int[]{0xFFFFFFFF, 0xFFF1F5F9};
             if (BG_WHITE.equals(bgTheme)) return new int[]{0xFFFFFFFF, 0xFFF8FAFC};
             if (BG_TRANSPARENT.equals(bgTheme)) return new int[]{0x00000000, 0x00000000};
             return new int[]{0xFF124A61, 0xFF0B2F3F};
+        }
+
+        public boolean isGlassStyle() {
+            return BG_FROSTED.equals(bgTheme) || BG_GLASS_DARK.equals(bgTheme) || BG_GLASS_LIGHT.equals(bgTheme);
         }
     }
 
@@ -244,13 +250,33 @@ public final class WidgetStyleStore {
         fill.setShader(new LinearGradient(0f, 0f, w, h, cStart, cEnd, Shader.TileMode.CLAMP));
         canvas.drawRoundRect(rect, radius, radius, fill);
 
+        // Realistic frosted glass top-left specular sheen & bright rim highlight
+        if (style.isGlassStyle()) {
+            Paint sheen = new Paint(Paint.ANTI_ALIAS_FLAG);
+            int sheenTop = style.isLightSurface() ? Color.argb(Math.min(alpha, 90), 255, 255, 255)
+                    : Color.argb(Math.min(alpha, 64), 255, 255, 255);
+            int sheenMid = Color.argb(0, 255, 255, 255);
+            sheen.setShader(new LinearGradient(0f, 0f, w * 0.55f, h * 0.65f, sheenTop, sheenMid, Shader.TileMode.CLAMP));
+            canvas.drawRoundRect(rect, radius, radius, sheen);
+        }
+
         Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
         stroke.setStyle(Paint.Style.STROKE);
-        stroke.setStrokeWidth(2f);
-        int borderAlpha = Math.min(alpha, style.isLightSurface() ? 45 : 42);
-        stroke.setColor(style.isLightSurface()
-                ? Color.argb(borderAlpha, 15, 23, 42)
-                : Color.argb(borderAlpha, 255, 255, 255));
+        stroke.setStrokeWidth(style.isGlassStyle() ? 2.6f : 2f);
+        if (style.isGlassStyle()) {
+            int rimTop = style.isLightSurface()
+                    ? Color.argb(Math.min(alpha + 40, 140), 255, 255, 255)
+                    : Color.argb(Math.min(alpha + 55, 130), 255, 255, 255);
+            int rimBottom = style.isLightSurface()
+                    ? Color.argb(Math.min(alpha, 45), 15, 23, 42)
+                    : Color.argb(Math.min(alpha, 34), 255, 255, 255);
+            stroke.setShader(new LinearGradient(0f, 0f, w, h, rimTop, rimBottom, Shader.TileMode.CLAMP));
+        } else {
+            int borderAlpha = Math.min(alpha, style.isLightSurface() ? 45 : 42);
+            stroke.setColor(style.isLightSurface()
+                    ? Color.argb(borderAlpha, 15, 23, 42)
+                    : Color.argb(borderAlpha, 255, 255, 255));
+        }
         canvas.drawRoundRect(rect, radius, radius, stroke);
 
         return bmp;
@@ -303,7 +329,7 @@ public final class WidgetStyleStore {
                 .setMaxLines(Math.max(1, maxLines))
                 .build();
 
-        int padV = Math.round(6 * renderScale);
+        int padV = Math.round(2 * renderScale);
         int bmpW = Math.max(1, layout.getWidth());
         int bmpH = Math.max(1, layout.getHeight() + padV * 2);
         Bitmap bmp = Bitmap.createBitmap(bmpW, bmpH, Bitmap.Config.ARGB_8888);

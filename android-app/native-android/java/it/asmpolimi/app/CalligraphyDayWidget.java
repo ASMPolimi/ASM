@@ -74,14 +74,14 @@ public class CalligraphyDayWidget extends AppWidgetProvider {
         views.setImageViewBitmap(
                 R.id.cday_arabic_image,
                 WidgetStyleStore.renderCalligraphyBitmap(
-                        context, R.font.aref_ruqaa, dayArabic, 36f * scale, primary, 160, 1, true
+                        context, R.font.aref_ruqaa, dayArabic, 46f * scale, primary, 175, 1, true
                 )
         );
 
         views.setViewVisibility(R.id.cday_date_sub, style.cleanMode ? View.GONE : View.VISIBLE);
         views.setTextViewText(R.id.cday_date_sub, style.customTitle.isEmpty() ? shortDate : style.customTitle);
         views.setTextColor(R.id.cday_date_sub, secondary);
-        views.setTextViewTextSize(R.id.cday_date_sub, TypedValue.COMPLEX_UNIT_SP, 12f * scale);
+        views.setTextViewTextSize(R.id.cday_date_sub, TypedValue.COMPLEX_UNIT_SP, 13f * scale);
 
         PendingIntent openPending = PrayerTimesStore.createOpenAppIntent(context, widgetId + 6200, "/");
         views.setOnClickPendingIntent(R.id.cday_widget_root, openPending);

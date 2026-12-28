@@ -110,18 +110,18 @@ public class PrayerRingWidget extends AppWidgetProvider {
         views.setImageViewBitmap(R.id.ring_progress_image, buildRingBitmap(progress, ringColor, secondary));
         views.setTextViewText(R.id.ring_countdown, countdownStr);
         views.setTextColor(R.id.ring_countdown, primary);
-        views.setTextViewTextSize(R.id.ring_countdown, TypedValue.COMPLEX_UNIT_SP, 12f * scale);
+        views.setTextViewTextSize(R.id.ring_countdown, TypedValue.COMPLEX_UNIT_SP, 13f * scale);
 
         views.setImageViewBitmap(
                 R.id.ring_prayer_arabic_image,
                 WidgetStyleStore.renderCalligraphyBitmap(
-                        context, R.font.aref_ruqaa, arabicName, 25f * scale, primary, 130, 1, false
+                        context, R.font.aref_ruqaa, arabicName, 29f * scale, primary, 145, 1, false
                 )
         );
 
         views.setTextViewText(R.id.ring_prayer_time, snap.nextTime);
         views.setTextColor(R.id.ring_prayer_time, secondary);
-        views.setTextViewTextSize(R.id.ring_prayer_time, TypedValue.COMPLEX_UNIT_SP, 12f * scale);
+        views.setTextViewTextSize(R.id.ring_prayer_time, TypedValue.COMPLEX_UNIT_SP, 13f * scale);
 
         PendingIntent openPending = PrayerTimesStore.createOpenAppIntent(context, widgetId + 6100, "/");
         views.setOnClickPendingIntent(R.id.ring_widget_root, openPending);

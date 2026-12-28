@@ -65,15 +65,15 @@ public class NextPrayerWidget extends AppWidgetProvider {
 
         views.setTextViewText(R.id.np_prayer_name, snap.nextName);
         views.setTextColor(R.id.np_prayer_name, primary);
-        views.setTextViewTextSize(R.id.np_prayer_name, TypedValue.COMPLEX_UNIT_SP, 16f * scale);
+        views.setTextViewTextSize(R.id.np_prayer_name, TypedValue.COMPLEX_UNIT_SP, 18f * scale);
 
         views.setTextViewText(R.id.np_prayer_time, snap.nextTime);
         views.setTextColor(R.id.np_prayer_time, accent);
-        views.setTextViewTextSize(R.id.np_prayer_time, TypedValue.COMPLEX_UNIT_SP, 30f * scale);
+        views.setTextViewTextSize(R.id.np_prayer_time, TypedValue.COMPLEX_UNIT_SP, 35f * scale);
 
         views.setTextViewText(R.id.np_countdown_pill, snap.countdownShort);
         views.setTextColor(R.id.np_countdown_pill, accent);
-        views.setTextViewTextSize(R.id.np_countdown_pill, TypedValue.COMPLEX_UNIT_SP, 10.5f * scale);
+        views.setTextViewTextSize(R.id.np_countdown_pill, TypedValue.COMPLEX_UNIT_SP, 11.5f * scale);
         views.setInt(R.id.np_countdown_pill, "setBackgroundResource", style.cleanMode ? 0 : R.drawable.widget_pill_bg);
 
         views.setTextViewText(R.id.np_hijri_date, snap.hijriDate);

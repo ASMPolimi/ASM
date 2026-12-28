@@ -8,9 +8,9 @@ on:
         required: false
         default: ""
       version_code:
-        description: "App versionCode (integer, must increase for Play Store)"
+        description: "App versionCode (leave blank to auto-increment using github.run_number)"
         required: false
-        default: "1"
+        default: ""
   push:
     branches:
       - main
@@ -125,8 +125,25 @@ jobs:
       - name: Cache debug keystore (enables in-place APK updates without uninstalling)
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: asm-android-debug-keystore-v1
+          path: /home/runner/.android/debug.keystore
+          key: asm-android-debug-keystore-v2
+
+      - name: Ensure persistent debug keystore & log signing fingerprint
+        run: |
+          mkdir -p "$HOME/.android"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            echo "Generating new debug.keystore (will be cached for future builds)..."
+            keytool -genkey -v \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=ASM Polimi Debug,O=ASM Polimi,C=IT"
+          else
+            echo "Restored cached debug.keystore!"
+          fi
+          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | grep -i SHA-256 || true
 
       - name: Build Debug APK (ready to install & test)
         working-directory: android-app/android

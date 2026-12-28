@@ -17,10 +17,10 @@
         android:layout_height="match_parent"
         android:gravity="center_vertical"
         android:orientation="vertical"
-        android:paddingLeft="14dp"
-        android:paddingTop="10dp"
-        android:paddingRight="14dp"
-        android:paddingBottom="10dp">
+        android:paddingLeft="12dp"
+        android:paddingTop="8dp"
+        android:paddingRight="12dp"
+        android:paddingBottom="8dp">
 
         <!-- Header row (hidden automatically in Clean / Minimal Mode) -->
         <LinearLayout
@@ -49,21 +49,21 @@
 
             <ImageView
                 android:id="@+id/ayah_shuffle_btn"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:background="@drawable/widget_action_chip_bg"
                 android:contentDescription="Shuffle Ayah"
-                android:padding="5dp"
+                android:padding="4dp"
                 android:src="@drawable/ic_widget_refresh" />
         </LinearLayout>
 
-        <!-- True Amiri Quran Calligraphy rendered via Bitmap -->
+        <!-- True Amiri Quran Calligraphy rendered via Bitmap (expands cleanly) -->
         <ImageView
             android:id="@+id/ayah_arabic_image"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:adjustViewBounds="true"
+            android:layout_height="0dp"
+            android:layout_marginTop="2dp"
+            android:layout_weight="1"
             android:contentDescription="Daily Quranic Ayah"
             android:scaleType="fitCenter" />
 
@@ -72,7 +72,7 @@
             android:id="@+id/ayah_translation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
@@ -82,7 +82,7 @@
             android:shadowRadius="2"
             android:text="And be patient. Indeed, Allah is with the patient."
             android:textColor="#E2EDF3"
-            android:textSize="13sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <!-- Surah Reference -->
@@ -90,13 +90,13 @@
             android:id="@+id/ayah_reference"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="3dp"
             android:ellipsize="end"
             android:gravity="center"
             android:maxLines="1"
             android:text="Surah Al-Anfal · 8:46"
             android:textColor="#FBBF24"
-            android:textSize="10sp"
+            android:textSize="10.5sp"
             android:textStyle="bold" />
     </LinearLayout>
 </FrameLayout>
