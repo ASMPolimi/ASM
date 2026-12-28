@@ -10,6 +10,7 @@ import android.content.SharedPreferences;
 import android.widget.RemoteViews;
 
 import java.util.Calendar;
+import java.util.TimeZone;
 
 /**
  * Offline-first 4x2 Daily Ayah Home Screen Widget displaying an authentic
@@ -128,7 +129,7 @@ public class DailyAyahWidget extends AppWidgetProvider {
 
     private static void renderWidget(Context context, AppWidgetManager manager, int widgetId) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        int dayOfYear = Calendar.getInstance().get(Calendar.DAY_OF_YEAR);
+        int dayOfYear = Calendar.getInstance(TimeZone.getTimeZone("Europe/Rome")).get(Calendar.DAY_OF_YEAR);
         int offset = prefs.getInt(KEY_OFFSET, 0);
         int index = (dayOfYear + offset) % AYAHS.length;
         String[] ayah = AYAHS[index];

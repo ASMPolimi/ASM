@@ -613,8 +613,11 @@
     function syncNativeStatusBarTheme() {
         if (!StatusBarPlugin) return;
         const dark = isDarkActive();
-        StatusBarPlugin.setStyle({ style: 'DARK' }).catch(() => {});
-        StatusBarPlugin.setBackgroundColor({ color: dark ? '#0b1120' : '#124a61' }).catch(() => {});
+        if (typeof StatusBarPlugin.setOverlaysWebView === 'function') {
+            StatusBarPlugin.setOverlaysWebView({ overlay: true }).catch(() => {});
+        }
+        StatusBarPlugin.setStyle({ style: dark ? 'DARK' : 'LIGHT' }).catch(() => {});
+        StatusBarPlugin.setBackgroundColor({ color: '#00000000' }).catch(() => {});
     }
 
     function initTopBarScrollElevation() {
@@ -2566,6 +2569,22 @@
             AppPlugin.addListener('appUrlOpen', ({ url }) => {
                 if (url) handleIncomingDeepLink(url);
             });
+
+            // Handle cold-start deep links (e.g. tapping a Quick Actions or Daily Ayah widget while app is closed)
+            if (typeof AppPlugin.getLaunchUrl === 'function') {
+                AppPlugin.getLaunchUrl()
+                    .then((res) => {
+                        const launchUrl = res && res.url;
+                        if (!launchUrl) return;
+                        try {
+                            const lastKey = 'asm_last_launch_url_v1';
+                            if (sessionStorage.getItem(lastKey) === launchUrl) return;
+                            sessionStorage.setItem(lastKey, launchUrl);
+                        } catch (e) { }
+                        handleIncomingDeepLink(launchUrl);
+                    })
+                    .catch(() => {});
+            }
 
             AppPlugin.addListener('appStateChange', ({ isActive }) => {
                 if (isActive) {

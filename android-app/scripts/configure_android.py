@@ -291,15 +291,18 @@ def update_colors_and_styles() -> None:
         ET.indent(stree, space="    ")
         stree.write(strings_path, encoding="utf-8", xml_declaration=True)
 
-    # Ensure status bar / notch area is branded #124a61 with white icons from cold launch
+    # True edge-to-edge transparent system bars (no gray/dark margin strips above navbar or below dock)
     styles_path = values_dir / "styles.xml"
     if styles_path.exists():
         style_tree = ET.parse(styles_path)
         style_root = style_tree.getroot()
         desired_items = {
-            "android:statusBarColor": "@color/colorPrimary",
-            "android:navigationBarColor": "@color/colorPrimaryDark",
-            "android:windowLightStatusBar": "false",
+            "android:statusBarColor": "@android:color/transparent",
+            "android:navigationBarColor": "@android:color/transparent",
+            "android:windowLightStatusBar": "true",
+            "android:windowLightNavigationBar": "true",
+            "android:enforceStatusBarContrast": "false",
+            "android:enforceNavigationBarContrast": "false",
         }
         for style_el in style_root.findall("style"):
             sname = style_el.get("name") or ""
@@ -314,7 +317,7 @@ def update_colors_and_styles() -> None:
         ET.indent(style_tree, space="    ")
         style_tree.write(styles_path, encoding="utf-8", xml_declaration=True)
 
-    # Android 12+ (API 31+) native splash screen background to prevent white flash on cold start
+    # Android 12+ (API 31+) native splash screen background with transparent edge-to-edge bars
     values_v31_dir = RES_DIR / "values-v31"
     values_v31_dir.mkdir(parents=True, exist_ok=True)
     v31_styles_path = values_v31_dir / "styles.xml"
@@ -323,9 +326,11 @@ def update_colors_and_styles() -> None:
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:windowSplashScreenBackground">@color/splash_background</item>
         <item name="android:windowSplashScreenIconBackgroundColor">@color/splash_background</item>
-        <item name="android:statusBarColor">@color/colorPrimary</item>
-        <item name="android:navigationBarColor">@color/colorPrimaryDark</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="android:enforceStatusBarContrast">false</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
     </style>
 </resources>
 """

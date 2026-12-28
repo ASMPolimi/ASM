@@ -12,7 +12,7 @@
   "android": {
     "allowMixedContent": false,
     "backgroundColor": "#124a61",
-    "adjustMarginsForEdgeToEdge": "force"
+    "adjustMarginsForEdgeToEdge": "disable"
   },
   "plugins": {
     "SplashScreen": {
@@ -26,9 +26,9 @@
       "splashImmersive": true
     },
     "StatusBar": {
-      "style": "DARK",
-      "backgroundColor": "#124a61",
-      "overlaysWebView": false
+      "style": "LIGHT",
+      "backgroundColor": "#00000000",
+      "overlaysWebView": true
     },
     "LocalNotifications": {
       "smallIcon": "ic_stat_asm",

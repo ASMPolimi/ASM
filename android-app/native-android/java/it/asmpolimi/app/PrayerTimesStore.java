@@ -18,6 +18,7 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
+import java.util.TimeZone;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -72,7 +73,7 @@ public final class PrayerTimesStore {
 
     public static Snapshot readSnapshot(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        Calendar now = Calendar.getInstance();
+        Calendar now = Calendar.getInstance(TimeZone.getTimeZone("Europe/Rome"));
         int nowMinutes = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
 
         String[] times = new String[PRAYER_KEYS.length];
@@ -98,12 +99,8 @@ public final class PrayerTimesStore {
         String countdownPill;
         String countdownShort;
         if (nextMinutes >= 0) {
-            int diff = nextMinutes - nowMinutes;
-            int h = diff / 60;
-            int m = diff % 60;
-            String dur = h > 0 ? (h + "h " + m + "m") : (m + "m");
-            countdownPill = nextName + " · " + dur;
-            countdownShort = "in " + dur;
+            countdownPill = "Next: " + nextName + " " + nextTime;
+            countdownShort = "at " + nextTime;
         } else if (hasTimes) {
             countdownPill = "Next: Fajr " + nextTime;
             countdownShort = "Tomorrow " + nextTime;
@@ -123,7 +120,9 @@ public final class PrayerTimesStore {
     public static void fetchAndRefreshAll(Context context, boolean force) {
         final Context appContext = context.getApplicationContext();
         final SharedPreferences prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        final String todayKey = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+        final SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        sdf.setTimeZone(TimeZone.getTimeZone("Europe/Rome"));
+        final String todayKey = sdf.format(new Date());
         final String cachedDate = prefs.getString("date", "");
         final long lastFetch = prefs.getLong("last_fetch_ms", 0L);
 
