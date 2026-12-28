@@ -2894,7 +2894,7 @@ body.dark-mode .study-prayer-chip strong {
     z-index: 10;
     color: white;
     max-width: 1100px;
-    margin: auto auto;
+    margin: 0 auto;
     width: 100%;
 }
 
@@ -7627,12 +7627,12 @@ body.dark-mode .cookie-btn-decline:hover {
     position: fixed;
     left: 0;
     right: 0;
-    bottom: 0;
+    top: 80px;
     z-index: 985;
     background: linear-gradient(90deg, #eef6f9 0%, #f8fbfc 100%);
-    border-top: 1px solid #d5e5ec;
-    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
-    padding: 0.6rem 0 calc(0.6rem + env(safe-area-inset-bottom, 0px));
+    border-bottom: 1px solid #d5e5ec;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    padding: 0.6rem 0;
     color: var(--color-text);
 }
 
@@ -9419,7 +9419,7 @@ body.dark-mode #dynamic-events-container>div[style*="background: white"] {
 
 @media (max-width: 640px) {
     .hero-live-pill-wrap {
-        min-height: 144px;
+        min-height: 152px;
         align-content: flex-start;
     }
 
@@ -9428,7 +9428,7 @@ body.dark-mode #dynamic-events-container>div[style*="background: white"] {
     }
 
     .dock-card {
-        min-height: 54px;
+        min-height: 56px;
     }
 
     #daily-ayah-content-wrap {
