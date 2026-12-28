@@ -115,8 +115,30 @@
 
     .ak-tabs {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
         gap: 0.5rem;
+    }
+
+    .ak-fav-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 19px;
+        height: 19px;
+        padding: 0 5px;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        font-weight: 800;
+        background: rgba(18, 74, 97, 0.14);
+        color: inherit;
+    }
+
+    .ak-tab-btn.active .ak-fav-badge {
+        background: rgba(255, 255, 255, 0.24);
+    }
+
+    .ak-fav-badge:empty {
+        display: none;
     }
 
     .ak-tab-btn {
@@ -348,8 +370,8 @@
     }
 
     .ak-arabic {
-        font-size: var(--ak-arabic-size, 1.62rem);
-        line-height: 2.05;
+        font-size: var(--ak-arabic-size, 1.32rem);
+        line-height: 1.9;
         color: #0f3b4d;
         text-align: right;
         direction: rtl;
@@ -448,15 +470,444 @@
         color: #124a61;
     }
 
+    .ak-fav-btn,
+    .ak-del-btn {
+        min-width: 40px;
+        min-height: 40px;
+        padding: 0.35rem 0.65rem;
+        border-radius: 999px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #64748b;
+        font-size: 1rem;
+        line-height: 1;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .ak-fav-btn:hover {
+        border-color: #f59e0b;
+        color: #d97706;
+        background: #fffbeb;
+    }
+
+    .ak-fav-btn.is-fav {
+        border-color: #f59e0b;
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    .ak-del-btn:hover {
+        border-color: #ef4444;
+        color: #dc2626;
+        background: #fef2f2;
+    }
+
+    /* Circular Tasbeeh Counter */
+    .ak-tasbeeh-wrap {
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 22px;
+        padding: 1.6rem 1.35rem 1.85rem;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.15rem;
+        text-align: center;
+        margin-bottom: 1.25rem;
+    }
+
+    .ak-tasbeeh-presets {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.45rem;
+        width: 100%;
+    }
+
+    .ak-tasbeeh-preset {
+        padding: 0.42rem 0.82rem;
+        border-radius: 999px;
+        border: 1.5px solid #cbd5e1;
+        background: #f8fafc;
+        color: #334155;
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.16s ease;
+    }
+
+    .ak-tasbeeh-preset:hover {
+        border-color: #124a61;
+        color: #124a61;
+    }
+
+    .ak-tasbeeh-preset.active {
+        background: #124a61;
+        border-color: #124a61;
+        color: #ffffff;
+    }
+
+    .ak-tasbeeh-phrase {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #0f3b4d;
+        direction: rtl;
+        line-height: 1.7;
+        margin: 0.15rem 0 0;
+    }
+
+    .ak-tasbeeh-phrase-sub {
+        font-size: 0.84rem;
+        color: #64748b;
+        margin: -0.75rem 0 0;
+    }
+
+    .ak-tasbeeh-ring-btn {
+        position: relative;
+        width: 228px;
+        height: 228px;
+        border-radius: 50%;
+        border: none;
+        padding: 0;
+        background: radial-gradient(circle at 35% 30%, #f8fdff 0%, #e0f2fe 100%);
+        box-shadow: 0 14px 32px rgba(18, 74, 97, 0.14), inset 0 2px 6px rgba(255, 255, 255, 0.9);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        transition: transform 0.1s ease, box-shadow 0.2s ease;
+    }
+
+    .ak-tasbeeh-ring-btn:active {
+        transform: scale(0.96);
+    }
+
+    .ak-tasbeeh-ring-btn.completed {
+        background: radial-gradient(circle at 35% 30%, #f0fdf4 0%, #dcfce7 100%);
+        box-shadow: 0 14px 34px rgba(21, 128, 61, 0.2);
+    }
+
+    .ak-tasbeeh-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        transform: rotate(-90deg);
+        pointer-events: none;
+    }
+
+    .ak-tasbeeh-track {
+        fill: none;
+        stroke: rgba(18, 74, 97, 0.14);
+        stroke-width: 12;
+    }
+
+    .ak-tasbeeh-progress {
+        fill: none;
+        stroke: #124a61;
+        stroke-width: 12;
+        stroke-linecap: round;
+        transition: stroke-dashoffset 0.22s ease, stroke 0.2s ease;
+    }
+
+    .ak-tasbeeh-ring-btn.completed .ak-tasbeeh-progress {
+        stroke: #15803d;
+    }
+
+    .ak-tasbeeh-center {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.15rem;
+        pointer-events: none;
+    }
+
+    .ak-tasbeeh-num {
+        font-size: 3.35rem;
+        font-weight: 800;
+        color: #0f3b4d;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .ak-tasbeeh-ring-btn.completed .ak-tasbeeh-num {
+        color: #15803d;
+    }
+
+    .ak-tasbeeh-sub {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: #475569;
+    }
+
+    .ak-tasbeeh-hint {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #64748b;
+        margin-top: 0.2rem;
+    }
+
+    .ak-tasbeeh-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 0.55rem;
+    }
+
+    .ak-tasbeeh-targets {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.25rem;
+        border-radius: 999px;
+        background: #f1f5f9;
+    }
+
+    .ak-tasbeeh-target-btn {
+        padding: 0.34rem 0.72rem;
+        border-radius: 999px;
+        border: none;
+        background: transparent;
+        color: #475569;
+        font-size: 0.8rem;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .ak-tasbeeh-target-btn.active {
+        background: #124a61;
+        color: #ffffff;
+    }
+
+    .ak-tasbeeh-stats {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #64748b;
+    }
+
+    /* Preferred / Custom Dhikr Form */
+    .ak-custom-box {
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 1.15rem 1.25rem;
+        margin-bottom: 1.15rem;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    .ak-custom-box summary {
+        font-weight: 800;
+        font-size: 0.94rem;
+        color: #124a61;
+        cursor: pointer;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .ak-custom-box summary::-webkit-details-marker { display: none; }
+
+    .ak-custom-form {
+        display: grid;
+        gap: 0.65rem;
+        margin-top: 0.9rem;
+    }
+
+    .ak-custom-input {
+        width: 100%;
+        padding: 0.65rem 0.85rem;
+        border-radius: 12px;
+        border: 1.5px solid #cbd5e1;
+        font: inherit;
+        font-size: 0.9rem;
+        background: #f8fafc;
+        color: #0f172a;
+        box-sizing: border-box;
+    }
+
+    .ak-custom-input:focus {
+        outline: none;
+        border-color: #124a61;
+        background: #ffffff;
+    }
+
+    .ak-custom-row {
+        display: flex;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .ak-custom-submit {
+        padding: 0.62rem 1.2rem;
+        border-radius: 12px;
+        border: none;
+        background: #124a61;
+        color: #ffffff;
+        font-weight: 800;
+        font-size: 0.88rem;
+        cursor: pointer;
+    }
+
+    .ak-custom-submit:hover {
+        background: #0f3b4d;
+    }
+
+    /* 99 Names of Allah Grid */
+    .ak-names-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 0.8rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .ak-name-card {
+        position: relative;
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 1.05rem 0.95rem 0.95rem;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.25rem;
+        cursor: pointer;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+        transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .ak-name-card:hover {
+        transform: translateY(-2px);
+        border-color: #124a61;
+        box-shadow: 0 8px 20px rgba(18, 74, 97, 0.09);
+    }
+
+    .ak-name-card.copied {
+        border-color: #15803d;
+        background: #f0fdf4;
+    }
+
+    .ak-name-num {
+        position: absolute;
+        top: 0.55rem;
+        left: 0.6rem;
+        min-width: 24px;
+        height: 22px;
+        padding: 0 6px;
+        border-radius: 999px;
+        background: #f0f9ff;
+        color: #124a61;
+        font-size: 0.72rem;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .ak-name-ar {
+        font-size: calc(var(--ak-arabic-size, 1.32rem) * 1.25);
+        font-weight: 700;
+        color: #0f3b4d;
+        line-height: 1.65;
+        direction: rtl;
+        margin-top: 0.45rem;
+    }
+
+    .ak-name-tr {
+        font-size: 0.9rem;
+        font-weight: 800;
+        color: #124a61;
+    }
+
+    .ak-name-meaning {
+        font-size: 0.8rem;
+        color: #475569;
+        line-height: 1.4;
+    }
+
     .hidden { display: none !important; }
 
     /* Dark Mode */
     body.dark-mode .ak-main { background: #0f172a; }
     body.dark-mode .ak-controls-card,
     body.dark-mode .ak-card,
-    body.dark-mode .ak-ch-tile {
+    body.dark-mode .ak-ch-tile,
+    body.dark-mode .ak-tasbeeh-wrap,
+    body.dark-mode .ak-custom-box,
+    body.dark-mode .ak-name-card {
         background: #1e293b;
         border-color: rgba(148, 163, 184, 0.2);
+    }
+    body.dark-mode .ak-name-card.copied {
+        background: rgba(21, 128, 61, 0.2);
+        border-color: rgba(74, 222, 128, 0.5);
+    }
+    body.dark-mode .ak-name-num {
+        background: rgba(251, 191, 36, 0.16);
+        color: #fde68a;
+    }
+    body.dark-mode .ak-name-ar { color: #fde68a; }
+    body.dark-mode .ak-name-tr { color: #7dd3fc; }
+    body.dark-mode .ak-name-meaning { color: #cbd5e1; }
+    body.dark-mode .ak-tasbeeh-preset,
+    body.dark-mode .ak-fav-btn,
+    body.dark-mode .ak-del-btn,
+    body.dark-mode .ak-custom-input {
+        background: rgba(15, 23, 42, 0.65);
+        border-color: rgba(148, 163, 184, 0.25);
+        color: #e2e8f0;
+    }
+    body.dark-mode .ak-tasbeeh-preset.active,
+    body.dark-mode .ak-tasbeeh-target-btn.active {
+        background: #fbbf24;
+        border-color: #fbbf24;
+        color: #0f172a;
+    }
+    body.dark-mode .ak-tasbeeh-targets {
+        background: rgba(15, 23, 42, 0.7);
+    }
+    body.dark-mode .ak-tasbeeh-target-btn { color: #cbd5e1; }
+    body.dark-mode .ak-tasbeeh-phrase { color: #fde68a; }
+    body.dark-mode .ak-tasbeeh-phrase-sub,
+    body.dark-mode .ak-tasbeeh-stats,
+    body.dark-mode .ak-tasbeeh-hint { color: #94a3b8; }
+    body.dark-mode .ak-tasbeeh-ring-btn {
+        background: radial-gradient(circle at 35% 30%, #1e293b 0%, #0f172a 100%);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), inset 0 1px 4px rgba(148, 163, 184, 0.16);
+    }
+    body.dark-mode .ak-tasbeeh-ring-btn.completed {
+        background: radial-gradient(circle at 35% 30%, #14532d 0%, #052e16 100%);
+    }
+    body.dark-mode .ak-tasbeeh-track { stroke: rgba(148, 163, 184, 0.22); }
+    body.dark-mode .ak-tasbeeh-progress { stroke: #fbbf24; }
+    body.dark-mode .ak-tasbeeh-ring-btn.completed .ak-tasbeeh-progress { stroke: #4ade80; }
+    body.dark-mode .ak-tasbeeh-num { color: #f8fafc; }
+    body.dark-mode .ak-tasbeeh-ring-btn.completed .ak-tasbeeh-num { color: #4ade80; }
+    body.dark-mode .ak-tasbeeh-sub { color: #cbd5e1; }
+    body.dark-mode .ak-fav-btn.is-fav {
+        background: rgba(245, 158, 11, 0.22);
+        border-color: #fbbf24;
+        color: #fde68a;
+    }
+    body.dark-mode .ak-custom-box summary { color: #7dd3fc; }
+    body.dark-mode .ak-custom-submit {
+        background: #fbbf24;
+        color: #0f172a;
     }
     body.dark-mode .ak-card.completed {
         background: rgba(21, 128, 61, 0.18);
@@ -508,13 +959,27 @@
         .ak-chapters-grid {
             grid-template-columns: 1fr;
         }
+        .ak-names-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.6rem;
+        }
+        .ak-name-card {
+            padding: 0.95rem 0.65rem 0.85rem;
+        }
         .ak-card {
             padding: 1.2rem 1.05rem;
             border-radius: 15px;
         }
         .ak-arabic {
-            font-size: var(--ak-arabic-size, 1.36rem);
-            line-height: 1.95;
+            font-size: var(--ak-arabic-size, 1.14rem);
+            line-height: 1.85;
+        }
+        .ak-tasbeeh-ring-btn {
+            width: 204px;
+            height: 204px;
+        }
+        .ak-tasbeeh-num {
+            font-size: 2.9rem;
         }
         .ak-footer {
             flex-direction: column;
@@ -576,6 +1041,19 @@
                         <span aria-hidden="true">🌙</span>
                         <span class="ak-en">Ramadan</span><span class="ak-it">Ramadan</span>
                     </button>
+                    <button type="button" class="ak-tab-btn" role="tab" aria-selected="false" data-cat="favorites">
+                        <span aria-hidden="true">⭐</span>
+                        <span class="ak-en">Preferred</span><span class="ak-it">Preferiti</span>
+                        <span class="ak-fav-badge" id="ak-fav-badge"></span>
+                    </button>
+                    <button type="button" class="ak-tab-btn" role="tab" aria-selected="false" data-cat="tasbeeh">
+                        <span aria-hidden="true">📿</span>
+                        <span class="ak-en">Tasbeeh</span><span class="ak-it">Tasbih</span>
+                    </button>
+                    <button type="button" class="ak-tab-btn" role="tab" aria-selected="false" data-cat="names">
+                        <span aria-hidden="true">✨</span>
+                        <span class="ak-en">99 Names</span><span class="ak-it">99 Nomi</span>
+                    </button>
                     <button type="button" class="ak-tab-btn" role="tab" aria-selected="false" data-cat="all">
                         <span aria-hidden="true">📚</span>
                         <span class="ak-en">All 132 Chapters</span><span class="ak-it">Tutti i 132 Capitoli</span>
@@ -593,13 +1071,17 @@
                     <div class="ak-tools-group">
                         <button type="button" id="ak-font-dec" class="ak-tool-btn" aria-label="Decrease Arabic font size">A-</button>
                         <button type="button" id="ak-font-inc" class="ak-tool-btn" aria-label="Increase Arabic font size">A+</button>
-                        <button type="button" id="ak-toggle-translit" class="ak-tool-btn active" aria-pressed="true">
-                            <span class="ak-en">Transliteration: ON</span>
-                            <span class="ak-it">Traslitterazione: ON</span>
+                        <button type="button" id="ak-toggle-translit" class="ak-tool-btn" aria-pressed="false">
+                            <span class="ak-en">Transliteration: OFF</span>
+                            <span class="ak-it">Traslitterazione: OFF</span>
                         </button>
-                        <button type="button" id="ak-toggle-translation" class="ak-tool-btn active" aria-pressed="true">
-                            <span class="ak-en">Translation: ON</span>
-                            <span class="ak-it">Traduzione: ON</span>
+                        <button type="button" id="ak-toggle-translation" class="ak-tool-btn" aria-pressed="false">
+                            <span class="ak-en">Translation: OFF</span>
+                            <span class="ak-it">Traduzione: OFF</span>
+                        </button>
+                        <button type="button" id="ak-toggle-vibrate" class="ak-tool-btn active" aria-pressed="true">
+                            <span class="ak-en">📳 Vibration: ON</span>
+                            <span class="ak-it">📳 Vibrazione: ON</span>
                         </button>
                     </div>
                     <button type="button" id="ak-reset-cat" class="ak-tool-btn">
@@ -610,6 +1092,9 @@
             </div>
 
             <div id="ak-chapter-header-wrap" class="hidden"></div>
+            <div id="ak-tasbeeh-panel" class="hidden"></div>
+            <div id="ak-fav-form-wrap" class="hidden"></div>
+            <div id="ak-names-grid" class="ak-names-grid hidden"></div>
             <div id="ak-chapters-grid" class="ak-chapters-grid hidden"></div>
             <div id="ak-cards-container" class="ak-list">
                 <p role="status" aria-live="polite" style="text-align: center; padding: 2rem; color: #64748b;">Loading all 132 chapters of Hisn al-Muslim...</p>
@@ -738,27 +1223,87 @@
 
     let allChapters = [];
     let allFlatItems = [];
+    let allNames = [];
     let currentVisibleItems = [];
 
     const todayKey = 'asm_hisn_counts_' + new Date().toISOString().slice(0, 10);
     let counts = {};
     try { counts = JSON.parse(localStorage.getItem(todayKey) || '{}') || {}; } catch (e) { counts = {}; }
 
+    const TASBEEH_PRESETS = [
+        { id: 'subhanallah', ar: 'سُبْحَانَ اللَّهِ', label: 'SubhanAllah', target: 33 },
+        { id: 'alhamdulillah', ar: 'الْحَمْدُ لِلَّهِ', label: 'Alhamdulillah', target: 33 },
+        { id: 'allahuakbar', ar: 'اللَّهُ أَكْبَرُ', label: 'Allahu Akbar', target: 33 },
+        { id: 'tahlil', ar: 'لَا إِلَٰهَ إِلَّا اللَّهُ', label: 'La ilaha illallah', target: 100 },
+        { id: 'istighfar', ar: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ', label: 'Astaghfirullah', target: 100 },
+        { id: 'salawat', ar: 'اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ', label: 'Salawat', target: 100 },
+        { id: 'free', ar: 'ذِكْرُ اللَّهِ', label: 'Free', target: 0 }
+    ];
+
+    const FAV_IDS_KEY = 'asm_adhkar_fav_ids_v1';
+    const CUSTOM_FAVS_KEY = 'asm_adhkar_custom_favs_v1';
+    const TASBEEH_KEY = 'asm_tasbeeh_state_v1';
+
+    let favIds = [];
+    try { favIds = JSON.parse(localStorage.getItem(FAV_IDS_KEY) || '[]') || []; } catch (e) { favIds = []; }
+    let customFavs = [];
+    try { customFavs = JSON.parse(localStorage.getItem(CUSTOM_FAVS_KEY) || '[]') || []; } catch (e) { customFavs = []; }
+    let tasbeeh = { presetId: 'subhanallah', count: 0, target: 33, total: 0 };
+    try {
+        const savedT = JSON.parse(localStorage.getItem(TASBEEH_KEY) || 'null');
+        if (savedT && typeof savedT === 'object') tasbeeh = Object.assign(tasbeeh, savedT);
+    } catch (e) { }
+
+    function saveFavIds() { try { localStorage.setItem(FAV_IDS_KEY, JSON.stringify(favIds)); } catch (e) { } }
+    function saveCustomFavs() { try { localStorage.setItem(CUSTOM_FAVS_KEY, JSON.stringify(customFavs)); } catch (e) { } }
+    function saveTasbeeh() { try { localStorage.setItem(TASBEEH_KEY, JSON.stringify(tasbeeh)); } catch (e) { } }
+
     const params = new URLSearchParams(window.location.search);
     const paramTab = params.get('tab');
-    let activeCat = ['morning-evening', 'exams', 'daily', 'ramadan', 'all'].includes(paramTab)
+    let activeCat = ['morning-evening', 'exams', 'daily', 'ramadan', 'favorites', 'tasbeeh', 'names', 'all'].includes(paramTab)
         ? paramTab
         : (paramTab === 'morning' || paramTab === 'evening' ? 'morning-evening' : 'morning-evening');
     let selectedChapterId = null;
     let searchQuery = '';
-    let showTranslit = localStorage.getItem('asm_adhkar_show_translit') !== '0';
-    let showTranslation = localStorage.getItem('asm_adhkar_show_translation') !== '0';
-    let fontScale = Math.min(1.6, Math.max(0.5, parseFloat(localStorage.getItem('asm_adhkar_font_scale')) || 1.0));
+    let showTranslit = localStorage.getItem('asm_adhkar_show_translit') === '1';
+    let showTranslation = localStorage.getItem('asm_adhkar_show_translation') === '1';
+    let vibrateOn = localStorage.getItem('asm_adhkar_vibrate') !== '0';
+    let fontScale = Math.min(1.8, Math.max(0.5, parseFloat(localStorage.getItem('asm_adhkar_font_scale')) || 1.0));
+
+    function triggerVibration(kind) {
+        if (!vibrateOn) return;
+        try {
+            const haptics = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
+            if (haptics) {
+                if (kind === 'complete' && typeof haptics.notification === 'function') {
+                    haptics.notification({ type: 'SUCCESS' }).catch(() => { });
+                    return;
+                }
+                if (typeof haptics.impact === 'function') {
+                    haptics.impact({ style: kind === 'complete' ? 'MEDIUM' : 'LIGHT' }).catch(() => { });
+                    return;
+                }
+            }
+        } catch (e) { }
+        try {
+            if (navigator && typeof navigator.vibrate === 'function') {
+                navigator.vibrate(kind === 'complete' ? [28, 35, 40] : 12);
+            }
+        } catch (e) { }
+    }
+
+    function updateFavBadge() {
+        const badge = document.getElementById('ak-fav-badge');
+        if (!badge) return;
+        const total = favIds.length + customFavs.length;
+        badge.textContent = total > 0 ? String(total) : '';
+    }
 
     function syncToggleButtons() {
         const tlBtn = document.getElementById('ak-toggle-translit');
         if (tlBtn) {
             tlBtn.classList.toggle('active', showTranslit);
+            tlBtn.setAttribute('aria-pressed', showTranslit ? 'true' : 'false');
             tlBtn.innerHTML = showTranslit
                 ? '<span class="ak-en">Transliteration: ON</span><span class="ak-it">Traslitterazione: ON</span>'
                 : '<span class="ak-en">Transliteration: OFF</span><span class="ak-it">Traslitterazione: OFF</span>';
@@ -766,9 +1311,18 @@
         const trBtn = document.getElementById('ak-toggle-translation');
         if (trBtn) {
             trBtn.classList.toggle('active', showTranslation);
+            trBtn.setAttribute('aria-pressed', showTranslation ? 'true' : 'false');
             trBtn.innerHTML = showTranslation
                 ? '<span class="ak-en">Translation: ON</span><span class="ak-it">Traduzione: ON</span>'
                 : '<span class="ak-en">Translation: OFF</span><span class="ak-it">Traduzione: OFF</span>';
+        }
+        const vbBtn = document.getElementById('ak-toggle-vibrate');
+        if (vbBtn) {
+            vbBtn.classList.toggle('active', vibrateOn);
+            vbBtn.setAttribute('aria-pressed', vibrateOn ? 'true' : 'false');
+            vbBtn.innerHTML = vibrateOn
+                ? '<span class="ak-en">📳 Vibration: ON</span><span class="ak-it">📳 Vibrazione: ON</span>'
+                : '<span class="ak-en">📳 Vibration: OFF</span><span class="ak-it">📳 Vibrazione: OFF</span>';
         }
     }
 
@@ -831,9 +1385,13 @@
         container.innerHTML = items.map((item, idx) => {
             const cur = Math.min(item.repeat, counts[item.id] || 0);
             const done = cur >= item.repeat;
+            const isFav = item.isCustom || favIds.includes(item.id);
             const titleText = item.hideTitle ? `#${idx + 1}` : ((isIt && item.titleIt) ? item.titleIt : item.title);
-            const translationText = (isIt && item.it) ? item.it : item.en;
+            const translationText = (isIt && item.it) ? item.it : (item.en || '');
             const repeatBadge = item.repeat > 1 ? `${item.repeat}×` : '1×';
+            const refHtml = item.url
+                ? `<a class="ak-ref-link" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.ref)} ↗</a>`
+                : `<span class="ak-ref-link" style="text-decoration:none;">${esc(item.ref || (isIt ? 'Dhikr personalizzato' : 'Custom Dhikr'))}</span>`;
             return `
                 <article class="ak-card${done ? ' completed' : ''}" data-card-id="${esc(item.id)}">
                     <div class="ak-card-head">
@@ -842,10 +1400,14 @@
                     </div>
                     <p class="ak-arabic" lang="ar" dir="rtl">${esc(item.ar)}</p>
                     ${item.tr ? `<p class="ak-translit${showTranslit ? '' : ' hidden-translit'}">${esc(item.tr)}</p>` : ''}
-                    <p class="ak-translation${showTranslation ? '' : ' hidden-translation'}">${esc(translationText)}</p>
+                    ${translationText ? `<p class="ak-translation${showTranslation ? '' : ' hidden-translation'}">${esc(translationText)}</p>` : ''}
                     <div class="ak-footer">
-                        <a class="ak-ref-link" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.ref)} ↗</a>
+                        ${refHtml}
                         <div class="ak-actions">
+                            ${item.isCustom
+                                ? `<button type="button" class="ak-del-btn" data-del-custom="${esc(item.id)}" aria-label="${isIt ? 'Elimina' : 'Delete'}" title="${isIt ? 'Elimina' : 'Delete'}">🗑</button>`
+                                : `<button type="button" class="ak-fav-btn${isFav ? ' is-fav' : ''}" data-fav-id="${esc(item.id)}" aria-label="${isFav ? (isIt ? 'Rimuovi dai preferiti' : 'Remove from preferred') : (isIt ? 'Aggiungi ai preferiti' : 'Add to preferred')}" title="${isFav ? (isIt ? 'Rimuovi dai preferiti' : 'Remove from preferred') : (isIt ? 'Aggiungi ai preferiti' : 'Add to preferred')}">${isFav ? '★' : '☆'}</button>`
+                            }
                             <button type="button" class="ak-copy-btn" data-copy-id="${esc(item.id)}">${isIt ? '📋 Copia' : '📋 Copy'}</button>
                             <button type="button" class="ak-count-btn${done ? ' done' : ''}" data-count-id="${esc(item.id)}" data-count-target="${item.repeat}">
                                 ${done ? (isIt ? '✓ Completato' : '✓ Done') : `${cur} / ${item.repeat}`}
@@ -857,21 +1419,159 @@
         }).join('');
     }
 
+    function renderTasbeeh() {
+        const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
+        const panel = document.getElementById('ak-tasbeeh-panel');
+        const preset = TASBEEH_PRESETS.find(p => p.id === tasbeeh.presetId) || TASBEEH_PRESETS[0];
+        const target = Math.max(0, parseInt(tasbeeh.target, 10) || 0);
+        const count = Math.max(0, parseInt(tasbeeh.count, 10) || 0);
+        const radius = 96;
+        const circumference = +(2 * Math.PI * radius).toFixed(2);
+        const pct = target > 0 ? Math.min(1, count / target) : ((count % 33) / 33);
+        const dashOffset = +(circumference * (1 - pct)).toFixed(2);
+        const isDone = target > 0 && count >= target;
+
+        const pill = document.getElementById('ak-progress-pill');
+        if (pill) {
+            pill.textContent = isIt
+                ? `📿 Tasbih · Totale: ${tasbeeh.total}`
+                : `📿 Tasbeeh · Total: ${tasbeeh.total}`;
+        }
+
+        panel.innerHTML = `
+            <div class="ak-tasbeeh-wrap">
+                <div class="ak-tasbeeh-presets">
+                    ${TASBEEH_PRESETS.map(p => `
+                        <button type="button" class="ak-tasbeeh-preset${p.id === preset.id ? ' active' : ''}" data-tasbeeh-preset="${esc(p.id)}">
+                            ${esc(p.label)}
+                        </button>
+                    `).join('')}
+                </div>
+                <p class="ak-tasbeeh-phrase" lang="ar" dir="rtl">${esc(preset.ar)}</p>
+                <p class="ak-tasbeeh-phrase-sub">${esc(preset.label)}</p>
+                <button type="button" class="ak-tasbeeh-ring-btn${isDone ? ' completed' : ''}" id="ak-tasbeeh-tap" aria-label="${isIt ? 'Tocca per contare' : 'Tap to count'}">
+                    <svg class="ak-tasbeeh-svg" viewBox="0 0 220 220" aria-hidden="true">
+                        <circle class="ak-tasbeeh-track" cx="110" cy="110" r="${radius}"></circle>
+                        <circle class="ak-tasbeeh-progress" cx="110" cy="110" r="${radius}" stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}"></circle>
+                    </svg>
+                    <span class="ak-tasbeeh-center">
+                        <span class="ak-tasbeeh-num">${count}</span>
+                        <span class="ak-tasbeeh-sub">${target > 0 ? `/ ${target}` : '∞'}</span>
+                        <span class="ak-tasbeeh-hint">${isDone ? (isIt ? '✓ Completato' : '✓ Completed') : (isIt ? 'Tocca' : 'Tap')}</span>
+                    </span>
+                </button>
+                <div class="ak-tasbeeh-controls">
+                    <div class="ak-tasbeeh-targets" role="group" aria-label="Target">
+                        ${[33, 99, 100, 0].map(t => `
+                            <button type="button" class="ak-tasbeeh-target-btn${target === t ? ' active' : ''}" data-tasbeeh-target="${t}">
+                                ${t === 0 ? '∞' : t}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <button type="button" class="ak-tool-btn" id="ak-tasbeeh-undo">-1</button>
+                    <button type="button" class="ak-tool-btn" id="ak-tasbeeh-reset">↺ ${isIt ? 'Azzera' : 'Reset'}</button>
+                </div>
+                <div class="ak-tasbeeh-stats">
+                    ${isIt ? 'Totale cumulativo' : 'Total count'}: <strong>${tasbeeh.total}</strong>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderFavForm() {
+        const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
+        const wrap = document.getElementById('ak-fav-form-wrap');
+        wrap.innerHTML = `
+            <details class="ak-custom-box"${customFavs.length === 0 && favIds.length === 0 ? ' open' : ''}>
+                <summary>
+                    <span>➕ ${isIt ? 'Aggiungi un Dhikr o Dua personalizzato' : 'Add Your Own Preferred Dhikr / Dua'}</span>
+                    <span style="font-size:0.8rem; opacity:0.75;">${isIt ? 'Tocca per aprire' : 'Tap to toggle'}</span>
+                </summary>
+                <form class="ak-custom-form" id="ak-custom-fav-form">
+                    <input type="text" id="ak-cf-title" class="ak-custom-input" required placeholder="${isIt ? 'Titolo (es. Istighfar Mattutino)' : 'Title (e.g. Morning Istighfar)'}">
+                    <textarea id="ak-cf-ar" class="ak-custom-input" rows="2" dir="rtl" required placeholder="${isIt ? 'Testo in arabo o dua...' : 'Arabic text or dua...'}"></textarea>
+                    <input type="text" id="ak-cf-en" class="ak-custom-input" placeholder="${isIt ? 'Traduzione o nota (opzionale)' : 'Translation or note (optional)'}">
+                    <div class="ak-custom-row">
+                        <label for="ak-cf-repeat" style="font-size:0.84rem; font-weight:700;">${isIt ? 'Ripetizioni:' : 'Repeat:'}</label>
+                        <input type="number" id="ak-cf-repeat" class="ak-custom-input" min="1" max="1000" value="3" style="width:96px;">
+                        <button type="submit" class="ak-custom-submit">⭐ ${isIt ? 'Salva nei Preferiti' : 'Save to Preferred'}</button>
+                    </div>
+                </form>
+            </details>
+        `;
+    }
+
     function render() {
         const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
         const chaptersGrid = document.getElementById('ak-chapters-grid');
         const chapterSelect = document.getElementById('ak-chapter-select');
+        const tasbeehPanel = document.getElementById('ak-tasbeeh-panel');
+        const favFormWrap = document.getElementById('ak-fav-form-wrap');
+        const namesGrid = document.getElementById('ak-names-grid');
+
+        updateFavBadge();
+        tasbeehPanel.classList.add('hidden');
+        favFormWrap.classList.add('hidden');
+        namesGrid.classList.add('hidden');
 
         document.querySelectorAll('.ak-tab-btn').forEach(btn => {
-            btn.classList.toggle('active', btn.getAttribute('data-cat') === activeCat && !searchQuery);
+            const isActive = btn.getAttribute('data-cat') === activeCat && (!searchQuery || activeCat === 'names');
+            btn.classList.toggle('active', isActive);
+            btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
         });
 
-        // 1. Live search across ALL 267 Adhkar + Exam Duas
+        // 0. 99 Names of Allah tab (also supports live search directly inside the 99 Names)
+        if (activeCat === 'names') {
+            chaptersGrid.classList.add('hidden');
+            chapterSelect.classList.add('hidden');
+            document.getElementById('ak-cards-container').innerHTML = '';
+            currentVisibleItems = [];
+            const q = searchQuery.toLowerCase();
+            const list = q
+                ? allNames.filter(nm =>
+                    String(nm.n) === q ||
+                    (nm.ar || '').includes(searchQuery) ||
+                    (nm.tr || '').toLowerCase().includes(q) ||
+                    (nm.en || '').toLowerCase().includes(q) ||
+                    (nm.it || '').toLowerCase().includes(q)
+                )
+                : allNames;
+            const headerWrap = document.getElementById('ak-chapter-header-wrap');
+            headerWrap.innerHTML = `<div class="ak-chapter-heading"><h2>✨ ${isIt ? 'I 99 Nomi di Allah (Asma’ul Husna)' : 'The 99 Names of Allah (Asma’ul Husna)'} (${list.length})</h2>${q ? `<button type="button" class="ak-tool-btn" id="ak-clear-search">${isIt ? 'Cancella' : 'Clear'}</button>` : ''}</div>`;
+            headerWrap.classList.remove('hidden');
+            document.getElementById('ak-clear-search')?.addEventListener('click', () => {
+                searchQuery = '';
+                document.getElementById('ak-search-input').value = '';
+                render();
+            });
+            const pill = document.getElementById('ak-progress-pill');
+            if (pill) {
+                pill.textContent = isIt
+                    ? `✨ Asma’ul Husna · ${list.length} / 99`
+                    : `✨ Asma’ul Husna · ${list.length} / 99`;
+            }
+            namesGrid.classList.remove('hidden');
+            if (!list.length) {
+                namesGrid.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding: 1.5rem; color: #64748b;">${isIt ? 'Nessun nome trovato.' : 'No matching Name found.'}</p>`;
+                return;
+            }
+            namesGrid.innerHTML = list.map(nm => `
+                <button type="button" class="ak-name-card" data-copy-name="${nm.n}" title="${isIt ? 'Tocca per copiare' : 'Tap to copy'}">
+                    <span class="ak-name-num">${nm.n}</span>
+                    <span class="ak-name-ar" lang="ar" dir="rtl">${esc(nm.ar)}</span>
+                    <span class="ak-name-tr">${esc(nm.tr)}</span>
+                    <span class="ak-name-meaning">${esc(isIt ? nm.it : nm.en)}</span>
+                </button>
+            `).join('');
+            return;
+        }
+
+        // 1. Live search across ALL 267 Adhkar + Exam/Ramadan + Custom Preferred
         if (searchQuery) {
             chaptersGrid.classList.add('hidden');
             chapterSelect.classList.add('hidden');
             const q = searchQuery.toLowerCase();
-            const pool = [...EXAM_DUAS, ...allFlatItems];
+            const pool = [...customFavs, ...EXAM_DUAS, ...RAMADAN_DUAS, ...allFlatItems];
             const matches = pool.filter(it =>
                 (it.title || '').toLowerCase().includes(q) ||
                 (it.en || '').toLowerCase().includes(q) ||
@@ -889,6 +1589,38 @@
                 document.getElementById('ak-search-input').value = '';
                 render();
             });
+            return;
+        }
+
+        // 1b. Tasbeeh Counter tab
+        if (activeCat === 'tasbeeh') {
+            chaptersGrid.classList.add('hidden');
+            chapterSelect.classList.add('hidden');
+            document.getElementById('ak-chapter-header-wrap').classList.add('hidden');
+            document.getElementById('ak-cards-container').innerHTML = '';
+            currentVisibleItems = [];
+            tasbeehPanel.classList.remove('hidden');
+            renderTasbeeh();
+            return;
+        }
+
+        // 1c. Preferred / Favorites tab
+        if (activeCat === 'favorites') {
+            chaptersGrid.classList.add('hidden');
+            chapterSelect.classList.add('hidden');
+            favFormWrap.classList.remove('hidden');
+            renderFavForm();
+            const lookup = new Map();
+            [...EXAM_DUAS, ...RAMADAN_DUAS, ...allFlatItems].forEach(it => lookup.set(it.id, it));
+            const savedBuiltin = favIds.map(id => lookup.get(id)).filter(Boolean);
+            const combined = [...customFavs, ...savedBuiltin];
+            renderCards(
+                combined,
+                `<div class="ak-chapter-heading"><h2>⭐ ${isIt ? 'I Tuoi Adhkar Preferiti' : 'Your Preferred Adhkar'} (${combined.length})</h2></div>`
+            );
+            if (!combined.length) {
+                document.getElementById('ak-cards-container').innerHTML = `<p style="text-align:center; padding: 1.5rem; color: #64748b;">${isIt ? 'Tocca ☆ su qualsiasi dhikr per salvarlo qui, oppure aggiungi il tuo dhikr personalizzato sopra.' : 'Tap ☆ on any dhikr to save it here, or add your own custom dhikr above.'}</p>`;
+            }
             return;
         }
 
@@ -983,7 +1715,13 @@
 
     async function loadHisnData() {
         try {
-            const res = await fetch('/data/hisn_al_muslim.json');
+            const [res, namesRes] = await Promise.all([
+                fetch('/data/hisn_al_muslim.json'),
+                fetch('/data/asma_ul_husna.json').catch(() => null)
+            ]);
+            if (namesRes && namesRes.ok) {
+                try { allNames = await namesRes.json(); } catch (e) { allNames = []; }
+            }
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
             allChapters = data.chapters || [];
@@ -1002,6 +1740,21 @@
                 '<p style="text-align:center; padding:2rem; color:#dc2626;">Could not load Hisn al-Muslim data. Please refresh.</p>';
         }
     }
+
+    document.getElementById('ak-names-grid').addEventListener('click', async (e) => {
+        const card = e.target.closest('.ak-name-card');
+        if (!card) return;
+        const num = parseInt(card.getAttribute('data-copy-name'), 10);
+        const nm = allNames.find(x => x.n === num);
+        if (!nm) return;
+        const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
+        const text = `${nm.n}. ${nm.ar} — ${nm.tr} (${isIt ? nm.it : nm.en})`;
+        try {
+            await navigator.clipboard.writeText(text);
+            card.classList.add('copied');
+            setTimeout(() => card.classList.remove('copied'), 900);
+        } catch (err) { }
+    });
 
     document.querySelectorAll('.ak-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1033,7 +1786,105 @@
         window.scrollTo({ top: 260, behavior: 'smooth' });
     });
 
+    document.getElementById('ak-tasbeeh-panel').addEventListener('click', (e) => {
+        const tapBtn = e.target.closest('#ak-tasbeeh-tap');
+        if (tapBtn) {
+            const target = Math.max(0, parseInt(tasbeeh.target, 10) || 0);
+            if (target > 0 && tasbeeh.count >= target) {
+                tasbeeh.count = 1;
+                tasbeeh.total += 1;
+                triggerVibration('tap');
+            } else {
+                tasbeeh.count += 1;
+                tasbeeh.total += 1;
+                if (target > 1 && tasbeeh.count === target) {
+                    triggerVibration('complete');
+                } else {
+                    triggerVibration('tap');
+                }
+            }
+            saveTasbeeh();
+            renderTasbeeh();
+            return;
+        }
+        const presetBtn = e.target.closest('[data-tasbeeh-preset]');
+        if (presetBtn) {
+            const pid = presetBtn.getAttribute('data-tasbeeh-preset');
+            const p = TASBEEH_PRESETS.find(x => x.id === pid);
+            if (p) {
+                tasbeeh.presetId = p.id;
+                tasbeeh.target = p.target;
+                tasbeeh.count = 0;
+                saveTasbeeh();
+                renderTasbeeh();
+            }
+            return;
+        }
+        const targetBtn = e.target.closest('[data-tasbeeh-target]');
+        if (targetBtn) {
+            tasbeeh.target = parseInt(targetBtn.getAttribute('data-tasbeeh-target'), 10) || 0;
+            if (tasbeeh.target > 0 && tasbeeh.count > tasbeeh.target) tasbeeh.count = 0;
+            saveTasbeeh();
+            renderTasbeeh();
+            return;
+        }
+        if (e.target.closest('#ak-tasbeeh-undo')) {
+            if (tasbeeh.count > 0) {
+                tasbeeh.count -= 1;
+                if (tasbeeh.total > 0) tasbeeh.total -= 1;
+                saveTasbeeh();
+                renderTasbeeh();
+            }
+            return;
+        }
+        if (e.target.closest('#ak-tasbeeh-reset')) {
+            tasbeeh.count = 0;
+            saveTasbeeh();
+            renderTasbeeh();
+        }
+    });
+
+    document.getElementById('ak-fav-form-wrap').addEventListener('submit', (e) => {
+        if (e.target.id !== 'ak-custom-fav-form') return;
+        e.preventDefault();
+        const title = (document.getElementById('ak-cf-title')?.value || '').trim();
+        const ar = (document.getElementById('ak-cf-ar')?.value || '').trim();
+        const en = (document.getElementById('ak-cf-en')?.value || '').trim();
+        const repeat = Math.max(1, Math.min(1000, parseInt(document.getElementById('ak-cf-repeat')?.value, 10) || 1));
+        if (!title || !ar) return;
+        customFavs.unshift({
+            id: 'custom-' + Date.now(),
+            isCustom: true,
+            title,
+            ar,
+            en,
+            ref: 'Custom Preferred',
+            repeat
+        });
+        saveCustomFavs();
+        render();
+    });
+
     document.getElementById('ak-cards-container').addEventListener('click', async (e) => {
+        const favBtn = e.target.closest('.ak-fav-btn');
+        if (favBtn) {
+            const id = favBtn.getAttribute('data-fav-id');
+            if (!id) return;
+            const idx = favIds.indexOf(id);
+            if (idx >= 0) favIds.splice(idx, 1);
+            else favIds.unshift(id);
+            saveFavIds();
+            render();
+            return;
+        }
+        const delBtn = e.target.closest('.ak-del-btn');
+        if (delBtn) {
+            const id = delBtn.getAttribute('data-del-custom');
+            customFavs = customFavs.filter(x => x.id !== id);
+            saveCustomFavs();
+            render();
+            return;
+        }
         const countBtn = e.target.closest('.ak-count-btn');
         if (countBtn) {
             const id = countBtn.getAttribute('data-count-id');
@@ -1043,6 +1894,9 @@
             const justCompleted = (cur < target && nextVal >= target);
             counts[id] = nextVal;
             saveCounts();
+            if (justCompleted && target > 1) {
+                triggerVibration('complete');
+            }
             render();
             if (justCompleted) {
                 const idx = currentVisibleItems.findIndex(x => x.id === id);
@@ -1063,8 +1917,8 @@
             const item = currentVisibleItems.find(x => x.id === id);
             if (!item) return;
             const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
-            const trText = (isIt && item.it) ? item.it : item.en;
-            const text = `${item.ar}\n${item.tr ? item.tr + '\n' : ''}"${trText}" — ${item.ref} (${item.url})`;
+            const trText = (isIt && item.it) ? item.it : (item.en || '');
+            const text = `${item.ar}${item.tr ? '\n' + item.tr : ''}${trText ? '\n"' + trText + '"' : ''}${item.ref ? ' — ' + item.ref : ''}${item.url ? ' (' + item.url + ')' : ''}`;
             try {
                 await navigator.clipboard.writeText(text);
                 const orig = copyBtn.textContent;
@@ -1075,6 +1929,12 @@
     });
 
     document.getElementById('ak-reset-cat').addEventListener('click', () => {
+        if (activeCat === 'tasbeeh') {
+            tasbeeh.count = 0;
+            saveTasbeeh();
+            renderTasbeeh();
+            return;
+        }
         currentVisibleItems.forEach(item => { delete counts[item.id]; });
         saveCounts();
         render();
@@ -1082,12 +1942,12 @@
 
     const updateFont = () => {
         const isMobile = window.innerWidth <= 640;
-        const base = isMobile ? 1.36 : 1.62;
+        const base = isMobile ? 1.14 : 1.32;
         document.documentElement.style.setProperty('--ak-arabic-size', `${(base * fontScale).toFixed(2)}rem`);
     };
 
     document.getElementById('ak-font-inc').addEventListener('click', () => {
-        fontScale = Math.min(1.6, +(fontScale + 0.1).toFixed(2));
+        fontScale = Math.min(1.8, +(fontScale + 0.1).toFixed(2));
         try { localStorage.setItem('asm_adhkar_font_scale', String(fontScale)); } catch (e) { }
         updateFont();
     });
@@ -1112,6 +1972,13 @@
         try { localStorage.setItem('asm_adhkar_show_translation', showTranslation ? '1' : '0'); } catch (e) { }
         syncToggleButtons();
         render();
+    });
+
+    document.getElementById('ak-toggle-vibrate').addEventListener('click', () => {
+        vibrateOn = !vibrateOn;
+        try { localStorage.setItem('asm_adhkar_vibrate', vibrateOn ? '1' : '0'); } catch (e) { }
+        syncToggleButtons();
+        if (vibrateOn) triggerVibration('tap');
     });
 
     syncToggleButtons();
