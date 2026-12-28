@@ -1730,8 +1730,8 @@
                         <button type="button" id="ak-font-dec" class="ak-tool-btn" aria-label="Decrease Arabic font size">A-</button>
                         <button type="button" id="ak-font-inc" class="ak-tool-btn" aria-label="Increase Arabic font size">A+</button>
                         <button type="button" id="ak-toggle-view" class="ak-tool-btn active" aria-label="Switch reading layout">
-                            <span class="ak-en">↕ View: Vertical</span>
-                            <span class="ak-it">↕ Vista: Verticale</span>
+                            <span class="ak-en">↔ View: Horizontal</span>
+                            <span class="ak-it">↔ Vista: Orizzontale</span>
                         </button>
                         <button type="button" id="ak-toggle-fullscreen" class="ak-tool-btn" aria-pressed="false">
                             <span class="ak-en">⛶ Full Screen</span>
@@ -1805,7 +1805,7 @@
                         <div class="ak-fs-menu-row">
                             <button type="button" id="ak-fs-font-dec" class="ak-fs-btn" aria-label="Decrease font">A-</button>
                             <button type="button" id="ak-fs-font-inc" class="ak-fs-btn" aria-label="Increase font">A+</button>
-                            <button type="button" id="ak-fs-view" class="ak-fs-btn" aria-label="Switch view">↕ Vertical</button>
+                            <button type="button" id="ak-fs-view" class="ak-fs-btn" aria-label="Switch view">↔ Horizontal</button>
                         </div>
                     </div>
                     <div class="ak-fs-menu-section">
@@ -2014,8 +2014,8 @@
     let currentVisibleItems = [];
     let activeChapterGroup = 'all';
     let isFullScreen = false;
-    let viewMode = localStorage.getItem('asm_adhkar_view_mode') || 'vertical';
-    if (!['vertical', 'horizontal'].includes(viewMode)) viewMode = 'vertical';
+    let viewMode = localStorage.getItem('asm_adhkar_view_mode_v2') || 'horizontal';
+    if (!['vertical', 'horizontal'].includes(viewMode)) viewMode = 'horizontal';
     let ringCounter = localStorage.getItem('asm_adhkar_ring_counter_v1') === '1';
     let resetArmed = { id: null, timer: null };
 
@@ -3231,7 +3231,7 @@
 
     document.getElementById('ak-toggle-view').addEventListener('click', () => {
         viewMode = viewMode === 'vertical' ? 'horizontal' : 'vertical';
-        try { localStorage.setItem('asm_adhkar_view_mode', viewMode); } catch (e) { }
+        try { localStorage.setItem('asm_adhkar_view_mode_v2', viewMode); } catch (e) { }
         applyViewMode();
     });
 
