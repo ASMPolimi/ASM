@@ -1,0 +1,74 @@
+/* ==========================================================================
+   Shimmer Skeleton Loaders (Events & Prayer Times)
+   ========================================================================== */
+@keyframes asm-shimmer {
+    0% {
+        background-position: -220% 0;
+    }
+    100% {
+        background-position: 220% 0;
+    }
+}
+
+.asm-skeleton-card {
+    border-radius: var(--asm-radius-card);
+    border: 1px solid var(--asm-border-subtle);
+    background: var(--asm-surface);
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: var(--asm-shadow-sm);
+    min-width: 250px;
+}
+
+.asm-skeleton-line {
+    border-radius: 999px;
+    background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+    background-size: 200% 100%;
+    animation: asm-shimmer 1.35s ease-in-out infinite;
+}
+
+.asm-skeleton-pill {
+    width: 84px;
+    height: 18px;
+}
+
+.asm-skeleton-title {
+    width: 72%;
+    height: 20px;
+}
+
+.asm-skeleton-text {
+    width: 94%;
+    height: 13px;
+}
+
+.asm-skeleton-text.short {
+    width: 58%;
+}
+
+.asm-time-skeleton {
+    border-radius: 8px;
+    color: transparent !important;
+    background: linear-gradient(90deg, rgba(18, 74, 97, 0.08) 25%, rgba(18, 74, 97, 0.18) 50%, rgba(18, 74, 97, 0.08) 75%);
+    background-size: 200% 100%;
+    animation: asm-shimmer 1.3s ease-in-out infinite;
+    user-select: none;
+}
+
+html.asm-native-app body.dark-mode .asm-skeleton-card {
+    background: #111b2d;
+    border-color: rgba(148, 163, 184, 0.14);
+}
+
+html.asm-native-app body.dark-mode .asm-skeleton-line {
+    background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+    background-size: 200% 100%;
+}
+
+html.asm-native-app body.dark-mode .asm-time-skeleton {
+    background: linear-gradient(90deg, rgba(148, 163, 184, 0.12) 25%, rgba(148, 163, 184, 0.24) 50%, rgba(148, 163, 184, 0.12) 75%);
+    background-size: 200% 100%;
+}
+

@@ -1,15 +1,15 @@
 package it.asmpolimi.app;
 
+import it.asmpolimi.app.data.PrayerTimesStore;
+import it.asmpolimi.app.data.WidgetStyleStore;
+import it.asmpolimi.app.util.PrayerTimeMath;
+
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Bitmap;
-import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.RectF;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.widget.RemoteViews;
@@ -81,9 +81,9 @@ public class PrayerRingWidget extends AppWidgetProvider {
         // Compute countdown & progress fraction between previous and next prayer
         Calendar now = Calendar.getInstance(TimeZone.getTimeZone("Europe/Rome"));
         int nowMin = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
-        int nextMin = parseMinutes(snap.nextTime);
+        int nextMin = PrayerTimeMath.parseMinutes(snap.nextTime);
         int prevIdx = (idx - 1 + PrayerTimesStore.PRAYER_KEYS.length) % PrayerTimesStore.PRAYER_KEYS.length;
-        int prevMin = parseMinutes(snap.times[prevIdx]);
+        int prevMin = PrayerTimeMath.parseMinutes(snap.times[prevIdx]);
 
         float progress = 0.65f;
         String countdownStr = snap.hasTimes ? snap.nextName : "Sync";
@@ -107,7 +107,7 @@ public class PrayerRingWidget extends AppWidgetProvider {
             }
         }
 
-        views.setImageViewBitmap(R.id.ring_progress_image, buildRingBitmap(progress, ringColor, secondary));
+        views.setImageViewBitmap(R.id.ring_progress_image, PrayerTimeMath.buildRingBitmap(260, 14f, 20f, progress, ringColor, secondary));
         views.setTextViewText(R.id.ring_countdown, countdownStr);
         views.setTextColor(R.id.ring_countdown, primary);
         views.setTextViewTextSize(R.id.ring_countdown, TypedValue.COMPLEX_UNIT_SP, 13f * scale);
@@ -127,42 +127,5 @@ public class PrayerRingWidget extends AppWidgetProvider {
         views.setOnClickPendingIntent(R.id.ring_widget_root, openPending);
 
         manager.updateAppWidget(widgetId, views);
-    }
-
-    private static Bitmap buildRingBitmap(float progress, int activeColor, int trackBaseColor) {
-        final int size = 260;
-        final float strokeWidth = 14f;
-        Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(bmp);
-
-        float pad = strokeWidth + 6f;
-        RectF oval = new RectF(pad, pad, size - pad, size - pad);
-
-        Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);
-        track.setStyle(Paint.Style.STROKE);
-        track.setStrokeWidth(strokeWidth);
-        track.setColor((trackBaseColor & 0x00FFFFFF) | 0x33000000);
-        canvas.drawOval(oval, track);
-
-        Paint arc = new Paint(Paint.ANTI_ALIAS_FLAG);
-        arc.setStyle(Paint.Style.STROKE);
-        arc.setStrokeWidth(strokeWidth);
-        arc.setStrokeCap(Paint.Cap.ROUND);
-        arc.setColor(activeColor);
-        canvas.drawArc(oval, -90f, 360f * progress, false, arc);
-
-        return bmp;
-    }
-
-    private static int parseMinutes(String hhmm) {
-        if (hhmm == null || !hhmm.contains(":")) return -1;
-        try {
-            String[] parts = hhmm.trim().split(":");
-            int h = Integer.parseInt(parts[0]);
-            int m = Integer.parseInt(parts[1].substring(0, 2));
-            return h * 60 + m;
-        } catch (Exception e) {
-            return -1;
-        }
     }
 }

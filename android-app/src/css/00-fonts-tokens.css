@@ -1,0 +1,90 @@
+/* ==========================================================================
+   ASM Polimi — Capacitor Android App Bridge Styles (app-only)
+   Modern Material 3 / Native Android polish.
+   Activated only when <html> has class "asm-native-app".
+   ========================================================================== */
+
+@font-face {
+    font-family: 'Amiri Quran';
+    src: url('/assets/amiri_quran.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+html.asm-native-app #daily-ayah-arabic,
+html.asm-native-app .daily-ayah-arabic-text {
+    font-family: 'Amiri Quran', 'Amiri', serif !important;
+    font-weight: 400 !important;
+    line-height: 2.05 !important;
+}
+
+html.asm-native-app #daily-ayah-arabic::before,
+html.asm-native-app .daily-ayah-arabic-text::before {
+    content: "﴿ ";
+    opacity: 0.72;
+}
+
+html.asm-native-app #daily-ayah-arabic::after,
+html.asm-native-app .daily-ayah-arabic-text::after {
+    content: " ﴾";
+    opacity: 0.72;
+}
+
+html.asm-native-app {
+    /* Safe-area insets */
+    --asm-safe-top: env(safe-area-inset-top, 0px);
+    --asm-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --asm-safe-left: env(safe-area-inset-left, 0px);
+    --asm-safe-right: env(safe-area-inset-right, 0px);
+
+    /* Layout metrics */
+    --asm-topbar-height: 60px;
+    --asm-app-nav-height: 64px;
+
+    /* Material 3 inspired brand & surface tokens (Light) */
+    --asm-app-primary: #124a61;
+    --asm-app-primary-mid: #17607d;
+    --asm-app-primary-dark: #0b2f3f;
+    --asm-app-primary-container: rgba(18, 74, 97, 0.09);
+    --asm-app-primary-border: rgba(18, 74, 97, 0.14);
+    --asm-app-accent: #f59e0b;
+    --asm-app-accent-soft: rgba(245, 158, 11, 0.14);
+
+    --asm-surface: #ffffff;
+    --asm-surface-glass: rgba(255, 255, 255, 0.90);
+    --asm-surface-tonal: #f4f7f9;
+    --asm-surface-elevated: #ffffff;
+    --asm-border-subtle: rgba(15, 23, 42, 0.08);
+    --asm-text-primary: #0f172a;
+    --asm-text-secondary: #475569;
+    --asm-text-muted: #64748b;
+
+    --asm-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+    --asm-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.09);
+    --asm-shadow-dock: 0 12px 32px rgba(15, 23, 42, 0.13), 0 2px 8px rgba(18, 74, 97, 0.07);
+    --asm-radius-card: 20px;
+    --asm-radius-tile: 16px;
+    --asm-ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+    --asm-ease-standard: cubic-bezier(0.2, 0.9, 0.2, 1);
+
+    scroll-padding-top: calc(var(--asm-topbar-height) + var(--asm-safe-top) + 14px);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Dark Mode Token Overrides */
+html.asm-native-app body.dark-mode {
+    --asm-app-primary-container: rgba(56, 189, 248, 0.14);
+    --asm-app-primary-border: rgba(56, 189, 248, 0.28);
+    --asm-surface: #0b1120;
+    --asm-surface-glass: rgba(15, 23, 42, 0.88);
+    --asm-surface-tonal: #162032;
+    --asm-surface-elevated: #111b2d;
+    --asm-border-subtle: rgba(148, 163, 184, 0.14);
+    --asm-text-primary: #f1f5f9;
+    --asm-text-secondary: #cbd5e1;
+    --asm-text-muted: #94a3b8;
+    --asm-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+    --asm-shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+    --asm-shadow-dock: 0 14px 36px rgba(0, 0, 0, 0.52), 0 2px 10px rgba(0, 0, 0, 0.35);
+}

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Widgets | ASM Polimi</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/app-bridge.css">
+    <link rel="stylesheet" href="/css/widgets.css">
+    <script src="/js/app-bridge.js"></script>
+    <script src="/js/main.js" defer></script>
+    <script src="/js/widgets.js" defer></script>
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="/index.html" class="logo">
+                <img src="/assets/asm_logo.png" alt="ASM Logo">
+                <span>Widgets</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="wg-page">
+        <div class="wg-chips" role="tablist" aria-label="Widget categories">
+            <button type="button" class="wg-chip is-active" data-cat="all">All</button>
+            <button type="button" class="wg-chip" data-cat="calligraphy">Calligraphy</button>
+            <button type="button" class="wg-chip" data-cat="prayer">Prayer</button>
+            <button type="button" class="wg-chip" data-cat="quran">Quran</button>
+            <button type="button" class="wg-chip" data-cat="campus">Campus</button>
+        </div>
+
+        <div class="wg-studio-bar">
+            <p>
+                <strong>Tap any widget to add to Home Screen</strong>
+                Customize background, opacity, corners, text &amp; clean mode.
+            </p>
+            <button type="button" class="wg-studio-btn" id="wg-open-studio">Style Editor</button>
+        </div>
+
+        <div class="wg-grid" id="wg-grid">
+            <!-- 1. Arabic Day Calligraphy -->
+            <div class="wg-item" data-cats="calligraphy">
+                <div class="wg-card wg-card--square wg-bg-dark" data-widget="CalligraphyDayWidget">
+                    <span class="wg-add-badge">+</span>
+                    <div class="wg-ar-day" id="pv-ar-day">الأَحَدُ</div>
+                    <div class="wg-sub-date" id="pv-short-date">DEC 28</div>
+                </div>
+                <span class="wg-caption">Date Days</span>
+            </div>
+
+            <!-- 2. Arabic Month Calligraphy -->
+            <div class="wg-item" data-cats="calligraphy">
+                <div class="wg-card wg-card--square wg-bg-dark" data-widget="CalligraphyMonthWidget">
+                    <span class="wg-add-badge">+</span>
+                    <div class="wg-month-bg" id="pv-day-num">28</div>
+                    <div class="wg-ar-month" id="pv-ar-month">دِيسَمْبِر</div>
+                </div>
+                <span class="wg-caption">Date Months</span>
+            </div>
+
+            <!-- 3. Prayer Simple (Circular Ring + Calligraphy) -->
+            <div class="wg-item" data-cats="calligraphy prayer">
+                <div class="wg-card wg-card--square wg-bg-dark" data-widget="PrayerRingWidget">
+                    <span class="wg-add-badge">+</span>
+                    <div class="wg-ring-wrap">
+                        <svg class="wg-ring-svg" viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="7"/>
+                            <circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="110"/>
+                        </svg>
+                        <div class="wg-ring-inner">
+                            <span class="wg-ring-cd" id="pv-ring-cd">1:42</span>
+                            <span class="wg-ring-ar" id="pv-ring-ar">المَغْرِب</span>
+                            <span class="wg-ring-time" id="pv-ring-time">16:48</span>
+                        </div>
+                    </div>
+                </div>
+                <span class="wg-caption">Prayer Simple</span>
+            </div>
+
+            <!-- 4. Next Prayer Focus -->
+            <div class="wg-item" data-cats="prayer">
+                <div class="wg-card wg-card--square wg-bg-ocean" data-widget="NextPrayerWidget" style="align-items:flex-start; text-align:left;">
+                    <span class="wg-add-badge">+</span>
+                    <span style="font-size:0.62rem; font-weight:700; color:#9bc2d3; letter-spacing:0.08em;">NEXT PRAYER</span>
+                    <span style="font-size:0.95rem; font-weight:700; margin-top:4px;" id="pv-np-name">Maghrib</span>
+                    <span style="font-size:1.85rem; font-weight:800; color:#fde68a; line-height:1.1;" id="pv-np-time">16:48</span>
+                    <span style="margin-top:6px; font-size:0.66rem; color:#9bc2d3;">Milan, Italy</span>
+                </div>
+                <span class="wg-caption">Next Prayer</span>
+            </div>
+
+            <!-- 5. Daily Ayah (Amiri Quran) -->
+            <div class="wg-item is-wide" data-cats="quran calligraphy">
+                <div class="wg-card wg-card--wide wg-bg-ocean" data-widget="DailyAyahWidget">
+                    <span class="wg-add-badge">+</span>
+                    <div class="wg-ayah-ar">﴿ وَاصْبِرُوا إِنَّ اللَّهَ مَعَ الصَّابِرِينَ ﴾</div>
+                    <div class="wg-ayah-en">And be patient. Indeed, Allah is with the patient.</div>
+                </div>
+                <span class="wg-caption">Daily Ayah (Mushaf Font)</span>
+            </div>
+
+            <!-- 6. Full Milan Prayer Times -->
+            <div class="wg-item is-wide" data-cats="prayer">
+                <div class="wg-card wg-card--wide wg-bg-ocean" data-widget="PrayerTimesWidget" style="text-align:left;">
+                    <span class="wg-add-badge">+</span>
+                    <div style="font-size:0.82rem; font-weight:700;">ASM Polimi · Milan</div>
+                    <div class="wg-prayer-row">
+                        <div class="wg-p-cell"><span class="wg-p-lbl">Fajr</span><span class="wg-p-tm">06:12</span></div>
+                        <div class="wg-p-cell"><span class="wg-p-lbl">Dhuhr</span><span class="wg-p-tm">12:24</span></div>
+                        <div class="wg-p-cell"><span class="wg-p-lbl">Asr</span><span class="wg-p-tm">14:32</span></div>
+                        <div class="wg-p-cell is-next"><span class="wg-p-lbl">Maghrib</span><span class="wg-p-tm">16:48</span></div>
+                        <div class="wg-p-cell"><span class="wg-p-lbl">Isha</span><span class="wg-p-tm">18:24</span></div>
+                    </div>
+                </div>
+                <span class="wg-caption">Prayer Times (Full)</span>
+            </div>
+
+            <!-- 7. Glass Minimal Prayer Bar -->
+            <div class="wg-item is-wide" data-cats="prayer">
+                <div class="wg-card wg-card--wide wg-bg-glass" data-widget="MinimalPrayerWidget">
+                    <span class="wg-add-badge">+</span>
+                    <div class="wg-prayer-row" style="margin-top:0;">
+                        <div class="wg-p-cell" style="background:transparent;"><span class="wg-p-lbl">Fajr</span><span class="wg-p-tm">06:12</span></div>
+                        <div class="wg-p-cell" style="background:transparent;"><span class="wg-p-lbl">Dhuhr</span><span class="wg-p-tm">12:24</span></div>
+                        <div class="wg-p-cell" style="background:transparent;"><span class="wg-p-lbl">Asr</span><span class="wg-p-tm">14:32</span></div>
+                        <div class="wg-p-cell is-next"><span class="wg-p-lbl">Maghrib</span><span class="wg-p-tm">16:48</span></div>
+                        <div class="wg-p-cell" style="background:transparent;"><span class="wg-p-lbl">Isha</span><span class="wg-p-tm">18:24</span></div>
+                    </div>
+                </div>
+                <span class="wg-caption">Glass Prayer Bar</span>
+            </div>
+
+            <!-- 8. Quick Actions Hub -->
+            <div class="wg-item is-wide" data-cats="campus">
+                <div class="wg-card wg-card--wide wg-bg-ocean" data-widget="QuickActionsWidget">
+                    <span class="wg-add-badge">+</span>
+                    <div class="wg-qa-row">
+                        <div class="wg-qa-tile" style="background:rgba(245,158,11,0.22); color:#fde68a;"><span>🥗</span>Halal</div>
+                        <div class="wg-qa-tile"><span>🕌</span>Jumu'ah</div>
+                        <div class="wg-qa-tile"><span>📿</span>Adhkar</div>
+                        <div class="wg-qa-tile"><span>📅</span>Events</div>
+                    </div>
+                </div>
+                <span class="wg-caption">Quick Actions</span>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

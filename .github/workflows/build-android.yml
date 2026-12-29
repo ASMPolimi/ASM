@@ -84,6 +84,11 @@ jobs:
       - name: Sync public website assets into www/
         run: python scripts/sync_web.py
 
+      - name: Verify bundled web app & regression tests
+        run: |
+          python scripts/verify_bundle.py
+          node --test ../tests/android-app.test.cjs
+
       - name: Add Android platform & sync Capacitor
         run: |
           if [ ! -d "android" ]; then

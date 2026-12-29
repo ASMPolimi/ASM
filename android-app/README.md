@@ -1,59 +1,77 @@
-# ASM Polimi — Android App (Capacitor)
+# ASM Polimi — Android App (Capacitor 7)
 
-Hybrid Android application wrapping the public ASM Polimi website (`asmpolimi.it`) with native Android capabilities:
-
-- **Offline-bundled public site** synced from the repo root via `scripts/sync_web.py` (admin panels excluded).
-- **App-only bottom navigation bar** (`Home`, `Halal`, `Events`, `Jumu'ah`, `More`) supporting `EN`/`IT`.
-- **Native Halal Barcode Scanner** via ML Kit (`@capacitor-mlkit/barcode-scanning`) with automatic fallback to `html5-qrcode`, plus camera/photo picker for visual ingredient scanning.
-- **Prayer Time & Jumu'ah Local Notifications** for Milan (Aladhan method 2) with customizable per-prayer toggles, 0/5/10/15 min pre-prayer offset, and Friday Jumu'ah reminder.
-- **Study Mode Native Support**: Keep screen awake while a focus/break session is running, plus local background notification when the timer completes.
-- **Cloudflare Turnstile**: Served on `https://app.asmpolimi.it` inside Capacitor WebView.
+Hybrid Android application wrapping the public ASM Polimi website (`asmpolimi.it`) inside a persistent 4-tab native shell (`ASMShell`) with offline API caching, native notifications, ML Kit barcode scanning, and 8 customizable Home Screen widgets.
 
 ---
 
-## One-time Manual Setup
+## Project Structure
 
-1. **Cloudflare Turnstile Allowlist**
-   - Open your Cloudflare Dashboard → Turnstile → select your ASM Polimi widget.
-   - Add **`app.asmpolimi.it`** to **Hostname Management / Allowed Domains** so Event Registration, Membership Registration, and Ask an Imam forms verify cleanly inside the Android app.
-2. **Play Store / Signed Release Secrets (Optional for initial testing)**
-   - Generate an upload keystore:
-     ```bash
-     keytool -genkey -v -keystore asm-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias asm-upload
-     ```
-   - Base64-encode the `.jks` file and add these GitHub repository secrets:
-     - `ANDROID_KEYSTORE_BASE64`
-     - `ANDROID_KEYSTORE_PASSWORD`
-     - `ANDROID_KEY_ALIAS`
-     - `ANDROID_KEY_PASSWORD`
-   - Without these secrets, the GitHub Actions workflow still builds a **debug `.apk`** (ready to install & test on any Android phone) and an **unsigned release `.aab`**.
+```text
+android-app/
+├── config/
+│   ├── routes.json              # Single source of truth for pages, tabs, titles (EN/IT), & App Link prefixes
+│   └── widgets.json             # Single source of truth for the 8 Home Screen widgets
+├── src/
+│   ├── shell/                   # Persistent 4-tab iframe shell (app-shell.html, shell.css, shell.js)
+│   ├── pages/widgets/           # In-app Widget Gallery & pin UI (widgets.html, widgets.css, widgets.js)
+│   ├── js/
+│   │   ├── core/                # Env, insets/haptics, I18N, SVG icons, route resolver, toast/offline pill
+│   │   ├── services/            # API cache, prayer store, notifications, Study Mode, FCM push, share/save
+│   │   ├── features/            # ML Kit Halal scanner, Dashboard Home, skeletons, pull-to-refresh
+│   │   ├── ui/                  # Theme controls, top bar, bottom nav, bottom sheets, inline alerts
+│   │   └── app/                 # Links, lifecycle/back/deep links, boot entrypoint
+│   └── css/                     # Ordered bridge stylesheets bundled into www/css/app-bridge.css
+├── native-android/
+│   ├── java/it/asmpolimi/app/
+│   │   ├── MainActivity.java    # Edge-to-edge BridgeActivity + Insets/Widget JS bridge
+│   │   ├── *Widget.java (8)     # AppWidgetProvider receivers (kept in root pkg for seamless APK upgrades)
+│   │   ├── data/                # PrayerTimesStore, WidgetStyleStore
+│   │   ├── ui/                  # WidgetConfigActivity, WidgetPreviewRenderer
+│   │   └── util/                # PrayerTimeMath (shared parsing, formatting, & ring rendering)
+│   └── res/                     # Drawables, Amiri Quran & Aref Ruqaa fonts, layouts, widget XML info
+├── scripts/
+│   ├── sync_web.py              # Copies public site + bundles modular JS/CSS/shell/widgets into www/
+│   ├── verify_bundle.py         # Validates www/, CSS braces, JS syntax, routes, widgets, & no Imsak
+│   ├── configure_android.py     # Thin CLI entrypoint calling scripts/configure/
+│   └── configure/               # manifest.py, resources.py, icons.py, gradle.py
+├── capacitor.config.json
+└── package.json
+```
 
 ---
 
-## Build Options
+## Key Features
 
-### Option A: Cloud Build with GitHub Actions (recommended, zero local setup)
-1. Push to `main` (or trigger **Build Android App** manually under the GitHub **Actions** tab).
-2. Download the built artifacts (`asm-polimi-debug-apk` and `asm-polimi-release-aab`) from the workflow run.
+- **Persistent 4-Tab Shell (`ASMShell`)**: Instant tab switching across `Home`, `Halal`, `Events`, and `Jumu'ah`, plus a slide-in subpage overlay supporting internal `window.ASMHandleBack()` navigation (e.g. Adhkar chapter/tab back).
+- **App-First Dashboard Home**: Compact Milan next-prayer card, Study Mode trigger, quick action grid, and collapsible About/Contact section.
+- **Offline-Bundled Site & API Cache**: Live `/api/*` requests proxy to `admin.asmpolimi.it` with LRU offline caching (events, announcements, Halal barcodes, featured products, prayer timings, tickets).
+- **Native Halal Scanner**: ML Kit barcode scanning (`@capacitor-mlkit/barcode-scanning`) with `html5-qrcode` fallback and Recent Scans history.
+- **Prayer, Jumu'ah & Ramadan Alerts**: 7-day rolling local notification schedule for Milan (Aladhan method 2) with per-prayer toggles, 0/5/10/15 min offset, Friday Jumu'ah reminder, and Ramadan Suhoor/Iftar alerts (no Imsak).
+- **Study Mode Native Support**: Keep-screen-awake + background Pomodoro completion notifications.
+- **8 Customizable Home Screen Widgets**: Prayer Times, Next Prayer, Prayer Circle (ring), Arabic Day, Arabic Month, Daily Ayah (`Amiri Quran`), Quick Actions, and Glass Prayer Bar — customizable via `WidgetConfigActivity`.
 
-### Option B: Local Build (requires Node.js 20+, JDK 21, Android Studio)
+---
+
+## Build & Verify
+
+### Local Verification (no Android SDK needed)
 ```bash
 cd android-app
-npm install
 python scripts/sync_web.py
-npx cap add android        # first time only
-npx cap sync android
-python scripts/configure_android.py
-npx cap open android
+python scripts/verify_bundle.py
+node --test ../tests/android-app.test.cjs
 ```
 
----
+### Build Options
+- **GitHub Actions (recommended):** Push to `main` or manually run **Build Android App** to download `asm-polimi-debug-apk` (and signed release APK/AAB if keystore secrets are configured).
+- **Local Android Studio (Node.js 20+, JDK 21):**
+  ```bash
+  cd android-app
+  npm install
+  npm run build:prepare
+  npx cap open android
+  ```
 
-## Refreshing Web Assets After Website Changes
-
-Whenever you update templates or run `python build_static.py` in the repo root:
-```bash
-cd android-app
-npm run build:prepare
-```
-(Or simply push changes — the GitHub Actions workflow runs this automatically.)
+### One-Time Manual Setup
+- Add **`app.asmpolimi.it`** to your Cloudflare Turnstile allowed domains so registration and Ask an Imam forms verify cleanly inside the WebView.
+- Optional GitHub Secrets for signed releases: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, and `FIREBASE_GOOGLE_SERVICES_JSON` (enables FCM push).

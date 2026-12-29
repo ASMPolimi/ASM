@@ -1,4 +1,14 @@
-package it.asmpolimi.app;
+package it.asmpolimi.app.data;
+
+import it.asmpolimi.app.CalligraphyDayWidget;
+import it.asmpolimi.app.CalligraphyMonthWidget;
+import it.asmpolimi.app.DailyAyahWidget;
+import it.asmpolimi.app.MinimalPrayerWidget;
+import it.asmpolimi.app.NextPrayerWidget;
+import it.asmpolimi.app.PrayerRingWidget;
+import it.asmpolimi.app.PrayerTimesWidget;
+import it.asmpolimi.app.QuickActionsWidget;
+import it.asmpolimi.app.R;
 
 import android.appwidget.AppWidgetManager;
 import android.content.Context;

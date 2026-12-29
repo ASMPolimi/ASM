@@ -1,0 +1,66 @@
+[
+  {
+    "className": "PrayerTimesWidget",
+    "label": "ASM Polimi · Prayer Times",
+    "providerXml": "@xml/prayer_times_widget_info",
+    "descriptionKey": "widget_prayer_desc",
+    "descriptionText": "Milan daily prayer times, Hijri date, and next prayer countdown",
+    "category": "prayer"
+  },
+  {
+    "className": "NextPrayerWidget",
+    "label": "ASM Polimi · Next Prayer",
+    "providerXml": "@xml/next_prayer_widget_info",
+    "descriptionKey": "widget_next_prayer_desc",
+    "descriptionText": "Compact 2x2 card showing the next Milan prayer time and countdown",
+    "category": "prayer"
+  },
+  {
+    "className": "PrayerRingWidget",
+    "label": "ASM Polimi · Prayer Circle",
+    "providerXml": "@xml/prayer_ring_widget_info",
+    "descriptionKey": "widget_prayer_ring_desc",
+    "descriptionText": "Circular progress ring with Arabic calligraphy prayer name and countdown",
+    "category": "prayer"
+  },
+  {
+    "className": "CalligraphyDayWidget",
+    "label": "ASM Polimi · Arabic Day",
+    "providerXml": "@xml/calligraphy_day_widget_info",
+    "descriptionKey": "widget_calligraphy_day_desc",
+    "descriptionText": "Arabic calligraphy weekday and clean date widget",
+    "category": "calligraphy"
+  },
+  {
+    "className": "CalligraphyMonthWidget",
+    "label": "ASM Polimi · Arabic Month",
+    "providerXml": "@xml/calligraphy_month_widget_info",
+    "descriptionKey": "widget_calligraphy_month_desc",
+    "descriptionText": "Arabic calligraphy month layered over subtle day number",
+    "category": "calligraphy"
+  },
+  {
+    "className": "DailyAyahWidget",
+    "label": "ASM Polimi · Daily Ayah",
+    "providerXml": "@xml/daily_ayah_widget_info",
+    "descriptionKey": "widget_daily_ayah_desc",
+    "descriptionText": "Daily Quranic Ayah in Arabic and English with tap-to-shuffle",
+    "category": "quran"
+  },
+  {
+    "className": "QuickActionsWidget",
+    "label": "ASM Polimi · Quick Actions",
+    "providerXml": "@xml/quick_actions_widget_info",
+    "descriptionKey": "widget_quick_actions_desc",
+    "descriptionText": "One-tap shortcuts for Halal Scanner, Jumuah, Adhkar, and Events",
+    "category": "campus"
+  },
+  {
+    "className": "MinimalPrayerWidget",
+    "label": "ASM Polimi · Glass Prayer Bar",
+    "providerXml": "@xml/minimal_prayer_widget_info",
+    "descriptionKey": "widget_minimal_prayer_desc",
+    "descriptionText": "Translucent glass prayer bar designed for clean home screens",
+    "category": "prayer"
+  }
+]

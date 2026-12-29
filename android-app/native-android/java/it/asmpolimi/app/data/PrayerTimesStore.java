@@ -1,4 +1,11 @@
-package it.asmpolimi.app;
+package it.asmpolimi.app.data;
+
+import it.asmpolimi.app.MainActivity;
+import it.asmpolimi.app.MinimalPrayerWidget;
+import it.asmpolimi.app.NextPrayerWidget;
+import it.asmpolimi.app.PrayerRingWidget;
+import it.asmpolimi.app.PrayerTimesWidget;
+import it.asmpolimi.app.util.PrayerTimeMath;
 
 import android.app.PendingIntent;
 import android.content.Context;
@@ -86,7 +93,7 @@ public final class PrayerTimesStore {
             String key = PRAYER_KEYS[i];
             String timeStr = prefs.getString(key, "--:--");
             times[i] = timeStr;
-            int parsed = parseMinutes(timeStr);
+            int parsed = PrayerTimeMath.parseMinutes(timeStr);
             if (parsed >= 0 && parsed > nowMinutes && nextMinutes < 0) {
                 nextMinutes = parsed;
                 nextIndex = i;
@@ -100,14 +107,14 @@ public final class PrayerTimesStore {
         String countdownShort;
         if (nextMinutes >= 0) {
             int diff = nextMinutes - nowMinutes;
-            String remStr = formatRemaining(diff);
+            String remStr = PrayerTimeMath.formatRemaining(diff);
             countdownPill = nextName + " in " + remStr;
             countdownShort = "in " + remStr;
         } else if (hasTimes) {
-            int fajrMin = parseMinutes(nextTime);
+            int fajrMin = PrayerTimeMath.parseMinutes(nextTime);
             if (fajrMin >= 0) {
                 int diff = (24 * 60 - nowMinutes) + fajrMin;
-                String remStr = formatRemaining(diff);
+                String remStr = PrayerTimeMath.formatRemaining(diff);
                 countdownPill = "Fajr in " + remStr;
                 countdownShort = "in " + remStr;
             } else {
@@ -231,26 +238,5 @@ public final class PrayerTimesStore {
                 refreshIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
-    }
-
-    private static String formatRemaining(int totalMinutes) {
-        if (totalMinutes <= 0) return "now";
-        int h = totalMinutes / 60;
-        int m = totalMinutes % 60;
-        if (h > 0 && m > 0) return h + "h " + m + "m";
-        if (h > 0) return h + "h";
-        return m + "m";
-    }
-
-    private static int parseMinutes(String hhmm) {
-        if (hhmm == null || !hhmm.contains(":")) return -1;
-        try {
-            String[] parts = hhmm.trim().split(":");
-            int h = Integer.parseInt(parts[0]);
-            int m = Integer.parseInt(parts[1].substring(0, 2));
-            return h * 60 + m;
-        } catch (Exception e) {
-            return -1;
-        }
     }
 }

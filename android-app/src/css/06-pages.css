@@ -1,0 +1,283 @@
+/* ==========================================================================
+   In-App Mobile Page Layouts & Material 3 Native Feel
+   (Scoped strictly to html.asm-native-app — desktop/mobile web unaffected)
+   ========================================================================== */
+@media (max-width: 1120px) {
+    /* Consistent section rhythm & notch-safe first section */
+    html.asm-native-app .section {
+        padding-top: 2.2rem !important;
+        padding-bottom: 2.2rem !important;
+    }
+
+    html.asm-native-app .section.first-section,
+    html.asm-native-app .page-hero {
+        padding-top: calc(var(--asm-topbar-height) + var(--asm-safe-top) + 1.35rem) !important;
+    }
+
+    /* Compact, refined Home Hero — clears top bar cleanly with balanced dock spacing */
+    html.asm-native-app .hero {
+        min-height: auto !important;
+        background-attachment: scroll !important;
+        padding-top: calc(var(--asm-topbar-height) + var(--asm-safe-top) + 1.15rem) !important;
+        padding-bottom: 1.45rem !important;
+        border-radius: 0 0 28px 28px;
+    }
+
+    html.asm-native-app .hero-live-pill-wrap {
+        min-height: 0 !important;
+        gap: 0.42rem !important;
+        margin-bottom: 0.85rem !important;
+    }
+
+    html.asm-native-app .hero h1 {
+        font-size: clamp(1.55rem, 5.8vw, 2.05rem) !important;
+        letter-spacing: -0.02em;
+        line-height: 1.16 !important;
+        min-height: 0 !important;
+        margin-bottom: 0.35rem !important;
+    }
+
+    html.asm-native-app .hero p {
+        font-size: 0.9rem !important;
+        line-height: 1.45 !important;
+        margin-bottom: 0.95rem !important;
+        opacity: 0.92;
+    }
+
+    /* Live Hero Pills — cleaner glass borders */
+    html.asm-native-app .hero-live-pill {
+        min-height: 32px !important;
+        padding: 0.36rem 0.78rem 0.36rem 0.62rem !important;
+        font-size: 0.78rem !important;
+        border-radius: 999px !important;
+        backdrop-filter: blur(14px) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.22) !important;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16) !important;
+        transition: transform 0.15s var(--asm-ease-spring) !important;
+    }
+
+    html.asm-native-app .hero-live-pill:active {
+        transform: scale(0.96) !important;
+    }
+
+    /* Quick-Launch Dock Cards — balanced native 2-col grid, no orphan card behind bottom dock */
+    html.asm-native-app .hero-quick-dock {
+        gap: 8px !important;
+        margin-top: 1.1rem !important;
+    }
+
+    html.asm-native-app .hero-quick-dock .dock-card {
+        min-height: 46px !important;
+        border-radius: 14px !important;
+        border: 1px solid rgba(255, 255, 255, 0.18) !important;
+        backdrop-filter: blur(14px) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
+        padding: 9px 10px !important;
+        transition: transform 0.14s var(--asm-ease-spring), background-color 0.16s ease !important;
+    }
+
+    html.asm-native-app .hero-quick-dock .dock-card:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+        justify-content: center;
+    }
+
+    html.asm-native-app .hero-quick-dock .dock-card:active {
+        transform: scale(0.94) !important;
+    }
+
+    /* Daily Ayah & Spiritual Corner Card */
+    html.asm-native-app .daily-ayah-card {
+        border-radius: var(--asm-radius-card) !important;
+        border: 1px solid var(--asm-border-subtle) !important;
+        box-shadow: var(--asm-shadow-md) !important;
+        padding: 1.25rem 1.05rem !important;
+    }
+
+    html.asm-native-app .dua-corner-tabs {
+        background: var(--asm-surface-tonal);
+        padding: 4px;
+        border-radius: 14px;
+        gap: 4px;
+    }
+
+    html.asm-native-app .dua-tab-btn {
+        border-radius: 11px !important;
+        min-height: 38px;
+        transition: transform 0.14s var(--asm-ease-spring), background-color 0.18s ease !important;
+    }
+
+    html.asm-native-app .dua-tab-btn:active {
+        transform: scale(0.96);
+    }
+
+    /* Prayer Times Card & Tiles */
+    html.asm-native-app .prayer-times-card {
+        border-radius: var(--asm-radius-card) !important;
+        border: 1px solid var(--asm-border-subtle) !important;
+        box-shadow: var(--asm-shadow-md) !important;
+        padding: 1.25rem 1rem !important;
+    }
+
+    html.asm-native-app .prayer-times-card .prayer-item {
+        border-radius: 15px !important;
+        transition: transform 0.14s var(--asm-ease-spring) !important;
+    }
+
+    /* Events & Islamic Events Cards */
+    html.asm-native-app .islamic-event-card,
+    html.asm-native-app .event-card,
+    html.asm-native-app .jumuah-campus-card,
+    html.asm-native-app .scanner-card {
+        border-radius: var(--asm-radius-card) !important;
+        border: 1px solid var(--asm-border-subtle) !important;
+        box-shadow: var(--asm-shadow-md) !important;
+    }
+
+    html.asm-native-app .jumuah-campus-card {
+        padding: 1.2rem 1.05rem !important;
+    }
+
+    html.asm-native-app .scanner-card {
+        padding: 1.2rem 1rem !important;
+    }
+
+    /* Segmented Pill Tabs on Halal Scanner */
+    html.asm-native-app .scanner-card .tab-buttons {
+        background: var(--asm-surface-tonal);
+        padding: 4px;
+        border-radius: 14px;
+        border: 1px solid var(--asm-border-subtle);
+        gap: 4px;
+    }
+
+    html.asm-native-app .scanner-card .tab-btn,
+    html.asm-native-app .scanner-card .mode-btn {
+        border-radius: 11px !important;
+        min-height: 40px;
+        transition: transform 0.14s var(--asm-ease-spring), background-color 0.18s ease !important;
+    }
+
+    html.asm-native-app .scanner-card .tab-btn:active,
+    html.asm-native-app .scanner-card .mode-btn:active {
+        transform: scale(0.96);
+    }
+
+    /* Comfortable Material 3 touch targets for primary buttons */
+    html.asm-native-app .btn-primary,
+    html.asm-native-app .btn-secondary {
+        min-height: 44px;
+        border-radius: 14px !important;
+        transition: transform 0.14s var(--asm-ease-spring), box-shadow 0.18s ease !important;
+    }
+
+    html.asm-native-app .btn-primary:active,
+    html.asm-native-app .btn-secondary:active {
+        transform: scale(0.97);
+    }
+}
+
+/* ==========================================================================
+   Halal Scanner One-Handed CTA & Recent Scans Strip
+   ========================================================================== */
+html.asm-native-app #camera-tab #start-camera-btn {
+    width: 100%;
+    max-width: 380px;
+    min-height: 54px;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 16px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 8px 22px rgba(245, 158, 11, 0.30) !important;
+}
+
+.asm-recent-scans-wrap {
+    margin: 16px auto 4px;
+    max-width: 560px;
+    text-align: left;
+}
+
+.asm-recent-scans-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    padding: 0 2px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--asm-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.asm-recent-clear-btn {
+    border: none;
+    background: transparent;
+    color: var(--asm-text-muted);
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 3px 8px;
+    border-radius: 8px;
+}
+
+.asm-recent-scans-list {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px 2px 6px;
+    scrollbar-width: none;
+}
+
+.asm-recent-scans-list::-webkit-scrollbar {
+    display: none;
+}
+
+.asm-recent-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--asm-border-subtle);
+    background: var(--asm-surface);
+    color: var(--asm-text-primary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: var(--asm-shadow-sm);
+    transition: transform 0.14s var(--asm-ease-spring);
+}
+
+.asm-recent-chip:active {
+    transform: scale(0.94);
+}
+
+.asm-recent-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: #94a3b8;
+}
+
+.asm-recent-dot.is-halal {
+    background: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+}
+
+.asm-recent-dot.is-mashbuh {
+    background: #f59e0b;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+}
+
+.asm-recent-dot.is-haram {
+    background: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16);
+}
+

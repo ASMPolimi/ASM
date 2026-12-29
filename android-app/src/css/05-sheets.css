@@ -1,0 +1,564 @@
+/* ==========================================================================
+   Material 3 Bottom Sheets (More Menu & Prayer Alerts)
+   ========================================================================== */
+.asm-app-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.46);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    z-index: 9900;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+}
+
+.asm-app-sheet-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.asm-app-sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 86vh;
+    overflow-y: auto;
+    background: var(--asm-surface);
+    color: var(--asm-text-primary);
+    border-radius: 28px 28px 0 0;
+    border-top: 1px solid var(--asm-border-subtle);
+    padding: 10px 18px calc(22px + var(--asm-safe-bottom));
+    box-shadow: 0 -14px 44px rgba(15, 23, 42, 0.24);
+    transform: translateY(34px);
+    transition: transform 0.28s var(--asm-ease-standard);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.asm-app-sheet-backdrop.is-open .asm-app-sheet {
+    transform: translateY(0);
+}
+
+.asm-sheet-handle {
+    width: 38px;
+    height: 4px;
+    border-radius: 99px;
+    background: #cbd5e1;
+    margin: 2px auto 14px;
+}
+
+.asm-sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.asm-sheet-header h3 {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--asm-app-primary);
+    font-family: 'Outfit', 'Inter', sans-serif;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.asm-sheet-title-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--asm-app-primary);
+}
+
+.asm-sheet-title-icon svg {
+    width: 19px;
+    height: 19px;
+    stroke: currentColor;
+    stroke-width: 2.1;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.asm-sheet-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    border: 1px solid var(--asm-border-subtle);
+    background: var(--asm-surface-tonal);
+    color: var(--asm-text-secondary);
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.14s var(--asm-ease-spring);
+}
+
+.asm-sheet-close:active {
+    transform: scale(0.9);
+}
+
+.asm-sheet-section-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--asm-text-muted);
+    margin-bottom: 6px;
+}
+
+/* Quick preference strip inside More sheet (Qibla, Theme, Language) */
+.asm-quick-prefs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.asm-quick-pref-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 6px;
+    border-radius: var(--asm-radius-tile);
+    border: 1px solid var(--asm-border-subtle);
+    background: var(--asm-surface-tonal);
+    color: var(--asm-text-primary);
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.14s var(--asm-ease-spring), background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.asm-quick-pref-btn:active {
+    transform: scale(0.95);
+    border-color: var(--asm-app-primary-border);
+}
+
+.asm-quick-pref-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    background: var(--asm-surface);
+    color: var(--asm-app-primary);
+    box-shadow: var(--asm-shadow-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.asm-quick-pref-icon svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    stroke-width: 2;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.asm-quick-pref-icon--qibla {
+    background: var(--asm-app-accent-soft);
+    color: #b45309;
+}
+
+/* More menu grid */
+.asm-more-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.asm-more-tile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: var(--asm-radius-tile);
+    border: 1px solid var(--asm-border-subtle);
+    background: var(--asm-surface-tonal);
+    color: var(--asm-text-primary);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.14s var(--asm-ease-spring), background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.asm-more-tile:active {
+    transform: scale(0.97);
+    border-color: var(--asm-app-primary-border);
+}
+
+.asm-more-tile-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    background: var(--asm-surface);
+    color: var(--asm-app-primary);
+    box-shadow: var(--asm-shadow-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.asm-more-tile-icon svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    stroke-width: 2;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.asm-more-tile--accent {
+    background: linear-gradient(135deg, rgba(18, 74, 97, 0.11) 0%, rgba(245, 158, 11, 0.10) 100%);
+    border-color: var(--asm-app-primary-border);
+    color: var(--asm-app-primary);
+    grid-column: span 2;
+    padding: 13px 14px;
+}
+
+.asm-more-tile--accent .asm-more-tile-icon {
+    background: linear-gradient(135deg, var(--asm-app-primary) 0%, var(--asm-app-primary-mid) 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(18, 74, 97, 0.25);
+}
+
+/* Offline sync status bar in More sheet */
+.asm-sync-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    border-radius: 14px;
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #0c4a6e;
+}
+
+.asm-sync-status-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.asm-sync-status-wrap svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    stroke-width: 2;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+}
+
+.asm-sync-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 7px 12px;
+    background: var(--asm-app-primary);
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.asm-sync-btn:active {
+    transform: scale(0.94);
+}
+
+.asm-sync-btn:disabled {
+    opacity: 0.6;
+}
+
+.asm-more-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--asm-border-subtle);
+    font-size: 0.78rem;
+    color: var(--asm-text-muted);
+}
+
+.asm-more-links a {
+    color: var(--asm-text-secondary);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+/* Prayer notification settings controls */
+.asm-notif-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--asm-border-subtle);
+    gap: 12px;
+}
+
+.asm-notif-row:last-child {
+    border-bottom: none;
+}
+
+.asm-notif-label {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.asm-notif-label strong {
+    font-size: 0.93rem;
+    color: var(--asm-text-primary);
+}
+
+.asm-notif-label small {
+    font-size: 0.76rem;
+    color: var(--asm-text-muted);
+}
+
+.asm-switch {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 28px;
+    flex-shrink: 0;
+}
+
+.asm-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.asm-switch-slider {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    background: #cbd5e1;
+    border-radius: 999px;
+    transition: background-color 0.2s ease;
+}
+
+.asm-switch-slider::before {
+    content: "";
+    position: absolute;
+    height: 22px;
+    width: 22px;
+    left: 3px;
+    top: 3px;
+    background: #ffffff;
+    border-radius: 50%;
+    transition: transform 0.22s var(--asm-ease-spring);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.asm-switch input:checked + .asm-switch-slider {
+    background: var(--asm-app-primary);
+}
+
+.asm-switch input:checked + .asm-switch-slider::before {
+    transform: translateX(20px);
+}
+
+.asm-offset-pills {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+    margin: 8px 0 14px;
+}
+
+.asm-offset-pill {
+    border: 1px solid var(--asm-border-subtle);
+    background: var(--asm-surface-tonal);
+    color: var(--asm-text-secondary);
+    border-radius: 12px;
+    padding: 9px 4px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.12s ease, background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.asm-offset-pill:active {
+    transform: scale(0.95);
+}
+
+.asm-offset-pill.is-active {
+    background: var(--asm-app-primary);
+    border-color: var(--asm-app-primary);
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(18, 74, 97, 0.24);
+}
+
+.asm-prayer-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 8px 0 14px;
+}
+
+.asm-prayer-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 13px;
+    border-radius: 14px;
+    border: 1px solid var(--asm-border-subtle);
+    background: var(--asm-surface-tonal);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--asm-text-secondary);
+    cursor: pointer;
+    transition: transform 0.12s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.asm-prayer-chip:active {
+    transform: scale(0.96);
+}
+
+.asm-prayer-chip.is-enabled {
+    background: var(--asm-app-primary-container);
+    border-color: var(--asm-app-primary);
+    color: var(--asm-app-primary);
+}
+
+.asm-notif-status {
+    margin: 10px 0 12px;
+    padding: 10px 13px;
+    border-radius: 12px;
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    color: #0c4a6e;
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+.asm-notif-status.is-warn {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #92400e;
+}
+
+.asm-notif-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.asm-app-btn {
+    border: none;
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.14s var(--asm-ease-spring), opacity 0.16s ease;
+}
+
+.asm-app-btn:active {
+    transform: scale(0.96);
+}
+
+.asm-app-btn-primary {
+    background: linear-gradient(135deg, var(--asm-app-primary) 0%, var(--asm-app-primary-mid) 100%);
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(18, 74, 97, 0.26);
+}
+
+.asm-app-btn-secondary {
+    background: var(--asm-surface-tonal);
+    color: var(--asm-text-primary);
+    border: 1px solid var(--asm-border-subtle);
+}
+
+/* Inline shortcut pill inside Prayer Times header */
+.asm-prayer-alert-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--asm-app-primary-border);
+    background: var(--asm-app-primary-container);
+    color: var(--asm-app-primary);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-left: 8px;
+    vertical-align: middle;
+    transition: transform 0.14s var(--asm-ease-spring);
+}
+
+.asm-prayer-alert-trigger svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.asm-prayer-alert-trigger:active {
+    transform: scale(0.93);
+}
+
+/* Toast notification */
+#asm-app-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--asm-app-nav-height) + var(--asm-safe-bottom) + 24px);
+    transform: translate(-50%, 14px);
+    background: rgba(15, 23, 42, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #f8fafc;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
+    font-size: 0.83rem;
+    font-weight: 600;
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.22s var(--asm-ease-standard);
+    max-width: calc(100vw - 32px);
+    text-align: center;
+}
+
+#asm-app-toast.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+

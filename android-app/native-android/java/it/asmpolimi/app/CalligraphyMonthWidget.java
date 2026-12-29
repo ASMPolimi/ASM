@@ -1,5 +1,8 @@
 package it.asmpolimi.app;
 
+import it.asmpolimi.app.data.PrayerTimesStore;
+import it.asmpolimi.app.data.WidgetStyleStore;
+
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;

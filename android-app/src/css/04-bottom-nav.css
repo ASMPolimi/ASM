@@ -1,0 +1,137 @@
+/* ==========================================================================
+   Floating Material 3 Glassmorphic Bottom Navigation Dock
+   ========================================================================== */
+#asm-app-bottom-nav {
+    position: fixed;
+    left: calc(12px + var(--asm-safe-left));
+    right: calc(12px + var(--asm-safe-right));
+    bottom: calc(10px + var(--asm-safe-bottom));
+    max-width: 480px;
+    margin: 0 auto;
+    height: var(--asm-app-nav-height);
+    padding: 6px 6px;
+    background: var(--asm-surface-glass);
+    backdrop-filter: blur(24px) saturate(195%);
+    -webkit-backdrop-filter: blur(24px) saturate(195%);
+    border: 1px solid var(--asm-border-subtle);
+    border-radius: 24px;
+    box-shadow: var(--asm-shadow-dock);
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    z-index: 9500;
+    transition: transform 0.24s var(--asm-ease-standard), opacity 0.18s ease;
+}
+
+@media (min-width: 1121px) {
+    #asm-app-bottom-nav,
+    .asm-topbar-back-btn {
+        display: none !important;
+    }
+}
+
+/* Auto-hide bottom dock when on-screen keyboard is open */
+html.asm-native-app.asm-keyboard-open #asm-app-bottom-nav {
+    transform: translateY(calc(100% + 30px));
+    opacity: 0;
+    pointer-events: none;
+}
+
+html.asm-native-app.asm-keyboard-open body {
+    padding-bottom: 16px !important;
+}
+
+.asm-nav-tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border: none;
+    background: transparent;
+    color: var(--asm-text-muted);
+    text-decoration: none;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.015em;
+    line-height: 1.1;
+    border-radius: 18px;
+    padding: 4px 2px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: color 0.2s ease, transform 0.15s var(--asm-ease-spring);
+}
+
+.asm-nav-tab:active {
+    transform: scale(0.91);
+}
+
+/* Material 3 active indicator pill behind icon */
+.asm-nav-icon-pill {
+    position: relative;
+    width: 48px;
+    height: 28px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    transition:
+        background-color 0.24s var(--asm-ease-standard),
+        transform 0.26s var(--asm-ease-spring),
+        box-shadow 0.24s ease;
+}
+
+.asm-nav-tab svg {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.2s var(--asm-ease-spring), stroke-width 0.2s ease;
+}
+
+.asm-nav-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: font-weight 0.15s ease, color 0.18s ease;
+}
+
+.asm-nav-tab.is-active {
+    color: var(--asm-app-primary);
+    font-weight: 700;
+}
+
+.asm-nav-tab.is-active .asm-nav-icon-pill {
+    background: linear-gradient(135deg, var(--asm-app-primary) 0%, var(--asm-app-primary-mid) 100%);
+    color: #ffffff;
+    box-shadow:
+        0 4px 14px rgba(18, 74, 97, 0.30),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    transform: translateY(-1px) scale(1.03);
+}
+
+.asm-nav-tab.is-active svg {
+    stroke-width: 2.2;
+}
+
+/* Subtle warm-gold accent dot on Halal scanner tab when inactive */
+.asm-nav-tab[data-tab="halal"]:not(.is-active) .asm-nav-icon-pill::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 9px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--asm-app-accent);
+    box-shadow: 0 0 0 2px var(--asm-surface);
+}
+

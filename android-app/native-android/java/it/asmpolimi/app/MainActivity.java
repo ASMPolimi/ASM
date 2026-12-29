@@ -1,5 +1,7 @@
 package it.asmpolimi.app;
 
+import it.asmpolimi.app.ui.WidgetConfigActivity;
+
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Intent;

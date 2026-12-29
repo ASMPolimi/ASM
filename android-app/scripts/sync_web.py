@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """
-Copy the public static ASM Polimi website into android-app/www/ for Capacitor.
+Copy the public static ASM Polimi website into android-app/www/ for Capacitor
+and bundle modular Android bridge JS/CSS, shell, and widgets pages.
 
+- Reads route definitions from android-app/config/routes.json (single source of truth).
+- Bundles android-app/src/js/** in deterministic order into www/js/app-bridge.js.
+- Bundles android-app/src/css/** in deterministic order into www/css/app-bridge.css.
+- Installs android-app/src/shell/* and android-app/src/pages/widgets/*.
 - Excludes all admin panels, backend scripts, database files, spreadsheets, and sw.js.
 - Normalizes bare relative assets/ paths so extensionless route copies work reliably.
 - Creates extensionless route directories (e.g. /events -> events/index.html).
-- Injects app-only bridge CSS and JS (bottom tab bar, notifications, Study Mode, scanner).
-- Disables Service Worker registration inside the bundled Capacitor copy of js/main.js.
+- Disables Service Worker registration and .html stripping inside www/js/main.js.
 """
 
 from __future__ import annotations
@@ -21,50 +25,52 @@ APP_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = APP_DIR.parent
 WWW_DIR = APP_DIR / "www"
 SRC_DIR = APP_DIR / "src"
+CONFIG_DIR = APP_DIR / "config"
 
-PUBLIC_HTML_PAGES = [
-    "index.html",
-    "events.html",
-    "event.html",
-    "event-register.html",
-    "event-feedback.html",
-    "ticket.html",
-    "halal.html",
-    "jumuah.html",
-    "adhkar.html",
-    "gallery.html",
-    "support.html",
-    "register.html",
-    "privacy.html",
-    "terms.html",
-    "cookies.html",
-    "halal-terms.html",
-    "404.html",
+ROUTES_CONFIG_PATH = CONFIG_DIR / "routes.json"
+
+# Deterministic module bundle order (wrapped in one 'use strict' IIFE)
+JS_MODULE_ORDER = [
+    "js/core/00-env.js",
+    "js/core/01-insets.js",
+    "js/services/api-cache.js",
+    "js/core/02-i18n.js",
+    "js/core/03-icons.js",
+    "js/core/05-feedback.js",
+    "js/ui/theme-controls.js",
+    "js/ui/topbar.js",
+    "js/features/pull-refresh.js",
+    "js/services/prayer-store.js",
+    "js/services/notifications.js",
+    "js/services/study-mode.js",
+    "js/features/halal-scanner.js",
+    "js/ui/sheets.js",
+    "js/ui/inline-alerts.js",
+    "js/ui/bottom-nav.js",
+    "js/core/04-routes.js",
+    "js/app/links.js",
+    "js/services/share-save.js",
+    "js/services/push-fcm.js",
+    "js/app/lifecycle.js",
+    "js/features/skeletons.js",
+    "js/features/dashboard.js",
+    "js/app/boot.js",
 ]
 
-# Extensionless routes that should resolve cleanly inside Capacitor WebView
-EXTENSIONLESS_ROUTES = [
-    "events",
-    "event",
-    "event-register",
-    "event-feedback",
-    "ticket",
-    "halal",
-    "jumuah",
-    "adhkar",
-    "gallery",
-    "support",
-    "register",
-    "privacy",
-    "terms",
-    "cookies",
-    "halal-terms",
-    "widgets",
+# Deterministic CSS bundle order (preserves cascade so dark mode overrides win)
+CSS_MODULE_ORDER = [
+    "css/00-fonts-tokens.css",
+    "css/01-base-shell.css",
+    "css/02-topbar.css",
+    "css/03-status-ptr.css",
+    "css/04-bottom-nav.css",
+    "css/05-sheets.css",
+    "css/06-pages.css",
+    "css/08-dark-mode.css",
+    "css/06b-skeletons.css",
+    "css/05b-qibla-sheet.css",
+    "css/07-dashboard.css",
 ]
-
-PUBLIC_DIRS = ["css", "js", "assets", "data", "event", "islamic-events"]
-PUBLIC_API_FILES = ["content.json", "custom_barcodes.json", "featured_products.json"]
-PUBLIC_ROOT_FILES = ["favicon.ico", "manifest.json"]
 
 BRIDGE_HEAD_SNIPPET = (
     '\n    <!-- Capacitor Android App Bridge -->\n'
@@ -73,37 +79,77 @@ BRIDGE_HEAD_SNIPPET = (
 )
 
 
-_ROUTES_PATTERN = "|".join(sorted(EXTENSIONLESS_ROUTES, key=len, reverse=True))
-_EXT_HREF_RE = re.compile(rf'(href=["\'])/({_ROUTES_PATTERN})/?(?=[?#"\'])')
-_EVENT_SLUG_HREF_RE = re.compile(r'(href=["\'])/event/([a-zA-Z0-9_-]+)/?(?=[?#"\'])')
-_ISLAMIC_HREF_RE = re.compile(r'(href=["\'])/(islamic-events)/([a-zA-Z0-9_-]+)/?(?=[?#"\'])')
-_LOC_REPLACE_RE = re.compile(rf'(location\.(?:replace|assign)\(\s*[`"\'])/({_ROUTES_PATTERN})/?(?=[?#"\'`])')
+def load_routes_config() -> dict:
+    if not ROUTES_CONFIG_PATH.exists():
+        raise FileNotFoundError(f"Missing routes config: {ROUTES_CONFIG_PATH}")
+    return json.loads(ROUTES_CONFIG_PATH.read_text(encoding="utf-8"))
 
 
-def rewrite_internal_routes(text: str) -> str:
+def build_route_regexes(extensionless_routes: list[str]) -> tuple[re.Pattern, re.Pattern, re.Pattern, re.Pattern]:
+    pattern = "|".join(sorted(extensionless_routes, key=len, reverse=True))
+    ext_href_re = re.compile(rf'(href=["\'])/({pattern})/?(?=[?#"\'])')
+    event_slug_href_re = re.compile(r'(href=["\'])/event/([a-zA-Z0-9_-]+)/?(?=[?#"\'])')
+    islamic_href_re = re.compile(r'(href=["\'])/(islamic-events)/([a-zA-Z0-9_-]+)/?(?=[?#"\'])')
+    loc_replace_re = re.compile(rf'(location\.(?:replace|assign)\(\s*[`"\'])/({pattern})/?(?=[?#"\'`])')
+    return ext_href_re, event_slug_href_re, islamic_href_re, loc_replace_re
+
+
+def rewrite_internal_routes(text: str, regexes: tuple[re.Pattern, re.Pattern, re.Pattern, re.Pattern]) -> str:
     """Rewrite extensionless internal routes to concrete .html / index.html files for Capacitor WebView."""
-    text = _EXT_HREF_RE.sub(lambda m: f"{m.group(1)}/{m.group(2)}.html", text)
-    text = _EVENT_SLUG_HREF_RE.sub(lambda m: f"{m.group(1)}/event.html?slug={m.group(2)}", text)
-    text = _ISLAMIC_HREF_RE.sub(lambda m: f"{m.group(1)}/{m.group(2)}/{m.group(3)}/index.html", text)
-    text = _LOC_REPLACE_RE.sub(lambda m: f"{m.group(1)}/{m.group(2)}.html", text)
+    ext_href_re, event_slug_href_re, islamic_href_re, loc_replace_re = regexes
+    text = ext_href_re.sub(lambda m: f"{m.group(1)}/{m.group(2)}.html", text)
+    text = event_slug_href_re.sub(lambda m: f"{m.group(1)}/event.html?slug={m.group(2)}", text)
+    text = islamic_href_re.sub(lambda m: f"{m.group(1)}/{m.group(2)}/{m.group(3)}/index.html", text)
+    text = loc_replace_re.sub(lambda m: f"{m.group(1)}/{m.group(2)}.html", text)
     return text
 
 
-def patch_html(html: str, filename: str) -> str:
+def bundle_bridge_js(routes_cfg: dict, app_version: str) -> str:
+    """Concatenate ordered src/js modules inside a single 'use strict' IIFE."""
+    routes_json = json.dumps(
+        {
+            "extensionlessRoutes": routes_cfg.get("extensionlessRoutes", []),
+            "tabs": routes_cfg.get("tabs", {}),
+            "subpageTitles": routes_cfg.get("subpageTitles", []),
+        },
+        ensure_ascii=False,
+    )
+    parts = [
+        "/* Generated by android-app/scripts/sync_web.py — edit modules under android-app/src/js/ */\n",
+        "(function () {\n",
+        "    'use strict';\n\n",
+        f"    const ROUTES_CONFIG = window.__ASM_ROUTES__ = {routes_json};\n\n",
+    ]
+    for rel in JS_MODULE_ORDER:
+        mod_path = SRC_DIR / rel
+        if not mod_path.exists():
+            raise FileNotFoundError(f"Missing JS bridge module: {mod_path}")
+        code = mod_path.read_text(encoding="utf-8").replace("__ASM_APP_VERSION__", app_version)
+        parts.append(f"\n    /* --- module: {rel} --- */\n")
+        parts.append(code.rstrip("\n") + "\n")
+    parts.append("})();\n")
+    return "".join(parts)
+
+
+def bundle_bridge_css() -> str:
+    """Concatenate ordered src/css modules into a single stylesheet."""
+    parts = ["/* Generated by android-app/scripts/sync_web.py — edit modules under android-app/src/css/ */\n"]
+    for rel in CSS_MODULE_ORDER:
+        css_path = SRC_DIR / rel
+        if not css_path.exists():
+            raise FileNotFoundError(f"Missing CSS bridge module: {css_path}")
+        parts.append(f"\n/* --- module: {rel} --- */\n")
+        parts.append(css_path.read_text(encoding="utf-8").rstrip("\n") + "\n")
+    return "".join(parts)
+
+
+def patch_html(html: str, filename: str, regexes: tuple[re.Pattern, re.Pattern, re.Pattern, re.Pattern]) -> str:
     """Normalize paths and inject the app-only bridge into a copied HTML file."""
-    # Fix bare relative assets/ references (e.g., in gallery.html)
     html = re.sub(r'((?:src|href)=["\'])assets/', r'\1/assets/', html)
-
-    # Use the patched unminified main.js inside Capacitor WebView so clean-URL & SW guards apply
-    html = html.replace('/js/main.min.js', '/js/main.js')
-
-    # Replace overflow-x: hidden on html/body (e.g., register.html) with clip so Android WebView scrolling never locks
+    html = html.replace("/js/main.min.js", "/js/main.js")
     html = re.sub(r"overflow-x:\s*hidden\s*!important\s*;", "overflow-x: clip !important;", html)
+    html = rewrite_internal_routes(html, regexes)
 
-    # Rewrite extensionless routes so Capacitor WebViewLocalServer never falls back to index.html
-    html = rewrite_internal_routes(html)
-
-    # Ensure viewport-fit=cover is present for edge-to-edge / safe-area insets
     if "viewport-fit=cover" not in html:
         html = re.sub(
             r'(<meta\s+name=["\']viewport["\']\s+content=["\'][^"\']+)(["\'])',
@@ -113,7 +159,6 @@ def patch_html(html: str, filename: str) -> str:
             flags=re.IGNORECASE,
         )
 
-    # Inject bridge stylesheet and script right before </head>
     if "/js/app-bridge.js" not in html:
         if "</head>" in html:
             html = html.replace("</head>", f"{BRIDGE_HEAD_SNIPPET}</head>", 1)
@@ -125,13 +170,12 @@ def patch_html(html: str, filename: str) -> str:
     return html
 
 
-def patch_main_js(main_js_path: Path) -> None:
+def patch_main_js(main_js_path: Path, regexes: tuple[re.Pattern, re.Pattern, re.Pattern, re.Pattern]) -> None:
     """Disable web-only clean-URL .html stripping and Service Worker inside Capacitor."""
     if not main_js_path.exists():
         return
     content = main_js_path.read_text(encoding="utf-8")
 
-    # 1. Keep .html in URLs inside Capacitor (stripping it causes reload/fallback loops)
     clean_url_target = "if (window.location.protocol.startsWith('http') && window.location.pathname.endsWith('.html'))"
     clean_url_replacement = (
         "if (false && window.location.protocol.startsWith('http') && window.location.pathname.endsWith('.html')) "
@@ -144,7 +188,6 @@ def patch_main_js(main_js_path: Path) -> None:
         print("[sync_web] ERROR: clean-URL guard string not matched in js/main.js", file=sys.stderr)
         sys.exit(1)
 
-    # 2. Disable Service Worker registration inside the bundled Capacitor copy
     sw_target = "if ('serviceWorker' in navigator && window.location.protocol.startsWith('http'))"
     sw_replacement = (
         "if (false && 'serviceWorker' in navigator && window.location.protocol.startsWith('http')) "
@@ -157,7 +200,7 @@ def patch_main_js(main_js_path: Path) -> None:
         print("[sync_web] ERROR: Service Worker guard string not matched in js/main.js", file=sys.stderr)
         sys.exit(1)
 
-    content = rewrite_internal_routes(content)
+    content = rewrite_internal_routes(content, regexes)
     main_js_path.write_text(content, encoding="utf-8")
 
 
@@ -166,15 +209,32 @@ def copy_directory(src: Path, dst: Path) -> None:
         print(f"[sync_web] Skipping missing directory: {src.relative_to(REPO_ROOT)}")
         return
     excluded_assets = {"BotNormal.png", "BotSmile.png", "hero_bg.png"} if src.name == "assets" else set()
+
     def _ignore(_dir: str, names: list[str]) -> set[str]:
         return excluded_assets.intersection(names) if excluded_assets else set()
+
     shutil.copytree(src, dst, dirs_exist_ok=True, ignore=_ignore)
 
 
+def get_app_version() -> str:
+    app_version = "2.0.0"
+    pkg_json = APP_DIR / "package.json"
+    if pkg_json.exists():
+        try:
+            app_version = str(json.loads(pkg_json.read_text(encoding="utf-8")).get("version") or app_version)
+        except Exception:
+            pass
+    return app_version
+
+
 def main() -> int:
-    if not (SRC_DIR / "app-bridge.js").exists() or not (SRC_DIR / "app-bridge.css").exists():
-        print("[sync_web] ERROR: Missing android-app/src/app-bridge.js or app-bridge.css", file=sys.stderr)
-        return 1
+    routes_cfg = load_routes_config()
+    public_pages: list[str] = routes_cfg["publicPages"]
+    extensionless_routes: list[str] = routes_cfg["extensionlessRoutes"]
+    public_dirs: list[str] = routes_cfg["publicDirs"]
+    public_api_files: list[str] = routes_cfg["publicApiFiles"]
+    public_root_files: list[str] = routes_cfg["publicRootFiles"]
+    regexes = build_route_regexes(extensionless_routes)
 
     # Clean output directory
     if WWW_DIR.exists():
@@ -182,7 +242,7 @@ def main() -> int:
     WWW_DIR.mkdir(parents=True, exist_ok=True)
 
     # 1. Copy public directories
-    for d in PUBLIC_DIRS:
+    for d in public_dirs:
         copy_directory(REPO_ROOT / d, WWW_DIR / d)
 
     # 2. Copy public static API fallbacks only
@@ -190,66 +250,67 @@ def main() -> int:
     api_dst = WWW_DIR / "api"
     if api_src.exists():
         api_dst.mkdir(parents=True, exist_ok=True)
-        for fname in PUBLIC_API_FILES:
+        for fname in public_api_files:
             fpath = api_src / fname
             if fpath.exists():
                 shutil.copy2(fpath, api_dst / fname)
 
     # 3. Copy root metadata files
-    for fname in PUBLIC_ROOT_FILES:
+    for fname in public_root_files:
         fpath = REPO_ROOT / fname
         if fpath.exists():
             shutil.copy2(fpath, WWW_DIR / fname)
 
-    # 4. Copy app-only bridge files, app-only pages & bundled Arabic calligraphy fonts
+    # 4. Bundle modular app-bridge JS/CSS, copy calligraphy fonts & widgets page
     (WWW_DIR / "js").mkdir(parents=True, exist_ok=True)
     (WWW_DIR / "css").mkdir(parents=True, exist_ok=True)
-    app_version = "1.0.0"
-    pkg_json = APP_DIR / "package.json"
-    if pkg_json.exists():
-        try:
-            app_version = str(json.loads(pkg_json.read_text(encoding="utf-8")).get("version") or app_version)
-        except Exception:
-            pass
-    bridge_js_text = (SRC_DIR / "app-bridge.js").read_text(encoding="utf-8").replace("__ASM_APP_VERSION__", app_version)
-    (WWW_DIR / "js" / "app-bridge.js").write_text(bridge_js_text, encoding="utf-8")
-    shutil.copy2(SRC_DIR / "app-bridge.css", WWW_DIR / "css" / "app-bridge.css")
+    app_version = get_app_version()
+
+    (WWW_DIR / "js" / "app-bridge.js").write_text(bundle_bridge_js(routes_cfg, app_version), encoding="utf-8")
+    (WWW_DIR / "css" / "app-bridge.css").write_text(bundle_bridge_css(), encoding="utf-8")
+    print(f"[sync_web] Bundled {len(JS_MODULE_ORDER)} JS modules & {len(CSS_MODULE_ORDER)} CSS modules (v{app_version})")
+
     (WWW_DIR / "assets").mkdir(parents=True, exist_ok=True)
     for font_name in ("amiri_quran.ttf", "aref_ruqaa.ttf"):
         font_path = APP_DIR / "native-android" / "res" / "font" / font_name
         if font_path.exists():
             shutil.copy2(font_path, WWW_DIR / "assets" / font_name)
-    widgets_src = SRC_DIR / "widgets.html"
-    if widgets_src.exists():
-        shutil.copy2(widgets_src, WWW_DIR / "widgets.html")
+
+    widgets_dir = SRC_DIR / "pages" / "widgets"
+    if (widgets_dir / "widgets.html").exists():
+        shutil.copy2(widgets_dir / "widgets.html", WWW_DIR / "widgets.html")
+        shutil.copy2(widgets_dir / "widgets.css", WWW_DIR / "css" / "widgets.css")
+        shutil.copy2(widgets_dir / "widgets.js", WWW_DIR / "js" / "widgets.js")
+        print("[sync_web] Installed modular widgets page")
 
     # 5. Patch www/js/main.js (never modifies repo root js/main.js)
-    patch_main_js(WWW_DIR / "js" / "main.js")
+    patch_main_js(WWW_DIR / "js" / "main.js", regexes)
 
     # 6. Copy & patch top-level public HTML pages
     # (index.html becomes home.html inside the persistent 4-tab native shell; app-shell.html becomes www/index.html)
     copied_html = 0
-    for page in PUBLIC_HTML_PAGES:
+    for page in public_pages:
         src_file = REPO_ROOT / page
         if not src_file.exists():
             print(f"[sync_web] Skipping missing HTML page: {page}")
             continue
         html = src_file.read_text(encoding="utf-8")
-        patched = patch_html(html, page)
+        patched = patch_html(html, page, regexes)
         dest_name = "home.html" if page == "index.html" else page
         (WWW_DIR / dest_name).write_text(patched, encoding="utf-8")
         copied_html += 1
 
-    shell_src = SRC_DIR / "app-shell.html"
-    if shell_src.exists():
-        shutil.copy2(shell_src, WWW_DIR / "index.html")
+    shell_dir = SRC_DIR / "shell"
+    if (shell_dir / "app-shell.html").exists():
+        shutil.copy2(shell_dir / "app-shell.html", WWW_DIR / "index.html")
+        shutil.copy2(shell_dir / "shell.css", WWW_DIR / "css" / "shell.css")
+        shutil.copy2(shell_dir / "shell.js", WWW_DIR / "js" / "shell.js")
         print("[sync_web] Installed persistent 4-tab Native App Shell as www/index.html")
     else:
-        # Fallback if app-shell.html is absent
         shutil.copy2(WWW_DIR / "home.html", WWW_DIR / "index.html")
 
     # 7. Create extensionless route copies (e.g. /events -> www/events/index.html)
-    for route in EXTENSIONLESS_ROUTES:
+    for route in extensionless_routes:
         src_html = WWW_DIR / f"{route}.html"
         if not src_html.exists():
             continue
@@ -265,12 +326,11 @@ def main() -> int:
         for html_file in target_root.rglob("*.html"):
             rel = str(html_file.relative_to(WWW_DIR))
             text = html_file.read_text(encoding="utf-8")
-            html_file.write_text(patch_html(text, rel), encoding="utf-8")
+            html_file.write_text(patch_html(text, rel, regexes), encoding="utf-8")
 
-    # Report summary & total size
     total_bytes = sum(p.stat().st_size for p in WWW_DIR.rglob("*") if p.is_file())
     print(f"[sync_web] Done: {copied_html} public pages copied to {WWW_DIR}")
-    print(f"[sync_web] Extensionless routes created: {len(EXTENSIONLESS_ROUTES)}")
+    print(f"[sync_web] Extensionless routes created: {len(extensionless_routes)}")
     print(f"[sync_web] Total bundle size: {total_bytes / (1024 * 1024):.2f} MB")
     return 0
 

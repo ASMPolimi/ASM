@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" class="asm-native-app asm-shell-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ASM Polimi</title>
+    <link rel="stylesheet" href="/css/app-bridge.css">
+    <link rel="stylesheet" href="/css/shell.css">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('darkMode') === 'true') {
+                    document.documentElement.classList.add('asm-dark-boot');
+                }
+                var r = document.documentElement.style;
+                if (window.ASMAndroidInsets && typeof window.ASMAndroidInsets.getInsets === 'function') {
+                    var parsed = JSON.parse(window.ASMAndroidInsets.getInsets() || '{}');
+                    var top = Number(parsed.top) || 0;
+                    var bottom = Number(parsed.bottom) || 0;
+                    var left = Number(parsed.left) || 0;
+                    var right = Number(parsed.right) || 0;
+                    r.setProperty('--asm-safe-top', (top > 0 ? top : 28) + 'px');
+                    r.setProperty('--asm-safe-bottom', bottom + 'px');
+                    r.setProperty('--asm-safe-left', left + 'px');
+                    r.setProperty('--asm-safe-right', right + 'px');
+                } else {
+                    r.setProperty('--asm-safe-top', 'max(env(safe-area-inset-top, 0px), 28px)');
+                }
+            } catch (e) {}
+        })();
+    </script>
+</head>
+<body>
+    <!-- Persistent Notch-Safe Top App Bar -->
+    <header id="asm-shell-topbar">
+        <button type="button" id="asm-shell-back-btn" class="asm-topbar-back-btn" aria-label="Back">
+            <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="asm-shell-brand">
+            <img src="/assets/asm_logo.png" alt="ASM Polimi">
+            <span id="asm-shell-title">ASM POLIMI</span>
+        </div>
+        <div id="asm-app-top-actions" style="display:inline-flex;">
+            <button type="button" id="asm-top-qibla-btn" class="asm-top-action-btn asm-top-action-btn--qibla" aria-label="Qibla Compass">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><polygon points="15.8 8.2 13.8 13.8 8.2 15.8 10.2 10.2 15.8 8.2"/></svg>
+            </button>
+            <button type="button" id="asm-top-lang-btn" class="asm-top-action-btn asm-top-action-btn--lang" aria-label="Switch language">EN</button>
+            <button type="button" id="asm-top-theme-btn" class="asm-top-action-btn" aria-label="Toggle dark mode"></button>
+        </div>
+    </header>
+
+    <!-- Persistent 4-Tab Viewport -->
+    <main id="asm-shell-viewport">
+        <iframe id="asm-tab-home" class="asm-tab-frame is-active" src="/home.html" title="Home"></iframe>
+        <iframe id="asm-tab-halal" class="asm-tab-frame" data-src="/halal.html" title="Halal Scanner"></iframe>
+        <iframe id="asm-tab-events" class="asm-tab-frame" data-src="/events.html" title="Events"></iframe>
+        <iframe id="asm-tab-jumuah" class="asm-tab-frame" data-src="/jumuah.html" title="Jumu'ah"></iframe>
+    </main>
+
+    <!-- Native Slide-In Subpage Overlay -->
+    <div id="asm-subpage-layer" aria-hidden="true">
+        <div id="asm-subpage-progress"></div>
+        <iframe id="asm-subpage-frame" src="about:blank" title="Page"></iframe>
+    </div>
+
+    <!-- App Bridge (runs shell controller in top window and exposes __ASM_ROUTES__) -->
+    <script src="/js/app-bridge.js"></script>
+    <script src="/js/shell.js"></script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+/* Persistent 4-Tab Native App Shell Styles */
+html.asm-shell-root,
+html.asm-shell-root body {
+    margin: 0;
+    padding: 0 !important;
+    width: 100%;
+    height: 100%;
+    overflow: hidden !important;
+    background: #f4f7f9;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+html.asm-dark-boot,
+html.asm-shell-root body.dark-mode {
+    background: #0b1120;
+}
+
+/* Persistent Shell Top App Bar */
+#asm-shell-topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: calc(var(--asm-topbar-height, 60px) + var(--asm-safe-top, 0px));
+    padding: var(--asm-safe-top, 0px) calc(14px + var(--asm-safe-right, 0px)) 0 calc(14px + var(--asm-safe-left, 0px));
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--asm-surface-glass, rgba(255, 255, 255, 0.92));
+    backdrop-filter: blur(22px) saturate(190%);
+    -webkit-backdrop-filter: blur(22px) saturate(190%);
+    border-bottom: 1px solid var(--asm-border-subtle, rgba(15, 23, 42, 0.08));
+    z-index: 9400;
+    transition: transform 0.22s ease, opacity 0.2s ease, background-color 0.2s ease;
+}
+body.dark-mode #asm-shell-topbar {
+    background: rgba(15, 23, 42, 0.92);
+    border-bottom-color: rgba(148, 163, 184, 0.14);
+}
+
+.asm-shell-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    flex: 1;
+    color: var(--asm-app-primary, #124a61);
+    font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.015em;
+    background: none;
+    border: none;
+    padding: 0;
+    text-align: left;
+}
+body.dark-mode .asm-shell-brand {
+    color: #e2e8f0;
+}
+.asm-shell-brand img {
+    height: 30px;
+    width: 30px;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+.asm-shell-brand span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#asm-shell-back-btn {
+    display: none;
+}
+body.asm-subpage-open #asm-shell-back-btn {
+    display: inline-flex;
+}
+body.asm-subpage-open .asm-shell-brand img {
+    display: none;
+}
+
+/* Shell Viewport containing the 4 persistent tab iframes */
+#asm-shell-viewport {
+    position: fixed;
+    top: calc(var(--asm-topbar-height, 60px) + var(--asm-safe-top, 0px));
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+    z-index: 10;
+    transition: top 0.2s ease;
+}
+
+.asm-tab-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+    transform: translateY(6px);
+    transition: opacity 0.16s ease-out, transform 0.18s cubic-bezier(0.2, 0.9, 0.2, 1), visibility 0s linear 0.18s;
+}
+.asm-tab-frame.is-active {
+    opacity: 1;
+    pointer-events: auto;
+    visibility: visible;
+    transform: translateY(0);
+    transition: opacity 0.16s ease-out, transform 0.18s cubic-bezier(0.2, 0.9, 0.2, 1), visibility 0s linear 0s;
+    z-index: 2;
+}
+
+/* Slide-in Subpage Overlay */
+#asm-subpage-layer {
+    position: fixed;
+    top: calc(var(--asm-topbar-height, 60px) + var(--asm-safe-top, 0px));
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #f4f7f9;
+    z-index: 9200;
+    transform: translateX(100%);
+    visibility: hidden;
+    pointer-events: none;
+    box-shadow: -10px 0 32px rgba(15, 23, 42, 0.18);
+    transition: transform 0.23s cubic-bezier(0.2, 0.9, 0.2, 1), visibility 0s linear 0.23s;
+}
+body.dark-mode #asm-subpage-layer {
+    background: #0b1120;
+}
+body.asm-subpage-open #asm-subpage-layer {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+    transition: transform 0.23s cubic-bezier(0.2, 0.9, 0.2, 1), visibility 0s linear 0s;
+}
+#asm-subpage-frame {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+}
+#asm-subpage-progress {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, #124a61, #f59e0b);
+    opacity: 0;
+    transition: width 0.3s ease, opacity 0.2s ease;
+    z-index: 5;
+}
+#asm-subpage-progress.is-loading {
+    opacity: 1;
+    width: 78%;
+}
+
+/* Study Mode Fullscreen hides shell chrome */
+body.asm-shell-fullscreen #asm-shell-topbar,
+body.asm-shell-fullscreen #asm-app-bottom-nav {
+    display: none !important;
+}
+body.asm-shell-fullscreen #asm-shell-viewport {
+    top: 0 !important;
+}

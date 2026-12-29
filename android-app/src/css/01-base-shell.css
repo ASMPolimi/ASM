@@ -1,0 +1,87 @@
+
+/* Hide web-only PWA install prompts, Admin link, and redundant mobile hamburger menu */
+html.asm-native-app #install-reminder-banner,
+html.asm-native-app #btn-install-app,
+html.asm-native-app #mobile-install-app-btn,
+html.asm-native-app .dropdown-content a[href*="admin.asmpolimi.it"],
+html.asm-native-app .mobile-menu-btn,
+html.asm-native-app .mobile-nav-overlay {
+    display: none !important;
+}
+
+/* Safe-area & floating bottom dock spacing
+   Use overflow-x: clip (not hidden) so Android WebView never creates dual html+body scroll containers */
+html.asm-native-app,
+html.asm-native-app body {
+    overflow-x: clip !important;
+    overscroll-behavior-x: none;
+}
+
+html.asm-native-app body {
+    padding-bottom: calc(var(--asm-app-nav-height) + var(--asm-safe-bottom) + 28px) !important;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Smooth page entrance fade (pure opacity so position:fixed children stay untouched) */
+@keyframes asm-page-fade-in {
+    from {
+        opacity: 0.78;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+html.asm-native-app body > section,
+html.asm-native-app body > main {
+    animation: asm-page-fade-in 0.2s ease-out;
+}
+
+/* Lift fixed bottom widgets above the floating bottom navigation dock */
+html.asm-native-app .back-to-top {
+    bottom: calc(var(--asm-app-nav-height) + var(--asm-safe-bottom) + 22px) !important;
+    right: 14px !important;
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 14px !important;
+    box-shadow: var(--asm-shadow-md) !important;
+    z-index: 9400 !important;
+}
+
+/* Hide web GDPR cookie consent banner inside the native Android app (prevents cross-tab iframe duplication) */
+html.asm-native-app .cookie-banner-wrap,
+html.asm-native-app #cookie-consent-banner {
+    display: none !important;
+}
+
+html.asm-native-app .asm-toast-notification,
+html.asm-native-app .pwa-toast {
+    bottom: calc(var(--asm-app-nav-height) + var(--asm-safe-bottom) + 22px) !important;
+}
+
+/* Lift Event Detail mobile sticky CTA bar above floating bottom nav */
+html.asm-native-app .event-mobile-sticky-bar {
+    bottom: calc(var(--asm-app-nav-height) + var(--asm-safe-bottom) + 14px) !important;
+    left: 12px !important;
+    right: 12px !important;
+    border-radius: 18px !important;
+    border: 1px solid var(--asm-border-subtle) !important;
+    box-shadow: var(--asm-shadow-md) !important;
+    z-index: 9420 !important;
+}
+
+/* Ensure Gallery Lightbox and Privacy Modal layer above floating bottom nav & back-to-top */
+html.asm-native-app .lightbox-modal,
+html.asm-native-app .privacy-modal-overlay {
+    z-index: 10050 !important;
+}
+
+/* Hide repetitive web footer on subpages; keep compact on Home */
+html.asm-native-app body:not(.asm-page-home) footer.footer {
+    display: none !important;
+}
+
+html.asm-native-app body.asm-page-home footer.footer {
+    padding: 1.5rem 0 0.75rem !important;
+}
+

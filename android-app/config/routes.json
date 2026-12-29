@@ -1,0 +1,178 @@
+{
+  "publicPages": [
+    "index.html",
+    "events.html",
+    "event.html",
+    "event-register.html",
+    "event-feedback.html",
+    "ticket.html",
+    "halal.html",
+    "jumuah.html",
+    "adhkar.html",
+    "gallery.html",
+    "support.html",
+    "register.html",
+    "privacy.html",
+    "terms.html",
+    "cookies.html",
+    "halal-terms.html",
+    "404.html"
+  ],
+  "extensionlessRoutes": [
+    "events",
+    "event",
+    "event-register",
+    "event-feedback",
+    "ticket",
+    "halal",
+    "jumuah",
+    "adhkar",
+    "gallery",
+    "support",
+    "register",
+    "privacy",
+    "terms",
+    "cookies",
+    "halal-terms",
+    "widgets"
+  ],
+  "publicDirs": [
+    "css",
+    "js",
+    "assets",
+    "data",
+    "event",
+    "islamic-events"
+  ],
+  "publicApiFiles": [
+    "content.json",
+    "custom_barcodes.json",
+    "featured_products.json"
+  ],
+  "publicRootFiles": [
+    "favicon.ico",
+    "manifest.json"
+  ],
+  "appLinkPrefixes": [
+    "/events",
+    "/event",
+    "/ticket",
+    "/halal",
+    "/jumuah",
+    "/adhkar",
+    "/gallery",
+    "/support",
+    "/register",
+    "/islamic-events"
+  ],
+  "tabs": {
+    "home": {
+      "id": "asm-tab-home",
+      "url": "/home.html",
+      "paths": ["/", "/index.html", "/home.html"],
+      "titleEn": "ASM POLIMI",
+      "titleIt": "ASM POLIMI"
+    },
+    "halal": {
+      "id": "asm-tab-halal",
+      "url": "/halal.html",
+      "paths": ["/halal", "/halal.html"],
+      "titleEn": "ASM POLIMI",
+      "titleIt": "ASM POLIMI"
+    },
+    "events": {
+      "id": "asm-tab-events",
+      "url": "/events.html",
+      "paths": ["/events", "/events.html"],
+      "titleEn": "ASM POLIMI",
+      "titleIt": "ASM POLIMI"
+    },
+    "jumuah": {
+      "id": "asm-tab-jumuah",
+      "url": "/jumuah.html",
+      "paths": ["/jumuah", "/jumuah.html"],
+      "titleEn": "ASM POLIMI",
+      "titleIt": "ASM POLIMI"
+    }
+  },
+  "subpageTitles": [
+    {
+      "match": "widgets",
+      "titleEn": "Widgets",
+      "titleIt": "Widget",
+      "fallbackUrl": "/home.html"
+    },
+    {
+      "match": "event-register",
+      "titleEn": "Event Registration",
+      "titleIt": "Registrazione Evento",
+      "fallbackUrl": "/events.html"
+    },
+    {
+      "match": "event-feedback",
+      "titleEn": "Event Feedback",
+      "titleIt": "Feedback Evento",
+      "fallbackUrl": "/events.html"
+    },
+    {
+      "match": "ticket",
+      "titleEn": "My Ticket",
+      "titleIt": "Il Mio Biglietto",
+      "fallbackUrl": "/events.html"
+    },
+    {
+      "match": ["event", "islamic-events"],
+      "titleEn": "Event Details",
+      "titleIt": "Dettagli Evento",
+      "fallbackUrl": "/events.html"
+    },
+    {
+      "match": "adhkar",
+      "titleEn": "Adhkar",
+      "titleIt": "Adhkar",
+      "fallbackUrl": "/home.html"
+    },
+    {
+      "match": "support",
+      "titleEn": "Ask an Imam",
+      "titleIt": "Chiedi all'Imam",
+      "fallbackUrl": "/home.html"
+    },
+    {
+      "match": "gallery",
+      "titleEn": "Gallery",
+      "titleIt": "Galleria",
+      "fallbackUrl": "/home.html"
+    },
+    {
+      "match": "register",
+      "titleEn": "Join Us",
+      "titleIt": "Unisciti a Noi",
+      "fallbackUrl": "/home.html"
+    },
+    {
+      "match": "halal-terms",
+      "titleEn": "Halal Disclaimer",
+      "titleIt": "Note Halal",
+      "fallbackUrl": "/halal.html"
+    },
+    {
+      "match": "privacy",
+      "titleEn": "Privacy Policy",
+      "titleIt": "Privacy Policy",
+      "fallbackUrl": "/home.html"
+    },
+    {
+      "match": "terms",
+      "titleEn": "Terms & Conditions",
+      "titleIt": "Termini e Condizioni",
+      "fallbackUrl": "/home.html"
+    },
+    {
+      "match": "cookies",
+      "titleEn": "Cookie Policy",
+      "titleIt": "Cookie Policy",
+      "fallbackUrl": "/home.html"
+    }
+  ]
+}
