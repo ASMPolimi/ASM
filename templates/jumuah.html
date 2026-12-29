@@ -274,7 +274,7 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
 {% block content %}
 <section class="page-hero jumuah-header">
     <div class="container">
-        <h1 data-i18n="jumuah_heading">Jumu'ah Prayers</h1>
+        <h1 data-i18n="nav_prayer">Prayer</h1>
         <div class="divider"></div>
 
         <p class="jumuah-ayah-arabic">
@@ -287,18 +287,19 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
             then proceed to the remembrance of Allah and leave trade. That is better for you, if you only knew.
             (Quran 62:9)
         </p>
-
-        <div class="jumuah-map-cta-wrap" style="margin-top: 1.5rem;">
-            <a href="#locations" class="btn btn-primary"
-                style="padding: 0.78rem 1.75rem; font-size: 0.98rem; font-weight: 700; border-radius: 9999px; box-shadow: 0 4px 15px rgba(251, 191, 36, 0.4); display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none;"
-                data-i18n="jumuah_map_cta_btn">
-                🗺️ Prayer &amp; Mosque Map &darr;
-            </a>
-        </div>
     </div>
 </section>
 
-<section class="section jumuah-first-section" style="padding-top: 2.5rem;">
+<!-- Segmented Tabs: Daily | Jumu'ah | Mosques -->
+<div id="asm-prayer-seg-bar" class="web-seg-bar-wrap" data-seg-group="prayer">
+    <div class="web-seg-bar" role="tablist" aria-label="Prayer views">
+        <button type="button" class="web-seg-btn is-active" role="tab" aria-selected="true" data-seg-target="daily-prayers" data-i18n="seg_prayer_daily">Daily</button>
+        <button type="button" class="web-seg-btn" role="tab" aria-selected="false" data-seg-target="jumuah-shifts" data-i18n="seg_prayer_jumuah">Jumu'ah</button>
+        <button type="button" class="web-seg-btn" role="tab" aria-selected="false" data-seg-target="locations" data-i18n="seg_prayer_mosques">Mosques</button>
+    </div>
+</div>
+
+<section id="jumuah-shifts" class="section jumuah-first-section web-seg-hidden" data-seg-panel="prayer" style="padding-top: 2.5rem;">
     <div class="container">
 
 
@@ -373,7 +374,7 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
 </section>
 
 <!-- Daily Prayer Times Section -->
-<section id="daily-prayers" class="section fade-in" style="padding-top: 1.5rem; padding-bottom: 2.5rem;">
+<section id="daily-prayers" class="section fade-in" data-seg-panel="prayer" style="padding-top: 1.5rem; padding-bottom: 2.5rem;">
     <div class="container">
         <div class="section-header text-center" style="margin-bottom: 2rem;">
             <h2 data-i18n="prayer_heading">Daily Prayer Times</h2>
@@ -749,7 +750,7 @@ Milano students across Bovisa and Leonardo campuses. Updated weekly prayer shift
 </section>
 
 <!-- Interactive Prayer Locations & Mosques Map Section -->
-<section id="locations" class="section bg-light fade-in" style="padding-top: 2rem; padding-bottom: 4rem;">
+<section id="locations" class="section bg-light fade-in web-seg-hidden" data-seg-panel="prayer" style="padding-top: 2rem; padding-bottom: 4rem;">
     <div class="container">
         <div class="section-header text-center">
             <h2 data-i18n="map_heading">Locations & Mosques Map</h2>

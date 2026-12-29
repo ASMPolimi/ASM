@@ -18,7 +18,7 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
     <div class="hero-sky-stars" aria-hidden="true"></div>
     <div class="container hero-content">
         <div class="hero-live-pill-wrap animate-up">
-            <a href="#prayer-times" class="hero-live-pill" id="hero-live-prayer-pill">
+            <a href="/jumuah#daily-prayers" class="hero-live-pill" id="hero-live-prayer-pill">
                 <span class="hero-pulse-dot" aria-hidden="true"></span>
                 <span class="hero-live-pill-main">
                     <span class="hero-live-prefix" data-i18n="hero_prayer_prefix">Next in Milan:</span>
@@ -28,12 +28,11 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
                 </span>
                 <span class="hero-live-sep" id="hero-hijri-sep" aria-hidden="true">&bull;</span>
                 <span class="hero-live-hijri" id="hero-hijri-short"></span>
-                <span class="hero-live-arrow" aria-hidden="true">&darr;</span>
+                <span class="hero-live-arrow" aria-hidden="true">&rarr;</span>
             </a>
             <a href="/islamic-events/ramadan/" class="hero-live-pill hero-event-pill" id="hero-next-islamic-event-pill">
                 <span class="hero-sky-phase-icon" id="hero-islamic-event-icon" aria-hidden="true">🌙</span>
                 <span class="hero-live-pill-main">
-                    <span class="hero-live-prefix" data-i18n="hero_islamic_event_prefix">Upcoming:</span>
                     <strong class="hero-live-prayer-name" id="hero-islamic-event-name">Ramadan</strong>
                     <span class="hero-live-countdown" id="hero-islamic-event-countdown">--</span>
                 </span>
@@ -87,70 +86,38 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
         <p class="animate-up delay-1" data-i18n="hero_subtitle">Fostering faith, brotherhood, sisterhood, and excellence
             at Politecnico di Milano.
         </p>
-        <!-- Interactive Quick-Launch Dock -->
+        <!-- Interactive Quick-Launch Dock (4 high-frequency destinations) -->
         <div class="hero-quick-dock" aria-label="Quick Navigation Hub">
-            <a href="#about" class="dock-card">
-                <span class="dock-card-icon">👥</span>
-                <span class="dock-card-title" data-i18n="dock_about">About Us</span>
-            </a>
-            <a href="/register" class="dock-card">
-                <span class="dock-card-icon">🤝</span>
-                <span class="dock-card-title" data-i18n="dock_member">Become a Member</span>
-            </a>
-            <a href="#events" class="dock-card">
-                <span class="dock-card-icon">📅</span>
-                <span class="dock-card-title" data-i18n="dock_events">Upcoming Events</span>
-            </a>
-            <a href="#prayer-times" class="dock-card">
+            <a href="/jumuah" class="dock-card">
                 <span class="dock-card-icon">🕌</span>
                 <span class="dock-card-title" data-i18n="dock_prayer">Prayer</span>
             </a>
-            <a href="#halal-scanner" class="dock-card">
+            <a href="/halal" class="dock-card">
                 <span class="dock-card-icon">🥗</span>
                 <span class="dock-card-title" data-i18n="dock_halal">Halal Scanner</span>
             </a>
-            <a href="#ask-imam" class="dock-card">
-                <span class="dock-card-icon">💬</span>
-                <span class="dock-card-title" data-i18n="dock_support">Ask an Imam</span>
+            <a href="/events" class="dock-card">
+                <span class="dock-card-icon">📅</span>
+                <span class="dock-card-title" data-i18n="dock_events">Upcoming Events</span>
             </a>
             <a href="/adhkar" class="dock-card">
                 <span class="dock-card-icon">🤲</span>
                 <span class="dock-card-title" data-i18n="dua_tab_adhkar">Daily Adhkar</span>
             </a>
-            <a href="https://quran.asmpolimi.it" target="_blank" rel="noopener noreferrer" class="dock-card">
-                <span class="dock-card-icon" aria-hidden="true">📖</span>
-                <span class="dock-card-title" data-i18n="dock_quran">Quran Irtaqi</span>
-            </a>
-            <a href="#contact" class="dock-card">
-                <span class="dock-card-icon">✉️</span>
-                <span class="dock-card-title" data-i18n="dock_contact">Get in touch</span>
-            </a>
+        </div>
+        <div class="hero-secondary-links">
+            <a href="/support" class="hero-sec-link"><span aria-hidden="true">💬</span> <span data-i18n="dock_support">Ask an Imam</span></a>
+            <span class="hero-sec-sep" aria-hidden="true">•</span>
+            <a href="/register" class="hero-sec-link"><span aria-hidden="true">🤝</span> <span data-i18n="dock_member">Become a Member</span></a>
         </div>
     </div>
 </section>
 
-<!-- Daily Ayah, Adhkar & Exam Dua Corner -->
+<!-- Focused Daily Ayah Corner -->
 <section id="daily-ayah-section" class="section bg-light fade-in" style="padding: 3.5rem 0; position: relative;">
     <div class="ayah-pattern-accent" aria-hidden="true"></div>
     <div class="container">
         <div class="daily-ayah-card">
-            <!-- Spiritual Corner Tab Switcher -->
-            <div class="dua-corner-tabs" role="tablist" aria-label="Daily Spiritual Corner">
-                <button type="button" class="dua-tab-btn active" role="tab" aria-selected="true" data-dua-tab="ayah">
-                    <span>📖</span>
-                    <span data-i18n="dua_tab_ayah">Daily Ayah</span>
-                </button>
-                <button type="button" class="dua-tab-btn" role="tab" aria-selected="false" data-dua-tab="adhkar">
-                    <span>🤲</span>
-                    <span data-i18n="dua_tab_adhkar">Daily Adhkar</span>
-                </button>
-                <button type="button" class="dua-tab-btn" role="tab" aria-selected="false" data-dua-tab="exams">
-                    <span>🎓</span>
-                    <span data-i18n="dua_tab_exams">Before Exams</span>
-                </button>
-            </div>
-
-            <!-- Panel 1: Daily Ayah (default) -->
             <div id="dua-panel-ayah" class="dua-tab-panel">
                 <div class="daily-ayah-header">
                     <div class="ayah-actions">
@@ -189,44 +156,11 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
                     </p>
                     <p id="daily-ayah-ref" class="daily-ayah-reference-text"></p>
                 </div>
-            </div>
 
-            <!-- Panel 2: Morning & Evening Adhkar -->
-            <div id="dua-panel-adhkar" class="dua-tab-panel hidden">
-                <div class="adhkar-subbar">
-                    <div class="adhkar-period-toggle" role="group" aria-label="Morning or Evening Adhkar">
-                        <button type="button" class="adhkar-period-btn active" data-adhkar-period="morning">
-                            <span>🌅</span> <span data-i18n="adhkar_morning">Morning</span>
-                        </button>
-                        <button type="button" class="adhkar-period-btn" data-adhkar-period="evening">
-                            <span>🌙</span> <span data-i18n="adhkar_evening">Evening</span>
-                        </button>
-                    </div>
-                    <button type="button" id="adhkar-reset-btn" class="adhkar-reset-btn" data-i18n="adhkar_reset">Reset
-                        Counters</button>
-                </div>
-                <div id="adhkar-cards-list" class="dua-cards-grid"></div>
-                <div style="text-align: center; margin-top: 1.15rem;">
-                    <a href="/adhkar" class="btn btn-primary"
-                        style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.65rem 1.35rem; font-weight: 700; border-radius: 999px;">
-                        <span>🤲</span>
-                        <span data-i18n="adhkar_open_full">Open Full Adhkar &amp; Dua'as Page →</span>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Panel 3: Before Exams & Study Duas -->
-            <div id="dua-panel-exams" class="dua-tab-panel hidden">
-                <p class="dua-exams-intro" data-i18n="dua_exams_intro">
-                    Authentic Dua'as from the Quran and Sunnah for beneficial knowledge, clarity, ease, and calm before
-                    studying or taking exams.
-                </p>
-                <div id="exam-duas-list" class="dua-cards-grid"></div>
-                <div style="text-align: center; margin-top: 1.15rem;">
-                    <a href="/adhkar?tab=exams" class="btn btn-primary"
-                        style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.65rem 1.35rem; font-weight: 700; border-radius: 999px;">
-                        <span>🤲</span>
-                        <span data-i18n="adhkar_open_full">Open Full Adhkar &amp; Dua'as Page →</span>
+                <div class="home-ayah-foot-cta">
+                    <a href="/adhkar" class="btn btn-outline-primary home-pill-cta">
+                        <span aria-hidden="true">🤲</span>
+                        <span data-i18n="adhkar_open_full">Open Adhkar &amp; Exam Duas →</span>
                     </a>
                 </div>
             </div>
@@ -312,8 +246,8 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
     </div>
 </section>
 
-<!-- Major Upcoming Islamic Events Section -->
-<section id="islamic-events" class="section bg-light fade-in">
+<!-- Major Upcoming Islamic Events Section (full view lives at /events#islamic-events) -->
+<section id="islamic-events" class="section bg-light fade-in home-dedup-hidden">
     <span id="islamic-calendar" style="position: relative; top: -80px;"></span>
     <div class="container">
         <div class="section-header text-center">
@@ -415,8 +349,8 @@ Friday Jumu'ah at Bovisa and Leonardo campuses, and community events. Join us!{%
     </div>
 </section>
 
-<!-- Prayer Times Section -->
-<section id="prayer-times" class="section fade-in">
+<!-- Prayer Times Section (full schedule lives at /jumuah#daily-prayers) -->
+<section id="prayer-times" class="section fade-in home-dedup-hidden">
     <div class="container">
         <div class="section-header text-center">
             <h2 data-i18n="prayer_heading">Daily Prayer Times</h2>

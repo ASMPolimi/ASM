@@ -39,7 +39,7 @@ public final class WidgetPreviewRenderer {
             v.setImageViewBitmap(
                     R.id.ayah_arabic_image,
                     WidgetStyleStore.renderCalligraphyBitmap(
-                            context, R.font.amiri_quran, "\uFD3E وَاصْبِرُوا إِنَّ اللَّهَ مَعَ الصَّابِرِينَ \uFD3F",
+                            context, R.font.amiri_quran, "\uFD3F وَاصْبِرُوا إِنَّ اللَّهَ مَعَ الصَّابِرِينَ \uFD3E",
                             20f * scale, primary, 290, 2, true)
             );
             v.setTextViewText(R.id.ayah_translation, "And be patient. Indeed, Allah is with the patient.");

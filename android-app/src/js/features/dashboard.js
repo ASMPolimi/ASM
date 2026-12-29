@@ -80,8 +80,8 @@
             }
         });
 
-        // Add single clear link from Daily Ayah card to full Adhkar subpage
-        if (ayahSec && !ayahSec.querySelector('.asm-ayah-more-link')) {
+        // Add single clear link from Daily Ayah card to full Adhkar subpage (if web template doesn't already provide it)
+        if (ayahSec && !ayahSec.querySelector('.asm-ayah-more-link, .home-ayah-foot-cta')) {
             const container = ayahSec.querySelector('.container') || ayahSec;
             const more = document.createElement('div');
             more.className = 'asm-section-foot-link';

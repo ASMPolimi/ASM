@@ -14,29 +14,39 @@
     html:not([lang="it"]) .ak-it { display: none !important; }
 
     .ak-primary-tabs {
-        display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 4px;
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 6px;
         padding: 4px;
         margin-bottom: 10px;
         border-radius: 14px;
         background: rgba(18, 74, 97, 0.08);
     }
+    .ak-primary-tabs::-webkit-scrollbar {
+        display: none;
+    }
     .ak-primary-btn {
+        flex: 0 0 auto;
         border: none;
         background: transparent;
         color: #475569;
         font-family: inherit;
-        font-size: 0.78rem;
+        font-size: 0.84rem;
         font-weight: 700;
         min-height: 40px;
-        padding: 6px 4px;
+        padding: 7px 14px;
         border-radius: 10px;
         cursor: pointer;
         white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
         transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+    @media (min-width: 560px) {
+        .ak-primary-btn {
+            flex: 1 1 auto;
+        }
     }
     .ak-primary-btn.active {
         background: #124a61;
@@ -2876,23 +2886,31 @@
         }, 60);
     }
 
+    function activateCategory(nextCat, shouldScroll) {
+        searchQuery = '';
+        document.getElementById('ak-search-input').value = '';
+        document.getElementById('ak-chapter-select').value = '';
+        pushNavState(nextCat, null);
+        render();
+        if (shouldScroll) {
+            scrollToFirstContent();
+        }
+    }
+
     document.querySelectorAll('.ak-primary-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+            const grp = btn.getAttribute('data-group') || 'daily';
             const targetCat = btn.getAttribute('data-target-cat') || 'morning-evening';
-            const match = document.querySelector(`.ak-tab-btn[data-cat="${targetCat}"]`);
-            if (match) match.click();
+            const hasSubChips = grp === 'daily' || grp === 'duas';
+            // Keep view at the sub-chips when opening Daily or Duas so the user can choose a sub-tab
+            activateCategory(targetCat, !hasSubChips);
         });
     });
 
     document.querySelectorAll('.ak-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             const nextCat = btn.getAttribute('data-cat') || 'morning-evening';
-            searchQuery = '';
-            document.getElementById('ak-search-input').value = '';
-            document.getElementById('ak-chapter-select').value = '';
-            pushNavState(nextCat, null);
-            render();
-            scrollToFirstContent();
+            activateCategory(nextCat, true);
         });
     });
 

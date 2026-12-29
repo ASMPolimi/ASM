@@ -273,9 +273,24 @@
     </div>
 </section>
 
+<!-- Segmented Tabs: Campus Events | Islamic Dates -->
+<div id="asm-events-seg-bar" class="web-seg-bar-wrap" data-seg-group="events">
+    <div class="web-seg-bar" role="tablist" aria-label="Event categories">
+        <button type="button" class="web-seg-btn is-active" role="tab" aria-selected="true" data-seg-target="events" data-i18n="seg_events_campus">Campus Events</button>
+        <button type="button" class="web-seg-btn" role="tab" aria-selected="false" data-seg-target="islamic-events" data-i18n="seg_events_islamic">Islamic Dates</button>
+    </div>
+</div>
+
 <!-- Section: Featured Events -->
-<section id="events" class="section bg-light">
+<section id="events" class="section bg-light" data-seg-panel="events">
     <div class="container">
+        <div class="web-ticket-shortcut-wrap">
+            <a href="/ticket" class="web-ticket-shortcut">
+                <span aria-hidden="true">🎟️</span>
+                <span data-i18n="events_ticket_shortcut">Have a ticket? View My Ticket</span>
+                <span aria-hidden="true">→</span>
+            </a>
+        </div>
 
         <!-- Horizontal Scrolling Campus Events Track (Islamic Events Style) -->
         <div class="islamic-events-scroll-wrap" style="margin-bottom: 2rem;">
@@ -287,7 +302,7 @@
 </section>
 
 <!-- Key Islamic Events Highlights on Events Page -->
-<section id="islamic-events" class="section bg-light" style="padding: 3.5rem 0;">
+<section id="islamic-events" class="section bg-light web-seg-hidden" data-seg-panel="events" style="padding: 3.5rem 0;">
     <div class="container">
         <div class="section-header text-center">
             <h2 data-i18n="hijri_heading">Major Islamic Events</h2>

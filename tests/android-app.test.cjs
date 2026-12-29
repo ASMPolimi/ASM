@@ -105,3 +105,10 @@ test('UI/IA: Adhkar uses 5 primary tabs with contextual sub-chips', () => {
     assert.match(adhkar, /data-cat="ramadan"/);
     assert.match(adhkar, /ASMHandleBack/);
 });
+
+test('Daily Ayah widget and preview use non-mirrored RTL ornate brackets (U+FD3F start, U+FD3E end)', () => {
+    const widgetJava = fs.readFileSync(path.join(APP_DIR, 'native-android', 'java', 'it', 'asmpolimi', 'app', 'DailyAyahWidget.java'), 'utf8');
+    const previewJava = fs.readFileSync(path.join(APP_DIR, 'native-android', 'java', 'it', 'asmpolimi', 'app', 'ui', 'WidgetPreviewRenderer.java'), 'utf8');
+    assert.match(widgetJava, /"\\uFD3F "\s*\+\s*ayah\[0\]\s*\+\s*" \\uFD3E"/);
+    assert.match(previewJava, /"\\uFD3F [^"]+ \\uFD3E"/);
+});

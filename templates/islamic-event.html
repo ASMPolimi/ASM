@@ -1127,11 +1127,22 @@
     </div>
 </section>
 
+{% if islamic_event.slug == 'ramadan' %}
+<div id="asm-ramadan-seg-bar" class="web-seg-bar-wrap" data-seg-group="ramadan">
+    <div class="web-seg-bar" role="tablist" aria-label="Ramadan views">
+        <button type="button" class="web-seg-btn is-active" role="tab" aria-selected="true" data-seg-target="ramadan-calendar" data-i18n="seg_ramadan_schedule">Schedule</button>
+        <button type="button" class="web-seg-btn" role="tab" aria-selected="false" data-seg-target="ramadan-khatam" data-i18n="seg_ramadan_khatam">Khatam</button>
+        <button type="button" class="web-seg-btn" role="tab" aria-selected="false" data-seg-target="ramadan-checklist" data-i18n="seg_ramadan_checklist">Checklist</button>
+        <button type="button" class="web-seg-btn" role="tab" aria-selected="false" data-seg-target="ramadan-guide" data-i18n="seg_ramadan_guide">Guide</button>
+    </div>
+</div>
+{% endif %}
+
 <section class="ie-main">
     <div class="container">
         <div class="ie-content-wrap">
             <!-- Overview & Significance -->
-            <article class="ie-card">
+            <article class="ie-card" {% if islamic_event.slug == 'ramadan' %}data-seg-panel="ramadan" data-seg-key="ramadan-guide"{% endif %}>
                 <h2 class="ie-section-title">
                     <span>📖</span>
                     <span class="ie-lang-en">Overview &amp; Spiritual Significance</span>
@@ -1156,7 +1167,7 @@
             </article>
 
             <!-- Key Practices & Traditions -->
-            <article class="ie-card">
+            <article class="ie-card" {% if islamic_event.slug == 'ramadan' %}data-seg-panel="ramadan" data-seg-key="ramadan-guide"{% endif %}>
                 <h2 class="ie-section-title">
                     <span>✨</span>
                     <span class="ie-lang-en">Key Practices &amp; Traditions</span>
@@ -1180,7 +1191,7 @@
             </article>
 
             <!-- Quran / Hadith Reflection -->
-            <aside class="ie-quote-card">
+            <aside class="ie-quote-card" {% if islamic_event.slug == 'ramadan' %}data-seg-panel="ramadan" data-seg-key="ramadan-guide"{% endif %}>
                 <div class="ie-quote-arabic" lang="ar">{{ islamic_event.quote_arabic }}</div>
                 <p class="ie-quote-text ie-lang-en">{{ islamic_event.quote_en }}</p>
                 <p class="ie-quote-text ie-lang-it">{{ islamic_event.quote_it }}</p>
@@ -1188,7 +1199,7 @@
             </aside>
 
             <!-- Observing at Politecnico di Milano & in Milan -->
-            <article class="ie-card">
+            <article class="ie-card" {% if islamic_event.slug == 'ramadan' %}data-seg-panel="ramadan" data-seg-key="ramadan-guide"{% endif %}>
                 <h2 class="ie-section-title">
                     <span>🎓</span>
                     <span class="ie-lang-en">Observing {{ islamic_event.title_en }} at Polimi &amp; in Milan</span>
@@ -1228,7 +1239,7 @@
 
             {% if islamic_event.slug == 'ramadan' %}
             <!-- 30-Day Milan Ramadan Calendar (Fajr/Suhoor to Isha — no Imsak) -->
-            <article class="ie-card" id="ramadan-calendar">
+            <article class="ie-card" id="ramadan-calendar" {% if islamic_event.slug == 'ramadan' %}data-seg-panel="ramadan" data-seg-key="ramadan-calendar"{% endif %}>
                 <h2 class="ie-section-title">
                     <span>📅</span>
                     <span class="ie-lang-en">Milan 30-Day Ramadan Prayer Calendar (1448 AH)</span>
@@ -1323,7 +1334,7 @@
             </article>
 
             <!-- 30-Juz Quran Khatam Tracker -->
-            <article class="ie-card" id="ramadan-khatam">
+            <article class="ie-card" id="ramadan-khatam" {% if islamic_event.slug == 'ramadan' %}data-seg-panel="ramadan" data-seg-key="ramadan-khatam"{% endif %}>
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
                     <h2 class="ie-section-title" style="margin-bottom: 0;">
                         <span>📖</span>
@@ -1355,7 +1366,7 @@
             </article>
 
             <!-- Things You Can Do in Ramadan (Daily Checklist) -->
-            <article class="ie-card" id="ramadan-checklist">
+            <article class="ie-card" id="ramadan-checklist" {% if islamic_event.slug == 'ramadan' %}data-seg-panel="ramadan" data-seg-key="ramadan-checklist"{% endif %}>
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
                     <h2 class="ie-section-title" style="margin-bottom: 0;">
                         <span>✅</span>
@@ -1392,7 +1403,7 @@
             {% endif %}
 
             <!-- Explore Other Major Islamic Events -->
-            <article class="ie-card">
+            <article class="ie-card" {% if islamic_event.slug == 'ramadan' %}data-seg-panel="ramadan" data-seg-key="ramadan-guide"{% endif %}>
                 <h2 class="ie-section-title">
                     <span>🌙</span>
                     <span class="ie-lang-en">Explore Other Major Islamic Events</span>

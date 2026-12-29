@@ -1629,6 +1629,21 @@ hikes, and cultural sessions with the Muslim Student Association at Politecnico 
                     qrImg.crossOrigin = 'anonymous';
                     qrImg.src = qrUrl;
                     document.getElementById('success-ticket-link').href = `/ticket?t=${encodeURIComponent(successData.ticket_token)}`;
+                    try {
+                        const saved = JSON.parse(localStorage.getItem('asm_saved_tickets_v1') || '[]');
+                        const list = (Array.isArray(saved) ? saved : []).filter(x => x && x.token !== successData.ticket_token);
+                        list.unshift({
+                            token: successData.ticket_token,
+                            eventTitle: selectedEvent ? (selectedEvent.title || 'ASM Event') : 'ASM Event',
+                            eventDate: selectedEvent ? (selectedEvent.date || '') : '',
+                            eventTime: selectedEvent ? (selectedEvent.time || '') : '',
+                            eventLocation: selectedEvent ? (selectedEvent.location || '') : '',
+                            ticketType: selectedEvent ? (selectedEvent.ticket_type || '') : '',
+                            paymentStatus: successData.payment_status || 'FREE',
+                            savedAt: Date.now()
+                        });
+                        localStorage.setItem('asm_saved_tickets_v1', JSON.stringify(list.slice(0, 25)));
+                    } catch (e) {}
                     window._currentTicketCard = {
                         qrUrl,
                         qrImgEl: qrImg,

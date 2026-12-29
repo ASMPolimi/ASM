@@ -10,14 +10,51 @@ const ASM_I18N = {
     en: {
         nav_home: "Home",
         nav_events: "Events",
+        nav_events_campus: "Campus Events",
+        nav_sub_events_campus: "Halaqas, workshops & socials",
+        nav_events_islamic: "Islamic Dates",
+        nav_sub_events_islamic: "Ramadan, Eid & Arafah",
+        nav_ticket: "My Ticket",
+        nav_sub_ticket: "Saved QR passes & lookup",
+        nav_prayer: "Prayer",
+        nav_prayer_daily: "Daily Times",
+        nav_sub_prayer_daily: "5 daily Milan prayers",
+        nav_prayer_jumuah: "Jumu'ah Shifts",
+        nav_sub_prayer_jumuah: "Bovisa & Leonardo times",
+        nav_prayer_mosques: "Mosques Map",
+        nav_sub_prayer_mosques: "Nearby prayer halls",
+        nav_qibla: "Qibla Compass",
+        nav_sub_qibla: "124° SE from Milan",
+        nav_tools: "Tools",
+        nav_community: "Community",
         nav_halal: "Halal Scanner",
+        nav_sub_halal: "Barcode & ingredients",
         nav_support: "Ask an Imam",
+        nav_sub_support: "Confidential student Q&A",
         nav_gallery: "Gallery",
-        nav_jumuah: "Jumu'ah",
+        nav_sub_gallery: "Photos & memories",
+        nav_sub_about: "Mission & board members",
+        nav_sub_contact: "Email, socials & phone",
+        nav_jumuah: "Prayer",
         nav_adhkar: "Adhkar",
+        nav_sub_adhkar: "Hisn al-Muslim & duas",
         nav_quran: "Quran Irtaqi",
+        nav_sub_quran: "Interactive Quran platform",
         nav_join: "Join Us",
         nav_admin: "Admin",
+        home_view_all_prayers: "View all 5 Milan prayer times →",
+        events_ticket_shortcut: "Have a ticket? View My Ticket",
+        seg_events_campus: "Campus Events",
+        seg_events_islamic: "Islamic Dates",
+        seg_prayer_daily: "Daily",
+        seg_prayer_jumuah: "Jumu'ah",
+        seg_prayer_mosques: "Mosques",
+        seg_ramadan_schedule: "Schedule",
+        seg_ramadan_khatam: "Khatam",
+        seg_ramadan_checklist: "Checklist",
+        seg_ramadan_guide: "Guide",
+        contact_fab_email: "Email",
+        contact_fab_phone: "Phone",
         footer_copyright: "&copy; 2026 Politecnico di Milano, Associazione Studenti Musulmani.<br> All rights reserved.",
         footer_privacy: "Privacy Policy",
         footer_terms: "Terms & Conditions",
@@ -48,7 +85,7 @@ const ASM_I18N = {
         qibla_calib_hint: "💡 Hold phone flat or move in a <strong>figure-8</strong> motion if direction drifts.",
 
         hero_prayer_prefix: "Next in Milan:",
-        hero_islamic_event_prefix: "Upcoming:",
+        hero_islamic_event_prefix: "",
         ramadan_bar_guide: "Ramadan Guide →",
         ramadan_suhoor_label: "Suhoor (Fajr):",
         ramadan_iftar_label: "Iftar (Maghrib):",
@@ -528,14 +565,51 @@ const ASM_I18N = {
     it: {
         nav_home: "Home",
         nav_events: "Eventi",
+        nav_events_campus: "Eventi Campus",
+        nav_sub_events_campus: "Halaqa, workshop e incontri",
+        nav_events_islamic: "Date Islamiche",
+        nav_sub_events_islamic: "Ramadan, Eid e Arafah",
+        nav_ticket: "Il Mio Biglietto",
+        nav_sub_ticket: "QR salvati e ricerca",
+        nav_prayer: "Preghiera",
+        nav_prayer_daily: "Orari Quotidiani",
+        nav_sub_prayer_daily: "5 preghiere a Milano",
+        nav_prayer_jumuah: "Turni Jumu'ah",
+        nav_sub_prayer_jumuah: "Orari Bovisa e Leonardo",
+        nav_prayer_mosques: "Mappa Moschee",
+        nav_sub_prayer_mosques: "Sale di preghiera vicine",
+        nav_qibla: "Bussola Qibla",
+        nav_sub_qibla: "124° SE da Milano",
+        nav_tools: "Strumenti",
+        nav_community: "Comunità",
         nav_halal: "Scanner Halal",
+        nav_sub_halal: "Barcode e ingredienti",
         nav_support: "Chiedi all'Imam",
+        nav_sub_support: "Domande riservate",
         nav_gallery: "Galleria",
-        nav_jumuah: "Jumu'ah",
+        nav_sub_gallery: "Foto e ricordi",
+        nav_sub_about: "Missione e direttivo",
+        nav_sub_contact: "Email, social e telefono",
+        nav_jumuah: "Preghiera",
         nav_adhkar: "Adhkar",
+        nav_sub_adhkar: "Hisn al-Muslim e dua",
         nav_quran: "Corano Irtaqi",
+        nav_sub_quran: "Piattaforma interattiva",
         nav_join: "Unisciti a noi",
         nav_admin: "Amministrazione",
+        home_view_all_prayers: "Vedi tutti i 5 orari di Milano →",
+        events_ticket_shortcut: "Hai già un biglietto? Apri Il Mio Biglietto",
+        seg_events_campus: "Eventi Campus",
+        seg_events_islamic: "Date Islamiche",
+        seg_prayer_daily: "Quotidiano",
+        seg_prayer_jumuah: "Jumu'ah",
+        seg_prayer_mosques: "Moschee",
+        seg_ramadan_schedule: "Orari",
+        seg_ramadan_khatam: "Khatam",
+        seg_ramadan_checklist: "Checklist",
+        seg_ramadan_guide: "Guida",
+        contact_fab_email: "Email",
+        contact_fab_phone: "Telefono",
         footer_copyright: "&copy; 2026 Politecnico di Milano, Associazione Studenti Musulmani.<br> Tutti i diritti riservati.",
         footer_privacy: "Informativa sulla Privacy",
         footer_terms: "Termini e Condizioni",
@@ -566,7 +640,7 @@ const ASM_I18N = {
         qibla_calib_hint: "💡 Tieni il telefono piatto o muovilo a forma di <strong>8</strong> se la direzione devia.",
 
         hero_prayer_prefix: "Prossima a Milano:",
-        hero_islamic_event_prefix: "In arrivo:",
+        hero_islamic_event_prefix: "",
         ramadan_bar_guide: "Guida al Ramadan →",
         ramadan_suhoor_label: "Suhoor (Fajr):",
         ramadan_iftar_label: "Iftar (Maghrib):",
@@ -5466,3 +5540,190 @@ if ('serviceWorker' in navigator && window.location.protocol.startsWith('http'))
         });
     });
 }
+
+// Reorganized Navigation Dropdowns, Segmented Tabs, Halal FAQ Collapse & Legal Jump Pills
+document.addEventListener('DOMContentLoaded', () => {
+    // 1. Desktop grouped nav dropdowns
+    const navGroups = Array.from(document.querySelectorAll('.navbar .nav-group-dropdown'));
+    if (navGroups.length > 0) {
+        const closeAllNavGroups = (except) => {
+            navGroups.forEach((grp) => {
+                if (grp !== except) {
+                    grp.classList.remove('open');
+                    const btn = grp.querySelector('.nav-group-btn');
+                    if (btn) btn.setAttribute('aria-expanded', 'false');
+                }
+            });
+        };
+
+        const curPath = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
+        navGroups.forEach((grp) => {
+            const btn = grp.querySelector('.nav-group-btn');
+            if (!btn) return;
+
+            // Mark group active if any child link matches current page path
+            const hasActive = Array.from(grp.querySelectorAll('.nav-group-menu a[href]')).some((a) => {
+                const href = (a.getAttribute('href') || '').split('#')[0].replace(/\/+$/, '') || '/';
+                return href !== '/' && href === curPath;
+            });
+            if (hasActive) btn.classList.add('active');
+
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const willOpen = !grp.classList.contains('open');
+                closeAllNavGroups(grp);
+                grp.classList.toggle('open', willOpen);
+                btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            });
+
+            grp.querySelectorAll('.nav-group-menu a, .nav-group-menu button').forEach((item) => {
+                item.addEventListener('click', () => closeAllNavGroups(null));
+            });
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!navGroups.some((grp) => grp.contains(e.target))) closeAllNavGroups(null);
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeAllNavGroups(null);
+        });
+    }
+
+    // 2. Reusable Web Segmented Tabs (Events, Prayer/Jumu'ah, Ramadan)
+    document.querySelectorAll('.web-seg-bar-wrap[data-seg-group]').forEach((wrap) => {
+        const group = wrap.getAttribute('data-seg-group');
+        const buttons = Array.from(wrap.querySelectorAll('.web-seg-btn[data-seg-target]'));
+        const panels = Array.from(document.querySelectorAll(`[data-seg-panel="${group}"]`));
+        if (buttons.length === 0 || panels.length === 0) return;
+
+        const activate = (targetKey, userClicked) => {
+            buttons.forEach((btn) => {
+                const active = btn.getAttribute('data-seg-target') === targetKey;
+                btn.classList.toggle('is-active', active);
+                btn.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            panels.forEach((panel) => {
+                const pKey = panel.getAttribute('data-seg-key') || panel.id;
+                panel.classList.toggle('web-seg-hidden', pKey !== targetKey);
+            });
+            if (targetKey === 'locations') {
+                setTimeout(() => { try { window.dispatchEvent(new Event('resize')); } catch (e) {} }, 100);
+                setTimeout(() => { try { window.dispatchEvent(new Event('resize')); } catch (e) {} }, 320);
+            }
+            if (userClicked) {
+                const top = Math.max(0, wrap.getBoundingClientRect().top + window.scrollY - 82);
+                if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' });
+            }
+        };
+
+        buttons.forEach((btn) => {
+            btn.addEventListener('click', () => activate(btn.getAttribute('data-seg-target'), true));
+        });
+
+        const hashKey = (window.location.hash || '').replace(/^#/, '');
+        if (hashKey && buttons.some((b) => b.getAttribute('data-seg-target') === hashKey)) {
+            activate(hashKey, false);
+        } else if (hashKey === 'jumuah' && group === 'prayer') {
+            activate('jumuah-shifts', false);
+        } else {
+            activate(buttons[0].getAttribute('data-seg-target'), false);
+        }
+        window.addEventListener('hashchange', () => {
+            const hk = (window.location.hash || '').replace(/^#/, '');
+            if (hk && buttons.some((b) => b.getAttribute('data-seg-target') === hk)) {
+                activate(hk, false);
+            }
+        });
+    });
+
+    // 3. Collapsible Halal FAQ on web (keeps scanner above the fold)
+    const faq = document.getElementById('halal-faq-section');
+    if (faq && !faq.dataset.faqCollapsed) {
+        faq.dataset.faqCollapsed = '1';
+        const title = faq.querySelector('#halal-faq-title, h2');
+        const inner = faq.querySelector('.container') || faq;
+        const details = document.createElement('details');
+        details.className = 'web-faq-accordion';
+        const summary = document.createElement('summary');
+        summary.className = 'web-faq-summary';
+        const titleSpan = document.createElement('span');
+        titleSpan.textContent = title ? title.textContent.trim() : 'FAQ';
+        const chevSpan = document.createElement('span');
+        chevSpan.className = 'web-faq-chev';
+        chevSpan.setAttribute('aria-hidden', 'true');
+        chevSpan.textContent = '▾';
+        summary.appendChild(titleSpan);
+        summary.appendChild(chevSpan);
+        if (title) title.style.display = 'none';
+        const body = document.createElement('div');
+        body.className = 'web-faq-body';
+        while (inner.firstChild) body.appendChild(inner.firstChild);
+        details.appendChild(summary);
+        details.appendChild(body);
+        inner.appendChild(details);
+    }
+
+    // 4. Compact Jump Pills on long Legal Pages
+    document.querySelectorAll('.legal-card').forEach((card) => {
+        if (card.querySelector('.legal-jump-pills')) return;
+        const headings = Array.from(card.querySelectorAll('h2')).filter((h) => h.textContent.trim().length > 0);
+        if (headings.length < 3) return;
+        const nav = document.createElement('nav');
+        nav.className = 'legal-jump-pills';
+        nav.setAttribute('aria-label', 'Jump to section');
+        headings.forEach((h, idx) => {
+            if (!h.id) h.id = `legal-sec-${idx + 1}`;
+            const a = document.createElement('a');
+            a.className = 'legal-jump-pill';
+            a.href = `#${h.id}`;
+            const clean = h.textContent.trim().replace(/\s+/g, ' ');
+            a.textContent = clean.length > 34 ? `${clean.slice(0, 32)}…` : clean;
+            nav.appendChild(a);
+        });
+        card.insertBefore(nav, card.firstChild);
+    });
+
+    // 5. Floating Vertical Contact Speed-Dial Bubble
+    const contactFab = document.getElementById('contact-fab');
+    const contactFabToggle = document.getElementById('contact-fab-toggle');
+    const contactFabList = document.getElementById('contact-fab-list');
+    if (contactFab && contactFabToggle && contactFabList) {
+        const setFabOpen = (open) => {
+            contactFab.classList.toggle('is-open', open);
+            contactFabToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            contactFabList.setAttribute('aria-hidden', open ? 'false' : 'true');
+            contactFabToggle.setAttribute('aria-label', open ? 'Close contact options' : 'Open contact options');
+        };
+        contactFabToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setFabOpen(!contactFab.classList.contains('is-open'));
+        });
+        contactFabList.querySelectorAll('a').forEach((a) => {
+            a.addEventListener('click', () => setFabOpen(false));
+        });
+        document.addEventListener('click', (e) => {
+            if (!contactFab.contains(e.target)) setFabOpen(false);
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && contactFab.classList.contains('is-open')) {
+                setFabOpen(false);
+                contactFabToggle.focus();
+            }
+        });
+
+        // On the main homepage, reveal the bubble only after scrolling down a little
+        const curPath = (window.location.pathname || '/').toLowerCase();
+        const isMainPage = curPath === '/' || curPath === '/index.html' || curPath === '/home.html';
+        if (isMainPage) {
+            const syncFabScroll = () => {
+                const show = window.scrollY > 180;
+                contactFab.classList.toggle('is-scroll-hidden', !show);
+                if (!show && contactFab.classList.contains('is-open')) {
+                    setFabOpen(false);
+                }
+            };
+            syncFabScroll();
+            window.addEventListener('scroll', syncFabScroll, { passive: true });
+        }
+    }
+});

@@ -181,7 +181,7 @@
 
     function initHalalFaqAccordion() {
         const faq = document.getElementById('halal-faq-section');
-        if (!faq || faq.dataset.asmCollapsed) return;
+        if (!faq || faq.dataset.asmCollapsed || faq.dataset.faqCollapsed) return;
         faq.dataset.asmCollapsed = '1';
         const title = faq.querySelector('#halal-faq-title, h2');
         const inner = faq.querySelector('.container') || faq;

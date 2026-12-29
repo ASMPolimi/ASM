@@ -48,6 +48,12 @@ html.asm-native-app .back-to-top {
     z-index: 9400 !important;
 }
 
+html.asm-native-app .contact-fab {
+    bottom: calc(var(--asm-app-nav-height) + var(--asm-safe-bottom) + 22px) !important;
+    left: 14px !important;
+    z-index: 9400 !important;
+}
+
 /* Hide web GDPR cookie consent banner inside the native Android app (prevents cross-tab iframe duplication) */
 html.asm-native-app .cookie-banner-wrap,
 html.asm-native-app #cookie-consent-banner {
