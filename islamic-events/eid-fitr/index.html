@@ -1265,6 +1265,202 @@
             color: #64748b;
         }
     }
+
+    /* Uniform Ramadan Segmented Tabs */
+    #asm-ramadan-seg-bar .web-seg-bar {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.35rem;
+    }
+    #asm-ramadan-seg-bar .web-seg-btn {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding: 0.56rem 0.35rem !important;
+        font-size: clamp(0.76rem, 3vw, 0.9rem) !important;
+        text-align: center;
+    }
+
+    .ie-eid-hero-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.44rem 0.95rem;
+        border-radius: 999px;
+        background: rgba(251, 191, 36, 0.24);
+        border: 1px solid rgba(253, 230, 138, 0.65);
+        color: #fef3c7 !important;
+        font-size: 0.85rem;
+        font-weight: 800;
+        text-decoration: none !important;
+        transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .ie-eid-hero-link:hover {
+        background: rgba(251, 191, 36, 0.38);
+        transform: translateY(-1px);
+    }
+
+    /* Zakat & Zakat al-Fitr Calculator */
+    .zk-mode-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.5rem;
+        margin: 0.9rem 0 1.15rem;
+    }
+    .zk-mode-btn {
+        padding: 0.68rem 0.6rem;
+        border-radius: 12px;
+        border: 1.5px solid #cbd5e1;
+        background: #f8fafc;
+        color: #334155;
+        font-weight: 800;
+        font-size: 0.88rem;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .zk-mode-btn.active {
+        background: #124a61;
+        border-color: #124a61;
+        color: #ffffff;
+    }
+    .zk-panel.hidden { display: none !important; }
+    .zk-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+    .zk-field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+    .zk-field label {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #475569;
+    }
+    .zk-input {
+        width: 100%;
+        padding: 0.6rem 0.8rem;
+        border-radius: 11px;
+        border: 1.5px solid #cbd5e1;
+        background: #f8fafc;
+        color: #0f172a;
+        font: inherit;
+        font-size: 0.92rem;
+        font-weight: 700;
+        box-sizing: border-box;
+    }
+    .zk-input:focus {
+        outline: none;
+        border-color: #124a61;
+        background: #ffffff;
+    }
+    .zk-stepper {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .zk-step-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        border: 1.5px solid #cbd5e1;
+        background: #ffffff;
+        color: #0f3b4d;
+        font-size: 1.15rem;
+        font-weight: 800;
+        cursor: pointer;
+    }
+    .zk-presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.38rem;
+        margin-top: 0.35rem;
+    }
+    .zk-preset-btn {
+        padding: 0.3rem 0.68rem;
+        border-radius: 999px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    .zk-preset-btn.active {
+        background: #124a61;
+        border-color: #124a61;
+        color: #ffffff;
+    }
+    .zk-result-box {
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        border: 1.5px solid #bae6fd;
+        border-radius: 16px;
+        padding: 1.15rem 1.2rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.85rem;
+    }
+    .zk-result-label {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #0c4a6e;
+    }
+    .zk-result-amount {
+        font-size: 1.85rem;
+        font-weight: 800;
+        color: #0f3b4d;
+        font-variant-numeric: tabular-nums;
+    }
+    .zk-status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.28rem 0.7rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 800;
+    }
+    .zk-status-pill.due {
+        background: #dcfce7;
+        color: #166534;
+    }
+    .zk-status-pill.exempt {
+        background: #fef3c7;
+        color: #92400e;
+    }
+    .zk-note {
+        margin: 0.75rem 0 0;
+        font-size: 0.82rem;
+        color: #64748b;
+        line-height: 1.5;
+    }
+    body.dark-mode .zk-mode-btn,
+    body.dark-mode .zk-input,
+    body.dark-mode .zk-step-btn,
+    body.dark-mode .zk-preset-btn {
+        background: rgba(15, 23, 42, 0.7);
+        border-color: rgba(148, 163, 184, 0.28);
+        color: #e2e8f0;
+    }
+    body.dark-mode .zk-mode-btn.active,
+    body.dark-mode .zk-preset-btn.active {
+        background: #fbbf24;
+        border-color: #fbbf24;
+        color: #0f172a;
+    }
+    body.dark-mode .zk-field label { color: #cbd5e1; }
+    body.dark-mode .zk-result-box {
+        background: rgba(14, 116, 144, 0.22);
+        border-color: rgba(56, 189, 248, 0.35);
+    }
+    body.dark-mode .zk-result-label { color: #7dd3fc; }
+    body.dark-mode .zk-result-amount { color: #fde68a; }
+    body.dark-mode .zk-note { color: #94a3b8; }
 </style>
 
 </head>
@@ -1541,6 +1737,7 @@
                 <span class="ie-date-chip countdown-chip">
                     <span id="countdown-eid-fitr">⏳ Calculating...</span>
                 </span>
+                
             </div>
         </div>
     </div>
@@ -1692,6 +1889,130 @@
 
             
 
+            
+            <!-- Zakat & Zakat al-Fitr Calculator -->
+            <article class="ie-card" id="ramadan-zakat" >
+                <h2 class="ie-section-title">
+                    <span>💰</span>
+                    <span class="ie-lang-en">Zakat &amp; Zakat al-Fitr Calculator</span>
+                    <span class="ie-lang-it">Calcolatore Zakat e Zakat al-Fitr</span>
+                </h2>
+                <p class="ie-text ie-lang-en">
+                    Calculate your obligatory <strong>Zakat al-Fitr</strong> before Eid prayer or your annual <strong>2.5% Zakat al-Mal</strong> privately on your device.
+                </p>
+                <p class="ie-text ie-lang-it">
+                    Calcola la tua <strong>Zakat al-Fitr</strong> prima della preghiera di Eid oppure la tua <strong>Zakat al-Mal (2,5%)</strong> annuale in privato sul tuo dispositivo.
+                </p>
+
+                <div class="zk-mode-tabs" role="tablist" aria-label="Zakat calculator mode">
+                    <button type="button" class="zk-mode-btn active" data-zk-mode="fitr" role="tab">
+                        🌾 <span class="ie-lang-en">Zakat al-Fitr</span><span class="ie-lang-it">Zakat al-Fitr</span>
+                    </button>
+                    <button type="button" class="zk-mode-btn" data-zk-mode="mal" role="tab">
+                        💰 <span class="ie-lang-en">Zakat al-Mal (2.5%)</span><span class="ie-lang-it">Zakat al-Mal (2,5%)</span>
+                    </button>
+                </div>
+
+                <!-- Mode 1: Zakat al-Fitr -->
+                <div id="zk-panel-fitr" class="zk-panel">
+                    <div class="zk-grid">
+                        <div class="zk-field">
+                            <label for="zk-fitr-people">
+                                <span class="ie-lang-en">Number of people (you &amp; dependents)</span>
+                                <span class="ie-lang-it">Numero di persone (tu e familiari a carico)</span>
+                            </label>
+                            <div class="zk-stepper">
+                                <button type="button" class="zk-step-btn" id="zk-people-dec" aria-label="Decrease">−</button>
+                                <input type="number" id="zk-fitr-people" class="zk-input" min="1" max="50" value="1" style="text-align:center; max-width:90px;">
+                                <button type="button" class="zk-step-btn" id="zk-people-inc" aria-label="Increase">+</button>
+                            </div>
+                        </div>
+                        <div class="zk-field">
+                            <label for="zk-fitr-rate">
+                                <span class="ie-lang-en">Amount per person (€)</span>
+                                <span class="ie-lang-it">Importo per persona (€)</span>
+                            </label>
+                            <input type="number" id="zk-fitr-rate" class="zk-input" min="1" step="0.5" value="10">
+                            <div class="zk-presets">
+                                <button type="button" class="zk-preset-btn" data-fitr-rate="7">€7</button>
+                                <button type="button" class="zk-preset-btn active" data-fitr-rate="10">€10</button>
+                                <button type="button" class="zk-preset-btn" data-fitr-rate="12">€12</button>
+                                <button type="button" class="zk-preset-btn" data-fitr-rate="15">€15</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="zk-result-box">
+                        <div>
+                            <div class="zk-result-label">
+                                <span class="ie-lang-en">Total Zakat al-Fitr Due</span>
+                                <span class="ie-lang-it">Totale Zakat al-Fitr Dovuta</span>
+                            </div>
+                            <div class="zk-result-amount" id="zk-fitr-total">€10.00</div>
+                        </div>
+                        <span class="zk-status-pill due">
+                            ✓ <span class="ie-lang-en">Pay before Eid prayer</span><span class="ie-lang-it">Versare prima di Eid</span>
+                        </span>
+                    </div>
+                    <p class="zk-note ie-lang-en">Standard Zakat al-Fitr in Milan mosques is typically €10–€15 per person (equivalent to 1 Sa' of staple food). Verify your local mosque's announced rate.</p>
+                    <p class="zk-note ie-lang-it">L'importo standard della Zakat al-Fitr nelle moschee di Milano è solitamente €10–€15 a persona (equivalente a 1 Sa' di alimenti base). Verifica l'importo annunciato dalla tua moschea.</p>
+                </div>
+
+                <!-- Mode 2: Zakat al-Mal (2.5%) -->
+                <div id="zk-panel-mal" class="zk-panel hidden">
+                    <div class="zk-grid">
+                        <div class="zk-field">
+                            <label for="zk-cash"><span class="ie-lang-en">Cash &amp; Bank Savings (€)</span><span class="ie-lang-it">Contanti e Conto Corrente (€)</span></label>
+                            <input type="number" id="zk-cash" class="zk-input" min="0" step="10" placeholder="0">
+                        </div>
+                        <div class="zk-field">
+                            <label for="zk-gold"><span class="ie-lang-en">Gold &amp; Silver Value (€)</span><span class="ie-lang-it">Valore Oro e Argento (€)</span></label>
+                            <input type="number" id="zk-gold" class="zk-input" min="0" step="10" placeholder="0">
+                        </div>
+                        <div class="zk-field">
+                            <label for="zk-invest"><span class="ie-lang-en">Investments, Shares &amp; Crypto (€)</span><span class="ie-lang-it">Investimenti, Azioni e Crypto (€)</span></label>
+                            <input type="number" id="zk-invest" class="zk-input" min="0" step="10" placeholder="0">
+                        </div>
+                        <div class="zk-field">
+                            <label for="zk-other"><span class="ie-lang-en">Business Goods / Money Owed to You (€)</span><span class="ie-lang-it">Merci Commerciali / Crediti (€)</span></label>
+                            <input type="number" id="zk-other" class="zk-input" min="0" step="10" placeholder="0">
+                        </div>
+                        <div class="zk-field">
+                            <label for="zk-debts"><span class="ie-lang-en">Short-Term Debts &amp; Bills Due (€)</span><span class="ie-lang-it">Debiti a Breve Termine (€)</span></label>
+                            <input type="number" id="zk-debts" class="zk-input" min="0" step="10" placeholder="0">
+                        </div>
+                        <div class="zk-field">
+                            <label for="zk-nisab"><span class="ie-lang-en">Nisab Threshold (€)</span><span class="ie-lang-it">Soglia Nisab (€)</span></label>
+                            <input type="number" id="zk-nisab" class="zk-input" min="0" step="10" value="550">
+                            <div class="zk-presets">
+                                <button type="button" class="zk-preset-btn active" data-nisab-val="550"><span class="ie-lang-en">Silver (~€550)</span><span class="ie-lang-it">Argento (~€550)</span></button>
+                                <button type="button" class="zk-preset-btn" data-nisab-val="7200"><span class="ie-lang-en">Gold (~€7,200)</span><span class="ie-lang-it">Oro (~€7.200)</span></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="zk-result-box">
+                        <div>
+                            <div class="zk-result-label">
+                                <span class="ie-lang-en">Net Zakatable Wealth:</span>
+                                <span class="ie-lang-it">Patrimonio Netto:</span>
+                                <strong id="zk-net-wealth">€0.00</strong>
+                            </div>
+                            <div class="zk-result-amount" id="zk-mal-total">€0.00</div>
+                            <div class="zk-result-label" style="font-size:0.76rem; opacity:0.85;">
+                                <span class="ie-lang-en">Annual Zakat Due (2.5%)</span>
+                                <span class="ie-lang-it">Zakat Annuale Dovuta (2,5%)</span>
+                            </div>
+                        </div>
+                        <span class="zk-status-pill exempt" id="zk-mal-status">
+                            <span class="ie-lang-en">Below Nisab</span>
+                            <span class="ie-lang-it">Sotto il Nisab</span>
+                        </span>
+                    </div>
+                    <p class="zk-note ie-lang-en">Zakat al-Mal (2.5%) is due once your net eligible wealth stays at or above the Nisab threshold for one full lunar year (Hawl). Silver Nisab (595g) is more cautious and benefits more people in need; Gold Nisab is 85g.</p>
+                    <p class="zk-note ie-lang-it">La Zakat al-Mal (2,5%) è dovuta quando il patrimonio netto resta pari o superiore al Nisab per un intero anno lunare (Hawl). Il Nisab in argento (595g) è più prudente; quello in oro equivale a 85g.</p>
+                </div>
+            </article>
+            
+
             <!-- Explore Other Major Islamic Events -->
             <article class="ie-card" >
                 <h2 class="ie-section-title">
@@ -1753,6 +2074,107 @@
         </div>
     </div>
 </section>
+
+
+<script>
+(function () {
+    'use strict';
+    const root = document.getElementById('ramadan-zakat');
+    if (!root) return;
+
+    function fmtEur(n) {
+        return '€' + (Number(n) || 0).toLocaleString('en-IE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function isItLang() {
+        return (window.currentLang || localStorage.getItem('site_lang') || document.documentElement.lang || 'en') === 'it';
+    }
+
+    const modeBtns = root.querySelectorAll('[data-zk-mode]');
+    const panelFitr = document.getElementById('zk-panel-fitr');
+    const panelMal = document.getElementById('zk-panel-mal');
+
+    modeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const m = btn.getAttribute('data-zk-mode');
+            modeBtns.forEach(b => b.classList.toggle('active', b === btn));
+            if (panelFitr) panelFitr.classList.toggle('hidden', m !== 'fitr');
+            if (panelMal) panelMal.classList.toggle('hidden', m !== 'mal');
+        });
+    });
+
+    // Zakat al-Fitr
+    const peopleEl = document.getElementById('zk-fitr-people');
+    const rateEl = document.getElementById('zk-fitr-rate');
+    const fitrTotalEl = document.getElementById('zk-fitr-total');
+    const fitrPresets = root.querySelectorAll('[data-fitr-rate]');
+
+    function calcFitr() {
+        const people = Math.max(1, parseInt(peopleEl?.value, 10) || 1);
+        const rate = Math.max(0, parseFloat(rateEl?.value) || 0);
+        if (fitrTotalEl) fitrTotalEl.textContent = fmtEur(people * rate);
+        fitrPresets.forEach(b => b.classList.toggle('active', parseFloat(b.getAttribute('data-fitr-rate')) === rate));
+    }
+
+    document.getElementById('zk-people-dec')?.addEventListener('click', () => {
+        if (!peopleEl) return;
+        peopleEl.value = String(Math.max(1, (parseInt(peopleEl.value, 10) || 1) - 1));
+        calcFitr();
+    });
+    document.getElementById('zk-people-inc')?.addEventListener('click', () => {
+        if (!peopleEl) return;
+        peopleEl.value = String(Math.min(50, (parseInt(peopleEl.value, 10) || 1) + 1));
+        calcFitr();
+    });
+    peopleEl?.addEventListener('input', calcFitr);
+    rateEl?.addEventListener('input', calcFitr);
+    fitrPresets.forEach(b => b.addEventListener('click', () => {
+        if (rateEl) rateEl.value = b.getAttribute('data-fitr-rate');
+        calcFitr();
+    }));
+
+    // Zakat al-Mal (2.5%)
+    const num = (id) => Math.max(0, parseFloat(document.getElementById(id)?.value) || 0);
+    const nisabEl = document.getElementById('zk-nisab');
+    const nisabPresets = root.querySelectorAll('[data-nisab-val]');
+    const netEl = document.getElementById('zk-net-wealth');
+    const malTotalEl = document.getElementById('zk-mal-total');
+    const malStatusEl = document.getElementById('zk-mal-status');
+
+    function calcMal() {
+        const assets = num('zk-cash') + num('zk-gold') + num('zk-invest') + num('zk-other');
+        const debts = num('zk-debts');
+        const net = Math.max(0, assets - debts);
+        const nisab = num('zk-nisab');
+        const eligible = net >= nisab && net > 0;
+        const due = eligible ? net * 0.025 : 0;
+        const it = isItLang();
+
+        if (netEl) netEl.textContent = fmtEur(net);
+        if (malTotalEl) malTotalEl.textContent = fmtEur(due);
+        if (malStatusEl) {
+            malStatusEl.classList.toggle('due', eligible);
+            malStatusEl.classList.toggle('exempt', !eligible);
+            malStatusEl.innerHTML = eligible
+                ? (it ? '✓ Zakat dovuta (2,5%)' : '✓ Zakat Due (2.5%)')
+                : (it ? 'Sotto il Nisab' : 'Below Nisab');
+        }
+        nisabPresets.forEach(b => b.classList.toggle('active', parseFloat(b.getAttribute('data-nisab-val')) === nisab));
+    }
+
+    ['zk-cash', 'zk-gold', 'zk-invest', 'zk-other', 'zk-debts', 'zk-nisab'].forEach(id => {
+        document.getElementById(id)?.addEventListener('input', calcMal);
+    });
+    nisabPresets.forEach(b => b.addEventListener('click', () => {
+        if (nisabEl) nisabEl.value = b.getAttribute('data-nisab-val');
+        calcMal();
+    }));
+
+    window.addEventListener('asmLanguageChanged', () => { calcFitr(); calcMal(); });
+    calcFitr();
+    calcMal();
+})();
+</script>
 
 
     </main>
