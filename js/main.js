@@ -235,6 +235,9 @@ const ASM_I18N = {
         contact_iban_label: "IBAN:",
         contact_follow_title: "Follow Us",
         contact_follow_sub: "Stay connected with announcements, student halaqas, and events across all platforms:",
+        contact_send_email: "Send Email",
+        summary_email: "Email",
+        summary_phone: "Phone",
 
         form_join_title: "Join Our Mailing List",
         form_name_label: "Full Name",
@@ -790,6 +793,9 @@ const ASM_I18N = {
         contact_iban_label: "IBAN:",
         contact_follow_title: "Seguici sui Social",
         contact_follow_sub: "Resta connesso con annunci, incontri e iniziative su tutti i nostri canali:",
+        contact_send_email: "Invia Email",
+        summary_email: "Email",
+        summary_phone: "Telefono",
 
         form_join_title: "Iscriviti alla Mailing List",
         form_name_label: "Nome e Cognome",

@@ -522,6 +522,11 @@
                 rm.addEventListener('click', (ev) => {
                     ev.preventDefault();
                     ev.stopPropagation();
+                    const label = item.eventTitle || 'ASM Event';
+                    const msg = isIt()
+                        ? `Rimuovere "${label}" dai biglietti salvati su questo dispositivo?\n\nLa tua iscrizione non verrà cancellata e potrai riaprire il biglietto dal link ricevuto via email.`
+                        : `Remove "${label}" from saved tickets on this device?\n\nYour event registration will not be cancelled, and you can reopen it anytime using your email link.`;
+                    if (!window.confirm(msg)) return;
                     removeSavedTicket(item.token);
                     renderHub();
                 });

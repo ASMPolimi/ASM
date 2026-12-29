@@ -751,7 +751,8 @@
 
     .ak-card-progress-fill {
         height: 100%;
-        background: linear-gradient(90deg, #124a61, #0ea5e9);
+        margin-left: auto;
+        background: linear-gradient(270deg, #124a61, #0ea5e9);
         transition: width 0.22s ease;
     }
 
@@ -1079,9 +1080,12 @@
     .ak-count-btn:not(.ak-card-ring-btn)::before {
         content: "";
         position: absolute;
-        inset: 0;
+        top: 0;
+        bottom: 0;
+        right: 0;
+        left: auto;
         width: var(--ak-fill-pct, 0%);
-        background: linear-gradient(90deg, rgba(18, 74, 97, 0.18), rgba(16, 185, 129, 0.34));
+        background: linear-gradient(270deg, rgba(18, 74, 97, 0.18), rgba(16, 185, 129, 0.34));
         transition: width 0.25s ease, background 0.25s ease;
         z-index: 0;
         pointer-events: none;
