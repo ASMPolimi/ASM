@@ -15,21 +15,16 @@
 
     .ak-primary-tabs {
         display: flex;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
+        flex-wrap: wrap;
+        justify-content: center;
         gap: 6px;
-        padding: 4px;
+        padding: 5px;
         margin-bottom: 10px;
         border-radius: 14px;
         background: rgba(18, 74, 97, 0.08);
     }
-    .ak-primary-tabs::-webkit-scrollbar {
-        display: none;
-    }
     .ak-primary-btn {
-        flex: 0 0 auto;
+        flex: 1 1 auto;
         border: none;
         background: transparent;
         color: #475569;
@@ -37,16 +32,12 @@
         font-size: 0.84rem;
         font-weight: 700;
         min-height: 40px;
-        padding: 7px 14px;
+        padding: 8px 12px;
         border-radius: 10px;
         cursor: pointer;
         white-space: nowrap;
+        text-align: center;
         transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
-    }
-    @media (min-width: 560px) {
-        .ak-primary-btn {
-            flex: 1 1 auto;
-        }
     }
     .ak-primary-btn.active {
         background: #124a61;
