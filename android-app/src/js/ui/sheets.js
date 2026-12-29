@@ -117,8 +117,9 @@
     function openMoreSheet() {
         triggerHaptic('light');
         closeAllSheets();
-        const dark = isDarkActive();
         const backdrop = buildBackdrop('asm-more-sheet');
+        const SVG_WIDGETS = '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>';
+        const SVG_TICKET = '<svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4Z"/><path d="M13 6v2M13 11v2M13 16v2"/></svg>';
         backdrop.innerHTML = `
             <div class="asm-app-sheet" role="dialog" aria-modal="true" aria-label="${t('more_title')}">
                 <div class="asm-sheet-handle"></div>
@@ -127,37 +128,35 @@
                     <button type="button" class="asm-sheet-close" aria-label="Close">&times;</button>
                 </div>
 
-                <div class="asm-quick-prefs">
-                    <button type="button" class="asm-quick-pref-btn" data-action="open-qibla">
-                        <span class="asm-quick-pref-icon asm-quick-pref-icon--qibla">${SVG_QIBLA}</span>
-                        <span>${t('pref_qibla')}</span>
-                    </button>
-                    <button type="button" class="asm-quick-pref-btn" data-action="toggle-theme">
-                        <span class="asm-quick-pref-icon" id="asm-more-theme-icon">${dark ? SVG_SUN : SVG_MOON}</span>
-                        <span id="asm-more-theme-label">${dark ? t('pref_light') : t('pref_dark')}</span>
-                    </button>
-                    <button type="button" class="asm-quick-pref-btn" data-action="toggle-lang">
-                        <span class="asm-quick-pref-icon">${SVG_GLOBE}</span>
-                        <span>${t('pref_lang')}</span>
-                    </button>
-                </div>
-
-                <div class="asm-more-grid">
-                    <button type="button" class="asm-more-tile asm-more-tile--accent" data-action="open-alerts">
-                        <span class="asm-more-tile-icon">${SVG_BELL}</span>
-                        <span>${t('more_alerts')}</span>
-                    </button>
-                    <a href="/widgets.html" class="asm-more-tile asm-more-tile--accent">
-                        <span class="asm-more-tile-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></span>
-                        <span>${t('more_widgets')}</span>
-                    </a>
+                <span class="asm-sheet-section-label">${t('more_group_worship')}</span>
+                <div class="asm-more-grid asm-more-grid--grouped">
                     <a href="/adhkar.html" class="asm-more-tile">
                         <span class="asm-more-tile-icon">${SVG_ADHKAR}</span>
                         <span>${t('more_adhkar')}</span>
                     </a>
+                    <button type="button" class="asm-more-tile" data-action="open-alerts">
+                        <span class="asm-more-tile-icon asm-more-tile-icon--accent">${SVG_BELL}</span>
+                        <span>${t('more_alerts')}</span>
+                    </button>
+                    <a href="/widgets.html" class="asm-more-tile">
+                        <span class="asm-more-tile-icon">${SVG_WIDGETS}</span>
+                        <span>${t('more_widgets')}</span>
+                    </a>
+                    <button type="button" class="asm-more-tile" data-action="open-quran">
+                        <span class="asm-more-tile-icon">${SVG_QURAN}</span>
+                        <span>${t('more_quran')} ↗</span>
+                    </button>
+                </div>
+
+                <span class="asm-sheet-section-label">${t('more_group_community')}</span>
+                <div class="asm-more-grid asm-more-grid--grouped">
                     <a href="/support.html" class="asm-more-tile">
                         <span class="asm-more-tile-icon">${SVG_IMAM}</span>
                         <span>${t('more_imam')}</span>
+                    </a>
+                    <a href="/ticket.html" class="asm-more-tile">
+                        <span class="asm-more-tile-icon">${SVG_TICKET}</span>
+                        <span>${t('more_ticket')}</span>
                     </a>
                     <a href="/gallery.html" class="asm-more-tile">
                         <span class="asm-more-tile-icon">${SVG_GALLERY}</span>
@@ -167,25 +166,24 @@
                         <span class="asm-more-tile-icon">${SVG_JOIN}</span>
                         <span>${t('more_join')}</span>
                     </a>
-                    <button type="button" class="asm-more-tile" data-action="open-quran">
-                        <span class="asm-more-tile-icon">${SVG_QURAN}</span>
-                        <span>${t('more_quran')} ↗</span>
-                    </button>
-                    <button type="button" class="asm-more-tile" data-action="share-app">
-                        <span class="asm-more-tile-icon">${SVG_SHARE}</span>
-                        <span>${t('share_app')}</span>
-                    </button>
                 </div>
 
+                <span class="asm-sheet-section-label">${t('more_group_app')}</span>
                 <div class="asm-sync-card">
                     <span class="asm-sync-status-wrap" id="asm-sync-status-label">${SVG_CLOUD}<span>${formatSyncLabel()}</span></span>
                     <button type="button" class="asm-sync-btn" id="asm-sync-now-btn">${t('sync_btn')}</button>
                 </div>
+                <button type="button" class="asm-more-share-row" data-action="share-app">
+                    <span class="asm-more-tile-icon">${SVG_SHARE}</span>
+                    <span>${t('share_app')}</span>
+                </button>
 
                 <div class="asm-more-links">
                     <a href="/privacy.html">${t('more_privacy')}</a>
                     <span>•</span>
                     <a href="/terms.html">${t('more_terms')}</a>
+                    <span>•</span>
+                    <a href="/cookies.html">${t('more_cookies')}</a>
                     <span>•</span>
                     <a href="/halal-terms.html">${t('more_halal_terms')}</a>
                     <span>•</span>
@@ -197,20 +195,6 @@
         backdrop.querySelector('.asm-sheet-close').addEventListener('click', () => {
             backdrop.classList.remove('is-open');
             setBottomNavSheetState(false);
-        });
-        backdrop.querySelector('[data-action="open-qibla"]').addEventListener('click', openAppQiblaModal);
-        backdrop.querySelector('[data-action="toggle-theme"]').addEventListener('click', () => {
-            toggleAppDarkMode();
-            const nowDark = isDarkActive();
-            const iconEl = backdrop.querySelector('#asm-more-theme-icon');
-            const labelEl = backdrop.querySelector('#asm-more-theme-label');
-            if (iconEl) iconEl.innerHTML = nowDark ? SVG_SUN : SVG_MOON;
-            if (labelEl) labelEl.textContent = nowDark ? t('pref_light') : t('pref_dark');
-        });
-        backdrop.querySelector('[data-action="toggle-lang"]').addEventListener('click', () => {
-            toggleAppLanguage();
-            backdrop.classList.remove('is-open');
-            setTimeout(openMoreSheet, 90);
         });
         backdrop.querySelector('[data-action="open-alerts"]').addEventListener('click', () => {
             triggerHaptic('light');

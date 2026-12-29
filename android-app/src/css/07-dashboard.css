@@ -34,8 +34,45 @@ html.asm-in-shell body.asm-subpage-no-dup-title .page-hero {
 }
 
 /* App-First Dashboard Home */
-html.asm-native-app body.asm-dashboard-home section#home.hero {
+html.asm-native-app body.asm-dashboard-home section#home.hero,
+html.asm-native-app body.asm-dashboard-home section#prayer-times,
+html.asm-native-app body.asm-dashboard-home section#islamic-events {
     display: none !important;
+}
+
+/* Simplify Daily Ayah block on Home (full Adhkar & Exam Duas live in /adhkar.html) */
+html.asm-native-app body.asm-dashboard-home #daily-ayah-section .ayah-tabs,
+html.asm-native-app body.asm-dashboard-home #daily-ayah-section [role="tablist"] {
+    display: none !important;
+}
+
+/* Cap Upcoming Events peek on Home to 2 compact cards */
+html.asm-native-app body.asm-dashboard-home #dynamic-events-container > *:nth-child(n+3) {
+    display: none !important;
+}
+
+.asm-section-foot-link {
+    margin-top: 12px;
+    text-align: center;
+}
+
+.asm-section-foot-link a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--asm-app-primary-container, rgba(18, 74, 97, 0.08));
+    color: var(--asm-app-primary, #124a61);
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+body.dark-mode .asm-section-foot-link a {
+    background: rgba(56, 189, 248, 0.14);
+    color: #7dd3fc;
 }
 
 .asm-dash-wrap {
@@ -104,6 +141,48 @@ html.asm-native-app body.asm-dashboard-home section#home.hero {
     border-radius: 14px;
     padding: 10px 12px;
     font-size: 0.86rem;
+    color: #ffffff;
+    text-decoration: none;
+    min-height: 44px;
+}
+
+.asm-dash-next-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.asm-dash-next-chev {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.asm-dash-ramadan-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding: 10px 14px;
+    min-height: 44px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(18, 74, 97, 0.12));
+    border: 1px solid rgba(245, 158, 11, 0.36);
+    color: #92400e;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.asm-dash-ramadan-pill.hidden {
+    display: none !important;
+}
+
+body.dark-mode .asm-dash-ramadan-pill {
+    color: #fde68a;
+    border-color: rgba(251, 191, 36, 0.4);
+    background: rgba(251, 191, 36, 0.14);
 }
 
 .asm-dash-next-left {
@@ -136,6 +215,19 @@ html.asm-native-app body.asm-dashboard-home section#home.hero {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 9px;
     margin-bottom: 6px;
+}
+
+.asm-dash-quick-grid--four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.asm-dash-quick-grid--four .asm-dash-quick-tile {
+    padding: 10px 4px;
+    font-size: 0.72rem;
+    min-height: 62px;
+    font-family: inherit;
+    cursor: pointer;
 }
 
 .asm-dash-quick-tile {

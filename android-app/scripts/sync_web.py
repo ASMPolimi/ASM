@@ -54,6 +54,7 @@ JS_MODULE_ORDER = [
     "js/app/lifecycle.js",
     "js/features/skeletons.js",
     "js/features/dashboard.js",
+    "js/features/segmented-tabs.js",
     "js/app/boot.js",
 ]
 
@@ -68,6 +69,7 @@ CSS_MODULE_ORDER = [
     "css/06-pages.css",
     "css/08-dark-mode.css",
     "css/06b-skeletons.css",
+    "css/06c-segmented.css",
     "css/05b-qibla-sheet.css",
     "css/07-dashboard.css",
 ]

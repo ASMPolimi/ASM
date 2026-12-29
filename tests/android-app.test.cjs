@@ -66,3 +66,42 @@ test('native Java subpackages are clean with no leftover flat store/config class
     assert.equal(fs.existsSync(path.join(javaRoot, 'ui', 'WidgetPreviewRenderer.java')), true);
     assert.equal(fs.existsSync(path.join(javaRoot, 'util', 'PrayerTimeMath.java')), true);
 });
+
+test('UI/IA: Prayer dock label, grouped More sheet (no duplicate top-bar controls), Cookies & My Ticket links', () => {
+    const i18n = fs.readFileSync(path.join(SRC_DIR, 'js', 'core', '02-i18n.js'), 'utf8');
+    assert.match(i18n, /tab_jumuah:\s*'Prayer'/);
+    assert.match(i18n, /tab_jumuah:\s*'Preghiera'/);
+    assert.match(i18n, /more_group_worship:/);
+    assert.match(i18n, /more_group_community:/);
+    assert.match(i18n, /more_group_app:/);
+    assert.match(i18n, /more_cookies:/);
+    assert.match(i18n, /more_ticket:/);
+
+    const sheets = fs.readFileSync(path.join(SRC_DIR, 'js', 'ui', 'sheets.js'), 'utf8');
+    assert.doesNotMatch(sheets, /asm-quick-prefs/);
+    assert.match(sheets, /\/ticket\.html/);
+    assert.match(sheets, /\/cookies\.html/);
+});
+
+test('UI/IA: Home dashboard has 4 unique shortcuts (no bottom-dock duplicates) & segmented tabs exist', () => {
+    const dash = fs.readFileSync(path.join(SRC_DIR, 'js', 'features', 'dashboard.js'), 'utf8');
+    assert.match(dash, /asm-dash-quick-grid--four/);
+    assert.match(dash, /asm-dash-alerts-btn/);
+    assert.match(dash, /asm-dash-ramadan-pill/);
+    assert.doesNotMatch(dash, /href="\/halal\.html"\s+class="asm-dash-quick-tile/);
+
+    const seg = fs.readFileSync(path.join(SRC_DIR, 'js', 'features', 'segmented-tabs.js'), 'utf8');
+    assert.match(seg, /asm-events-seg-bar/);
+    assert.match(seg, /asm-prayer-seg-bar/);
+    assert.match(seg, /asm-ramadan-seg-bar/);
+    assert.match(seg, /initHalalFaqAccordion/);
+});
+
+test('UI/IA: Adhkar uses 5 primary tabs with contextual sub-chips', () => {
+    const adhkar = fs.readFileSync(path.join(__dirname, '..', 'templates', 'adhkar.html'), 'utf8');
+    assert.match(adhkar, /ak-primary-tabs/);
+    const primaryBtns = adhkar.match(/class="ak-primary-btn/g) || [];
+    assert.equal(primaryBtns.length, 5);
+    assert.match(adhkar, /data-cat="ramadan"/);
+    assert.match(adhkar, /ASMHandleBack/);
+});

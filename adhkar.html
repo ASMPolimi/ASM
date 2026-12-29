@@ -198,6 +198,51 @@
     html[lang="it"] .ak-en { display: none !important; }
     html:not([lang="it"]) .ak-it { display: none !important; }
 
+    .ak-primary-tabs {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 4px;
+        padding: 4px;
+        margin-bottom: 10px;
+        border-radius: 14px;
+        background: rgba(18, 74, 97, 0.08);
+    }
+    .ak-primary-btn {
+        border: none;
+        background: transparent;
+        color: #475569;
+        font-family: inherit;
+        font-size: 0.78rem;
+        font-weight: 700;
+        min-height: 40px;
+        padding: 6px 4px;
+        border-radius: 10px;
+        cursor: pointer;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .ak-primary-btn.active {
+        background: #124a61;
+        color: #ffffff;
+        box-shadow: 0 3px 10px rgba(18, 74, 97, 0.24);
+    }
+    .ak-subchips.ak-subchips-hidden,
+    .ak-tab-btn.ak-chip-hidden {
+        display: none !important;
+    }
+    body.dark-mode .ak-primary-tabs {
+        background: rgba(30, 41, 59, 0.9);
+    }
+    body.dark-mode .ak-primary-btn {
+        color: #94a3b8;
+    }
+    body.dark-mode .ak-primary-btn.active {
+        background: #0284c7;
+        color: #ffffff;
+    }
+
     .ak-hero {
         position: relative;
         overflow: hidden;
@@ -1951,37 +1996,55 @@
     <div class="container">
         <div class="ak-shell">
             <div class="ak-controls-card">
-                <div class="ak-tabs" role="tablist" aria-label="Adhkar categories">
-                    <button type="button" class="ak-tab-btn active" role="tab" aria-selected="true" data-cat="morning-evening">
+                <div class="ak-primary-tabs" role="tablist" aria-label="Adhkar sections">
+                    <button type="button" class="ak-primary-btn active" role="tab" aria-selected="true" data-group="daily" data-target-cat="morning-evening">
+                        <span class="ak-en">Daily</span><span class="ak-it">Quotidiano</span>
+                    </button>
+                    <button type="button" class="ak-primary-btn" role="tab" aria-selected="false" data-group="duas" data-target-cat="exams">
+                        <span class="ak-en">Duas</span><span class="ak-it">Dua</span>
+                    </button>
+                    <button type="button" class="ak-primary-btn" role="tab" aria-selected="false" data-group="tasbeeh" data-target-cat="tasbeeh">
+                        <span class="ak-en">Tasbeeh</span><span class="ak-it">Tasbih</span>
+                    </button>
+                    <button type="button" class="ak-primary-btn" role="tab" aria-selected="false" data-group="names" data-target-cat="names">
+                        <span class="ak-en">99 Names</span><span class="ak-it">99 Nomi</span>
+                    </button>
+                    <button type="button" class="ak-primary-btn" role="tab" aria-selected="false" data-group="library" data-target-cat="all">
+                        <span class="ak-en">Library</span><span class="ak-it">Indice</span>
+                    </button>
+                </div>
+
+                <div class="ak-tabs ak-subchips" role="tablist" aria-label="Adhkar categories">
+                    <button type="button" class="ak-tab-btn active" role="tab" aria-selected="true" data-cat="morning-evening" data-group="daily">
                         <span aria-hidden="true">🌅</span>
                         <span class="ak-en">Morning &amp; Evening</span><span class="ak-it">Mattina e Sera</span>
                     </button>
-                    <button type="button" class="ak-tab-btn" role="tab" aria-selected="false" data-cat="exams">
+                    <button type="button" class="ak-tab-btn" role="tab" aria-selected="false" data-cat="exams" data-group="duas">
                         <span aria-hidden="true">🎓</span>
                         <span class="ak-en">Before Exams</span><span class="ak-it">Prima degli Esami</span>
                     </button>
-                    <button type="button" class="ak-tab-btn" role="tab" aria-selected="false" data-cat="daily">
+                    <button type="button" class="ak-tab-btn" role="tab" aria-selected="false" data-cat="daily" data-group="daily">
                         <span aria-hidden="true">🕌</span>
                         <span class="ak-en">Prayer &amp; Sleep</span><span class="ak-it">Preghiera e Sonno</span>
                     </button>
-                    <button type="button" class="ak-tab-btn" role="tab" aria-selected="false" data-cat="ramadan">
+                    <button type="button" class="ak-tab-btn" role="tab" aria-selected="false" data-cat="ramadan" data-group="duas">
                         <span aria-hidden="true">🌙</span>
                         <span class="ak-en">Ramadan</span><span class="ak-it">Ramadan</span>
                     </button>
-                    <button type="button" class="ak-tab-btn" role="tab" aria-selected="false" data-cat="favorites">
+                    <button type="button" class="ak-tab-btn" role="tab" aria-selected="false" data-cat="favorites" data-group="daily">
                         <span aria-hidden="true">⭐</span>
-                        <span class="ak-en">Preferred</span><span class="ak-it">Preferiti</span>
+                        <span class="ak-en">Saved</span><span class="ak-it">Preferiti</span>
                         <span class="ak-fav-badge" id="ak-fav-badge"></span>
                     </button>
-                    <button type="button" class="ak-tab-btn" role="tab" aria-selected="false" data-cat="tasbeeh">
+                    <button type="button" class="ak-tab-btn" role="tab" aria-selected="false" data-cat="tasbeeh" data-group="tasbeeh">
                         <span aria-hidden="true">📿</span>
                         <span class="ak-en">Tasbeeh</span><span class="ak-it">Tasbih</span>
                     </button>
-                    <button type="button" class="ak-tab-btn" role="tab" aria-selected="false" data-cat="names">
+                    <button type="button" class="ak-tab-btn" role="tab" aria-selected="false" data-cat="names" data-group="names">
                         <span aria-hidden="true">✨</span>
                         <span class="ak-en">99 Names</span><span class="ak-it">99 Nomi</span>
                     </button>
-                    <button type="button" class="ak-tab-btn" role="tab" aria-selected="false" data-cat="all">
+                    <button type="button" class="ak-tab-btn" role="tab" aria-selected="false" data-cat="all" data-group="library">
                         <span aria-hidden="true">📚</span>
                         <span class="ak-en">All 132 Chapters</span><span class="ak-it">Tutti i 132 Capitoli</span>
                     </button>
@@ -2899,6 +2962,23 @@
             btn.classList.toggle('active', isActive);
             btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
         });
+        const activeGroup = (['morning-evening', 'daily', 'favorites'].includes(activeCat))
+            ? 'daily'
+            : (['exams', 'ramadan'].includes(activeCat) ? 'duas'
+                : (activeCat === 'tasbeeh' ? 'tasbeeh' : (activeCat === 'names' ? 'names' : 'library')));
+        document.querySelectorAll('.ak-primary-btn').forEach(btn => {
+            const isActive = btn.getAttribute('data-group') === activeGroup;
+            btn.classList.toggle('active', isActive);
+            btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+        const subWrap = document.querySelector('.ak-subchips');
+        if (subWrap) {
+            const showSub = activeGroup === 'daily' || activeGroup === 'duas';
+            subWrap.classList.toggle('ak-subchips-hidden', !showSub);
+            subWrap.querySelectorAll('.ak-tab-btn').forEach(btn => {
+                btn.classList.toggle('ak-chip-hidden', btn.getAttribute('data-group') !== activeGroup);
+            });
+        }
         document.querySelectorAll('[data-fs-cat]').forEach(btn => {
             btn.classList.toggle('active', btn.getAttribute('data-fs-cat') === activeCat);
         });
@@ -3194,6 +3274,14 @@
             }
         }, 60);
     }
+
+    document.querySelectorAll('.ak-primary-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetCat = btn.getAttribute('data-target-cat') || 'morning-evening';
+            const match = document.querySelector(`.ak-tab-btn[data-cat="${targetCat}"]`);
+            if (match) match.click();
+        });
+    });
 
     document.querySelectorAll('.ak-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
