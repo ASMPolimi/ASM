@@ -145,12 +145,9 @@ body.dark-mode .asm-faq-summary {
     color: #7dd3fc;
 }
 
-/* Hide web print sheet from normal scrolling even when Ramadan cards are tabbed */
+/* Hide segmented tab bar in print */
 @media print {
     .asm-seg-bar-wrap {
         display: none !important;
-    }
-    .asm-seg-hidden {
-        display: block !important;
     }
 }

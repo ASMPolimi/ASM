@@ -871,8 +871,13 @@
         body > *:not(main),
         main > *:not(.ie-main),
         .ie-hero,
+        .ie-quote-card,
+        .ie-content-wrap > *:not(#ramadan-calendar),
         .ie-main .ie-card:not(#ramadan-calendar),
         #ramadan-calendar > *:not(.rm-print-sheet),
+        .web-seg-bar-wrap,
+        .asm-seg-bar-wrap,
+        .contact-fab,
         .skip-link,
         #scroll-progress-container,
         .back-to-top,
@@ -1082,6 +1087,7 @@
 <section class="ie-hero">
     <div class="container">
         <div class="ie-hero-inner">
+            {% if islamic_event.slug != 'ramadan' %}
             <nav class="ie-breadcrumb" aria-label="Breadcrumb">
                 <a href="/"><span class="ie-lang-en">Home</span><span class="ie-lang-it">Home</span></a>
                 <span>/</span>
@@ -1090,6 +1096,7 @@
                 <span class="ie-lang-en">{{ islamic_event.title_en }}</span>
                 <span class="ie-lang-it">{{ islamic_event.title_it }}</span>
             </nav>
+            {% endif %}
 
             <div>
                 <span class="ie-badge">
@@ -1131,7 +1138,7 @@
 <div id="asm-ramadan-seg-bar" class="web-seg-bar-wrap" data-seg-group="ramadan">
     <div class="web-seg-bar" role="tablist" aria-label="Ramadan views">
         <button type="button" class="web-seg-btn is-active" role="tab" aria-selected="true" data-seg-target="ramadan-calendar" data-i18n="seg_ramadan_schedule">Schedule</button>
-        <button type="button" class="web-seg-btn" role="tab" aria-selected="false" data-seg-target="ramadan-khatam" data-i18n="seg_ramadan_khatam">Khatam</button>
+        <button type="button" class="web-seg-btn" role="tab" aria-selected="false" data-seg-target="ramadan-khatam" data-i18n="seg_ramadan_khatam">Khitmah</button>
         <button type="button" class="web-seg-btn" role="tab" aria-selected="false" data-seg-target="ramadan-checklist" data-i18n="seg_ramadan_checklist">Checklist</button>
         <button type="button" class="web-seg-btn" role="tab" aria-selected="false" data-seg-target="ramadan-guide" data-i18n="seg_ramadan_guide">Guide</button>
     </div>
@@ -1252,11 +1259,7 @@
                     Orari giornalieri delle preghiere a Milano per il Ramadan (metodo ISNA, identico alla homepage). Le notti dispari degli ultimi 10 giorni sono evidenziate in oro per Laylat al-Qadr.
                 </p>
                 <div class="rm-actions-bar">
-                    <button type="button" class="btn btn-primary" id="rm-export-ics-btn">
-                        <span class="ie-lang-en">📆 Export Suhoor &amp; Iftar (.ics)</span>
-                        <span class="ie-lang-it">📆 Esporta Suhoor e Iftar (.ics)</span>
-                    </button>
-                    <button type="button" class="btn btn-outline-primary" id="rm-print-btn">
+                    <button type="button" class="btn btn-primary" id="rm-print-btn">
                         <span class="ie-lang-en">🖨️ Print / Save PDF</span>
                         <span class="ie-lang-it">🖨️ Stampa / Salva PDF</span>
                     </button>
@@ -1338,8 +1341,8 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
                     <h2 class="ie-section-title" style="margin-bottom: 0;">
                         <span>📖</span>
-                        <span class="ie-lang-en">Quran Khatam Tracker (30 Juz)</span>
-                        <span class="ie-lang-it">Tracker Khatam del Corano (30 Juz)</span>
+                        <span class="ie-lang-en">Quran Khitmah Tracker (30 Juz)</span>
+                        <span class="ie-lang-it">Tracker Khitmah del Corano (30 Juz)</span>
                     </h2>
                     <span id="rm-khatam-status" style="font-weight: 700; color: var(--color-primary); font-size: 0.95rem;">0 / 30 Juz (0%)</span>
                 </div>
@@ -1564,61 +1567,6 @@
         }
     }
 
-    function toIcsDateTime(ddmmyyyy, hhmm) {
-        const p = String(ddmmyyyy || '').split('-');
-        const t = String(hhmm || '').split(':');
-        if (p.length !== 3 || t.length !== 2) return null;
-        return `${p[2]}${p[1]}${p[0]}T${t[0].padStart(2, '0')}${t[1].padStart(2, '0')}00`;
-    }
-
-    function exportIcs() {
-        if (!calendarRows.length) return;
-        const lines = [
-            'BEGIN:VCALENDAR',
-            'VERSION:2.0',
-            'PRODID:-//ASM Polimi//Ramadan 1448 AH Milan//EN',
-            'CALSCALE:GREGORIAN',
-            'X-WR-CALNAME:ASM Polimi Ramadan 1448 AH (Milan)',
-            'X-WR-TIMEZONE:Europe/Rome'
-        ];
-        calendarRows.forEach(r => {
-            const fajrStart = toIcsDateTime(r.gregDate, r.Fajr);
-            const maghribStart = toIcsDateTime(r.gregDate, r.Maghrib);
-            if (fajrStart) {
-                lines.push(
-                    'BEGIN:VEVENT',
-                    `UID:asm-ramadan-${HIJRI_YEAR}-d${r.day}-suhoor@asmpolimi.it`,
-                    `DTSTART;TZID=Europe/Rome:${fajrStart}`,
-                    `DTEND;TZID=Europe/Rome:${fajrStart}`,
-                    `SUMMARY:Ramadan Day ${r.day} - Suhoor Ends (Fajr ${r.Fajr})`,
-                    'DESCRIPTION:ASM Polimi - Milan Ramadan Schedule (ISNA method)',
-                    'END:VEVENT'
-                );
-            }
-            if (maghribStart) {
-                lines.push(
-                    'BEGIN:VEVENT',
-                    `UID:asm-ramadan-${HIJRI_YEAR}-d${r.day}-iftar@asmpolimi.it`,
-                    `DTSTART;TZID=Europe/Rome:${maghribStart}`,
-                    `DTEND;TZID=Europe/Rome:${maghribStart}`,
-                    `SUMMARY:Ramadan Day ${r.day} - Iftar (Maghrib ${r.Maghrib})${ODD_NIGHTS.has(r.day) ? ' [Odd Night]' : ''}`,
-                    'DESCRIPTION:ASM Polimi - Milan Ramadan Schedule (ISNA method)',
-                    'END:VEVENT'
-                );
-            }
-        });
-        lines.push('END:VCALENDAR');
-        const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'ASM-Polimi-Ramadan-1448-Milan.ics';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
     // 30-Juz Quran Khatam Tracker
     function loadKhatam() {
         try {
@@ -1756,7 +1704,6 @@
         });
     }
 
-    document.getElementById('rm-export-ics-btn')?.addEventListener('click', exportIcs);
     document.getElementById('rm-print-btn')?.addEventListener('click', printRamadanPdf);
     document.getElementById('rm-khatam-reset-btn')?.addEventListener('click', () => {
         saveKhatam(new Set());

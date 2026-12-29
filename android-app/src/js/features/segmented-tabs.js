@@ -165,7 +165,7 @@
         buildSegmentedControl(
             [
                 { key: 'schedule', labelEn: 'Schedule', labelIt: 'Orari', elements: [calCard] },
-                { key: 'khatam', labelEn: 'Khatam', labelIt: 'Khatam', elements: [khatamCard] },
+                { key: 'khatam', labelEn: 'Khitmah', labelIt: 'Khitmah', elements: [khatamCard] },
                 { key: 'checklist', labelEn: 'Checklist', labelIt: 'Checklist', elements: [checklistCard] },
                 { key: 'guide', labelEn: 'Guide', labelIt: 'Guida', elements: guideCards }
             ],

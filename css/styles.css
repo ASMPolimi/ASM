@@ -9694,8 +9694,17 @@ body.dark-mode #dynamic-events-container>div[style*="background: white"] {
     pointer-events: none;
     transform: translateY(8px) scale(0.98);
     transform-origin: top left;
-    transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.2, 0.9, 0.2, 1), visibility 0s linear 0.16s;
+    transition: opacity 0.18s ease 0.12s, transform 0.2s cubic-bezier(0.2, 0.9, 0.2, 1) 0.12s, visibility 0s linear 0.3s;
     z-index: 10020;
+}
+
+.nav-group-menu::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -14px;
+    height: 14px;
 }
 
 .nav-group-dropdown--right .nav-group-menu {
@@ -10173,14 +10182,11 @@ html.asm-in-shell .web-seg-bar-wrap {
     top: 0;
 }
 
-/* Print safety: always reveal Ramadan schedule/print sheet cleanly */
+/* Print safety: hide floating chrome and segmented tab bars cleanly */
 @media print {
     .web-seg-bar-wrap,
     .contact-fab {
         display: none !important;
-    }
-    .web-seg-hidden {
-        display: block !important;
     }
 }
 
