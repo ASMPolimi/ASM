@@ -1101,7 +1101,7 @@
 
     .ak-card-head .ak-fav-btn,
     .ak-card-head .ak-del-btn,
-    .ak-card-head .ak-copy-btn {
+    .ak-card-head .ak-share-btn {
         min-width: 34px;
         min-height: 34px;
         padding: 0.28rem 0.62rem;
@@ -1317,7 +1317,7 @@
         background: #15803d;
     }
 
-    .ak-copy-btn {
+    .ak-share-btn {
         min-height: 40px;
         padding: 0.45rem 0.85rem;
         border-radius: 999px;
@@ -1327,11 +1327,221 @@
         font-size: 0.82rem;
         font-weight: 700;
         cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.3rem;
+        transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
     }
 
-    .ak-copy-btn:hover {
+    .ak-share-btn:hover {
         border-color: #124a61;
         color: #124a61;
+        background: #f0f9ff;
+    }
+
+    .ak-share-btn.is-shared {
+        border-color: #15803d;
+        background: #f0fdf4;
+        color: #15803d;
+    }
+
+    .ak-card.ak-card-highlight {
+        border-color: #f59e0b;
+        box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.24), 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    .ak-share-toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+        transform: translateX(-50%) translateY(16px);
+        z-index: 10040;
+        padding: 0.62rem 1.15rem;
+        border-radius: 999px;
+        background: #0f3b4d;
+        color: #ffffff;
+        font-size: 0.86rem;
+        font-weight: 700;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        max-width: min(90vw, 380px);
+        text-align: center;
+    }
+
+    .ak-share-toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+
+    /* Dua Share Sheet Modal (Image Card + Text Share) */
+    .ak-share-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 10055;
+        background: rgba(15, 23, 42, 0.72);
+        backdrop-filter: blur(6px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+    }
+
+    .ak-share-sheet {
+        width: 100%;
+        max-width: 440px;
+        max-height: min(92dvh, 760px);
+        overflow-y: auto;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 22px;
+        padding: 1.15rem 1.15rem 1.2rem;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+    }
+
+    .ak-share-sheet-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    .ak-share-sheet-title {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 800;
+        color: #0f3b4d;
+    }
+
+    .ak-share-sheet-close {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        color: #475569;
+        font-size: 0.95rem;
+        font-weight: 800;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .ak-share-preview-wrap {
+        background: #0f172a;
+        border-radius: 16px;
+        padding: 0.65rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 200px;
+    }
+
+    .ak-share-preview-img {
+        display: block;
+        max-width: 100%;
+        max-height: 42dvh;
+        width: auto;
+        height: auto;
+        border-radius: 12px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .ak-share-opts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        justify-content: center;
+    }
+
+    .ak-share-opt-btn {
+        padding: 0.36rem 0.72rem;
+        border-radius: 999px;
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        color: #475569;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .ak-share-opt-btn.active {
+        background: #124a61;
+        border-color: #124a61;
+        color: #ffffff;
+    }
+
+    .ak-share-sheet-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.55rem;
+    }
+
+    .ak-share-act-btn {
+        min-height: 44px;
+        padding: 0.62rem 0.85rem;
+        border-radius: 12px;
+        border: 1.5px solid #cbd5e1;
+        background: #f8fafc;
+        color: #0f3b4d;
+        font: inherit;
+        font-size: 0.86rem;
+        font-weight: 800;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        transition: all 0.15s ease;
+    }
+
+    .ak-share-act-btn:hover {
+        border-color: #124a61;
+        background: #f0f9ff;
+    }
+
+    .ak-share-act-btn.primary {
+        border: none;
+        background: linear-gradient(135deg, #124a61, #0e7490);
+        color: #ffffff;
+        box-shadow: 0 8px 20px rgba(18, 74, 97, 0.25);
+    }
+
+    .ak-share-act-btn.primary:hover {
+        filter: brightness(1.06);
+    }
+
+    body.dark-mode .ak-share-sheet {
+        background: #1e293b;
+        border-color: rgba(148, 163, 184, 0.25);
+    }
+
+    body.dark-mode .ak-share-sheet-title { color: #f8fafc; }
+
+    body.dark-mode .ak-share-sheet-close,
+    body.dark-mode .ak-share-opt-btn,
+    body.dark-mode .ak-share-act-btn:not(.primary) {
+        background: rgba(15, 23, 42, 0.72);
+        border-color: rgba(148, 163, 184, 0.28);
+        color: #e2e8f0;
+    }
+
+    body.dark-mode .ak-share-opt-btn.active {
+        background: #fbbf24;
+        border-color: #fbbf24;
+        color: #0f172a;
+    }
+
+    body.dark-mode .ak-share-act-btn.primary {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: #0f172a;
     }
 
     .ak-fav-btn,
@@ -1795,12 +2005,26 @@
     }
     body.dark-mode .ak-tab-btn,
     body.dark-mode .ak-tool-btn,
-    body.dark-mode .ak-copy-btn,
+    body.dark-mode .ak-share-btn,
     body.dark-mode .ak-search-input,
     body.dark-mode .ak-chapter-select {
         background: rgba(15, 23, 42, 0.65);
         border-color: rgba(148, 163, 184, 0.25);
         color: #e2e8f0;
+    }
+    body.dark-mode .ak-share-btn:hover {
+        border-color: #38bdf8;
+        color: #7dd3fc;
+        background: rgba(14, 116, 144, 0.22);
+    }
+    body.dark-mode .ak-share-btn.is-shared {
+        border-color: #4ade80;
+        color: #4ade80;
+        background: rgba(21, 128, 61, 0.22);
+    }
+    body.dark-mode .ak-share-toast {
+        background: #f8fafc;
+        color: #0f172a;
     }
     body.dark-mode .ak-tab-btn.active {
         background: #fbbf24;
@@ -2758,7 +2982,8 @@
         : (paramTab === 'morning' || paramTab === 'evening'
             ? 'morning-evening'
             : (VALID_TABS.includes(savedLastTab) ? savedLastTab : 'morning-evening'));
-    let selectedChapterId = null;
+    let selectedChapterId = parseInt(params.get('ch'), 10) || null;
+    let pendingSharedDuaId = (params.get('dua') || '').trim() || null;
     let searchQuery = '';
     const navHistory = [];
 
@@ -2780,6 +3005,11 @@
     }
 
     function stepBackNav() {
+        const shareOv = document.getElementById('ak-share-overlay');
+        if (shareOv && !shareOv.classList.contains('hidden')) {
+            shareOv.classList.add('hidden');
+            return true;
+        }
         if (isFullScreen) {
             setFullScreen(false);
             return true;
@@ -3032,7 +3262,7 @@
                         <div class="ak-card-head-right">
                             <span class="ak-card-virtue">${repeatBadge}</span>
                             ${topFavBtn}
-                            <button type="button" class="ak-copy-btn" data-copy-id="${esc(item.id)}" title="${isIt ? 'Copia' : 'Copy'}">📋</button>
+                            <button type="button" class="ak-share-btn" data-share-id="${esc(item.id)}" aria-label="${isIt ? 'Condividi' : 'Share'}" title="${isIt ? 'Condividi' : 'Share'}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg></button>
                         </div>
                     </div>
                     <div class="ak-card-body">
@@ -3429,6 +3659,45 @@
                 sel.appendChild(opt);
                 ch.items.forEach(it => allFlatItems.push(normalizeHisnItem(ch, it)));
             });
+            if (pendingSharedDuaId) {
+                const targetId = pendingSharedDuaId;
+                pendingSharedDuaId = null;
+                if (EXAM_DUAS.some(x => x.id === targetId)) {
+                    activeCat = 'exams';
+                    selectedChapterId = null;
+                } else if (RAMADAN_DUAS.some(x => x.id === targetId)) {
+                    activeCat = 'ramadan';
+                    selectedChapterId = null;
+                } else {
+                    const matched = allFlatItems.find(x => x.id === targetId);
+                    if (matched) {
+                        if (matched.chapterId === 27 && activeCat !== 'all') {
+                            activeCat = 'morning-evening';
+                            selectedChapterId = null;
+                        } else if ([25, 28, 8, 9].includes(matched.chapterId) && activeCat === 'daily') {
+                            selectedChapterId = null;
+                        } else {
+                            activeCat = 'all';
+                            selectedChapterId = matched.chapterId;
+                        }
+                    }
+                }
+                render();
+                setTimeout(() => {
+                    const el = document.querySelector(`.ak-card[data-card-id="${CSS.escape(targetId)}"]`);
+                    if (el) {
+                        el.classList.add('ak-card-highlight');
+                        if (viewMode === 'horizontal') {
+                            el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                            setTimeout(updatePagerInfo, 320);
+                        } else {
+                            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                        setTimeout(() => el.classList.remove('ak-card-highlight'), 2800);
+                    }
+                }, 120);
+                return;
+            }
             render();
         } catch (err) {
             document.getElementById('ak-cards-container').innerHTML =
@@ -3723,20 +3992,12 @@
             }
             return;
         }
-        const copyBtn = e.target.closest('.ak-copy-btn');
-        if (copyBtn) {
-            const id = copyBtn.getAttribute('data-copy-id');
+        const shareBtn = e.target.closest('.ak-share-btn');
+        if (shareBtn) {
+            const id = shareBtn.getAttribute('data-share-id');
             const item = currentVisibleItems.find(x => x.id === id);
             if (!item) return;
-            const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
-            const trText = (isIt && item.it) ? item.it : (item.en || '');
-            const text = `${item.ar}${item.tr ? '\n' + item.tr : ''}${trText ? '\n"' + trText + '"' : ''}${item.ref ? ' — ' + item.ref : ''}${item.url ? ' (' + item.url + ')' : ''}`;
-            try {
-                await navigator.clipboard.writeText(text);
-                const orig = copyBtn.textContent;
-                copyBtn.textContent = isIt ? '✓ Copiato!' : '✓ Copied!';
-                setTimeout(() => { copyBtn.textContent = orig; }, 1600);
-            } catch (err) { }
+            openDuaShareSheet(item, shareBtn);
             return;
         }
         // Optional: tap anywhere on the dhikr card to count
@@ -3748,6 +4009,578 @@
             if (cardCountBtn) cardCountBtn.click();
         }
     });
+
+    let shareLogoImg = null;
+    function getShareLogo() {
+        return new Promise(resolve => {
+            if (shareLogoImg && shareLogoImg.complete && shareLogoImg.naturalWidth > 0) {
+                resolve(shareLogoImg);
+                return;
+            }
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => { shareLogoImg = img; resolve(img); };
+            img.onerror = () => resolve(null);
+            img.src = '/assets/favicon-192x192.png';
+        });
+    }
+
+    function showAkToast(msg) {
+        let toast = document.getElementById('ak-share-toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'ak-share-toast';
+            toast.className = 'ak-share-toast';
+            toast.setAttribute('role', 'status');
+            toast.setAttribute('aria-live', 'polite');
+            document.body.appendChild(toast);
+        }
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    async function copyPlainText(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            await navigator.clipboard.writeText(text);
+            return;
+        }
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+    }
+
+    function buildDuaShareData(item, isIt) {
+        const heading = item.hideTitle
+            ? (isIt ? 'Adhkar Mattina e Sera' : 'Morning & Evening Adhkar')
+            : ((isIt && item.titleIt) ? item.titleIt : (item.title || (isIt ? 'Dua Autentica' : 'Authentic Dua')));
+        const trText = (isIt && item.it) ? item.it : (item.en || '');
+        const shareTitle = `${heading} — ASM Polimi`;
+        const shareUrlObj = new URL('https://asmpolimi.it/adhkar');
+        if (!item.isCustom) {
+            let shareTab = activeCat;
+            if (EXAM_DUAS.some(x => x.id === item.id)) shareTab = 'exams';
+            else if (RAMADAN_DUAS.some(x => x.id === item.id)) shareTab = 'ramadan';
+            else if (item.chapterId && activeCat !== 'morning-evening' && activeCat !== 'daily') shareTab = 'all';
+            shareUrlObj.searchParams.set('tab', shareTab);
+            if (shareTab === 'all' && item.chapterId) shareUrlObj.searchParams.set('ch', String(item.chapterId));
+            shareUrlObj.searchParams.set('dua', item.id);
+        }
+        const shareUrl = shareUrlObj.toString();
+        const parts = [];
+        if (heading) parts.push(`🤲 ${heading}`);
+        parts.push(item.ar);
+        if (item.tr) parts.push(item.tr);
+        if (trText) parts.push(`"${trText}"`);
+        if (item.ref) parts.push(`— ${item.ref}`);
+        return {
+            heading,
+            trText,
+            shareTitle,
+            shareUrl,
+            shareText: parts.join('\n\n')
+        };
+    }
+
+    function wrapCanvasLines(ctx, text, maxWidth) {
+        const cleaned = String(text || '').replace(/\s+/g, ' ').trim();
+        if (!cleaned) return [];
+        const words = cleaned.split(' ');
+        const lines = [];
+        let line = '';
+        for (let i = 0; i < words.length; i++) {
+            const test = line ? `${line} ${words[i]}` : words[i];
+            if (ctx.measureText(test).width > maxWidth && line) {
+                lines.push(line);
+                line = words[i];
+            } else {
+                line = test;
+            }
+        }
+        if (line) lines.push(line);
+        return lines;
+    }
+
+    function drawCanvasRoundRect(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+    }
+
+    async function renderDuaImageCanvas(item, opts) {
+        try {
+            if (document.fonts && document.fonts.ready) {
+                await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 300))]);
+            }
+        } catch (e) { }
+
+        const isIt = !!opts.isIt;
+        const isIvory = opts.theme === 'ivory';
+        const data = buildDuaShareData(item, isIt);
+        const arText = String(item.ar || '').trim();
+        const translitText = opts.includeTranslit && item.tr ? String(item.tr).trim() : '';
+        const translationText = opts.includeTranslation && data.trText ? String(data.trText).trim() : '';
+        const refText = item.ref ? String(item.ref).trim() : '';
+
+        const W = 1080;
+        const padX = 110;
+        const contentW = W - padX * 2;
+        const arLen = arText.length;
+        const arFontSize = arLen < 70 ? 64 : (arLen < 190 ? 52 : (arLen < 380 ? 44 : 38));
+        const arLineH = Math.round(arFontSize * 1.88);
+        const tlFontSize = 27;
+        const tlLineH = 44;
+        const trFontSize = arLen > 340 ? 27 : 31;
+        const trLineH = Math.round(trFontSize * 1.56);
+
+        const meas = document.createElement('canvas').getContext('2d');
+        meas.font = `700 ${arFontSize}px "Amiri", "Traditional Arabic", "Geeza Pro", serif`;
+        const arLines = wrapCanvasLines(meas, arText, contentW);
+        meas.font = `italic 500 ${tlFontSize}px "Inter", system-ui, sans-serif`;
+        const tlLines = translitText ? wrapCanvasLines(meas, translitText, contentW - 24) : [];
+        meas.font = `500 ${trFontSize}px "Inter", system-ui, sans-serif`;
+        const trLines = translationText ? wrapCanvasLines(meas, `"${translationText}"`, contentW - 24) : [];
+
+        const topZone = 225;
+        const arBlockH = arLines.length * arLineH;
+        const dividerH = (tlLines.length || trLines.length) ? 74 : 34;
+        const tlBlockH = tlLines.length ? (tlLines.length * tlLineH + 26) : 0;
+        const trBlockH = trLines.length ? (trLines.length * trLineH + 28) : 0;
+        const refBlockH = refText ? 54 : 18;
+        const footerZone = 185;
+        const bodyH = arBlockH + dividerH + tlBlockH + trBlockH + refBlockH;
+        const H = Math.max(1220, Math.min(2600, topZone + bodyH + footerZone + 90));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // Background gradient
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        if (isIvory) {
+            bg.addColorStop(0, '#fffdf8');
+            bg.addColorStop(0.55, '#f8f3e8');
+            bg.addColorStop(1, '#efe7d6');
+        } else {
+            bg.addColorStop(0, '#092431');
+            bg.addColorStop(0.5, '#124a61');
+            bg.addColorStop(1, '#0b2c3b');
+        }
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Ambient radial glows
+        const glow1 = ctx.createRadialGradient(W * 0.18, H * 0.15, 10, W * 0.18, H * 0.15, 420);
+        glow1.addColorStop(0, isIvory ? 'rgba(245, 158, 11, 0.12)' : 'rgba(245, 158, 11, 0.18)');
+        glow1.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = glow1;
+        ctx.fillRect(0, 0, W, H);
+
+        const glow2 = ctx.createRadialGradient(W * 0.86, H * 0.82, 10, W * 0.86, H * 0.82, 460);
+        glow2.addColorStop(0, isIvory ? 'rgba(18, 74, 97, 0.08)' : 'rgba(56, 189, 248, 0.14)');
+        glow2.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = glow2;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle Islamic 8-point star geometric pattern
+        ctx.save();
+        ctx.strokeStyle = isIvory ? 'rgba(18, 74, 97, 0.055)' : 'rgba(255, 255, 255, 0.045)';
+        ctx.lineWidth = 2;
+        for (let gy = 130; gy < H; gy += 280) {
+            for (let gx = 120; gx < W; gx += 280) {
+                ctx.save();
+                ctx.translate(gx, gy);
+                for (let k = 0; k < 2; k++) {
+                    ctx.rotate(Math.PI / 4);
+                    ctx.strokeRect(-38, -38, 76, 76);
+                }
+                ctx.restore();
+            }
+        }
+        ctx.restore();
+
+        // Decorative inner frame
+        drawCanvasRoundRect(ctx, 44, 44, W - 88, H - 88, 38);
+        ctx.strokeStyle = isIvory ? 'rgba(180, 130, 40, 0.38)' : 'rgba(253, 230, 138, 0.28)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Top badge pill (heading + optional repeat count)
+        const badgeText = `${data.heading.length > 44 ? data.heading.slice(0, 43) + '…' : data.heading}${item.repeat > 1 ? ` · ${item.repeat}×` : ''}`;
+        ctx.font = '800 24px "Outfit", "Inter", system-ui, sans-serif';
+        const badgeW = Math.min(W - 180, ctx.measureText(badgeText).width + 64);
+        const badgeH = 54;
+        const badgeY = 104;
+        drawCanvasRoundRect(ctx, (W - badgeW) / 2, badgeY, badgeW, badgeH, 27);
+        ctx.fillStyle = isIvory ? 'rgba(18, 74, 97, 0.09)' : 'rgba(245, 158, 11, 0.17)';
+        ctx.fill();
+        ctx.strokeStyle = isIvory ? 'rgba(18, 74, 97, 0.24)' : 'rgba(253, 230, 138, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = isIvory ? '#124a61' : '#fde68a';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(badgeText, W / 2, badgeY + badgeH / 2 + 1, badgeW - 36);
+
+        // Vertically center the dua content between top badge and footer
+        const availTop = topZone;
+        const availBottom = H - footerZone;
+        let y = Math.max(availTop, Math.round(availTop + (availBottom - availTop - bodyH) / 2));
+
+        // Arabic text (RTL)
+        ctx.save();
+        ctx.direction = 'rtl';
+        ctx.font = `700 ${arFontSize}px "Amiri", "Traditional Arabic", "Geeza Pro", serif`;
+        ctx.fillStyle = isIvory ? '#0f3b4d' : '#fef9e7';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i < arLines.length; i++) {
+            ctx.fillText(arLines[i], W / 2, y + arLineH / 2);
+            y += arLineH;
+        }
+        ctx.restore();
+
+        // Ornamental gold divider
+        if (tlLines.length || trLines.length) {
+            const divY = y + dividerH / 2;
+            ctx.strokeStyle = isIvory ? 'rgba(180, 130, 40, 0.42)' : 'rgba(253, 230, 138, 0.36)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(W / 2 - 190, divY);
+            ctx.lineTo(W / 2 - 28, divY);
+            ctx.moveTo(W / 2 + 28, divY);
+            ctx.lineTo(W / 2 + 190, divY);
+            ctx.stroke();
+            ctx.fillStyle = isIvory ? '#b45309' : '#fbbf24';
+            ctx.font = '700 26px serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('✦', W / 2, divY + 1);
+            y += dividerH;
+        } else {
+            y += dividerH;
+        }
+
+        // Transliteration
+        if (tlLines.length) {
+            ctx.font = `italic 500 ${tlFontSize}px "Inter", system-ui, sans-serif`;
+            ctx.fillStyle = isIvory ? '#0369a1' : '#bae6fd';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (let i = 0; i < tlLines.length; i++) {
+                ctx.fillText(tlLines[i], W / 2, y + tlLineH / 2);
+                y += tlLineH;
+            }
+            y += 26;
+        }
+
+        // Translation
+        if (trLines.length) {
+            ctx.font = `500 ${trFontSize}px "Inter", system-ui, sans-serif`;
+            ctx.fillStyle = isIvory ? '#334155' : 'rgba(241, 245, 249, 0.94)';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (let i = 0; i < trLines.length; i++) {
+                ctx.fillText(trLines[i], W / 2, y + trLineH / 2);
+                y += trLineH;
+            }
+            y += 28;
+        }
+
+        // Source reference
+        if (refText) {
+            ctx.font = '700 23px "Inter", system-ui, sans-serif';
+            ctx.fillStyle = isIvory ? '#64748b' : 'rgba(253, 230, 138, 0.85)';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`— ${refText}`, W / 2, y + 16, contentW);
+        }
+
+        // Footer divider + ASM Polimi branding
+        const footTop = H - 154;
+        ctx.strokeStyle = isIvory ? 'rgba(18, 74, 97, 0.14)' : 'rgba(255, 255, 255, 0.14)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(96, footTop);
+        ctx.lineTo(W - 96, footTop);
+        ctx.stroke();
+
+        const logo = await getShareLogo();
+        const logoCx = 136, logoCy = footTop + 56, logoR = 30;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(logoCx, logoCy, logoR, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.fillStyle = '#124a61';
+        ctx.fill();
+        ctx.clip();
+        if (logo) {
+            ctx.drawImage(logo, logoCx - logoR, logoCy - logoR, logoR * 2, logoR * 2);
+        } else {
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 18px "Outfit", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('ASM', logoCx, logoCy);
+        }
+        ctx.restore();
+        ctx.beginPath();
+        ctx.arc(logoCx, logoCy, logoR, 0, Math.PI * 2);
+        ctx.strokeStyle = isIvory ? 'rgba(18, 74, 97, 0.25)' : 'rgba(255, 255, 255, 0.32)';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.font = '800 26px "Outfit", "Inter", sans-serif';
+        ctx.fillStyle = isIvory ? '#0f3b4d' : '#ffffff';
+        ctx.fillText('ASM POLIMI', 182, logoCy - 10);
+        ctx.font = '600 19px "Inter", system-ui, sans-serif';
+        ctx.fillStyle = isIvory ? '#64748b' : 'rgba(203, 213, 225, 0.85)';
+        ctx.fillText(isIt ? 'Associazione Studenti Musulmani' : 'Muslim Student Association', 182, logoCy + 17);
+
+        ctx.textAlign = 'right';
+        ctx.font = '700 22px "Inter", system-ui, sans-serif';
+        ctx.fillStyle = isIvory ? '#124a61' : '#fde68a';
+        ctx.fillText('asmpolimi.it/adhkar', W - 96, logoCy);
+
+        return canvas;
+    }
+
+    function openDuaShareSheet(item, triggerBtn) {
+        const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
+        const data = buildDuaShareData(item, isIt);
+        const state = {
+            theme: 'teal',
+            includeTranslation: !!data.trText,
+            includeTranslit: false,
+            canvas: null,
+            blob: null,
+            file: null
+        };
+
+        let ov = document.getElementById('ak-share-overlay');
+        if (!ov) {
+            ov = document.createElement('div');
+            ov.id = 'ak-share-overlay';
+            ov.className = 'ak-share-overlay hidden';
+            ov.setAttribute('role', 'dialog');
+            ov.setAttribute('aria-modal', 'true');
+            document.body.appendChild(ov);
+        }
+
+        const safeSlug = String(item.id || 'dua').replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 32);
+        const filename = `asm-polimi-${safeSlug}.png`;
+
+        ov.innerHTML = `
+            <div class="ak-share-sheet">
+                <div class="ak-share-sheet-head">
+                    <h3 class="ak-share-sheet-title">🤲 ${isIt ? 'Condividi Dua' : 'Share Dua'}</h3>
+                    <button type="button" class="ak-share-sheet-close" id="ak-sm-close" aria-label="${isIt ? 'Chiudi' : 'Close'}">✕</button>
+                </div>
+                <div class="ak-share-preview-wrap">
+                    <img id="ak-sm-preview" class="ak-share-preview-img" alt="${esc(data.heading)}">
+                </div>
+                <div class="ak-share-opts">
+                    <button type="button" class="ak-share-opt-btn active" id="ak-sm-theme-teal">🌙 ${isIt ? 'Verde ASM' : 'ASM Teal'}</button>
+                    <button type="button" class="ak-share-opt-btn" id="ak-sm-theme-ivory">☀️ ${isIt ? 'Chiaro' : 'Ivory'}</button>
+                    ${data.trText ? `<button type="button" class="ak-share-opt-btn active" id="ak-sm-opt-tr">${isIt ? 'Traduzione' : 'Translation'}</button>` : ''}
+                    ${item.tr ? `<button type="button" class="ak-share-opt-btn" id="ak-sm-opt-tl">${isIt ? 'Traslitterazione' : 'Translit'}</button>` : ''}
+                </div>
+                <div class="ak-share-sheet-actions">
+                    <button type="button" class="ak-share-act-btn primary" id="ak-sm-share-img">🖼️ ${isIt ? 'Condividi Immagine' : 'Share Image'}</button>
+                    <button type="button" class="ak-share-act-btn" id="ak-sm-share-text">💬 ${isIt ? 'Condividi Testo' : 'Share Text'}</button>
+                    <button type="button" class="ak-share-act-btn" id="ak-sm-save-img">⬇ ${isIt ? 'Salva PNG' : 'Save PNG'}</button>
+                    <button type="button" class="ak-share-act-btn" id="ak-sm-copy-text">📋 ${isIt ? 'Copia Testo' : 'Copy Text'}</button>
+                </div>
+            </div>
+        `;
+        ov.classList.remove('hidden');
+
+        const previewImg = document.getElementById('ak-sm-preview');
+        const closeSheet = () => ov.classList.add('hidden');
+        const flashTrigger = () => {
+            if (!triggerBtn) return;
+            const orig = triggerBtn.innerHTML;
+            triggerBtn.classList.add('is-shared');
+            triggerBtn.textContent = '✓';
+            setTimeout(() => {
+                triggerBtn.classList.remove('is-shared');
+                triggerBtn.innerHTML = orig;
+            }, 1600);
+        };
+
+        const refreshPreview = async () => {
+            state.canvas = await renderDuaImageCanvas(item, {
+                isIt,
+                theme: state.theme,
+                includeTranslation: state.includeTranslation,
+                includeTranslit: state.includeTranslit
+            });
+            try {
+                previewImg.src = state.canvas.toDataURL('image/png');
+            } catch (e) { }
+            state.canvas.toBlob(blob => {
+                state.blob = blob || null;
+                state.file = blob ? new File([blob], filename, { type: 'image/png' }) : null;
+            }, 'image/png');
+        };
+
+        const getPngBlob = () => new Promise(resolve => {
+            if (state.blob) { resolve(state.blob); return; }
+            if (!state.canvas) { resolve(null); return; }
+            state.canvas.toBlob(blob => {
+                state.blob = blob || null;
+                state.file = blob ? new File([blob], filename, { type: 'image/png' }) : null;
+                resolve(blob);
+            }, 'image/png');
+        });
+
+        const downloadBlob = (blob) => {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+        };
+
+        ov.onclick = (ev) => { if (ev.target === ov) closeSheet(); };
+        document.getElementById('ak-sm-close').onclick = closeSheet;
+
+        const btnTeal = document.getElementById('ak-sm-theme-teal');
+        const btnIvory = document.getElementById('ak-sm-theme-ivory');
+        btnTeal.onclick = () => {
+            state.theme = 'teal';
+            btnTeal.classList.add('active');
+            btnIvory.classList.remove('active');
+            refreshPreview();
+        };
+        btnIvory.onclick = () => {
+            state.theme = 'ivory';
+            btnIvory.classList.add('active');
+            btnTeal.classList.remove('active');
+            refreshPreview();
+        };
+
+        const btnOptTr = document.getElementById('ak-sm-opt-tr');
+        if (btnOptTr) {
+            btnOptTr.onclick = () => {
+                state.includeTranslation = !state.includeTranslation;
+                btnOptTr.classList.toggle('active', state.includeTranslation);
+                refreshPreview();
+            };
+        }
+        const btnOptTl = document.getElementById('ak-sm-opt-tl');
+        if (btnOptTl) {
+            btnOptTl.onclick = () => {
+                state.includeTranslit = !state.includeTranslit;
+                btnOptTl.classList.toggle('active', state.includeTranslit);
+                refreshPreview();
+            };
+        }
+
+        document.getElementById('ak-sm-share-img').onclick = async () => {
+            // Use pre-generated File synchronously so iOS Safari preserves the user-gesture token
+            const file = state.file;
+            const canShareFiles = !!(file && typeof navigator.share === 'function' && (
+                (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) ||
+                !!(window.ASMNativeApp && window.ASMNativeApp.saveImageBlob)
+            ));
+            if (canShareFiles) {
+                try {
+                    await navigator.share({
+                        files: [file],
+                        title: data.shareTitle,
+                        text: data.shareText,
+                        url: data.shareUrl
+                    });
+                    flashTrigger();
+                    closeSheet();
+                    return;
+                } catch (err) {
+                    const errName = String((err && err.name) || '');
+                    const errMsg = String((err && err.message) || '').toLowerCase();
+                    if (errName === 'AbortError' || errMsg.includes('cancel')) return;
+                }
+            }
+            const blob = state.blob || await getPngBlob();
+            if (!blob) return;
+            // Fallback on desktop / browsers without file sharing: save PNG + copy link
+            if (window.ASMNativeApp && typeof window.ASMNativeApp.saveImageBlob === 'function') {
+                await window.ASMNativeApp.saveImageBlob(blob, filename);
+            } else {
+                downloadBlob(blob);
+            }
+            try { await copyPlainText(`${data.shareText}\n\n${data.shareUrl}`); } catch (e) { }
+            flashTrigger();
+            closeSheet();
+            showAkToast(isIt ? '✓ Immagine scaricata e testo copiato!' : '✓ Image saved & text copied to share!');
+        };
+
+        document.getElementById('ak-sm-save-img').onclick = async () => {
+            const blob = await getPngBlob();
+            if (!blob) return;
+            if (window.ASMNativeApp && typeof window.ASMNativeApp.saveImageBlob === 'function') {
+                const ok = await window.ASMNativeApp.saveImageBlob(blob, filename);
+                if (ok) { flashTrigger(); closeSheet(); return; }
+            }
+            downloadBlob(blob);
+            flashTrigger();
+            closeSheet();
+            showAkToast(isIt ? '✓ Immagine Dua salvata!' : '✓ Dua image saved!');
+        };
+
+        document.getElementById('ak-sm-copy-text').onclick = async () => {
+            try {
+                await copyPlainText(data.shareText);
+                flashTrigger();
+                closeSheet();
+                showAkToast(isIt ? '✓ Dua copiata!' : '✓ Dua copied!');
+            } catch (err) { }
+        };
+
+        document.getElementById('ak-sm-share-text').onclick = async () => {
+            if (typeof navigator.share === 'function') {
+                try {
+                    await navigator.share({
+                        title: data.shareTitle,
+                        text: data.shareText,
+                        url: data.shareUrl
+                    });
+                    flashTrigger();
+                    closeSheet();
+                    return;
+                } catch (err) {
+                    const errName = String((err && err.name) || '');
+                    const errMsg = String((err && err.message) || '').toLowerCase();
+                    if (errName === 'AbortError' || errMsg.includes('cancel')) return;
+                }
+            }
+            try {
+                await copyPlainText(`${data.shareText}\n\n${data.shareUrl}`);
+                flashTrigger();
+                closeSheet();
+                showAkToast(isIt ? '✓ Dua e link copiati!' : '✓ Dua & link copied to share!');
+            } catch (err) { }
+        };
+
+        refreshPreview();
+    }
 
     document.getElementById('ak-reset-cat').addEventListener('click', () => {
         const isIt = (window.currentLang || localStorage.getItem('site_lang') || 'en') === 'it';
@@ -3953,7 +4786,14 @@
     });
 
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && isFullScreen) setFullScreen(false);
+        if (e.key === 'Escape') {
+            const shareOv = document.getElementById('ak-share-overlay');
+            if (shareOv && !shareOv.classList.contains('hidden')) {
+                shareOv.classList.add('hidden');
+                return;
+            }
+            if (isFullScreen) setFullScreen(false);
+        }
     });
 
     document.addEventListener('fullscreenchange', () => {

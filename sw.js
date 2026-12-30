@@ -1,4 +1,4 @@
-const CACHE_NAME = 'asm-pwa-v23';
+const CACHE_NAME = 'asm-pwa-v26';
 const MEDIA_CACHE_NAME = 'asm-media-v2';
 
 const STATIC_ASSETS = [

@@ -50,16 +50,85 @@
     function installNativeSharePolyfill() {
         if (!SharePlugin || typeof SharePlugin.share !== 'function') return;
         try {
+            navigator.canShare = function (data) {
+                if (!data || typeof data !== 'object') return false;
+                if (Array.isArray(data.files) && data.files.length > 0) {
+                    return !!(FilesystemPlugin && typeof FilesystemPlugin.writeFile === 'function');
+                }
+                return !!(data.title || data.text || data.url);
+            };
             navigator.share = async function (data) {
                 const payload = data || {};
-                await SharePlugin.share({
+                const shareOpts = {
                     title: payload.title || document.title || 'ASM Polimi',
                     text: payload.text || '',
-                    url: toPublicShareUrl(payload.url || window.location.href),
                     dialogTitle: payload.title || 'Share'
-                });
+                };
+                if (Array.isArray(payload.files) && payload.files.length > 0 &&
+                    FilesystemPlugin && typeof FilesystemPlugin.writeFile === 'function') {
+                    const uris = [];
+                    for (let i = 0; i < payload.files.length; i++) {
+                        const file = payload.files[i];
+                        if (!file) continue;
+                        const b64 = await blobToBase64Data(file);
+                        const rawName = String(file.name || `asm-share-${i}.png`).replace(/[^a-zA-Z0-9._-]/g, '_');
+                        const cacheRes = await FilesystemPlugin.writeFile({
+                            path: `${Date.now()}-${rawName}`,
+                            data: b64,
+                            directory: 'CACHE'
+                        });
+                        if (cacheRes && cacheRes.uri) uris.push(cacheRes.uri);
+                    }
+                    if (uris.length > 0) {
+                        shareOpts.files = uris;
+                        if (payload.url) {
+                            const pubUrl = toPublicShareUrl(payload.url);
+                            if (pubUrl && !shareOpts.text.includes(pubUrl)) {
+                                shareOpts.text = shareOpts.text ? `${shareOpts.text}\n${pubUrl}` : pubUrl;
+                            }
+                        }
+                    } else if (payload.url) {
+                        shareOpts.url = toPublicShareUrl(payload.url);
+                    }
+                } else if (payload.url || !payload.files) {
+                    shareOpts.url = toPublicShareUrl(payload.url || window.location.href);
+                }
+                await SharePlugin.share(shareOpts);
             };
         } catch (e) { }
+    }
+
+    async function saveImageBlob(blob, filename) {
+        if (!blob) return false;
+        const safeName = String(filename || `ASM-Polimi-${Date.now()}.png`).replace(/[^a-zA-Z0-9._-]/g, '_');
+        try {
+            const base64 = await blobToBase64Data(blob);
+            if (FilesystemPlugin && typeof FilesystemPlugin.writeFile === 'function') {
+                try {
+                    await FilesystemPlugin.writeFile({
+                        path: safeName,
+                        data: base64,
+                        directory: 'DOCUMENTS'
+                    });
+                } catch (e) { }
+                const cacheRes = await FilesystemPlugin.writeFile({
+                    path: `${Date.now()}-${safeName}`,
+                    data: base64,
+                    directory: 'CACHE'
+                });
+                triggerHaptic('success');
+                showToast(currentLang === 'it' ? '✓ Immagine salvata!' : '✓ Image saved!', 2600);
+                if (SharePlugin && cacheRes && cacheRes.uri) {
+                    await SharePlugin.share({
+                        title: 'ASM Polimi',
+                        files: [cacheRes.uri],
+                        dialogTitle: currentLang === 'it' ? 'Salva o Condividi' : 'Save or Share'
+                    }).catch(() => { });
+                }
+                return true;
+            }
+        } catch (e) { }
+        return false;
     }
 
     async function blobToBase64Data(blob) {

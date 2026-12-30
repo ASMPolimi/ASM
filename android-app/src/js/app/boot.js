@@ -67,6 +67,7 @@
         openAppQiblaModal,
         showToast,
         nativeShare,
+        saveImageBlob,
         saveTicketImageNative,
         initPushNotifications,
         warmOfflineCaches,
