@@ -1461,6 +1461,173 @@
     body.dark-mode .zk-result-label { color: #7dd3fc; }
     body.dark-mode .zk-result-amount { color: #fde68a; }
     body.dark-mode .zk-note { color: #94a3b8; }
+
+    /* Entrust Zakat to ASM Polimi Box */
+    .zk-give-box {
+        margin-top: 1.25rem;
+        padding: 1.15rem 1.2rem;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+        border: 1.5px solid #fcd34d;
+    }
+    .zk-give-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.45rem;
+    }
+    .zk-give-title {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 800;
+        color: #0f3b4d;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+    }
+    .zk-give-badge {
+        font-size: 0.72rem;
+        font-weight: 800;
+        padding: 0.22rem 0.62rem;
+        border-radius: 999px;
+        background: #124a61;
+        color: #ffffff;
+    }
+    .zk-give-desc {
+        margin: 0 0 0.85rem;
+        font-size: 0.86rem;
+        color: #334155;
+        line-height: 1.55;
+    }
+    .zk-give-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 0.65rem;
+        margin-bottom: 0.85rem;
+    }
+    .zk-give-method {
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid rgba(18, 74, 97, 0.16);
+        border-radius: 12px;
+        padding: 0.75rem 0.85rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+    }
+    .zk-give-method-title {
+        font-size: 0.82rem;
+        font-weight: 800;
+        color: #124a61;
+    }
+    .zk-give-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.45rem;
+        flex-wrap: wrap;
+        font-size: 0.82rem;
+        color: #334155;
+    }
+    .zk-copy-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.32rem;
+        padding: 0.26rem 0.58rem;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        color: #0f3b4d;
+        font-family: inherit;
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .zk-copy-chip:hover {
+        border-color: #124a61;
+        background: #e0f2fe;
+    }
+    .zk-copy-chip.copied {
+        border-color: #15803d;
+        background: #dcfce7;
+        color: #166534;
+    }
+    .zk-give-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+    }
+    .zk-give-wa-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        padding: 0.62rem 1.05rem;
+        border-radius: 12px;
+        background: #15803d;
+        color: #ffffff !important;
+        font-size: 0.86rem;
+        font-weight: 800;
+        text-decoration: none;
+        transition: filter 0.15s ease;
+    }
+    .zk-give-wa-btn:hover { filter: brightness(1.08); }
+    .zk-give-mail-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        padding: 0.62rem 1rem;
+        border-radius: 12px;
+        background: #ffffff;
+        border: 1.5px solid #124a61;
+        color: #124a61 !important;
+        font-size: 0.84rem;
+        font-weight: 800;
+        text-decoration: none;
+        transition: background 0.15s ease;
+    }
+    .zk-give-mail-btn:hover { background: #f0f9ff; }
+    .zk-field-hint {
+        font-size: 0.75rem;
+        color: #64748b;
+        line-height: 1.4;
+    }
+    body.dark-mode .zk-field-hint { color: #94a3b8; }
+    body.dark-mode .zk-give-box {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(18, 74, 97, 0.28) 100%);
+        border-color: rgba(251, 191, 36, 0.42);
+    }
+    body.dark-mode .zk-give-title { color: #fde68a; }
+    body.dark-mode .zk-give-badge { background: #fbbf24; color: #0f172a; }
+    body.dark-mode .zk-give-desc { color: #e2e8f0; }
+    body.dark-mode .zk-give-method {
+        background: rgba(15, 23, 42, 0.68);
+        border-color: rgba(148, 163, 184, 0.24);
+    }
+    body.dark-mode .zk-give-method-title { color: #7dd3fc; }
+    body.dark-mode .zk-give-row { color: #cbd5e1; }
+    body.dark-mode .zk-copy-chip {
+        background: rgba(30, 41, 59, 0.9);
+        border-color: rgba(148, 163, 184, 0.3);
+        color: #f8fafc;
+    }
+    body.dark-mode .zk-copy-chip:hover {
+        border-color: #fbbf24;
+        background: rgba(245, 158, 11, 0.18);
+    }
+    body.dark-mode .zk-copy-chip.copied {
+        border-color: #4ade80;
+        background: rgba(21, 128, 61, 0.26);
+        color: #86efac;
+    }
+    body.dark-mode .zk-give-mail-btn {
+        background: rgba(15, 23, 42, 0.72);
+        border-color: #7dd3fc;
+        color: #7dd3fc !important;
+    }
 </style>
 
 </head>
@@ -2147,24 +2314,13 @@
                 <div id="zk-panel-mal" class="zk-panel">
                     <div class="zk-grid">
                         <div class="zk-field">
-                            <label for="zk-cash"><span class="ie-lang-en">Cash &amp; Bank Savings (€)</span><span class="ie-lang-it">Contanti e Conto Corrente (€)</span></label>
-                            <input type="number" id="zk-cash" class="zk-input" min="0" step="10" placeholder="0">
-                        </div>
-                        <div class="zk-field">
-                            <label for="zk-gold"><span class="ie-lang-en">Gold &amp; Silver Value (€)</span><span class="ie-lang-it">Valore Oro e Argento (€)</span></label>
-                            <input type="number" id="zk-gold" class="zk-input" min="0" step="10" placeholder="0">
-                        </div>
-                        <div class="zk-field">
-                            <label for="zk-invest"><span class="ie-lang-en">Investments, Shares &amp; Crypto (€)</span><span class="ie-lang-it">Investimenti, Azioni e Crypto (€)</span></label>
-                            <input type="number" id="zk-invest" class="zk-input" min="0" step="10" placeholder="0">
-                        </div>
-                        <div class="zk-field">
-                            <label for="zk-other"><span class="ie-lang-en">Business Goods / Money Owed to You (€)</span><span class="ie-lang-it">Merci Commerciali / Crediti (€)</span></label>
-                            <input type="number" id="zk-other" class="zk-input" min="0" step="10" placeholder="0">
-                        </div>
-                        <div class="zk-field">
-                            <label for="zk-debts"><span class="ie-lang-en">Short-Term Debts &amp; Bills Due (€)</span><span class="ie-lang-it">Debiti a Breve Termine (€)</span></label>
-                            <input type="number" id="zk-debts" class="zk-input" min="0" step="10" placeholder="0">
+                            <label for="zk-total-wealth">
+                                <span class="ie-lang-en">Total Net Zakatable Wealth (€)</span>
+                                <span class="ie-lang-it">Patrimonio Netto Totale (€)</span>
+                            </label>
+                            <input type="number" id="zk-total-wealth" class="zk-input" min="0" step="10" placeholder="0">
+                            <span class="zk-field-hint ie-lang-en">Cash, bank savings, gold/silver, investments &amp; receivables minus short-term debts.</span>
+                            <span class="zk-field-hint ie-lang-it">Contanti, conto corrente, oro/argento, investimenti e crediti meno i debiti a breve termine.</span>
                         </div>
                         <div class="zk-field">
                             <label for="zk-nisab"><span class="ie-lang-en">Nisab Threshold (€)</span><span class="ie-lang-it">Soglia Nisab (€)</span></label>
@@ -2178,8 +2334,8 @@
                     <div class="zk-result-box">
                         <div>
                             <div class="zk-result-label">
-                                <span class="ie-lang-en">Net Zakatable Wealth:</span>
-                                <span class="ie-lang-it">Patrimonio Netto:</span>
+                                <span class="ie-lang-en">Total Zakatable Wealth:</span>
+                                <span class="ie-lang-it">Patrimonio Totale:</span>
                                 <strong id="zk-net-wealth">€0.00</strong>
                             </div>
                             <div class="zk-result-amount" id="zk-mal-total">€0.00</div>
@@ -2195,6 +2351,64 @@
                     </div>
                     <p class="zk-note ie-lang-en">Zakat al-Mal (2.5%) is due once your net eligible wealth stays at or above the Nisab threshold for one full lunar year (Hawl). Silver Nisab (595g) is more cautious and benefits more people in need; Gold Nisab is 85g.</p>
                     <p class="zk-note ie-lang-it">La Zakat al-Mal (2,5%) è dovuta quando il patrimonio netto resta pari o superiore al Nisab per un intero anno lunare (Hawl). Il Nisab in argento (595g) è più prudente; quello in oro equivale a 85g.</p>
+                </div>
+
+                <!-- Entrust Zakat to ASM Polimi for Distribution -->
+                <div class="zk-give-box" id="zk-give-asm">
+                    <div class="zk-give-head">
+                        <h3 class="zk-give-title">
+                            <span>🤝</span>
+                            <span id="zk-give-title-text">
+                                <span class="ie-lang-en">Entrust Your Zakat to ASM Polimi</span>
+                                <span class="ie-lang-it">Affida la Tua Zakat ad ASM Polimi</span>
+                            </span>
+                        </h3>
+                        <span class="zk-give-badge" id="zk-give-badge-text">
+                            <span class="ie-lang-en">100% Distributed</span>
+                            <span class="ie-lang-it">100% Distribuita</span>
+                        </span>
+                    </div>
+                    <p class="zk-give-desc" id="zk-give-desc-text">
+                        You can send your Zakat to <strong>ASM Polimi</strong> and we will distribute 100% of it on your behalf to eligible people and students in need. Include the transfer reason below and message us on WhatsApp to confirm (or to hand it in person on campus).
+                    </p>
+                    <div class="zk-give-details">
+                        <div class="zk-give-method">
+                            <div class="zk-give-method-title">🏦 <span class="ie-lang-en">Bank Transfer (IBAN)</span><span class="ie-lang-it">Bonifico Bancario (IBAN)</span></div>
+                            <div class="zk-give-row">
+                                <span><span class="ie-lang-en">Beneficiary:</span><span class="ie-lang-it">Intestatario:</span></span>
+                                <button type="button" class="zk-copy-chip" data-zk-copy="Mariam abou el seod">Mariam abou el seod 📋</button>
+                            </div>
+                            <div class="zk-give-row">
+                                <span>IBAN:</span>
+                                <button type="button" class="zk-copy-chip" data-zk-copy="BE46967888148736">BE46 9678 8814 8736 📋</button>
+                            </div>
+                        </div>
+                        <div class="zk-give-method">
+                            <div class="zk-give-method-title">💳 <span class="ie-lang-en">PayPal &amp; Reference</span><span class="ie-lang-it">PayPal e Causale</span></div>
+                            <div class="zk-give-row">
+                                <span>PayPal:</span>
+                                <button type="button" class="zk-copy-chip" data-zk-copy="asm.polimi@gmail.com">asm.polimi@gmail.com 📋</button>
+                            </div>
+                            <div class="zk-give-row">
+                                <span><span class="ie-lang-en">Reason:</span><span class="ie-lang-it">Causale:</span></span>
+                                <button type="button" class="zk-copy-chip" id="zk-reason-chip" data-zk-copy="Zakat al-Mal">Zakat al-Mal 📋</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="zk-give-actions">
+                        <a href="https://wa.me/393514301103" target="_blank" rel="noopener noreferrer" class="zk-give-wa-btn" id="zk-give-wa-link">
+                            <span>💬</span>
+                            <span id="zk-give-wa-label">
+                                <span class="ie-lang-en">Give Zakat via ASM (WhatsApp)</span>
+                                <span class="ie-lang-it">Consegna Zakat tramite ASM (WhatsApp)</span>
+                            </span>
+                        </a>
+                        <a href="mailto:info@asmpolimi.it?subject=Zakat%20Distribution%20-%20ASM%20Polimi" class="zk-give-mail-btn" id="zk-give-mail-link">
+                            <span>✉️</span>
+                            <span class="ie-lang-en">Email ASM</span>
+                            <span class="ie-lang-it">Scrivi via Email</span>
+                        </a>
+                    </div>
                 </div>
             </article>
             
@@ -2568,13 +2782,91 @@
     const modeBtns = root.querySelectorAll('[data-zk-mode]');
     const panelFitr = document.getElementById('zk-panel-fitr');
     const panelMal = document.getElementById('zk-panel-mal');
+    const reasonChip = document.getElementById('zk-reason-chip');
+    const waLink = document.getElementById('zk-give-wa-link');
+    const waLabel = document.getElementById('zk-give-wa-label');
+    const mailLink = document.getElementById('zk-give-mail-link');
+    const giveTitleEl = document.getElementById('zk-give-title-text');
+    const giveBadgeEl = document.getElementById('zk-give-badge-text');
+    const giveDescEl = document.getElementById('zk-give-desc-text');
+    let activeZkMode = (panelFitr && !panelFitr.classList.contains('hidden')) ? 'fitr' : 'mal';
+    let lastFitrPeople = 1;
+    let lastFitrDue = 10;
+    let lastMalDue = 0;
+
+    function syncGiveAsmLinks() {
+        const it = isItLang();
+        const isFitr = activeZkMode === 'fitr';
+        const kindLabel = isFitr ? 'Zakat al-Fitr' : 'Zakat al-Mal';
+        const amt = isFitr ? lastFitrDue : lastMalDue;
+        const hasAmt = amt > 0;
+        const amtStr = fmtEur(amt);
+        const peopleSuffix = isFitr
+            ? (it
+                ? ` · ${lastFitrPeople} ${lastFitrPeople === 1 ? 'persona' : 'persone'}`
+                : ` · ${lastFitrPeople} ${lastFitrPeople === 1 ? 'person' : 'people'}`)
+            : '';
+        const reason = hasAmt ? `${kindLabel} (${amtStr}${peopleSuffix})` : kindLabel;
+
+        if (giveTitleEl) {
+            giveTitleEl.textContent = it
+                ? `Affida la Tua ${kindLabel} ad ASM Polimi`
+                : `Entrust Your ${kindLabel} to ASM Polimi`;
+        }
+        if (giveBadgeEl) {
+            giveBadgeEl.textContent = isFitr
+                ? (it ? 'Distribuita Prima di Eid' : 'Distributed Before Eid')
+                : (it ? '100% Distribuita' : '100% Distributed');
+        }
+        if (giveDescEl) {
+            if (isFitr) {
+                giveDescEl.innerHTML = it
+                    ? 'Puoi affidare la tua <strong>Zakat al-Fitr</strong> ad <strong>ASM Polimi</strong>: raccogliamo e distribuiamo il 100% dei fondi per tuo conto <strong>prima della preghiera di Eid</strong> a famiglie e studenti aventi diritto. Indica la causale qui sotto e scrivici su WhatsApp per confermare (o per consegnarla di persona in campus).'
+                    : 'You can entrust your <strong>Zakat al-Fitr</strong> to <strong>ASM Polimi</strong> — we collect and distribute 100% of it on your behalf <strong>before the Eid prayer</strong> to eligible families and students in need. Include the transfer reason below and message us on WhatsApp to confirm (or hand it in person on campus).';
+            } else {
+                giveDescEl.innerHTML = it
+                    ? 'Puoi inviare la tua <strong>Zakat al-Mal</strong> ad <strong>ASM Polimi</strong> e la distribuiremo al 100% per tuo conto a persone e studenti aventi diritto. Indica la causale qui sotto e scrivici su WhatsApp per confermare (o per consegnarla di persona in campus).'
+                    : 'You can send your <strong>Zakat al-Mal</strong> to <strong>ASM Polimi</strong> and we will distribute 100% of it on your behalf to eligible people and students in need. Include the transfer reason below and message us on WhatsApp to confirm (or to hand it in person on campus).';
+            }
+        }
+        if (waLabel) {
+            waLabel.textContent = it
+                ? `Consegna ${kindLabel} tramite ASM${hasAmt ? ' (' + amtStr + ')' : ''}`
+                : `Give ${kindLabel} via ASM${hasAmt ? ' (' + amtStr + ')' : ''}`;
+        }
+        if (reasonChip) {
+            reasonChip.setAttribute('data-zk-copy', reason);
+            if (!reasonChip.classList.contains('copied')) {
+                reasonChip.textContent = `${reason} 📋`;
+            }
+        }
+        if (waLink) {
+            const waMsg = it
+                ? (hasAmt
+                    ? `Assalamu Alaikum ASM Polimi, vorrei affidare la mia ${kindLabel} (${amtStr}${peopleSuffix}) ad ASM Polimi affinché venga distribuita agli aventi diritto.`
+                    : `Assalamu Alaikum ASM Polimi, vorrei affidare la mia ${kindLabel} ad ASM Polimi per la distribuzione.`)
+                : (hasAmt
+                    ? `Assalamu Alaikum ASM Polimi, I would like to entrust my ${kindLabel} (${amtStr}${peopleSuffix}) to ASM Polimi to distribute on my behalf.`
+                    : `Assalamu Alaikum ASM Polimi, I would like to entrust my ${kindLabel} to ASM Polimi for distribution.`);
+            waLink.href = `https://wa.me/393514301103?text=${encodeURIComponent(waMsg)}`;
+        }
+        if (mailLink) {
+            const subj = `${kindLabel} — ASM Polimi`;
+            const body = it
+                ? `Assalamu Alaikum ASM Polimi,\n\nVorrei affidare la mia ${kindLabel}${hasAmt ? ' (' + amtStr + peopleSuffix + ')' : ''} ad ASM Polimi per la distribuzione.\n`
+                : `Assalamu Alaikum ASM Polimi,\n\nI would like to entrust my ${kindLabel}${hasAmt ? ' (' + amtStr + peopleSuffix + ')' : ''} to ASM Polimi for distribution.\n`;
+            mailLink.href = `mailto:info@asmpolimi.it?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+        }
+    }
 
     modeBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             const m = btn.getAttribute('data-zk-mode');
+            activeZkMode = m === 'fitr' ? 'fitr' : 'mal';
             modeBtns.forEach(b => b.classList.toggle('active', b === btn));
             if (panelFitr) panelFitr.classList.toggle('hidden', m !== 'fitr');
             if (panelMal) panelMal.classList.toggle('hidden', m !== 'mal');
+            syncGiveAsmLinks();
         });
     });
 
@@ -2587,8 +2879,11 @@
     function calcFitr() {
         const people = Math.max(1, parseInt(peopleEl?.value, 10) || 1);
         const rate = Math.max(0, parseFloat(rateEl?.value) || 0);
-        if (fitrTotalEl) fitrTotalEl.textContent = fmtEur(people * rate);
+        lastFitrPeople = people;
+        lastFitrDue = people * rate;
+        if (fitrTotalEl) fitrTotalEl.textContent = fmtEur(lastFitrDue);
         fitrPresets.forEach(b => b.classList.toggle('active', parseFloat(b.getAttribute('data-fitr-rate')) === rate));
+        syncGiveAsmLinks();
     }
 
     document.getElementById('zk-people-dec')?.addEventListener('click', () => {
@@ -2608,7 +2903,7 @@
         calcFitr();
     }));
 
-    // Zakat al-Mal (2.5%)
+    // Zakat al-Mal (2.5%) — Single Total Input
     const num = (id) => Math.max(0, parseFloat(document.getElementById(id)?.value) || 0);
     const nisabEl = document.getElementById('zk-nisab');
     const nisabPresets = root.querySelectorAll('[data-nisab-val]');
@@ -2617,12 +2912,11 @@
     const malStatusEl = document.getElementById('zk-mal-status');
 
     function calcMal() {
-        const assets = num('zk-cash') + num('zk-gold') + num('zk-invest') + num('zk-other');
-        const debts = num('zk-debts');
-        const net = Math.max(0, assets - debts);
+        const net = num('zk-total-wealth');
         const nisab = num('zk-nisab');
         const eligible = net >= nisab && net > 0;
         const due = eligible ? net * 0.025 : 0;
+        lastMalDue = due;
         const it = isItLang();
 
         if (netEl) netEl.textContent = fmtEur(net);
@@ -2635,15 +2929,46 @@
                 : (it ? 'Sotto il Nisab' : 'Below Nisab');
         }
         nisabPresets.forEach(b => b.classList.toggle('active', parseFloat(b.getAttribute('data-nisab-val')) === nisab));
+        syncGiveAsmLinks();
     }
 
-    ['zk-cash', 'zk-gold', 'zk-invest', 'zk-other', 'zk-debts', 'zk-nisab'].forEach(id => {
+    ['zk-total-wealth', 'zk-nisab'].forEach(id => {
         document.getElementById(id)?.addEventListener('input', calcMal);
     });
     nisabPresets.forEach(b => b.addEventListener('click', () => {
         if (nisabEl) nisabEl.value = b.getAttribute('data-nisab-val');
         calcMal();
     }));
+
+    // Copy buttons inside Entrust Zakat to ASM box
+    root.querySelectorAll('.zk-copy-chip').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const val = btn.getAttribute('data-zk-copy') || '';
+            if (!val) return;
+            try {
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    await navigator.clipboard.writeText(val);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = val;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    ta.remove();
+                }
+                const orig = btn.textContent;
+                btn.classList.add('copied');
+                btn.textContent = isItLang() ? '✓ Copiato!' : '✓ Copied!';
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    if (btn.id === 'zk-reason-chip') syncGiveAsmLinks();
+                    else btn.textContent = orig;
+                }, 1500);
+            } catch (e) { }
+        });
+    });
 
     window.addEventListener('asmLanguageChanged', () => { calcFitr(); calcMal(); });
     calcFitr();
